@@ -58,7 +58,10 @@ impl Game {
                 continue;
             }
             let mut next = cost;
-            next.rainbow += self.deflect(p, i);
+            let Some(total_tax) = next.rainbow.checked_add(self.deflect(p, i)) else {
+                continue;
+            };
+            next.rainbow = total_tax;
             if power < u16::from(next.rainbow) {
                 continue;
             }

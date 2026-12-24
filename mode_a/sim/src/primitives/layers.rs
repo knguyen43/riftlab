@@ -205,6 +205,7 @@ impl Game {
     }
     pub(crate) fn prune_layers(&mut self) {
         self.prune_watches();
+        self.prune_abilities();
         if !self.extra.as_ref().is_some_and(|x| !x.layers.is_empty()) {
             return;
         }

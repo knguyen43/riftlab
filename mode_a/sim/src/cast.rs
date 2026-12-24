@@ -8,8 +8,9 @@ use super::*;
 fn available(pool: Pool, board: &[Rune]) -> Pool {
     let mut total = pool;
     for rune in board {
-        total.energy += u8::from(!rune.exhausted);
-        *total.index_mut(rune.domain) += 1;
+        total.energy = total.energy.saturating_add(u8::from(!rune.exhausted));
+        let power = total.index_mut(rune.domain);
+        *power = power.saturating_add(1);
     }
     total
 }
@@ -123,7 +124,7 @@ impl Units {
         if !covers(total, cost) {
             return 0;
         }
-        let spare = total.spare(cost);
+        let spare = total.spare(cost).min(u16::from(u8::MAX - cost.rainbow));
         let mut eligible = if spare > 0 {
             self.enemy
         } else {
@@ -272,14 +273,16 @@ impl Game {
 
     fn cost(&self, item: &Item) -> Cost {
         let p = item.controller;
-        let mut cost = base_cost(
-            self.defn(item.source.expect("card or equipment play")),
-            item.name == "equip",
-            item.flow,
-            item.data.hidden,
-            self.scores[1 - p],
-        );
-        cost = self.cost_layers(item.source.unwrap(), cost);
+        let mut cost = item.data.quoted_cost.unwrap_or_else(|| {
+            let base = base_cost(
+                self.defn(item.source.expect("card or equipment play")),
+                item.name == "equip",
+                item.flow,
+                item.data.hidden,
+                self.scores[1 - p],
+            );
+            self.cost_layers(item.source.unwrap(), base)
+        });
         for &cid in &item.targets {
             cost.rainbow += self.deflect(p, cid);
         }
@@ -322,6 +325,100 @@ impl Game {
             .collect()
     }
 
+    /// Declaration and payment feasibility must agree for a normal window,
+    /// an alternate price, and an effect that grants immediate play permission.
+    fn can_declare(
+        &self,
+        p: usize,
+        cid: usize,
+        total: Pool,
+        cost: Cost,
+        units: &mut Option<Units>,
+    ) -> bool {
+        let def = self.defn(cid);
+        let card = &self.cards[cid];
+        covers(total, cost)
+            && if is_counter(def.name) {
+                self.stack
+                    .iter()
+                    .any(|target| self.counterable(def.name, p, target))
+            } else if matches!(def.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
+                self.extra_targets(
+                    p,
+                    def.name,
+                    &[],
+                    total,
+                    cost,
+                    if let Hidden(f) = card.zone {
+                        Some(f)
+                    } else {
+                        None
+                    },
+                ) != 0
+            } else if target_count(def.name) > 0 && def.name != "Flash" {
+                units
+                    .get_or_insert_with(|| Units::for_actor(self, p))
+                    .candidates(def.name, &[], total, cost)
+                    != 0
+            } else {
+                true
+            }
+    }
+    pub(crate) fn effect_quote(
+        &self,
+        p: usize,
+        cid: usize,
+        price: primitives::PlayPrice,
+    ) -> Option<Cost> {
+        use primitives::PlayPrice;
+        let c = self.cards.get(cid)?;
+        if cid >= 80 || c.owner != p || !self.visible(cid, p) || self.stats(cid).forbidden {
+            return None;
+        }
+        let hidden = match c.zone {
+            Hand | Champion | Trash | Banish => false,
+            Deck if self.inspected(p, cid) => false,
+            Hidden(f) if c.hidden_turn < self.turn && self.controller[f] == Some(p) => true,
+            _ => return None,
+        };
+        let d = self.defn(cid);
+        if !(d.unit || d.gear || d.spell) {
+            return None;
+        }
+        let printed = base_cost(d, false, false, hidden, self.scores[1 - p]);
+        let bill = match price {
+            PlayPrice::Normal => printed,
+            PlayPrice::AdjustEnergy { delta, floor } => printed.energy_delta(delta, floor),
+            PlayPrice::Alternate(c) => c,
+        };
+        let cost = self.cost_layers(cid, bill);
+        self.can_declare(
+            p,
+            cid,
+            available(self.pools[p], &self.runes[p]),
+            cost,
+            &mut None,
+        )
+        .then_some(cost)
+    }
+    pub(crate) fn play_from_effect(&mut self, p: usize, cid: usize, price: primitives::PlayPrice) {
+        let Some(cost) = self.effect_quote(p, cid, price) else {
+            return;
+        };
+        let d = self.defn(cid);
+        let mut item = self.item(
+            d.name,
+            p,
+            Some(cid),
+            if d.spell { "spell" } else { "permanent" },
+        );
+        if let Hidden(f) = self.cards[cid].zone {
+            item.data.hidden = true;
+            item.data.hidden_field = f;
+        }
+        item.data.quoted_cost = Some(cost);
+        self.cast_targets(item);
+    }
     fn can_hide_at(&self, p: usize, f: usize) -> bool {
         self.controller[f] == Some(p) && !self.cards.iter().any(|card| card.zone == Hidden(f))
     }
@@ -353,33 +450,7 @@ impl Game {
                 {
                     let cost = self
                         .cost_layers(cid, base_cost(def, false, flow, hidden, self.scores[1 - p]));
-                    let can_start = covers(total, cost)
-                        && if is_counter(def.name) {
-                            self.stack
-                                .iter()
-                                .any(|target| self.counterable(def.name, p, target))
-                        } else if matches!(def.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke")
-                        {
-                            self.extra_targets(
-                                p,
-                                def.name,
-                                &[],
-                                total,
-                                cost,
-                                if let Hidden(f) = card.zone {
-                                    Some(f)
-                                } else {
-                                    None
-                                },
-                            ) != 0
-                        } else if target_count(def.name) > 0 && def.name != "Flash" {
-                            units
-                                .get_or_insert_with(|| Units::for_actor(self, p))
-                                .candidates(def.name, &[], total, cost)
-                                != 0
-                        } else {
-                            true
-                        };
+                    let can_start = self.can_declare(p, cid, total, cost, &mut units);
                     if can_start {
                         let base = if hidden {
                             HIDDEN
@@ -453,6 +524,9 @@ impl Game {
                 }
             }
         }
+        if self.extra.is_some() {
+            self.ability_actions(p, priority, &mut actions);
+        }
         self.prompt(
             p,
             if priority {
@@ -492,6 +566,7 @@ impl Game {
         match action {
             END => self.ending = true,
             PASS => self.pass(p),
+            primitives::ACTIVATE.. => self.declare_ability(p, action - primitives::ACTIVATE),
             TOKEN_MOVE.. => {
                 let id = 80 + action - TOKEN_MOVE;
                 let choices = self
@@ -562,6 +637,9 @@ impl Game {
     }
 
     pub(super) fn cast_targets(&mut self, item: Item) {
+        if item.data.activation.is_some() {
+            return self.pay_ability(item);
+        }
         let p = item.controller;
         if item.kind == "permanent" && item.data.destination.is_none() {
             let mut locations = self.recycle_actions();

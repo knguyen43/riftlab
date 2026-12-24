@@ -1240,3 +1240,172 @@ mod delayed {
         }
     }
 }
+
+mod permissions {
+    use super::*;
+    use crate::primitives::PlayPrice as Price;
+    const TOP: Filter = Filter {
+        attributes: &[Attribute::Playable(Price::FREE)],
+        ..LOOK
+    };
+    const PLAY_TOP: Program = &[
+        Apply(Do(Inspect(Acting, 1))),
+        Choose {
+            query: Find(Select::Cards(TOP)),
+            optional: true,
+            body: &[
+                Apply(Do(Play(It, Price::FREE))),
+                Apply(A::Gain(Acting, Grant::Experience(1))),
+            ],
+        },
+    ];
+    fn top(g: &mut Game, p: usize, name: &str) -> usize {
+        let id = g.deck[p][0];
+        g.cards[id].id = DEFS.iter().position(|d| d.name == name).unwrap();
+        id
+    }
+    #[test]
+    fn alternate_play_resumes_outer_script_after_location_and_payment() {
+        const BILL: Cost = Cost {
+            energy: 1,
+            ..Cost::FREE
+        }
+        .with_power(Domain::Body, 1);
+        const CAST: Program = &[
+            Apply(Do(Inspect(Acting, 1))),
+            Each(
+                Find(Select::Cards(LOOK)),
+                &[
+                    Apply(Do(Play(It, Price::Alternate(BILL)))),
+                    Apply(A::Gain(Acting, Grant::Experience(1))),
+                ],
+            ),
+        ];
+        for p in 0..2 {
+            let mut g = fresh(p);
+            g.runes[p][0].domain = Domain::Body;
+            let id = top(&mut g, p, "Guardian Angel");
+            let n = g.deck[p].len();
+            let mut h = run(&g, CAST);
+            prompt(&h, p, &[LOCATION]);
+            assert_eq!(h.xp[p], 0);
+            h.step(LOCATION).unwrap();
+            assert_eq!(h.xp[p], 0);
+            assert_eq!(h.cards[id].zone, Deck);
+            h.step(EXHAUST_RUNE).unwrap();
+            h.step(RECYCLE_RUNE).unwrap();
+            assert_eq!(h.xp[p], 1);
+            assert_eq!(h.deck[p].len(), n - 1);
+            assert_eq!(h.cards[id].zone, Base);
+            assert_eq!(h.pools[p], Pool::default());
+            assert_eq!(h.runes[p].len(), 1);
+            assert_eq!(h.history(p, Metric::Plays), 1);
+            assert!(h.inspect_ids(p).is_empty());
+            assert_eq!(g.deck[p].len(), n);
+        }
+    }
+    #[test]
+    fn inspected_spell_exits_deck_once_and_waits_for_both_passes() {
+        for p in 0..2 {
+            let mut g = fresh(p);
+            let id = top(&mut g, p, "Find Your Center");
+            let a = g.card_action(id, p);
+            let n = g.deck[p].len();
+            let hand = g.hand(p).len();
+            let mut h = run(&g, PLAY_TOP);
+            prompt(&h, p, &[a, SKIP]);
+            let mut skip = h.clone();
+            skip.step(SKIP).unwrap();
+            assert_eq!(skip.deck[p], g.deck[p]);
+            assert_eq!(skip.xp[p], 0);
+            h.step(a).unwrap();
+            assert_eq!(h.stack.len(), 1);
+            assert_eq!(h.stack[0].base_energy, 3);
+            assert_eq!(h.cards[id].zone, Chain);
+            assert_eq!(h.deck[p].len(), n - 1);
+            assert!(!h.deck[p].contains(&id));
+            assert_eq!(h.xp[p], 1);
+            assert_eq!(h.hand(p).len(), hand);
+            assert_eq!(h.runes, g.runes);
+            h.step(PASS).unwrap();
+            assert_eq!(h.hand(p).len(), hand);
+            h.step(PASS).unwrap();
+            assert_eq!(h.cards[id].zone, Trash);
+            assert_eq!(h.deck[p].len(), n - 2);
+            assert_eq!(h.hand(p).len(), hand + 1);
+        }
+    }
+    #[test]
+    fn permission_checks_zone_visibility_owner_cost_targets_and_continuous_bans() {
+        for p in 0..2 {
+            let mut g = fresh(p);
+            let id = top(&mut g, p, "Discipline");
+            assert_eq!(g.effect_quote(p, id, Price::FREE), None);
+            g.inspect(p, 1, true);
+            assert_eq!(g.effect_quote(1 - p, id, Price::FREE), None);
+            assert_eq!(g.effect_quote(p, id, Price::FREE), None);
+            let t = g.spawn(1 - p, BODY, Base, true).unwrap();
+            let h = run(
+                &g,
+                &[Apply(Do(Modify(
+                    Subject::Team(Side::Enemy, Kind::Unit),
+                    Modifier::TargetTax(3),
+                    Duration::Turn,
+                )))],
+            );
+            assert_eq!(h.effect_quote(p, id, Price::FREE), None);
+            assert_eq!(g.effect_quote(p, id, Price::FREE), Some(Cost::FREE));
+            assert_eq!(g.effect_quote(p, t, Price::FREE), None);
+            let h = run(
+                &g,
+                &[Apply(Do(Modify(
+                    Subject::Team(Side::Friendly, Kind::Spell),
+                    Modifier::ForbidPlay,
+                    Duration::Turn,
+                )))],
+            );
+            assert_eq!(h.effect_quote(p, id, Price::FREE), None);
+            let mut h = run(&g, PLAY_TOP);
+            h.step(h.card_action(id, p)).unwrap();
+            prompt(&h, p, &[h.card_action(t, p)]);
+            h.step(h.card_action(t, p)).unwrap();
+            assert_eq!(h.stack[0].targets, [t]);
+            assert_eq!(h.cards[id].zone, Chain);
+            assert_eq!(h.effect_quote(p, id, Price::FREE), None);
+        }
+    }
+    #[test]
+    fn explicit_discount_affects_actual_payment_without_changing_printed_cost() {
+        const PRICE: Price = Price::AdjustEnergy {
+            delta: -2,
+            floor: 2,
+        };
+        const CAST: Program = &[Each(
+            Find(Select::Cards(Filter {
+                side: Side::Friendly,
+                area: Area::Zone(Trash),
+                attributes: &[Attribute::Playable(PRICE)],
+                ..Filter::BOARD
+            })),
+            &[Apply(Do(Play(It, PRICE)))],
+        )];
+        for p in 0..2 {
+            let mut g = fresh(p);
+            let id = top(&mut g, p, "Find Your Center");
+            g.return_card(id, Trash);
+            assert_eq!(g.effect_quote(p, id, Price::Normal), None);
+            assert_eq!(g.effect_quote(p, id, PRICE).unwrap().energy, 2);
+            let mut h = run(&g, CAST);
+            h.step(EXHAUST_RUNE).unwrap();
+            h.step(EXHAUST_RUNE + 1).unwrap();
+            assert_eq!(h.stack[0].base_energy, 3);
+            assert_eq!(h.pools[p].energy, 0);
+            assert!(h.runes[p].iter().all(|r| r.exhausted));
+            assert_eq!(h.cards[id].zone, Chain);
+            let k = h.stack[0].serial;
+            h.counter(k, true);
+            assert_eq!(h.cards[id].zone, Hand);
+            assert_eq!(h.hand(p).len(), g.hand(p).len() + 1);
+        }
+    }
+}

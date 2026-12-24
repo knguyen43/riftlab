@@ -22,6 +22,19 @@ pub enum Placement {
     Bottom,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlayPrice {
+    Normal,
+    AdjustEnergy {
+        delta: i16,
+        floor: u8,
+    },
+    /// An alternate base bill. Continuous modifiers and targeting surcharges still apply.
+    Alternate(Cost),
+}
+impl PlayPrice {
+    pub const FREE: Self = Self::Alternate(Cost::FREE);
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CardOp {
     Ready,
     Exhaust,
@@ -60,6 +73,7 @@ pub enum RuneOp {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Effect {
     Modify(Subject, Modifier, Duration),
+    Play(Target, PlayPrice),
     Save(u8),
     Clear(u8),
     SetSource(Target),
@@ -160,6 +174,11 @@ impl Game {
                 let selected =
                     (!choices.is_empty()).then(|| choices[self.rng.below(choices.len())]);
                 mem.put(k, selected);
+            }
+            Effect::Play(t, price) => {
+                if let Some(id) = s.card(self, t) {
+                    self.play_from_effect(p, id, price);
+                }
             }
             Effect::Card(t, op) => {
                 if let Some(id) = s.card(self, t) {

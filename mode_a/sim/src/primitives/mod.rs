@@ -1,6 +1,10 @@
 //! Generic effect building blocks. No card text or registry dispatch lives here.
 use super::*;
+mod abilities;
+#[cfg(test)]
+mod ability_tests;
 mod encoding;
+pub use abilities::{Ability, SourceCost, Timing, ACTIVATE};
 mod layers;
 mod watchers;
 pub(crate) use watchers::Callback;
@@ -9,7 +13,7 @@ mod operations;
 mod query;
 pub use layers::{Duration, Modifier, Replacement, Subject};
 mod zones;
-pub use operations::{CardOp, Effect, Math, Placement, RuneOp};
+pub use operations::{CardOp, Effect, Math, Placement, PlayPrice, RuneOp};
 pub use query::{
     Area, Attribute, Compare, Filter, Kind, Metric, Predicate, Select, Side, Stat, Target, Value,
 };
@@ -63,6 +67,7 @@ impl Token {
 pub(crate) struct Extra {
     pub(super) layers: Vec<layers::Layer>,
     watches: Vec<watchers::Listener>,
+    abilities: Vec<Option<abilities::Granted>>,
     pub(crate) emitted: usize,
     tokens: Vec<&'static Token>,
     pub(super) history: [[i32; 5]; 2],

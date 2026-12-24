@@ -148,6 +148,8 @@ struct Data {
     rune_targets: Vec<(usize, u32)>,
     rune_targets_done: bool,
     is_copy: bool,
+    quoted_cost: Option<Cost>,
+    activation: Option<u8>,
     callback: Option<Box<primitives::Callback>>,
 }
 #[derive(Debug, Clone, Default)]

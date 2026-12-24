@@ -52,6 +52,7 @@ pub enum Action {
     Gain(Seat, primitives::Grant),
     Do(Effect),
     Watch(primitives::Watch),
+    GrantAbility(&'static primitives::Ability),
 }
 pub type Program = Block<Action, Query>;
 pub type Table = &'static [(u16, Program)];
@@ -304,6 +305,17 @@ impl Game {
                 Ok(Yield::Apply(a, ctx)) => {
                     let p = ctx.actor;
                     let event = match a {
+                        Action::GrantAbility(spec) => {
+                            let scope = Scope {
+                                actor: p,
+                                current: ctx.target.and_then(|i| script.refs.get(i)).copied(),
+                                memory: &script.memory,
+                            };
+                            if let Err(e) = self.grant_ability(*spec, &scope, script.table) {
+                                return self.fail(e);
+                            }
+                            continue;
+                        }
                         Action::Watch(w) => {
                             let scope = Scope {
                                 actor: p,

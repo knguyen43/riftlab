@@ -92,6 +92,7 @@ pub enum Attribute {
     AwayFrom(Target),
     Stat(Stat, Compare, i16),
     ReadyToMove,
+    Playable(PlayPrice),
     Controlled,
     Opposed,
     Alone,
@@ -314,7 +315,7 @@ impl Game {
             }
         }
     }
-    fn matches_filter(&self, id: usize, f: Filter, s: &Scope) -> bool {
+    pub(super) fn matches_filter(&self, id: usize, f: Filter, s: &Scope) -> bool {
         let c = self.cards[id];
         let p = s.actor;
         if !self.live_card(id) || !f.side.accepts(p, c.owner) {
@@ -376,6 +377,7 @@ impl Game {
                 .and_then(|r| r.location(self))
                 .is_some_and(|z| z != c.zone),
             Attribute::Stat(stat, op, v) => op.test(self.stat(id, stat), v as i32),
+            Attribute::Playable(price) => self.effect_quote(p, id, price).is_some(),
             Attribute::ReadyToMove => {
                 d.unit && !c.exhausted && !self.destinations(id, true, None).is_empty()
             }

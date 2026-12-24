@@ -100,6 +100,25 @@ impl Game {
                 }
             }
         }
+        for (slot, a) in ex.abilities.iter().enumerate() {
+            let Some(a) = a else { continue };
+            let b = &mut x[5840 + 15 * slot..][..15];
+            b[..9].copy_from_slice(&[
+                (a.spec.key as f32 + 1.) / 65536.,
+                (a.owner ^ v) as f32,
+                a.source(self)
+                    .map_or(0., |id| (self.rel(id, v) + 1) as f32 / 128.),
+                (a.spec.timing as u8 + 1) as f32 / 3.,
+                a.spec.additional as u8 as f32 / 4.,
+                u8::from(a.used == Some(self.turn)) as f32,
+                a.spec.experience as f32 / 12.,
+                a.spec.cost.energy as f32 / 12.,
+                a.spec.cost.rainbow as f32 / 12.,
+            ]);
+            for d in Domain::ALL {
+                b[9 + d as usize] = a.spec.cost.power(d) as f32 / 12.;
+            }
+        }
         for (i, token) in ex.tokens.iter().enumerate() {
             let id = 80 + i;
             let card = &self.cards[id];

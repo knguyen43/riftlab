@@ -115,6 +115,11 @@ impl Game {
     }
 
     pub(super) fn finalize_item(&mut self, mut item: Item) {
+        if let Some(k) = item.data.activation.take() {
+            if let Err(e) = self.commit_ability(&item, k) {
+                return self.fail(e);
+            }
+        }
         let p = item.controller;
         if let Some(cid) = item.source.filter(|_| item.name == "equip") {
             item.data.incarnation = self.cards[cid].incarnation;
@@ -134,6 +139,10 @@ impl Game {
             let Some(source) = item.source else {
                 return self.fail("Missing played card");
             };
+            if self.cards[source].zone == Zone::Deck {
+                self.deck[p].retain(|&i| i != source);
+                self.forget_position(p, source);
+            }
             self.cards[source].zone = Zone::Chain;
             self.cards[source].known_to = [true; 2];
         }
@@ -181,7 +190,10 @@ impl Game {
     }
 
     pub(super) fn resolve_item(&mut self, mut item: Item) {
-        if let Some(callback) = item.data.callback.take() {
+        if let Some(mut callback) = item.data.callback.take() {
+            if let Some(f) = callback.recheck {
+                self.check_ability_target(item.controller, &mut callback, f);
+            }
             let Ok(script) = native_effect::Script::callback(item.controller, *callback) else {
                 return self.fail("invalid effect callback");
             };

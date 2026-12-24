@@ -68,6 +68,7 @@ impl Watch {
 
 #[derive(Clone)]
 pub(crate) struct Callback {
+    pub(crate) recheck: Option<Filter>,
     pub(crate) memory: Memory,
     pub(crate) key: u16,
     pub(crate) table: Table,
@@ -120,6 +121,7 @@ impl Game {
             subject,
             end,
             callback: Callback {
+                recheck: None,
                 memory: s.memory.clone(),
                 key: spec.key,
                 table,
@@ -201,9 +203,13 @@ impl Game {
     }
     pub(crate) fn watched_rune(&self, p: usize, id: u32) -> bool {
         self.extra.as_ref().is_some_and(|ex| {
-            ex.watches.iter().any(|w| {
-                w.subject == Some(Binding::Rune(p, id)) || w.callback.memory.protects(p, id)
-            })
+            ex.abilities
+                .iter()
+                .flatten()
+                .any(|a| a.callback.memory.protects(p, id))
+                || ex.watches.iter().any(|w| {
+                    w.subject == Some(Binding::Rune(p, id)) || w.callback.memory.protects(p, id)
+                })
         })
     }
 }
