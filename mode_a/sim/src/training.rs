@@ -12,10 +12,14 @@ impl Game {
         let p = self.actor;
         let mut seen = 0_u32;
         let protected = |id| {
-            self.stack
-                .iter()
-                .chain(&self.pending)
-                .any(|item| item.data.rune_targets.contains(&(p, id)))
+            self.stack.iter().chain(&self.pending).any(|item| {
+                item.data.rune_targets.contains(&(p, id))
+                    || item
+                        .data
+                        .callback
+                        .as_ref()
+                        .is_some_and(|cb| cb.memory.protects(p, id))
+            }) || self.watched_rune(p, id)
                 || self
                     .events
                     .iter()

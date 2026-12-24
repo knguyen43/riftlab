@@ -65,6 +65,11 @@ impl Game {
         ex.window[p] = ids[..n].to_vec();
         ex.revealed[p] = ids[..public_count].to_vec();
         ex.inspect[p] = ids;
+        if public {
+            for i in 0..n {
+                self.notice(Moment::Revealed, p, Some(self.deck[p][i]), 1);
+            }
+        }
     }
     pub(super) fn place_card(&mut self, id: usize, to: Placement) {
         let owner = self.cards[id].owner;

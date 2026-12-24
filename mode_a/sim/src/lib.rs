@@ -6,6 +6,7 @@ mod data;
 mod effect_bridge;
 pub mod effect_vm;
 mod effects;
+use primitives::Moment;
 pub mod native_effect;
 pub mod primitives;
 pub use primitives::EFFECT_FEATURES;
@@ -147,6 +148,7 @@ struct Data {
     rune_targets: Vec<(usize, u32)>,
     rune_targets_done: bool,
     is_copy: bool,
+    callback: Option<Box<primitives::Callback>>,
 }
 #[derive(Debug, Clone, Default)]
 struct Item {

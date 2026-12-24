@@ -80,6 +80,26 @@ impl Game {
                 bit(r.rescue),
             ]);
         }
+        // Public program keys and relative owners only. Never serialize
+        // event memory, physical hand slots, or inspected identities here.
+        for (i, w) in ex.watches.iter().take(128).enumerate() {
+            let b = &mut x[4680 + i * 5..][..5];
+            b.copy_from_slice(&[
+                (w.spec.when as u8 + 1) as f32 / 32.,
+                (w.owner ^ v) as f32,
+                w.spec.key as f32 / 65535.,
+                (w.spec.frequency as u8 + 1) as f32 / 3.,
+                u8::from(w.fired == Some(self.turn)) as f32,
+            ]);
+        }
+        for (base, items) in [(5320, &self.stack), (5576, &self.pending)] {
+            for (i, t) in items.iter().take(128).enumerate() {
+                if let Some(cb) = &t.data.callback {
+                    x[base + 2 * i] = (cb.key as f32 + 1.) / 65536.;
+                    x[base + 2 * i + 1] = (t.controller ^ v) as f32;
+                }
+            }
+        }
         for (i, token) in ex.tokens.iter().enumerate() {
             let id = 80 + i;
             let card = &self.cards[id];

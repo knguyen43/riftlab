@@ -2,6 +2,9 @@
 use super::*;
 mod encoding;
 mod layers;
+mod watchers;
+pub(crate) use watchers::Callback;
+pub use watchers::{Frequency, Moment, Watch};
 mod operations;
 mod query;
 pub use layers::{Duration, Modifier, Replacement, Subject};
@@ -59,6 +62,8 @@ impl Token {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Extra {
     pub(super) layers: Vec<layers::Layer>,
+    watches: Vec<watchers::Listener>,
+    pub(crate) emitted: usize,
     tokens: Vec<&'static Token>,
     pub(super) history: [[i32; 5]; 2],
     pub(super) counters: Vec<(Binding, u8, i32)>,
@@ -149,6 +154,8 @@ impl Game {
                 self.cards[id].zone = dest;
             }
         }
+        self.notice(Moment::Created, p, Some(id), 1);
+        self.notice(Moment::Entered, p, Some(id), 1);
         Ok(id)
     }
     pub(super) fn expire_generated(&mut self) {

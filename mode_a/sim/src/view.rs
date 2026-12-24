@@ -138,7 +138,9 @@ impl Game {
         }
     }
     fn item_features(&self, viewer: usize, t: &Item, out: &mut [f32]) {
-        let i = if t.kind == "ability" {
+        let i = if t.data.callback.is_some() {
+            usize::MAX
+        } else if t.kind == "ability" {
             30 + ABILITIES
                 .iter()
                 .position(|n| *n == t.name)
@@ -146,7 +148,7 @@ impl Game {
         } else {
             self.cards[t.source.unwrap()].id
         };
-        if t.kind == "ability" || i < 30 {
+        if t.data.callback.is_none() && (t.kind == "ability" || i < 30) {
             out[i] = 1.;
         }
         out[48..56].copy_from_slice(&[

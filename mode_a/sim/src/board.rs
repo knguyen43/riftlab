@@ -73,7 +73,7 @@ impl Game {
     pub(super) fn apply_guardian(&mut self, unit: usize, gear: usize) {
         self.return_card(gear, Trash);
         self.cards[unit].damage = 0;
-        self.cards[unit].exhausted = true;
+        self.exhaust_card(unit);
         self.recall(unit);
     }
 
@@ -142,6 +142,7 @@ impl Game {
             let p = card.owner;
             self.relocate(cid, destination);
             self.record(p, primitives::Metric::Moved);
+            self.notice(Moment::Moved, p, Some(cid), 1);
             if let Field(f) = destination {
                 if self.controller[f] != Some(p) && self.showdown != Some(f) {
                     self.staged[f].get_or_insert(p);
@@ -150,7 +151,7 @@ impl Game {
         }
         if let Some(f) = self.showdown {
             if self.combat.is_none() && self.both_present(f) {
-                self.combat = Some(Combat::new(f, self.contest_player));
+                self.start_combat(f, self.contest_player);
             }
         }
     }
@@ -168,6 +169,31 @@ impl Game {
         self.present_at(0, f) && self.present_at(1, f)
     }
 
+    fn start_combat(&mut self, field: usize, attacker: usize) {
+        self.combat = Some(Combat::new(field, attacker));
+        if self.extra.is_some() {
+            for (actor, when) in [
+                (attacker, Moment::Attacked),
+                (1 - attacker, Moment::Defended),
+            ] {
+                for id in self.units(Some(actor), Some(Field(field))) {
+                    self.notice(when, actor, Some(id), 1);
+                }
+            }
+        }
+    }
+    fn signal_combat_end(&mut self) {
+        if let Some(c) = self.combat.as_ref() {
+            self.signal_event(
+                Moment::CombatEnd,
+                c.attacker,
+                None,
+                Some(Field(c.field)),
+                1,
+                self.batch,
+            );
+        }
+    }
     pub(super) fn open_showdown(&mut self, field: usize) {
         let p = self.staged[field].take().expect("showdown must be staged");
         self.contest_player = p;
@@ -180,7 +206,7 @@ impl Game {
         self.focus = p;
         self.focus_passes = 0;
         if present == [true, true] {
-            self.combat = Some(Combat::new(field, p));
+            self.start_combat(field, p);
         }
     }
 
@@ -266,6 +292,9 @@ impl Game {
                     return self.fail("combat damage overflow");
                 };
                 self.cards[id].damage = total;
+                if n > 0 {
+                    self.notice(Moment::Damaged, self.cards[id].owner, Some(id), n.into());
+                }
             }
         } else {
             for target in combat.targets.iter().flatten() {
@@ -296,6 +325,7 @@ impl Game {
         if self.both_present(combat.field) {
             // A post-damage trigger can bring an attacker back into the field.
             self.staged[combat.field] = Some(combat.attacker);
+            self.signal_combat_end();
             self.combat = None;
             self.prune_layers();
             self.showdown = None;
@@ -306,6 +336,7 @@ impl Game {
     }
 
     pub(super) fn end_combat(&mut self) {
+        self.signal_combat_end();
         let c = self.combat.take().expect("ending combat");
         self.prune_layers();
         self.showdown = None;
@@ -439,6 +470,7 @@ impl Game {
                 self.bottom_groups[p].clear();
                 self.known_top[p] = None;
                 self.scores[1 - p] += 1;
+                self.notice(Moment::Scored, 1 - p, None, 1);
                 burnouts += 1;
                 // Ordinary points wait for cleanup. Repeated Burn Out is an
                 // exception and guarantees termination even with empty trash.
@@ -454,6 +486,7 @@ impl Game {
             self.record(p, primitives::Metric::Drawn);
             self.cards[cid].known_to[p] = true;
             self.forget_position(p, cid);
+            self.notice(Moment::Drew, p, Some(cid), 1);
         }
     }
 
@@ -469,12 +502,23 @@ impl Game {
                 exhausted,
                 id: self.rune_serial,
             });
+            if self.extra.is_some() {
+                self.signal_event(
+                    Moment::Channeled,
+                    p,
+                    Some(primitives::Binding::Rune(p, self.rune_serial)),
+                    None,
+                    1,
+                    self.batch,
+                );
+            }
         }
     }
 
     pub(super) fn ready(&mut self, cid: usize, actor: usize) {
         if self.is_board(cid) && self.cards[cid].exhausted {
             self.cards[cid].exhausted = false;
+            self.notice(Moment::Readied, self.cards[cid].owner, Some(cid), 1);
             if actor == self.cards[cid].owner && self.name(cid) == "Irelia, Fervent" {
                 self.batch += 1;
                 let incarnation = self.cards[cid].incarnation;
@@ -498,6 +542,23 @@ impl Game {
         let owner = card.owner;
         if card.zone == Hand && zone == Trash {
             self.record(owner, primitives::Metric::Discarded);
+            self.notice(Moment::Discarded, owner, Some(cid), 1);
+        }
+        if self.extra.is_some() {
+            if card.zone.board() && !zone.board() {
+                self.notice(Moment::Left, owner, Some(cid), 1);
+            }
+            if zone == Banish && card.zone != Banish && cid < 80 {
+                self.notice(Moment::Banished, owner, Some(cid), 1);
+            }
+            if card.attached_to.is_some() {
+                self.detach(cid);
+            }
+            if card.zone.board() && self.defn(cid).unit {
+                for g in self.attachments(cid) {
+                    self.detach(g);
+                }
+            }
         }
         if let Some(ex) = &mut self.extra {
             ex.counters
@@ -537,8 +598,13 @@ impl Game {
             && self.defn(unit).unit
             && self.cards[gear].owner == self.cards[unit].owner
         {
+            if self.cards[gear].attached_to == Some(unit) {
+                return;
+            }
+            self.detach(gear);
             self.cards[gear].attached_to = Some(unit);
             self.cards[gear].zone = self.cards[unit].zone;
+            self.notice(Moment::Attached, self.cards[gear].owner, Some(gear), 1);
         }
     }
 
@@ -570,6 +636,16 @@ impl Game {
             }
         }
         self.record(p, primitives::Metric::Kills);
+        if self.extra.is_some() {
+            self.signal_event(
+                Moment::Died,
+                p,
+                Some(self.binding(cid)),
+                Some(self.cards[cid].zone),
+                1,
+                batch.unwrap_or(self.batch),
+            );
+        }
         self.return_card(cid, Trash);
     }
 
@@ -582,7 +658,20 @@ impl Game {
             self.draw(p, 1);
         } else {
             self.scores[p] += 1;
+            self.signal_event(Moment::Scored, p, None, Some(Field(field)), 1, self.batch);
         }
+        self.signal_event(
+            if conquer {
+                Moment::Conquered
+            } else {
+                Moment::Held
+            },
+            p,
+            None,
+            Some(Field(field)),
+            1,
+            self.batch,
+        );
         if conquer {
             self.batch += 1;
             self.add_trigger("legend_conquer", p, None, Data::default());

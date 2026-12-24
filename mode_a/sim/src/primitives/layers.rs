@@ -54,7 +54,7 @@ enum Anchor {
     Bearer(Binding),
 }
 #[derive(Debug, Clone, Copy)]
-enum End {
+pub(super) enum End {
     Turn(usize),
     Start(usize, usize),
     Combat,
@@ -89,9 +89,9 @@ pub(crate) struct Stats {
     pub prevention: u16,
     pub rescue: bool,
 }
-impl Layer {
-    fn active(self, g: &Game) -> bool {
-        match self.end {
+impl End {
+    pub(super) fn active(self, g: &Game) -> bool {
+        match self {
             End::Never => true,
             End::Turn(t) => g.turn == t,
             End::Start(p, n) => g.turns_taken[p] < n,
@@ -101,6 +101,11 @@ impl Layer {
                 .card(g)
                 .is_some_and(|id| g.cards[id].attached_to.is_some()),
         }
+    }
+}
+impl Layer {
+    fn active(self, g: &Game) -> bool {
+        self.end.active(g)
     }
     fn matches(self, g: &Game, id: usize) -> bool {
         if !self.active(g) {
@@ -135,6 +140,32 @@ impl Game {
             Kind::Physical => id < 80,
         }
     }
+    pub(super) fn duration_end(&self, duration: Duration, s: &Scope) -> Option<End> {
+        let target = |t| s.get(t).filter(|b| b.alive(self));
+        Some(match duration {
+            Duration::Turn => End::Turn(self.turn),
+            Duration::UntilStart(seat) => {
+                let p = seat.resolve(s.actor);
+                End::Start(p, self.turns_taken[p] + 1)
+            }
+            Duration::Combat => {
+                if self.combat.is_some() {
+                    End::Combat
+                } else {
+                    return None;
+                }
+            }
+            Duration::WhilePresent(t) => {
+                let b = target(t)?;
+                End::Present(b)
+            }
+            Duration::WhileAttached(t) => {
+                let b = target(t)?;
+                End::Attached(b)
+            }
+            Duration::Persistent => End::Never,
+        })
+    }
     pub(super) fn add_layer(
         &mut self,
         subject: Subject,
@@ -158,28 +189,8 @@ impl Game {
                 Anchor::Bearer(b)
             }
         };
-        let end = match duration {
-            Duration::Turn => End::Turn(self.turn),
-            Duration::UntilStart(seat) => {
-                let p = seat.resolve(s.actor);
-                End::Start(p, self.turns_taken[p] + 1)
-            }
-            Duration::Combat => {
-                if self.combat.is_some() {
-                    End::Combat
-                } else {
-                    return Ok(());
-                }
-            }
-            Duration::WhilePresent(t) => {
-                let Some(b) = target(t) else { return Ok(()) };
-                End::Present(b)
-            }
-            Duration::WhileAttached(t) => {
-                let Some(b) = target(t) else { return Ok(()) };
-                End::Attached(b)
-            }
-            Duration::Persistent => End::Never,
+        let Some(end) = self.duration_end(duration, s) else {
+            return Ok(());
         };
         let layer = Layer {
             owner: s.actor,
@@ -193,6 +204,7 @@ impl Game {
         Ok(())
     }
     pub(crate) fn prune_layers(&mut self) {
+        self.prune_watches();
         if !self.extra.as_ref().is_some_and(|x| !x.layers.is_empty()) {
             return;
         }
@@ -316,7 +328,7 @@ impl Game {
         match r {
             Replacement::Save => {}
             Replacement::RecallExhausted => {
-                self.cards[id].exhausted = true;
+                self.exhaust_card(id);
                 self.recall(id);
             }
             Replacement::ToHand => self.return_card(id, Hand),

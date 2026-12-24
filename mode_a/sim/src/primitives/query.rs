@@ -41,6 +41,8 @@ pub enum Target {
     Current,
     Saved(u8),
     Source,
+    EventObject,
+    EventLocation,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stat {
@@ -175,6 +177,7 @@ pub enum Value {
     Player(Seat, Metric),
     /// Read a slot, returning zero before its first assignment.
     Variable(u8),
+    EventAmount,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Predicate {
@@ -235,12 +238,17 @@ impl Binding {
 pub(crate) struct Memory {
     pub(crate) slots: Vec<Option<Binding>>,
     pub(crate) source: Option<Binding>,
+    pub(crate) subject: Option<Binding>,
+    pub(crate) place: Option<Binding>,
+    pub(crate) amount: i32,
 }
 impl Memory {
     pub(crate) fn get(&self, t: Target, current: Option<Binding>) -> Option<Binding> {
         match t {
             Target::Current => current,
             Target::Source => self.source,
+            Target::EventObject => self.subject,
+            Target::EventLocation => self.place,
             Target::Saved(k) => self.slots.get(k as usize).copied().flatten(),
         }
     }
@@ -256,7 +264,8 @@ impl Memory {
         }
     }
     pub(crate) fn protects(&self, p: usize, id: u32) -> bool {
-        self.slots.contains(&Some(Binding::Rune(p, id)))
+        let b = Some(Binding::Rune(p, id));
+        self.source == b || self.subject == b || self.slots.contains(&b)
     }
 }
 pub(crate) struct Scope<'a> {
@@ -269,7 +278,7 @@ impl Scope<'_> {
         self.memory.get(t, self.current)
     }
     pub fn card(&self, g: &Game, t: Target) -> Option<usize> {
-        self.get(t)?.card(g)
+        self.get(t)?.card(g).filter(|&id| g.visible(id, self.actor))
     }
 }
 impl Game {
@@ -459,6 +468,7 @@ impl Game {
                 _ => 0,
             },
             Value::Variable(k) => s.memory.var(k),
+            Value::EventAmount => s.memory.amount,
         }
     }
     pub(crate) fn test_predicate(&self, test: Predicate, s: &Scope) -> bool {

@@ -177,6 +177,7 @@ impl Game {
                 if !self.can_target(p, id) {
                     return self.fail("invalid selected object");
                 }
+                self.notice(Moment::Targeted, self.cards[id].owner, Some(id), 1);
                 let tax = self.deflect(p, id);
                 if tax > 0 {
                     return self.ask_payment(

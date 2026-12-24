@@ -755,3 +755,488 @@ fn candidate_pair_must_be_completable_at_nonuniform_target_prices() {
         }
     }
 }
+
+mod delayed {
+    use super::*;
+    use crate::native_effect::Table;
+    const REWARD: Program = &[Apply(A::Gain(Acting, Grant::Experience(1)))];
+    const TWO: Program = &[Apply(A::Gain(Acting, Grant::Experience(2)))];
+    const TABLE: Table = &[(1, REWARD), (2, TWO)];
+    fn resolve(g: &mut Game) {
+        assert!(matches!(g.decision, Some(Decision::Priority)));
+        let p = g.to_move();
+        g.step(PASS).unwrap();
+        assert_eq!(g.to_move(), 1 - p);
+        g.step(PASS).unwrap();
+    }
+    #[test]
+    fn end_fires_once_before_rollover_and_can_be_declined_or_countered() {
+        const CODE: Program = &[Apply(A::Watch(Watch::once(Moment::TurnEnd, 1)))];
+        const OPTIONAL: Table = &[(
+            1,
+            &[Choose {
+                query: Q::Confirm(Acting),
+                optional: true,
+                body: REWARD,
+            }],
+        )];
+        for p in 0..2 {
+            let mut g = fresh(p).effect_branch(CODE, OPTIONAL).unwrap();
+            let turn = g.turn;
+            assert!(g.stack.is_empty());
+            assert_eq!(g.xp, [0; 2]);
+            g.step(END).unwrap();
+            assert_eq!(g.turn, turn);
+            assert_eq!(g.stack.len(), 1);
+            assert_eq!(g.to_move(), p);
+            let mut counter = g.clone();
+            let serial = counter.stack[0].serial;
+            counter.decision = None;
+            counter.actions.clear();
+            counter.counter(serial, false);
+            counter.advance();
+            assert_eq!(counter.turn, turn + 1);
+            assert_eq!(counter.xp, [0; 2]);
+            resolve(&mut g);
+            assert!(g.legal().contains(&YES) && g.legal().contains(&SKIP));
+            assert_eq!(g.to_move(), p);
+            assert_eq!(g.turn, turn);
+            for a in [YES, SKIP] {
+                let mut h = g.clone();
+                h.step(a).unwrap();
+                assert_eq!(h.xp[p], usize::from(a == YES));
+                assert_eq!(h.turn, turn + 1);
+                h.step(END).unwrap();
+                h.step(END).unwrap();
+                assert_eq!(h.turn, turn + 3);
+                assert_eq!(h.xp[p], usize::from(a == YES));
+            }
+        }
+    }
+    #[test]
+    fn matching_callbacks_ordered_by_controller_then_resolve_in_reverse() {
+        const CODE: Program = &[
+            Apply(A::Watch(Watch::once(Moment::Drew, 1))),
+            Apply(A::Watch(Watch::once(Moment::Drew, 2))),
+            Apply(A::Draw(2)),
+        ];
+        for p in 0..2 {
+            let g = fresh(p).effect_branch(CODE, TABLE).unwrap();
+            prompt(&g, p, &[MISC, MISC + 1]);
+            assert_eq!(g.xp, [0; 2]);
+            for i in [0, 1] {
+                let mut h = g.clone();
+                h.step(MISC + i).unwrap();
+                assert_eq!(h.stack.len(), 2);
+                assert_eq!(h.stack[0].data.callback.as_ref().unwrap().key, 1 + i as u16);
+                resolve(&mut h);
+                assert_eq!(h.xp[p], 2 - i);
+                resolve(&mut h);
+                assert_eq!(h.xp[p], 3);
+                assert!(h.extra.as_ref().unwrap().watches.is_empty());
+            }
+        }
+    }
+    #[test]
+    fn subject_snapshot_uses_prevented_damage_and_survives_destroyed_source() {
+        const CODE: Program = &[
+            Apply(A::Create {
+                owner: Acting,
+                piece: BODY,
+                zone: Base,
+                ready: true,
+            }),
+            Apply(A::Create {
+                owner: Acting,
+                piece: SECOND,
+                zone: Base,
+                ready: true,
+            }),
+            Each(
+                Find(Select::Cards(Filter {
+                    attributes: &[Attribute::Token(5)],
+                    ..FRIEND
+                })),
+                &[
+                    Apply(Do(Save(1))),
+                    Apply(Do(Modify(
+                        Subject::Object(It),
+                        Modifier::Prevent(2),
+                        Duration::Turn,
+                    ))),
+                    Apply(A::Watch(Watch {
+                        duration: Duration::WhilePresent(It),
+                        subject: Some(It),
+                        ..Watch::once(Moment::Damaged, 1)
+                    })),
+                ],
+            ),
+            Each(
+                Find(Select::Cards(Filter {
+                    attributes: &[Attribute::Token(6)],
+                    ..FRIEND
+                })),
+                &[Apply(Do(On(It, Damage(Fixed(1)))))],
+            ),
+            Apply(Do(On(Saved(1), Damage(Fixed(2))))),
+            Apply(Do(On(Saved(1), Damage(Fixed(3))))),
+            Apply(Do(On(Saved(1), Kill))),
+            Apply(A::Create {
+                owner: Acting,
+                piece: BODY,
+                zone: Base,
+                ready: true,
+            }),
+        ];
+        const DAMAGE: Table = &[(
+            1,
+            &[
+                Apply(Do(GainBy(Acting, Metric::Experience, Value::EventAmount))),
+                Apply(Do(On(Target::EventObject, Kill))),
+                Apply(Do(On(Saved(1), Kill))),
+            ],
+        )];
+        for p in 0..2 {
+            let mut g = fresh(p).effect_branch(CODE, DAMAGE).unwrap();
+            assert_eq!(g.stack.len(), 1);
+            assert_eq!(g.cards[81].damage, 1);
+            assert_eq!(g.xp[p], 0);
+            resolve(&mut g);
+            assert_eq!(g.xp[p], 3);
+            assert!(g.is_board(80));
+            assert_eq!(g.cards[80].damage, 0);
+        }
+    }
+    #[test]
+    fn last_location_survives_death_and_expiring_watch_cannot_fire_again() {
+        const CODE: Program = &[
+            Apply(A::Create {
+                owner: Acting,
+                piece: BODY,
+                zone: Base,
+                ready: true,
+            }),
+            Each(
+                Find(Select::Cards(FRIEND)),
+                &[
+                    Apply(A::Watch(Watch {
+                        subject: Some(It),
+                        frequency: Frequency::Each,
+                        duration: Duration::WhilePresent(It),
+                        ..Watch::once(Moment::Died, 1)
+                    })),
+                    Apply(Do(On(It, Kill))),
+                ],
+            ),
+        ];
+        const LAST: Table = &[(
+            1,
+            &[Apply(Do(Create {
+                owner: Acting,
+                piece: SECOND,
+                destination: Target::EventLocation,
+                ready: true,
+                save: 1,
+            }))],
+        )];
+        for p in 0..2 {
+            let mut g = fresh(p).effect_branch(CODE, LAST).unwrap();
+            assert_eq!(g.stack.len(), 1);
+            assert!(g.extra.as_ref().unwrap().watches.is_empty());
+            resolve(&mut g);
+            assert_eq!(g.cards[80].zone, Base);
+            assert_eq!(g.might(80), 2);
+            let h = run(
+                &g,
+                &[Each(
+                    Find(Select::Cards(FRIEND)),
+                    &[Apply(Do(On(It, Kill)))],
+                )],
+            );
+            assert!(!h.is_board(80));
+            assert!(h.stack.is_empty());
+        }
+    }
+    #[test]
+    fn once_per_turn_ignores_repeat_draws_and_tracks_other_seat() {
+        const CODE: Program = &[
+            Apply(A::Watch(Watch {
+                side: Side::Both,
+                frequency: Frequency::OncePerTurn,
+                ..Watch::once(Moment::Drew, 1)
+            })),
+            Apply(A::Watch(Watch {
+                duration: Duration::Turn,
+                side: Side::Enemy,
+                ..Watch::once(Moment::Drew, 2)
+            })),
+            Apply(A::Draw(3)),
+        ];
+        for p in 0..2 {
+            let mut g = fresh(p).effect_branch(CODE, TABLE).unwrap();
+            resolve(&mut g);
+            assert_eq!(g.xp[p], 1);
+            for turn in 2..=5 {
+                g.step(END).unwrap();
+                assert_eq!(g.stack.len(), 1);
+                assert_eq!(g.stack[0].controller, p);
+                resolve(&mut g);
+                assert_eq!(g.xp[p], turn);
+                assert_eq!(g.xp[1 - p], 0);
+                assert_eq!(g.extra.as_ref().unwrap().watches.len(), 1);
+            }
+        }
+    }
+    #[test]
+    fn watched_rune_keeps_its_physical_action_through_pending_and_priority() {
+        const CODE: Program = &[Choose {
+            query: Find(Select::Runes {
+                side: Side::Friendly,
+                domain: None,
+                exhausted: None,
+            }),
+            optional: false,
+            body: &[
+                Apply(Do(Save(0))),
+                Apply(A::Watch(Watch {
+                    subject: Some(It),
+                    ..Watch::once(Moment::Exhausted, 1)
+                })),
+            ],
+        }];
+        const READY: Table = &[(
+            1,
+            &[Apply(Do(Effect::Rune(Target::EventObject, RuneOp::Ready)))],
+        )];
+        for p in 0..2 {
+            let mut g = fresh(p);
+            g.runes[p][1].domain = g.runes[p][0].domain;
+            let mut g = g.effect_branch(CODE, READY).unwrap();
+            g.step(1501).unwrap();
+            assert!(g.training_actions().contains(&(EXHAUST_RUNE + 1)));
+            g.step(EXHAUST_RUNE + 1).unwrap();
+            assert!(g.runes[p][1].exhausted);
+            assert_eq!(g.stack.len(), 1);
+            assert!(g.extra.as_ref().unwrap().watches.is_empty());
+            resolve(&mut g);
+            assert!(!g.runes[p][1].exhausted);
+            assert!(!g.training_actions().contains(&(EXHAUST_RUNE + 1)));
+            assert_eq!(g.pools[p].energy, 1);
+        }
+    }
+    #[test]
+    fn unknown_listener_and_exhausted_budget_fail_closed() {
+        const CODE: Program = &[
+            Apply(A::Watch(Watch::once(Moment::Drew, 1))),
+            Apply(A::Draw(1)),
+        ];
+        let mut g = fresh(0);
+        assert_eq!(
+            g.effect_branch(CODE, &[]).err(),
+            Some("undefined effect reaction")
+        );
+        g.extras().emitted = 4096;
+        assert_eq!(
+            g.effect_branch(CODE, TABLE).err(),
+            Some("effect listener budget exhausted")
+        );
+        assert_eq!(g.error(), None);
+        assert!(g.extra.as_ref().unwrap().watches.is_empty());
+    }
+
+    #[test]
+    fn event_sources_match_in_both_seats_and_skip_no_op_transitions() {
+        use Moment as M;
+        let cases = [
+            M::TurnStart,
+            M::TurnEnd,
+            M::Played,
+            M::Entered,
+            M::Left,
+            M::Died,
+            M::Moved,
+            M::Readied,
+            M::Exhausted,
+            M::Drew,
+            M::Discarded,
+            M::Damaged,
+            M::Healed,
+            M::Attached,
+            M::Detached,
+            M::Targeted,
+            M::Hidden,
+            M::Created,
+            M::Recycled,
+            M::Channeled,
+            M::SpellResolved,
+            M::Countered,
+            M::Attacked,
+            M::Defended,
+            M::Conquered,
+            M::Held,
+            M::Scored,
+            M::CombatEnd,
+            M::Banished,
+            M::Revealed,
+            M::Experienced,
+        ];
+        for p in 0..2 {
+            for when in cases {
+                let mut g = fresh(p);
+                g.decision = None;
+                g.actions.clear();
+                let u = g.spawn(p, BODY, Base, false).unwrap();
+                let b = g.spawn(p, TOOL, Base, true).unwrap();
+                let h = g.hand(p)[0];
+                let m = Memory::default();
+                let scope = Scope {
+                    actor: p,
+                    current: None,
+                    memory: &m,
+                };
+                g.watch(
+                    Watch {
+                        frequency: Frequency::Each,
+                        ..Watch::once(when, 1)
+                    },
+                    &scope,
+                    TABLE,
+                )
+                .unwrap();
+                let mut expected = 1;
+                match when {
+                    M::TurnEnd => {
+                        g.ending = true;
+                        g.advance();
+                    }
+                    M::TurnStart => {
+                        // take two full transitions
+                        g.ending = true;
+                        g.advance();
+                        g.step(END).unwrap();
+                    }
+                    M::Played | M::Targeted | M::Countered | M::SpellResolved => {
+                        let mut item = g.item("Find Your Center", p, Some(h), "spell");
+                        if when == M::Targeted {
+                            item.targets.push(u);
+                        }
+                        let serial = item.serial;
+                        g.finalize_item(item);
+                        if when == M::Countered {
+                            g.counter(serial, false);
+                        }
+                        if when == M::SpellResolved {
+                            let item = g.stack.pop().unwrap();
+                            g.event(Event::FinishSpell(item));
+                        }
+                    }
+                    M::Entered | M::Created => {
+                        g.spawn(p, BODY, Base, true).unwrap();
+                    }
+                    M::Left | M::Died => {
+                        g.kill(u, None);
+                        g.kill(u, None);
+                    }
+                    M::Moved => {
+                        g.move_cards(&[u], Field(0), p);
+                        g.move_cards(&[u], Field(0), p);
+                    }
+                    M::Readied => {
+                        g.ready(u, p);
+                        g.ready(u, p);
+                    }
+                    M::Exhausted => {
+                        g.ready(u, p);
+                        g.exhaust_card(u);
+                        g.exhaust_card(u);
+                    }
+                    M::Drew => g.draw(p, 1),
+                    M::Discarded => g.return_card(h, Trash),
+                    M::Damaged => {
+                        apply(&mut g, u, Damage(Fixed(0)));
+                        apply(&mut g, u, Damage(Fixed(2)));
+                        expected = 2;
+                    }
+                    M::Healed => {
+                        g.cards[u].damage = 2;
+                        apply(&mut g, u, Heal(Fixed(5)));
+                        apply(&mut g, u, Heal(Fixed(5)));
+                        expected = 2;
+                    }
+                    M::Attached | M::Detached => {
+                        g.attach(b, u);
+                        g.attach(b, u);
+                        g.detach(b);
+                        g.detach(b);
+                    }
+                    M::Hidden => g.event(Event::Hide(h, 0)),
+                    M::Recycled => g.recycle_rune(p, 0),
+                    M::Channeled => g.channel(p, 1, false),
+                    M::Attacked | M::Defended | M::CombatEnd => {
+                        let a = if when == M::Defended { 1 - p } else { p };
+                        g.move_cards(&[u], Field(0), p);
+                        g.spawn(1 - p, BODY, Field(0), false).unwrap();
+                        g.staged[0] = Some(a);
+                        g.open_showdown(0);
+                        if when == M::CombatEnd {
+                            g.end_combat();
+                        }
+                    }
+                    M::Conquered | M::Scored | M::Held => {
+                        g.score(p, 0, when == M::Conquered);
+                        g.score(p, 0, when == M::Conquered);
+                    }
+                    M::Banished => g.return_card(h, Banish),
+                    M::Revealed => g.inspect(p, 1, true),
+                    M::Experienced => {
+                        g.grant(p, Grant::Experience(2)).unwrap();
+                        expected = 2;
+                    }
+                }
+                let got: Vec<_> = g
+                    .stack
+                    .iter()
+                    .chain(&g.pending)
+                    .filter_map(|i| {
+                        i.data
+                            .callback
+                            .as_ref()
+                            .map(|cb| (i.controller, cb.key, cb.memory.amount))
+                    })
+                    .collect();
+                assert_eq!(got, [(p, 1, expected)], "seat {p} {when:?}");
+            }
+        }
+    }
+    #[test]
+    fn private_draw_is_opaque_to_an_enemy_watcher() {
+        const LOOK_AT_DRAW: Program = &[
+            Apply(A::Watch(Watch {
+                side: Side::Enemy,
+                ..Watch::once(Moment::Drew, 1)
+            })),
+            Apply(Do(Draw(Other, Fixed(1)))),
+        ];
+        const READ: Table = &[(
+            1,
+            &[Apply(Do(GainBy(
+                Acting,
+                Metric::Experience,
+                Value::Stat(Target::EventObject, Stat::Energy),
+            )))],
+        )];
+        for p in 0..2 {
+            let g = fresh(p);
+            let mut other = g.clone();
+            other.deck[1 - p].swap(0, 1);
+            let mut a = g.effect_branch(LOOK_AT_DRAW, READ).unwrap();
+            let mut b = other.effect_branch(LOOK_AT_DRAW, READ).unwrap();
+            assert_eq!(row(&a, p), row(&b, p));
+            resolve(&mut a);
+            resolve(&mut b);
+            assert_eq!(a.xp[p], 0);
+            assert_eq!(a.xp, b.xp);
+            assert_eq!(row(&a, p), row(&b, p));
+        }
+    }
+}

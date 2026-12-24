@@ -51,6 +51,7 @@ pub enum Action {
     },
     Gain(Seat, primitives::Grant),
     Do(Effect),
+    Watch(primitives::Watch),
 }
 pub type Program = Block<Action, Query>;
 pub type Table = &'static [(u16, Program)];
@@ -107,6 +108,19 @@ impl Script {
     }
     pub(crate) fn protects(&self, p: usize, id: u32) -> bool {
         self.refs.contains(&Binding::Rune(p, id)) || self.memory.protects(p, id)
+    }
+    pub(crate) fn callback(p: usize, cb: primitives::Callback) -> Result<Self, Error> {
+        let mut script = Self::new(p, &[], cb.table, 4096)?;
+        script.memory = cb.memory;
+        script.cursor.react(
+            cb.key,
+            Context {
+                actor: p,
+                target: None,
+            },
+            cb.table,
+        )?;
+        Ok(script)
     }
     pub(super) fn answer(&mut self, p: usize, index: usize) -> Result<(), Error> {
         let choice = *self
@@ -290,6 +304,17 @@ impl Game {
                 Ok(Yield::Apply(a, ctx)) => {
                     let p = ctx.actor;
                     let event = match a {
+                        Action::Watch(w) => {
+                            let scope = Scope {
+                                actor: p,
+                                current: ctx.target.and_then(|i| script.refs.get(i)).copied(),
+                                memory: &script.memory,
+                            };
+                            if let Err(e) = self.watch(w, &scope, script.table) {
+                                return self.fail(e);
+                            }
+                            continue;
+                        }
                         Action::Do(op) => {
                             let before = self.events.len();
                             let current = ctx.target.and_then(|i| script.refs.get(i)).copied();

@@ -241,13 +241,19 @@ impl Game {
 
     fn spend_rune(&mut self, p: usize, action: usize) {
         if action < RECYCLE_RUNE {
-            self.runes[p][action - EXHAUST_RUNE].exhausted = true;
+            if self.pools[p].energy == u8::MAX {
+                return self.fail("energy overflow");
+            }
+            self.exhaust_rune(p, action - EXHAUST_RUNE, true);
             self.pools[p].energy += 1;
         } else {
-            let rune = self.runes[p].remove(action - RECYCLE_RUNE);
-            *self.pools[p].index_mut(rune.domain) += 1;
-            self.rune_deck[p].push(rune.domain);
-            self.known_rune_bottom[p].push(rune.domain);
+            let i = action - RECYCLE_RUNE;
+            let d = self.runes[p][i].domain;
+            if self.pools[p].power(d) == u8::MAX {
+                return self.fail("power overflow");
+            }
+            self.recycle_rune(p, i);
+            *self.pools[p].index_mut(d) += 1;
         }
         self.priority = p;
         self.priority_passes = 0;

@@ -270,7 +270,7 @@ impl Game {
             MoveGroup(loc, mut ids) => {
                 if a == YES {
                     for &cid in &ids {
-                        self.cards[cid].exhausted = true;
+                        self.exhaust_card(cid);
                     }
                     self.move_cards(&ids, loc, p)
                 } else {
@@ -290,6 +290,7 @@ impl Game {
         self.current_turn_player = p;
         if let Some(x) = &mut self.extra {
             x.history = Default::default();
+            x.emitted = 0;
         }
         self.turn += 1;
         self.turns_taken[p] += 1;
@@ -300,6 +301,7 @@ impl Game {
         self.ending = false;
         self.end_event_fired = false;
         self.focus_passes = 0;
+        self.notice(Moment::TurnStart, p, None, 1);
     }
     fn advance_start(&mut self) {
         let p = self.current_turn_player;
@@ -314,8 +316,8 @@ impl Game {
                 {
                     self.ready(i, p);
                 }
-                for r in &mut self.runes[p] {
-                    r.exhausted = false;
+                for i in 0..self.runes[p].len() {
+                    self.exhaust_rune(p, i, false);
                 }
                 self.legends[p] = false;
             }
@@ -360,7 +362,11 @@ impl Game {
     }
     fn finish_turn(&mut self) {
         let p = self.current_turn_player;
+        let first = !self.end_event_fired;
         self.end_event_fired = true;
+        if first {
+            self.notice(Moment::TurnEnd, p, None, 1);
+        }
         if self.peak != [0; 2] {
             self.batch += 1;
             for i in [p, 1 - p] {
@@ -369,6 +375,9 @@ impl Game {
                     self.add_trigger("peak_end", i, None, Data::default())
                 }
             }
+            return;
+        }
+        if !self.pending.is_empty() {
             return;
         }
         self.expire_generated();
@@ -535,8 +544,8 @@ impl Game {
             }
             Event::ReadyChosenRunes(targets) => {
                 for (p, id) in targets {
-                    if let Some(r) = self.runes[p].iter_mut().find(|r| r.id == id) {
-                        r.exhausted = false
+                    if let Some(i) = self.runes[p].iter().position(|r| r.id == id) {
+                        self.exhaust_rune(p, i, false);
                     }
                 }
             }
@@ -562,8 +571,19 @@ impl Game {
                 c.hidden_turn = self.turn;
                 c.known_to[p] = true;
                 c.known_to[1 - p] = inferred || self.look_hidden_until[1 - p] == Some(self.turn);
+                self.signal_event(
+                    Moment::Hidden,
+                    p,
+                    Some(self.binding(id)),
+                    Some(Field(f)),
+                    1,
+                    self.batch,
+                );
             }
             Event::FinishSpell(item) => {
+                if item.kind == "spell" {
+                    self.notice(Moment::SpellResolved, item.controller, item.source, 1);
+                }
                 if let Some(id) = item.source.filter(|_| !item.data.is_copy) {
                     if self.cards[id].zone == Chain {
                         self.return_card(id, if item.flow { Banish } else { Trash })
@@ -622,13 +642,15 @@ impl Game {
     pub(super) fn reveal_hand(&mut self, p: usize, to: usize) {
         for i in self.hand(p) {
             self.cards[i].known_to[to] = true;
+            self.notice(Moment::Revealed, p, Some(i), 1);
         }
     }
     pub(super) fn reveal_hidden(&mut self, p: usize, to: usize) {
         self.look_hidden_until[to] = Some(self.turn);
-        for c in &mut self.cards {
-            if c.owner == p && matches!(c.zone, Hidden(_)) {
-                c.known_to[to] = true
+        for i in 0..self.cards.len() {
+            if self.cards[i].owner == p && matches!(self.cards[i].zone, Hidden(_)) {
+                self.cards[i].known_to[to] = true;
+                self.notice(Moment::Revealed, p, Some(i), 1);
             }
         }
     }

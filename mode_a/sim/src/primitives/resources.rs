@@ -33,12 +33,18 @@ impl Game {
             Grant::Experience(n) => {
                 self.xp[p] = self.xp[p]
                     .checked_add(n as usize)
-                    .ok_or("experience overflow")?
+                    .ok_or("experience overflow")?;
+                if n > 0 {
+                    self.notice(Moment::Experienced, p, None, n.into());
+                }
             }
             Grant::Points(n) => {
                 self.scores[p] = self.scores[p]
                     .checked_add(n as usize)
-                    .ok_or("score overflow")?
+                    .ok_or("score overflow")?;
+                if n > 0 {
+                    self.notice(Moment::Scored, p, None, n.into());
+                }
             }
             Grant::SpendExperience(n) => {
                 self.xp[p] = self.xp[p]

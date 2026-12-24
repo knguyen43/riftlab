@@ -139,6 +139,7 @@ impl Game {
         }
         if matches!(item.kind, "spell" | "permanent") {
             self.record(p, primitives::Metric::Plays);
+            self.notice(Moment::Played, p, item.source, 1);
         }
         if item.kind == "permanent" {
             self.resolve_item(item);
@@ -149,6 +150,7 @@ impl Game {
         // Snapshot friendly choices separately. Automatic references in
         // triggered abilities are not targets and can't retrigger this path.
         for &cid in &item.targets {
+            self.notice(Moment::Targeted, self.cards[cid].owner, Some(cid), 1);
             if self.is_board(cid) && self.cards[cid].owner == p && self.defn(cid).unit {
                 self.batch += 1;
                 let incarnation = self.cards[cid].incarnation;
@@ -179,6 +181,13 @@ impl Game {
     }
 
     pub(super) fn resolve_item(&mut self, mut item: Item) {
+        if let Some(callback) = item.data.callback.take() {
+            let Ok(script) = native_effect::Script::callback(item.controller, *callback) else {
+                return self.fail("invalid effect callback");
+            };
+            self.events.push(Event::Script(Box::new(script)));
+            return;
+        }
         if item.kind == "permanent" {
             self.enter_play(item);
             return;
@@ -209,6 +218,8 @@ impl Game {
         card.incarnation += 1;
         let incarnation = card.incarnation;
         self.batch += 1;
+        self.prune_layers();
+        self.notice(Moment::Entered, p, Some(cid), 1);
         if unit {
             let start = (1 - p) * 40;
             for vex in start..start + 40 {
@@ -237,6 +248,7 @@ impl Game {
             return;
         };
         let target = self.stack.remove(idx);
+        self.notice(Moment::Countered, target.controller, target.source, 1);
         if target.kind == "spell" && !target.data.is_copy {
             let Some(cid) = target.source else {
                 return self.fail("Missing spell source");
@@ -307,6 +319,7 @@ impl Game {
                 self.reveal_hand(1 - p, p);
                 self.reveal_hidden(1 - p, p);
                 self.xp[p] += 1;
+                self.notice(Moment::Experienced, p, None, 1);
             }
             "hall" => {
                 if let Some(cid) = target.filter(|&id| {

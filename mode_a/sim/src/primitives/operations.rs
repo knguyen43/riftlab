@@ -171,20 +171,18 @@ impl Game {
                     if let Some(i) = self.runes[owner].iter().position(|r| r.id == id) {
                         let r = self.runes[owner][i];
                         match op {
-                            RuneOp::Ready => self.runes[owner][i].exhausted = false,
-                            RuneOp::Exhaust => self.runes[owner][i].exhausted = true,
+                            RuneOp::Ready => self.exhaust_rune(owner, i, false),
+                            RuneOp::Exhaust => self.exhaust_rune(owner, i, true),
                             RuneOp::TapForEnergy if !r.exhausted => {
                                 self.grant(owner, Grant::Energy(1))?;
-                                self.runes[owner][i].exhausted = true;
+                                self.exhaust_rune(owner, i, true);
                             }
                             RuneOp::TapForEnergy => {}
                             RuneOp::Recycle | RuneOp::RecycleForPower => {
                                 if op == RuneOp::RecycleForPower {
                                     self.grant(owner, Grant::Power(r.domain, 1))?;
                                 }
-                                self.runes[owner].remove(i);
-                                self.rune_deck[owner].push(r.domain);
-                                self.known_rune_bottom[owner].push(r.domain);
+                                self.recycle_rune(owner, i);
                             }
                         }
                     }
@@ -360,6 +358,9 @@ impl Game {
             .damage
             .checked_add(n)
             .ok_or("damage overflow")?;
+        if n > 0 {
+            self.notice(Moment::Damaged, self.cards[id].owner, Some(id), n.into());
+        }
         Ok(())
     }
     fn modify_might(&mut self, id: usize, n: i32) -> Result<()> {
@@ -382,6 +383,7 @@ impl Game {
             CardOp::Reveal => {
                 if c.zone != Deck {
                     self.cards[id].known_to = [true; 2];
+                    self.notice(Moment::Revealed, c.owner, Some(id), 1);
                 }
             }
             CardOp::Return(to) if c.zone != Chain => self.place_card(id, to),
@@ -412,11 +414,12 @@ impl Game {
                     } else {
                         self.cards[id].zone = z;
                     }
+                    self.notice(Moment::Entered, c.owner, Some(id), 1);
                 }
             }
             _ if !self.is_board(id) => {}
             CardOp::Ready => self.events.push(Event::Ready(id, p)),
-            CardOp::Exhaust => self.cards[id].exhausted = true,
+            CardOp::Exhaust => self.exhaust_card(id),
             CardOp::Stun if unit => self.events.push(Event::Stun(id, p)),
             CardOp::Unstun if unit => {
                 self.cards[id].stun = false;
@@ -430,6 +433,10 @@ impl Game {
             CardOp::Heal(v) if unit => {
                 let n = self.value(v, s).clamp(0, i16::MAX as i32);
                 self.cards[id].damage = (i32::from(c.damage) - n).max(0) as i16;
+                let amount = c.damage - self.cards[id].damage;
+                if amount > 0 {
+                    self.notice(Moment::Healed, c.owner, Some(id), amount.into());
+                }
             }
             CardOp::ChangeMight(v) if unit => self.modify_might(id, self.value(v, s))?,
             CardOp::SetMight(v) if unit => self.modify_might(
@@ -475,8 +482,7 @@ impl Game {
                 }
             }
             CardOp::Detach if self.defn(id).gear => {
-                self.cards[id].attached_to = None;
-                self.prune_layers();
+                self.detach(id);
             }
             CardOp::Counter(k, op, v) => {
                 let n = math(self.counter_value(id, k), op, self.value(v, s))?;
