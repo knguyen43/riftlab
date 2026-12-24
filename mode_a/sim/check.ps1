@@ -1,4 +1,4 @@
-param([int]$Compare = 8, [int]$Stress = 1000, [switch]$TrainSmoke)
+param([int]$Compare = 8, [int]$Stress = 1000, [switch]$TrainSmoke, [switch]$Sweep)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $oldPath = $env:Path
@@ -17,6 +17,10 @@ try {
     if ($LASTEXITCODE) { throw "Failed build" }
     cargo test --manifest-path $manifest --release --quiet
     if ($LASTEXITCODE) { throw "Failed native tests" }
+    if ($Sweep) {
+        cargo test --manifest-path $manifest --release --lib mixed_ability_reserve_cross_product -- --ignored --nocapture
+        if ($LASTEXITCODE) { throw "Failed synthetic reserve sweep" }
+    }
     cargo run --manifest-path $manifest --release --bin stress -- $Stress
     if ($LASTEXITCODE) { throw "Failed stress test" }
     python -m mode_a.sim.verify $Compare

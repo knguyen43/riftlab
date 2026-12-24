@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -13,7 +14,15 @@ FLAGS = ["--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-
 
 
 def run(*args, **kwargs):
-    return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
+    env = os.environ.copy()
+    local = ROOT.parents[1] / ".tools"
+    if (local / "cargo/bin/rustc.exe").is_file() and (local / "rustup").is_dir():
+        env.update(CARGO_HOME=str(local / "cargo"), RUSTUP_HOME=str(local / "rustup"))
+        env["PATH"] = str(local / "cargo/bin") + os.pathsep + env.get("PATH", "")
+        # Windows looks up an executable before applying the child's PATH.
+        if args[0] == "rustc":
+            args = (local / "cargo/bin/rustc.exe", *args[1:])
+    return subprocess.run(args, cwd=ROOT, env=env, check=True, **kwargs)
 
 
 def compare(revision: str, games: int) -> None:

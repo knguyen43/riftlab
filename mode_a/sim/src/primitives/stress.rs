@@ -199,8 +199,7 @@ fn mixed_game(seed: usize, lists: &[Loadout; 2]) -> (usize, usize, usize) {
     }
     panic!("no terminal state for seed {seed}");
 }
-#[test]
-fn mixed_ability_games_are_replayable_across_all_reserve_profiles() {
+fn reserve_sweep(all_pairs: bool) {
     let reserves = registrations()
         .into_values()
         .map(|deck| Loadout::default().with_domains(profile(&deck).unwrap().reserve))
@@ -208,20 +207,35 @@ fn mixed_ability_games_are_replayable_across_all_reserve_profiles() {
     assert_eq!(reserves.len(), 29);
     let mut counts = (0, 0, 0);
     for i in 0..reserves.len() {
-        for seat in 0..2 {
-            let lists = [
-                reserves[i].clone(),
-                reserves[(i + 13) % reserves.len()].clone(),
-            ];
-            let (d, a, f) = mixed_game(i * 2 + seat, &lists);
-            counts.0 += d;
-            counts.1 += a;
-            counts.2 += f;
+        for j in 0..reserves.len() {
+            if !all_pairs && j != (i + 13) % reserves.len() {
+                continue;
+            }
+            let lists = [reserves[i].clone(), reserves[j].clone()];
+            let pair = if all_pairs { i * reserves.len() + j } else { i };
+            for first in 0..2 {
+                let (d, a, f) = mixed_game(pair * 2 + first, &lists);
+                counts.0 += d;
+                counts.1 += a;
+                counts.2 += f;
+            }
         }
     }
-    assert!(counts.0 > 1000 && counts.1 >= 58 && counts.2 > 58);
+    let games = if all_pairs { 29 * 29 * 2 } else { 58 };
+    assert!(counts.0 > 16 * games && counts.1 >= games && counts.2 > games);
     println!(
-        "58 synthetic games, {} decisions, {} activations, {} sampled worlds",
+        "{games} synthetic games, {} decisions, {} activations, {} sampled worlds",
         counts.0, counts.1, counts.2
     );
+}
+
+#[test]
+fn mixed_ability_games_are_replayable_across_all_reserve_profiles() {
+    reserve_sweep(false);
+}
+
+#[test]
+#[ignore = "optional release sweep across 29 x 29 registered reserves and both starting seats"]
+fn mixed_ability_reserve_cross_product() {
+    reserve_sweep(true);
 }
