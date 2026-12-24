@@ -133,6 +133,7 @@ impl Game {
             }
             let p = card.owner;
             self.relocate(cid, destination);
+            self.record(p, primitives::Metric::Moved);
             if let Field(f) = destination {
                 if self.controller[f] != Some(p) && self.showdown != Some(f) {
                     self.staged[f].get_or_insert(p);
@@ -417,6 +418,7 @@ impl Game {
             }
             let cid = self.deck[p].remove(0);
             self.cards[cid].zone = Hand;
+            self.record(p, primitives::Metric::Drawn);
             self.cards[cid].known_to[p] = true;
             self.forget_position(p, cid);
         }
@@ -461,6 +463,13 @@ impl Game {
         let zone = if cid >= 80 { Banish } else { zone };
         let card = self.cards[cid];
         let owner = card.owner;
+        if card.zone == Hand && zone == Trash {
+            self.record(owner, primitives::Metric::Discarded);
+        }
+        if let Some(ex) = &mut self.extra {
+            ex.counters
+                .retain(|(r, _, _)| !matches!(*r,primitives::Binding::Card(i,_) if i==cid));
+        }
         if card.zone == Deck {
             self.deck[owner].retain(|&k| k != cid);
             self.forget_position(owner, cid);
@@ -523,6 +532,7 @@ impl Game {
                 self.pending.last_mut().expect("new trigger").batch = b;
             }
         }
+        self.record(p, primitives::Metric::Kills);
         self.return_card(cid, Trash);
     }
 

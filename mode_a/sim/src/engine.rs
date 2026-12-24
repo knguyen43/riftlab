@@ -288,6 +288,9 @@ impl Game {
     }
     fn begin_turn(&mut self, p: usize) {
         self.current_turn_player = p;
+        if let Some(x) = &mut self.extra {
+            x.history = Default::default();
+        }
         self.turn += 1;
         self.turns_taken[p] += 1;
         self.scored = [[false; 2]; 2];
@@ -560,7 +563,7 @@ impl Game {
                 c.known_to[1 - p] = inferred || self.look_hidden_until[1 - p] == Some(self.turn);
             }
             Event::FinishSpell(item) => {
-                if let Some(id) = item.source {
+                if let Some(id) = item.source.filter(|_| !item.data.is_copy) {
                     if self.cards[id].zone == Chain {
                         self.return_card(id, if item.flow { Banish } else { Trash })
                     }
@@ -602,6 +605,11 @@ impl Game {
         }
     }
     pub(super) fn forget_position(&mut self, p: usize, id: usize) {
+        if let Some(x) = &mut self.extra {
+            x.window[p].retain(|&i| i != id);
+            x.inspect[p].retain(|&i| i != id);
+            x.revealed[p].retain(|&i| i != id);
+        }
         if self.known_top[p] == Some(id) {
             self.known_top[p] = None
         }

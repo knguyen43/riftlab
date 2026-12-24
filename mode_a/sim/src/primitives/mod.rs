@@ -1,6 +1,16 @@
 //! Generic effect building blocks. No card text or registry dispatch lives here.
 use super::*;
 mod encoding;
+mod operations;
+mod query;
+mod zones;
+pub use operations::{CardOp, Effect, Math, Placement, RuneOp};
+pub use query::{
+    Area, Attribute, Compare, Filter, Kind, Metric, Predicate, Select, Side, Stat, Target, Value,
+};
+pub(crate) use query::{Binding, Memory, Scope};
+#[cfg(test)]
+mod interactions;
 mod resources;
 #[cfg(test)]
 mod tests;
@@ -47,8 +57,49 @@ impl Token {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Extra {
     tokens: Vec<&'static Token>,
+    pub(super) history: [[i32; 5]; 2],
+    pub(super) counters: Vec<(Binding, u8, i32)>,
+    pub(super) window: [Vec<usize>; 2],
+    pub(super) inspect: [Vec<usize>; 2],
+    pub(super) revealed: [Vec<usize>; 2],
 }
 impl Game {
+    /// Opt in at deal time so initial and subsequent observations have the
+    /// same width. The existing Python training DLL always uses Game::deal.
+    pub fn research_deal(
+        seed: u64,
+        first: usize,
+        lists: &[Loadout; 2],
+    ) -> Result<Self, &'static str> {
+        let mut g = Self::deal(seed, first, lists)?;
+        g.extras();
+        Ok(g)
+    }
+    /// Run a trusted test program on an independent branch at a neutral window.
+    /// No program is accepted as a player action or through the FFI.
+    pub fn effect_branch(
+        &self,
+        code: native_effect::Program,
+        table: native_effect::Table,
+    ) -> Result<Self, &'static str> {
+        if self.over()
+            || !matches!(self.decision, Some(Decision::Window))
+            || self.mode != "neutral"
+            || self.phase != "main"
+        {
+            return Err("expected a neutral action window");
+        }
+        let mut g = self.clone();
+        g.extras();
+        g.decision = None;
+        g.actions.clear();
+        g.events.push(Self::script_event(g.actor, code, table));
+        g.advance();
+        if let Some(err) = g.error() {
+            return Err(err);
+        }
+        Ok(g)
+    }
     pub(super) fn token_def(&self, id: usize) -> &'static Def {
         &self.extra.as_ref().expect("token state").tokens[id - 80].spec
     }

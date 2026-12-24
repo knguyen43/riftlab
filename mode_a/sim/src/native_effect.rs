@@ -3,6 +3,7 @@
 use super::*;
 use crate::effect_bridge::Interaction;
 use crate::effect_vm::{Block, Context, Cursor, Error, Op, Yield};
+use crate::primitives::{Binding, Effect, Memory, Predicate, Scope, Select};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Seat {
@@ -29,6 +30,8 @@ pub enum Query {
         rainbow: u8,
     },
     PayCost(Seat, Cost),
+    Select(Select),
+    Test(Predicate),
     #[doc(hidden)]
     Provided,
 }
@@ -47,6 +50,7 @@ pub enum Action {
         ready: bool,
     },
     Gain(Seat, primitives::Grant),
+    Do(Effect),
 }
 pub type Program = Block<Action, Query>;
 pub type Table = &'static [(u16, Program)];
@@ -70,7 +74,8 @@ const PROVIDED: Program = &[Op::Choose {
 pub(super) struct Script {
     cursor: Cursor<Action, Query>,
     table: Table,
-    refs: Vec<(usize, u32)>,
+    refs: Vec<Binding>,
+    memory: Memory,
 }
 impl std::fmt::Debug for Script {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -93,11 +98,15 @@ impl Script {
             )?,
             table,
             refs: Vec::new(),
+            memory: Memory::default(),
         })
     }
     fn card(&self, g: &Game, ctx: Context) -> Option<usize> {
-        let &(id, stamp) = self.refs.get(ctx.target?)?;
-        (g.cards[id].incarnation == stamp && g.cards[id].owner == ctx.actor).then_some(id)
+        let id = self.refs.get(ctx.target?)?.card(g)?;
+        (g.cards[id].owner == ctx.actor).then_some(id)
+    }
+    pub(crate) fn protects(&self, p: usize, id: u32) -> bool {
+        self.refs.contains(&Binding::Rune(p, id)) || self.memory.protects(p, id)
     }
     pub(super) fn answer(&mut self, p: usize, index: usize) -> Result<(), Error> {
         let choice = *self
@@ -135,7 +144,27 @@ impl Game {
             let refs = &mut script.refs;
             let next = script.cursor.poll(|q, ctx| {
                 let p = ctx.actor;
+                let scope = Scope {
+                    actor: p,
+                    current: ctx.target.and_then(|i| refs.get(i)).copied(),
+                    memory: &script.memory,
+                };
                 let (seat, ids) = match q {
+                    Query::Select(sel) => {
+                        let start = refs.len();
+                        refs.extend(self.select(sel, &scope));
+                        return (p, (start..refs.len()).collect());
+                    }
+                    Query::Test(test) => {
+                        return (
+                            p,
+                            if self.test_predicate(test, &scope) {
+                                vec![ctx.target.unwrap_or(usize::MAX)]
+                            } else {
+                                vec![]
+                            },
+                        )
+                    }
                     Query::Provided => {
                         return (p, (0..provided.as_ref().map_or(0, |x| x.1.len())).collect())
                     }
@@ -186,7 +215,7 @@ impl Game {
                     }
                 };
                 let start = refs.len();
-                refs.extend(ids.into_iter().map(|id| (id, self.cards[id].incarnation)));
+                refs.extend(ids.into_iter().map(|id| self.binding(id)));
                 (seat, (start..refs.len()).collect())
             });
             match next {
@@ -206,6 +235,8 @@ impl Game {
                         _ => {
                             let input = match q {
                                 Query::PayCost(_, c) => Input::Pay(c),
+                                Query::Select(sel) => Input::Pick(sel),
+                                Query::Test(_) => Input::Confirm,
                                 Query::Hand(_) => Input::Discard,
                                 Query::FriendlyUnits(_) => Input::Unit,
                                 Query::Confirm(_) => Input::Confirm,
@@ -225,20 +256,28 @@ impl Game {
                                     Some(_)
                                         if matches!(
                                             q,
-                                            Query::Confirm(_)
+                                            Query::Test(_)
+                                                | Query::Confirm(_)
                                                 | Query::Pay { .. }
                                                 | Query::PayCost(..)
                                         ) =>
                                     {
                                         YES
                                     }
-                                    Some(i) => self.card_action(script.refs[i].0, p),
+                                    Some(i) => {
+                                        script.refs[i].action(self, p).unwrap_or(NUM_ACTIONS)
+                                    }
                                 })
                                 .collect();
                             (input, menu)
                         }
                     };
-                    if choices.len() != menu.len() {
+                    if choices.len() != menu.len()
+                        || menu
+                            .iter()
+                            .enumerate()
+                            .any(|(i, &a)| a >= NUM_ACTIONS || menu[..i].contains(&a))
+                    {
                         return self.fail("native menu length mismatch");
                     }
                     let prompt = Interaction {
@@ -251,6 +290,24 @@ impl Game {
                 Ok(Yield::Apply(a, ctx)) => {
                     let p = ctx.actor;
                     let event = match a {
+                        Action::Do(op) => {
+                            let before = self.events.len();
+                            let current = ctx.target.and_then(|i| script.refs.get(i)).copied();
+                            if let Err(e) = self.apply_primitive(op, p, current, &mut script.memory)
+                            {
+                                return self.fail(e);
+                            }
+                            if self.over() {
+                                return;
+                            }
+                            if self.events.len() != before || self.decision.is_some() {
+                                if !script.cursor.done() {
+                                    self.events.insert(before, Event::Script(Box::new(script)));
+                                }
+                                return;
+                            }
+                            continue;
+                        }
                         Action::Create {
                             owner,
                             piece,

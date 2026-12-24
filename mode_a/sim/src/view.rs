@@ -24,7 +24,7 @@ const ABILITIES: [&str; 18] = [
     "deploy_kill",
     "peak_end",
 ];
-const KINDS: [&str; 24] = [
+const KINDS: [&str; 30] = [
     "battlefield",
     "mulligan",
     "window",
@@ -49,6 +49,12 @@ const KINDS: [&str; 24] = [
     "staged_order",
     "hide_location",
     "rune_target",
+    "effect_card",
+    "effect_rune",
+    "effect_location",
+    "effect_stack",
+    "effect_number",
+    "effect_saved",
 ];
 fn bit(b: bool) -> f32 {
     f32::from(b)
@@ -66,6 +72,14 @@ impl Decision {
             ShowOff(_) => 7,
             Payment(..) => 8,
             Effect(prompt) => match &prompt.input {
+                Input::Pick(sel) => match sel {
+                    primitives::Select::Cards(_) => 24,
+                    primitives::Select::Runes { .. } => 25,
+                    primitives::Select::Places { .. } => 26,
+                    primitives::Select::Stack { .. } => 27,
+                    primitives::Select::Numbers { .. } | primitives::Select::UpTo { .. } => 28,
+                    primitives::Select::Saved(_) => 29,
+                },
                 Input::Optional(..) => 9,
                 Input::Order(_) => 12,
                 Input::Target(_) | Input::Unit => 13,
@@ -107,13 +121,14 @@ impl Game {
             .as_ref()
             .map_or("terminal", |d| KINDS[d.kind()])
     }
-    fn visible(&self, i: usize, v: usize) -> bool {
+    pub(super) fn visible(&self, i: usize, v: usize) -> bool {
         let c = &self.cards[i];
         match c.zone {
             Deck => {
-                c.owner == v
-                    && (self.known_top[v] == Some(i)
-                        || self.bottom_groups[v].iter().any(|g| g.contains(&i)))
+                self.inspected(v, i)
+                    || c.owner == v
+                        && (self.known_top[v] == Some(i)
+                            || self.bottom_groups[v].iter().any(|g| g.contains(&i)))
             }
             Hand => c.known_to[v],
             Hidden(_) => {
@@ -450,9 +465,12 @@ impl Game {
             for (i, id) in unknown.into_iter().zip(identities) {
                 self.cards[i].id = id;
             }
-            let top = usize::from(self.known_top[p].is_some());
+            let top = usize::from(self.known_top[p].is_some()).max(self.known_prefix(p, p));
             let mut end =
                 self.deck[p].len() - self.bottom_groups[p].iter().map(Vec::len).sum::<usize>();
+            if top > end {
+                return Err("overlapping remembered deck ranges");
+            }
             rng.shuffle(&mut self.deck[p][top..end]);
             for group in &self.bottom_groups[p] {
                 let next = end + group.len();

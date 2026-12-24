@@ -146,6 +146,7 @@ struct Data {
     showoff: Option<bool>,
     rune_targets: Vec<(usize, u32)>,
     rune_targets_done: bool,
+    is_copy: bool,
 }
 #[derive(Debug, Clone, Default)]
 struct Item {

@@ -137,6 +137,9 @@ impl Game {
             self.cards[source].zone = Zone::Chain;
             self.cards[source].known_to = [true; 2];
         }
+        if matches!(item.kind, "spell" | "permanent") {
+            self.record(p, primitives::Metric::Plays);
+        }
         if item.kind == "permanent" {
             self.resolve_item(item);
             self.priority = self.stack.last().map_or(p, |top| top.controller);
@@ -233,7 +236,7 @@ impl Game {
             return;
         };
         let target = self.stack.remove(idx);
-        if target.kind == "spell" {
+        if target.kind == "spell" && !target.data.is_copy {
             let Some(cid) = target.source else {
                 return self.fail("Missing spell source");
             };

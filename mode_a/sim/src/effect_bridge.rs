@@ -50,6 +50,7 @@ pub(super) enum Input {
     Unit,
     Confirm,
     Pay(Cost),
+    Pick(primitives::Select),
     Predict,
 }
 #[derive(Clone)]
@@ -144,7 +145,9 @@ impl Game {
                                 || (TOKEN_TARGET..TOKEN_TARGET + self.cards.len() - 80).contains(&a)
                         })
                 }
-                Input::Discard | Input::Unit | Input::Confirm | Input::Pay(_) => false,
+                Input::Discard | Input::Unit | Input::Confirm | Input::Pay(_) | Input::Pick(_) => {
+                    false
+                }
                 Input::Predict => !self.deck[actor].is_empty() && menu == [SKIP, YES],
                 Input::Legend(item) => item.controller == actor && menu == [SKIP, YES],
                 Input::Optional(..) => menu == [SKIP, YES],
@@ -167,6 +170,25 @@ impl Game {
         }
         if let (Input::Pay(cost), YES) = (&prompt.input, action) {
             return self.ask_payment(p, *cost, Event::Script(Box::new(prompt.script)));
+        }
+        if let Input::Pick(primitives::Select::Cards(f)) = &prompt.input {
+            if f.targeted && action != SKIP {
+                let id = Self::action_card(action, p);
+                if !self.can_target(p, id) {
+                    return self.fail("invalid selected object");
+                }
+                let tax = self.deflect(p, id);
+                if tax > 0 {
+                    return self.ask_payment(
+                        p,
+                        Cost {
+                            rainbow: tax,
+                            ..Cost::FREE
+                        },
+                        Event::Script(Box::new(prompt.script)),
+                    );
+                }
+            }
         }
         self.continue_script(prompt.script);
         let card = || Self::action_card(action, p);

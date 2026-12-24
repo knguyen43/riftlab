@@ -31,6 +31,28 @@ impl Game {
             }
         }
         let Some(ex) = &self.extra else { return };
+        // Per-turn event counts and visible deck positions. Unknown positions
+        // remain zero and no internal handle or private memory is serialized.
+        for (j, p) in [v, 1 - v].into_iter().enumerate() {
+            for (k, n) in ex.history[p].iter().enumerate() {
+                x[270 + j * 5 + k] = *n as f32 / 16.;
+            }
+            let visible = if p == v {
+                &ex.inspect[p]
+            } else {
+                &ex.revealed[p]
+            };
+            for (pos, &id) in visible.iter().enumerate() {
+                x[1480 + self.rel(id, v)] = (pos + 1) as f32 / 40.;
+            }
+        }
+        for &(binding, key, n) in &ex.counters {
+            if let Some(i) = binding.card(self).filter(|&i| self.visible(i, v)) {
+                if key < 8 {
+                    x[1560 + self.rel(i, v) * 8 + key as usize] = n as f32 / 16.;
+                }
+            }
+        }
         for (i, token) in ex.tokens.iter().enumerate() {
             let id = 80 + i;
             let card = &self.cards[id];

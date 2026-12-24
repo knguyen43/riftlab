@@ -16,7 +16,13 @@ impl Game {
                 .iter()
                 .chain(&self.pending)
                 .any(|item| item.data.rune_targets.contains(&(p, id)))
+                || self
+                    .events
+                    .iter()
+                    .any(|e| matches!(e,Event::Script(s) if s.protects(p,id)))
                 || match self.decision.as_ref() {
+                    Some(Decision::Effect(prompt)) => prompt.script.protects(p, id),
+                    Some(Decision::Payment(_, Event::Script(s), _)) => s.protects(p, id),
                     Some(Decision::Payment(_, Event::Finalize(item), _)) => {
                         item.data.rune_targets.contains(&(p, id))
                     }
