@@ -5,6 +5,8 @@ import argparse
 import io
 import os
 from pathlib import Path
+import re
+from statistics import median
 import subprocess
 import tempfile
 from zipfile import ZipFile
@@ -25,7 +27,49 @@ def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, env=env, check=True, **kwargs)
 
 
-def compare(revision: str, games: int) -> None:
+def stress_stats(line: str, expected_games: int) -> tuple[str, int]:
+    match = re.fullmatch(
+        r"(\d+ games \[\d+, \d+\], \d+ decisions \(\d+ forced\)), "
+        r"[0-9.]+s, (\d+) decisions/s, [0-9.]+ games/s", line.strip()
+    )
+    if not match or not match[1].startswith(f"{expected_games} games ") or int(match[2]) < 1:
+        raise ValueError("Malformed native stress output")
+    return match[1], int(match[2])
+
+
+def balanced_runs(games: int, measure) -> tuple[str, list[list[int]]]:
+    # Run the same workload in each position. Reverse the order on block two.
+    rates = [[], []]
+    reference = None
+    for side in (0, 1, 1, 0, 1, 0, 0, 1):
+        counts, rate = stress_stats(measure(side), games)
+        if reference is None:
+            reference = counts
+        if reference != counts:
+            raise ValueError(f"Different stress paths: {reference} vs {counts}")
+        rates[side].append(rate)
+    return reference, rates
+
+
+def stress(folder: Path, prior: Path, current: Path, games: int) -> None:
+    bins = [folder / "before-stress.exe", folder / "after-stress.exe"]
+    for lib, binary in zip((prior, current), bins):
+        # The driver is shared. Both use the same compiler settings and no Cargo LTO.
+        run("rustc", *FLAGS, "--extern", f"riftlab_sim={lib}", ROOT / "src/main.rs", "-o", binary)
+    for binary in bins:
+        run(binary, str(min(400, games)), capture_output=True)
+    counts, rates = balanced_runs(
+        games, lambda i: run(bins[i], str(games), capture_output=True, text=True).stdout
+    )
+    print(f"Each of eight timed batches: {counts}")
+    for label, samples in zip(("prior", "current"), rates):
+        print(f"{label} decisions/s {samples}, median {median(samples):,.0f}")
+    print(f"Median throughput change {median(rates[1]) / median(rates[0]) - 1:+.2%}")
+
+
+def compare(revision: str, games: int, paired_games: int = 0) -> None:
+    if paired_games < 0:
+        raise ValueError("Paired stress game count cannot be negative")
     if games < 1:
         raise ValueError("At least one game is required")
     sha = run("git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}",
@@ -59,11 +103,15 @@ def compare(revision: str, games: int) -> None:
             ROOT / "validation/compare.rs", "-o", harness)
         print(f"Comparing {sha} with working tree", flush=True)
         run(harness, str(games))
+        if paired_games:
+            stress(folder, prior, current, paired_games)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", default="291258b", help="Trusted local RiftLab revision")
     parser.add_argument("--games", type=int, default=128)
+    parser.add_argument("--paired-games", default=0, type=int,
+                        help="Also run eight balanced throughput batches of this size")
     args = parser.parse_args()
-    compare(args.revision, args.games)
+    compare(args.revision, args.games, args.paired_games)
