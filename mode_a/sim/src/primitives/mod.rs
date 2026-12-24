@@ -1,8 +1,10 @@
 //! Generic effect building blocks. No card text or registry dispatch lives here.
 use super::*;
 mod encoding;
+mod layers;
 mod operations;
 mod query;
+pub use layers::{Duration, Modifier, Replacement, Subject};
 mod zones;
 pub use operations::{CardOp, Effect, Math, Placement, RuneOp};
 pub use query::{
@@ -56,6 +58,7 @@ impl Token {
 }
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Extra {
+    pub(super) layers: Vec<layers::Layer>,
     tokens: Vec<&'static Token>,
     pub(super) history: [[i32; 5]; 2],
     pub(super) counters: Vec<(Binding, u8, i32)>,

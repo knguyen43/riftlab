@@ -91,6 +91,7 @@ struct Units {
     friendly: u128,
     enemy: u128,
     deflect: u128,
+    higher: Vec<(usize, u8)>,
 }
 
 impl Units {
@@ -102,9 +103,13 @@ impl Units {
             }
             if card.owner == p {
                 u.friendly |= 1 << cid;
-            } else if !card.untargetable {
+            } else if g.can_target(p, cid) {
                 u.enemy |= 1 << cid;
-                if g.deflect(p, cid) != 0 {
+                let tax = g.deflect(p, cid);
+                if tax > 1 {
+                    u.higher.push((cid, tax));
+                }
+                if tax != 0 {
                     u.deflect |= 1 << cid;
                 }
             }
@@ -119,11 +124,16 @@ impl Units {
             return 0;
         }
         let spare = total.spare(cost);
-        let eligible = if spare > 0 {
+        let mut eligible = if spare > 0 {
             self.enemy
         } else {
             self.enemy & !self.deflect
         };
+        for &(id, tax) in &self.higher {
+            if spare < u16::from(tax) {
+                eligible &= !(1 << id);
+            }
+        }
         let mut choices = match name {
             "Battle Preparations" | "Discipline" => self.friendly | eligible,
             "Defiant Dance" => {
@@ -135,7 +145,31 @@ impl Units {
                 {
                     return 0;
                 }
-                pool
+                if selected.is_empty() && !self.higher.is_empty() && pool & !self.deflect == 0 {
+                    let tax = |id| {
+                        self.higher
+                            .iter()
+                            .find(|(i, _)| *i == id)
+                            .map_or(1, |x| u16::from(x.1))
+                    };
+                    let mut pairs = 0;
+                    let mut candidates = pool;
+                    while candidates != 0 {
+                        let i = candidates.trailing_zeros() as usize;
+                        candidates &= candidates - 1;
+                        let mut rest = candidates;
+                        while rest != 0 {
+                            let j = rest.trailing_zeros() as usize;
+                            if tax(i) + tax(j) <= spare {
+                                pairs |= (1 << i) | (1 << j);
+                            }
+                            rest &= rest - 1;
+                        }
+                    }
+                    pairs
+                } else {
+                    pool
+                }
             }
             "Charm" => eligible,
             "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
@@ -221,10 +255,13 @@ impl Game {
     }
 
     pub(super) fn deflect(&self, p: usize, cid: usize) -> u8 {
-        u8::from(
-            self.cards[cid].owner != p
-                && matches!(self.name(cid), "Irelia, Fervent" | "Vex, Apathetic"),
-        )
+        if self.cards[cid].owner == p {
+            return 0;
+        }
+        u8::from(matches!(
+            self.name(cid),
+            "Irelia, Fervent" | "Vex, Apathetic"
+        )) + self.stats(cid).tax
     }
 
     fn cost(&self, item: &Item) -> Cost {
@@ -236,6 +273,7 @@ impl Game {
             item.data.hidden,
             self.scores[1 - p],
         );
+        cost = self.cost_layers(item.source.unwrap(), cost);
         for &cid in &item.targets {
             cost.rainbow += self.deflect(p, cid);
         }
@@ -301,8 +339,14 @@ impl Game {
             let flow = card.zone == Trash && self.name(cid) == "Twilight Shroud";
             if in_hand || hidden || flow {
                 let def = self.defn(cid);
-                if self.timing(def, p, priority, hidden) {
-                    let cost = base_cost(def, false, flow, hidden, self.scores[1 - p]);
+                let rules = self.stats(cid);
+                if !rules.forbidden
+                    && (rules.fast
+                        || (rules.open && self.mode == "showdown" && !priority)
+                        || self.timing(def, p, priority, hidden))
+                {
+                    let cost = self
+                        .cost_layers(cid, base_cost(def, false, flow, hidden, self.scores[1 - p]));
                     let can_start = covers(total, cost)
                         && if is_counter(def.name) {
                             self.stack
@@ -344,7 +388,7 @@ impl Game {
                 if own_open
                     && in_hand
                     && def.hidden
-                    && total.calm + total.chaos > 0
+                    && total.spare(Cost::FREE) > 0
                     && (0..2).any(|f| self.can_hide_at(p, f))
                 {
                     actions.push(HIDE + slot);
@@ -355,7 +399,10 @@ impl Game {
                     && card.attached_to.is_none()
                     && covers(
                         total,
-                        base_cost(def, true, false, false, self.scores[1 - p]),
+                        self.cost_layers(
+                            cid,
+                            base_cost(def, true, false, false, self.scores[1 - p]),
+                        ),
                     )
                     && units
                         .get_or_insert_with(|| Units::for_actor(self, p))
@@ -366,7 +413,12 @@ impl Game {
                 }
                 // A ready unit in base can reach either field. From any field
                 // it can at least move to base unless movement is prohibited.
-                if def.unit && !card.exhausted && !card.immobile && !card.move_blocked_by[p] {
+                if def.unit
+                    && !card.exhausted
+                    && !card.immobile
+                    && !self.stats(cid).stationary
+                    && !card.move_blocked_by[p]
+                {
                     actions.push(MOVE + slot);
                 }
             }
@@ -378,6 +430,7 @@ impl Game {
                     && self.defn(i + 80).unit
                     && !c.exhausted
                     && !c.immobile
+                    && !self.stats(i + 80).stationary
                     && !c.move_blocked_by[p]
                 {
                     actions.push(TOKEN_MOVE + i);

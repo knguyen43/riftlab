@@ -520,3 +520,238 @@ fn first_and_last_card_positions_do_not_duplicate_or_consume_chosen_cards() {
         assert_eq!(g.known_top[p], None);
     }
 }
+
+fn mark(g: &mut Game, id: usize, m: Modifier, d: Duration) {
+    let p = g.cards[id].owner;
+    g.apply_primitive(
+        Modify(Subject::Object(It), m, d),
+        p,
+        Some(g.binding(id)),
+        &mut Memory::default(),
+    )
+    .unwrap();
+}
+#[test]
+fn team_here_and_bearer_modifiers_are_recomputed_and_replay_safe() {
+    for p in 0..2 {
+        let mut g = fresh(p);
+        let leader = g.spawn(p, BODY, Base, true).unwrap();
+        let ally = g.spawn(p, SECOND, Base, true).unwrap();
+        let enemy = g.spawn(1 - p, SECOND, Base, true).unwrap();
+        let gear = g.spawn(p, TOOL, Base, true).unwrap();
+        g.attach(gear, ally);
+        let mut m = Memory::default();
+        g.apply_primitive(
+            Modify(
+                Subject::Here(It, Side::Friendly, Kind::Unit),
+                Modifier::Might(2),
+                Duration::WhilePresent(It),
+            ),
+            p,
+            Some(g.binding(leader)),
+            &mut m,
+        )
+        .unwrap();
+        g.apply_primitive(
+            Modify(
+                Subject::Bearer(It),
+                Modifier::Might(3),
+                Duration::WhileAttached(It),
+            ),
+            p,
+            Some(g.binding(gear)),
+            &mut m,
+        )
+        .unwrap();
+        assert_eq!((g.might(leader), g.might(ally), g.might(enemy)), (6, 8, 2));
+        g.move_cards(&[ally], Field(0), p);
+        assert_eq!(g.might(ally), 6);
+        apply(&mut g, gear, Detach);
+        g.attach(gear, ally);
+        assert_eq!(g.might(ally), 3);
+        g.move_cards(&[leader], Field(0), p);
+        assert_eq!(g.might(ally), 5);
+        g.return_card(leader, Trash);
+        assert_eq!(g.spawn(p, BODY, Field(0), true).unwrap(), leader);
+        assert_eq!(g.might(ally), 3);
+    }
+}
+#[test]
+fn modifiers_align_legal_moves_targeting_and_expiration() {
+    for p in 0..2 {
+        let mut g = fresh(p);
+        let id = g.spawn(p, BODY, Field(0), true).unwrap();
+        g.staged = [None; 2];
+        g.controller[0] = Some(p);
+        assert_eq!(g.destinations(id, true, None), [Base]);
+        mark(&mut g, id, Modifier::FreeTravel, Duration::Turn);
+        assert_eq!(g.destinations(id, true, None), [Base, Field(1)]);
+        mark(
+            &mut g,
+            id,
+            Modifier::Protected,
+            Duration::UntilStart(crate::native_effect::Seat::Other),
+        );
+        assert!(!g.can_target(1 - p, id));
+        assert!(g.can_target(p, id));
+        mark(&mut g, id, Modifier::Stationary, Duration::Turn);
+        g.ask_window(p, false);
+        assert!(!g.legal().contains(&TOKEN_MOVE));
+        assert!(g.destinations(id, false, Some(p)).is_empty());
+        g.move_cards(&[id], Base, p);
+        assert_eq!(g.cards[id].zone, Field(0));
+        g.step(END).unwrap();
+        assert_eq!(g.current_turn_player, 1 - p);
+        assert!(g.can_target(1 - p, id));
+        assert_eq!(g.destinations(id, true, None), [Base]);
+        assert!(g.extra.as_ref().unwrap().layers.is_empty());
+    }
+}
+#[test]
+fn prevention_is_consumed_once_and_lethal_replacement_survives_a_search_fork() {
+    for p in 0..2 {
+        for (replacement, zone) in [
+            (Replacement::Save, Field(0)),
+            (Replacement::RecallExhausted, Base),
+            (Replacement::ToHand, Hand),
+            (Replacement::Banish, Banish),
+        ] {
+            let mut g = fresh(p);
+            let id = g.deck[p].pop().unwrap();
+            g.cards[id].zone = Field(0);
+            g.cards[id].id = DEFS.iter().position(|d| d.name == "Scuttle Crab").unwrap();
+            mark(&mut g, id, Modifier::Prevent(3), Duration::Turn);
+            mark(
+                &mut g,
+                id,
+                Modifier::ReplaceKill(replacement),
+                Duration::Persistent,
+            );
+            apply(&mut g, id, Damage(Fixed(2)));
+            assert_eq!(g.cards[id].damage, 0);
+            assert_eq!(g.stats(id).prevention, 1);
+            let mut fork = g.clone();
+            apply(&mut fork, id, Damage(Fixed(12)));
+            fork.cleanup();
+            assert_eq!(fork.cards[id].zone, zone);
+            assert_eq!(fork.cards[id].damage, 0);
+            assert!(fork.pending.is_empty());
+            assert!(!fork.stats(id).rescue);
+            assert!(g.stats(id).rescue);
+            if zone.board() {
+                fork.kill(id, None);
+                assert_eq!(fork.cards[id].zone, Trash);
+                assert_eq!(fork.pending.len(), 1);
+            }
+        }
+    }
+}
+#[test]
+fn combat_priority_bonus_and_prevention_survive_snapshot() {
+    for p in 0..2 {
+        let mut g = fresh(p);
+        let a = g.spawn(p, BODY, Field(1), true).unwrap();
+        let front = g.spawn(1 - p, SECOND, Field(1), true).unwrap();
+        let normal = g.spawn(1 - p, SECOND, Field(1), true).unwrap();
+        let back = g.spawn(1 - p, SECOND, Field(1), true).unwrap();
+        g.showdown = Some(1);
+        g.combat = Some(Combat::new(1, p));
+        mark(&mut g, front, Modifier::FightFirst, Duration::Combat);
+        mark(&mut g, back, Modifier::FightLast, Duration::Combat);
+        mark(&mut g, normal, Modifier::OnDefense(1), Duration::Combat);
+        mark(&mut g, a, Modifier::OnAttack(2), Duration::Combat);
+        mark(&mut g, front, Modifier::Prevent(2), Duration::Combat);
+        for id in [front, normal, back] {
+            mark(&mut g, id, Modifier::CannotContribute, Duration::Combat);
+        }
+        g.decision = None;
+        g.actions.clear();
+        g.end_showdown();
+        g.advance();
+        assert_eq!(g.legal(), [g.card_action(front, p)]);
+        g.step(g.legal()[0]).unwrap();
+        assert_eq!(g.legal(), [g.card_action(normal, p)]);
+        g.step(g.legal()[0]).unwrap();
+        assert_eq!(g.legal(), [g.card_action(back, p)]);
+        g.step(g.legal()[0]).unwrap();
+        assert!(!g.is_board(normal));
+        assert!(g.is_board(front) && g.is_board(back) && g.is_board(a));
+        assert_eq!(g.might(a), 4);
+        assert!(g.extra.as_ref().unwrap().layers.is_empty());
+    }
+}
+#[test]
+fn discounted_cost_is_consistent_from_declaration_to_finalization() {
+    let mut g = fresh(0);
+    let id = g.hand(0)[0];
+    g.cards[id].id = DEFS
+        .iter()
+        .position(|d| d.name == "Find Your Center")
+        .unwrap();
+    g.runes[0].clear();
+    let action = PLAY + id;
+    g.ask_window(0, false);
+    assert!(!g.legal().contains(&action));
+    mark(
+        &mut g,
+        id,
+        Modifier::Energy {
+            delta: -5,
+            floor: 1,
+        },
+        Duration::Turn,
+    );
+    mark(&mut g, id, Modifier::PowerDiscount(1), Duration::Turn);
+    g.ask_window(0, false);
+    assert!(!g.legal().contains(&action));
+    g.pools[0].energy = 1;
+    g.ask_window(0, false);
+    assert!(g.legal().contains(&action));
+    let mut denied = g.clone();
+    mark(&mut denied, id, Modifier::ForbidPlay, Duration::Persistent);
+    denied.ask_window(0, false);
+    assert!(!denied.legal().contains(&action));
+    g.step(action).unwrap();
+    assert_eq!(g.pools[0].energy, 0);
+    assert_eq!(g.stack[0].base_energy, 3);
+}
+#[test]
+fn candidate_pair_must_be_completable_at_nonuniform_target_prices() {
+    for funds in 0..=8 {
+        let mut g = fresh(0);
+        g.runes[0].clear();
+        let id = g.hand(0)[0];
+        g.cards[id].id = DEFS.iter().position(|d| d.name == "Defiant Dance").unwrap();
+        let mut prices = vec![];
+        for n in [3, 2, 4] {
+            let t = g.spawn(1, BODY, Base, true).unwrap();
+            mark(&mut g, t, Modifier::TargetTax(n), Duration::Persistent);
+            prices.push((t, n));
+        }
+        g.pools[0].energy = 10;
+        g.pools[0].calm = 1;
+        g.pools[0].chaos = funds;
+        let power = g.defn(id).power;
+        let budget = funds + 1 - power;
+        let allowed: Vec<_> = prices
+            .iter()
+            .filter(|&&(t, n)| prices.iter().any(|&(j, k)| j != t && n + k <= budget))
+            .map(|&(t, _)| g.card_action(t, 0))
+            .collect();
+        g.ask_window(0, false);
+        assert_eq!(
+            g.legal().contains(&(PLAY + id)),
+            !allowed.is_empty(),
+            "funds {funds}"
+        );
+        if !allowed.is_empty() {
+            g.step(PLAY + id).unwrap();
+            assert_eq!(g.legal(), allowed);
+            for &a in &allowed {
+                let mut fork = g.clone();
+                fork.step(a).unwrap();
+                assert!(!fork.legal().is_empty());
+            }
+        }
+    }
+}

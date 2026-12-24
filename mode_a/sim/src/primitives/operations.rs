@@ -59,6 +59,7 @@ pub enum RuneOp {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Effect {
+    Modify(Subject, Modifier, Duration),
     Save(u8),
     Clear(u8),
     SetSource(Target),
@@ -136,6 +137,9 @@ impl Game {
             Ok(n as usize)
         };
         match op {
+            Effect::Modify(subject, modifier, duration) => {
+                self.add_layer(subject, modifier, duration, &s)?
+            }
             Effect::Save(k) => mem.put(k, current),
             Effect::Clear(k) => mem.put(k, None),
             Effect::SetSource(t) => mem.source = s.get(t),
@@ -351,6 +355,7 @@ impl Game {
         if n < 0 {
             return Err("negative damage");
         }
+        let n = self.replace_damage(id, n);
         self.cards[id].damage = self.cards[id]
             .damage
             .checked_add(n)
@@ -469,7 +474,10 @@ impl Game {
                     self.events.push(Event::Attach(id, j))
                 }
             }
-            CardOp::Detach if self.defn(id).gear => self.cards[id].attached_to = None,
+            CardOp::Detach if self.defn(id).gear => {
+                self.cards[id].attached_to = None;
+                self.prune_layers();
+            }
             CardOp::Counter(k, op, v) => {
                 let n = math(self.counter_value(id, k), op, self.value(v, s))?;
                 let b = self.binding(id);

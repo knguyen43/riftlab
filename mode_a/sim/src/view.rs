@@ -258,7 +258,12 @@ impl Game {
                     .combat
                     .as_ref()
                     .is_some_and(|co| co.defender == c.owner && c.zone == Field(co.field));
-            let might = d.might + c.temp + i16::from(c.buff) + i16::from(shield) + bonus[i];
+            let might = d.might
+                + self.stats(i).bonus
+                + c.temp
+                + i16::from(c.buff)
+                + i16::from(shield)
+                + bonus[i];
             b[54..62].copy_from_slice(&[
                 bit(matches!(d.name, "Irelia, Fervent" | "Vex, Apathetic")),
                 d.might as f32 / 12.,

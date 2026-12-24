@@ -9,7 +9,7 @@ struct Target {
     cid: usize,
     lethal: i16,
     assigned: i16,
-    backline: bool,
+    rank: i8,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,10 +51,14 @@ impl Combat {
         if remaining == 0 || targets.is_empty() {
             return vec![];
         }
-        let any_ordinary = targets.iter().any(|t| t.assigned < t.lethal && !t.backline);
+        let rank = targets
+            .iter()
+            .filter(|t| t.assigned < t.lethal)
+            .map(|t| t.rank)
+            .min();
         let mut choices: Vec<_> = targets
             .iter()
-            .filter(|t| t.assigned < t.lethal && (!any_ordinary || !t.backline))
+            .filter(|t| t.assigned < t.lethal && Some(t.rank) == rank)
             .map(|t| (t.cid, remaining.min(t.lethal - t.assigned)))
             .collect();
         // Once all targets have lethal, the player chooses where excess goes.
@@ -103,12 +107,15 @@ impl Game {
         let card = &self.cards[cid];
         if !self.is_board(cid)
             || ((standard || actor.is_some())
-                && (card.immobile || card.move_blocked_by[actor.unwrap_or(card.owner)]))
+                && (card.immobile
+                    || self.stats(cid).stationary
+                    || card.move_blocked_by[actor.unwrap_or(card.owner)]))
         {
             return vec![];
         }
         if standard
             && matches!(card.zone, Field(_))
+            && !self.stats(cid).travel
             && !self.owned(card.owner).any(|g| {
                 self.cards[g].attached_to == Some(cid) && self.name(g) == "Boots of Swiftness"
             })
@@ -127,6 +134,7 @@ impl Game {
             if !self.is_board(cid)
                 || card.zone == destination
                 || card.immobile
+                || self.stats(cid).stationary
                 || card.move_blocked_by[actor]
             {
                 continue;
@@ -183,7 +191,7 @@ impl Game {
             return;
         }
         let mut targets = [Vec::new(), Vec::new()];
-        let mut power = [0; 2];
+        let mut power = [0i32; 2];
         for p in 0..2 {
             let has_gear = || {
                 self.owned(p)
@@ -192,17 +200,29 @@ impl Game {
             for cid in self.fighters_at(p, field) {
                 let might = self.might(cid);
                 let card = &self.cards[cid];
-                if !card.stun && (self.name(cid) != "Orianna, Exquisite" || has_gear()) {
-                    power[p] += might.max(0);
+                let stats = self.stats(cid);
+                if !card.stun
+                    && !stats.silenced
+                    && (self.name(cid) != "Orianna, Exquisite" || has_gear())
+                {
+                    power[p] += i32::from(might.max(0));
                 }
                 targets[1 - p].push(Target {
                     cid,
                     lethal: might.max(1) - card.damage,
                     assigned: 0,
-                    backline: self.name(cid) == "Evelynn, Entrancing",
+                    rank: if stats.order != 0 {
+                        stats.order
+                    } else {
+                        i8::from(self.name(cid) == "Evelynn, Entrancing")
+                    },
                 });
             }
         }
+        if power.iter().any(|&n| n > i16::MAX as i32) {
+            return self.fail("combat strength overflow");
+        }
+        let power = power.map(|n| n as i16);
         let combat = self.combat.as_mut().expect("checked combat");
         combat.remaining = power;
         combat.targets = targets;
@@ -237,10 +257,21 @@ impl Game {
             combat.assigner = combat.defender;
             return;
         }
-        for target in combat.targets.iter().flatten() {
-            self.cards[target.cid].damage += target.assigned;
-        }
         combat.stage = "damage_done";
+        if self.extra.is_some() {
+            let assignments: Vec<_> = combat.assignments().collect();
+            for (id, n) in assignments {
+                let n = self.replace_damage(id, n);
+                let Some(total) = self.cards[id].damage.checked_add(n) else {
+                    return self.fail("combat damage overflow");
+                };
+                self.cards[id].damage = total;
+            }
+        } else {
+            for target in combat.targets.iter().flatten() {
+                self.cards[target.cid].damage += target.assigned;
+            }
+        }
         self.mode = "showdown";
     }
 
@@ -266,6 +297,7 @@ impl Game {
             // A post-damage trigger can bring an attacker back into the field.
             self.staged[combat.field] = Some(combat.attacker);
             self.combat = None;
+            self.prune_layers();
             self.showdown = None;
             self.mode = "neutral";
         } else {
@@ -275,6 +307,7 @@ impl Game {
 
     pub(super) fn end_combat(&mut self) {
         let c = self.combat.take().expect("ending combat");
+        self.prune_layers();
         self.showdown = None;
         self.mode = "neutral";
         for p in [c.attacker, c.defender] {
@@ -494,6 +527,7 @@ impl Game {
             incarnation: card.incarnation + 1,
             ..Card::default()
         };
+        self.prune_layers();
     }
 
     pub(super) fn attach(&mut self, gear: usize, unit: usize) {
@@ -510,6 +544,9 @@ impl Game {
 
     pub(super) fn kill(&mut self, cid: usize, batch: Option<u32>) {
         if !self.is_board(cid) {
+            return;
+        }
+        if self.replace_kill(cid) {
             return;
         }
         let p = self.cards[cid].owner;

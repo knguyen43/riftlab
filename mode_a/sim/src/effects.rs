@@ -202,9 +202,10 @@ impl Game {
         };
         let p = item.controller;
         let unit = self.defn(cid).unit;
+        let enter_ready = self.stats(cid).ready;
         let card = &mut self.cards[cid];
         card.zone = destination;
-        card.exhausted = unit;
+        card.exhausted = unit && !enter_ready;
         card.incarnation += 1;
         let incarnation = card.incarnation;
         self.batch += 1;

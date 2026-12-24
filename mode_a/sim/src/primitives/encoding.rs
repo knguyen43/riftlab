@@ -53,6 +53,33 @@ impl Game {
                 }
             }
         }
+        // Aggregate observable modifiers without exposing private sources.
+        for id in 0..self.cards.len() {
+            if !self.live_card(id) || !self.visible(id, v) {
+                continue;
+            }
+            let r = self.stats(id);
+            let b = &mut x[2600 + self.rel(id, v) * 16..][..16];
+            let bit = |b: bool| u8::from(b) as f32;
+            b.copy_from_slice(&[
+                r.bonus as f32 / 12.,
+                r.tax as f32 / 12.,
+                bit(r.protected),
+                bit(r.stationary),
+                bit(r.travel),
+                r.order as f32,
+                bit(r.silenced),
+                r.energy as f32 / 12.,
+                r.floor as f32 / 12.,
+                r.discount as f32 / 12.,
+                bit(r.fast),
+                bit(r.open),
+                bit(r.forbidden),
+                bit(r.ready),
+                r.prevention as f32 / 12.,
+                bit(r.rescue),
+            ]);
+        }
         for (i, token) in ex.tokens.iter().enumerate() {
             let id = 80 + i;
             let card = &self.cards[id];

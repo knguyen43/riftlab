@@ -293,6 +293,7 @@ impl Game {
         }
         self.turn += 1;
         self.turns_taken[p] += 1;
+        self.prune_layers();
         self.scored = [[false; 2]; 2];
         self.phase = "start";
         self.start_stage = 0;

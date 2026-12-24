@@ -332,7 +332,9 @@ impl Game {
         self.cards[cid].zone.board()
     }
     fn can_target(&self, p: usize, cid: usize) -> bool {
-        self.is_board(cid) && (self.cards[cid].owner == p || !self.cards[cid].untargetable)
+        self.is_board(cid)
+            && (self.cards[cid].owner == p
+                || (!self.cards[cid].untargetable && !self.stats(cid).protected))
     }
     fn hand(&self, p: usize) -> Vec<usize> {
         (p * 40..p * 40 + 40)
@@ -373,6 +375,7 @@ impl Game {
                 .as_ref()
                 .is_some_and(|x| c.zone == Field(x.field) && x.defender == c.owner);
         self.defn(cid).might
+            + self.stats(cid).bonus
             + c.temp
             + i16::from(c.buff)
             + i16::from(shield)

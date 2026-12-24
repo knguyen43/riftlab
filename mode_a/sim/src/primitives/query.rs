@@ -325,16 +325,7 @@ impl Game {
             return false;
         }
         let d = self.defn(id);
-        if !match f.kind {
-            Kind::Any => true,
-            Kind::Unit => d.unit,
-            Kind::Gear => d.gear,
-            Kind::Equipment => d.equipment,
-            Kind::Spell => d.spell,
-            Kind::Permanent => d.gear || d.unit,
-            Kind::Token => id >= 80,
-            Kind::Physical => id < 80,
-        } {
+        if !self.kind_matches(id, f.kind) {
             return false;
         }
         if f.targeted
