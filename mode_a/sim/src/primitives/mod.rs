@@ -33,6 +33,7 @@ pub enum Piece {
     Unit,
     Gear,
     Equipment,
+    UnitGear,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,7 +53,7 @@ impl Token {
                 power: 0,
                 might,
                 domain: None,
-                unit: matches!(kind, Piece::Unit),
+                unit: matches!(kind, Piece::Unit | Piece::UnitGear),
                 gear: !matches!(kind, Piece::Unit),
                 equipment: matches!(kind, Piece::Equipment),
                 spell: false,

@@ -263,3 +263,125 @@ fn generated_objects_are_not_deck_cards_and_stale_refs_fail() {
     assert_eq!(g.units(Some(0), Some(Base)).len(), 47);
     row(&g, 0);
 }
+
+#[test]
+fn unit_gear_is_one_object_across_selection_attachments_combat_and_cleanup() {
+    const HYBRID: &Token = &Token::new(17, Piece::UnitGear, 3, false);
+    for p in 0..2 {
+        let mut g = fixture(p);
+        let id = g.spawn(p, HYBRID, Base, true).unwrap();
+        let t = g.spawn(p, TOOL, Base, true).unwrap();
+        g.attach(t, id);
+        assert_eq!(g.units(Some(p), None), [id]);
+        assert_eq!(g.gear(Some(p), None), [id, t]);
+        let mem = Memory::default();
+        let s = Scope {
+            actor: p,
+            current: None,
+            memory: &mem,
+        };
+        assert_eq!(
+            g.select(Select::Cards(Filter::BOARD), &s),
+            [g.binding(id), g.binding(t)]
+        );
+        assert!(g.kind_matches(id, Kind::Permanent));
+        assert!(!g.kind_matches(id, Kind::Equipment));
+        assert_eq!(g.might(id), 5);
+        g.move_cards(&[id], Field(0), p);
+        assert!(!g.cleanup());
+        assert_eq!(g.cards[t].zone, Field(0));
+        assert_eq!(g.cards[id].zone, Field(0));
+        let opponent = g.spawn(1 - p, UNIT, Field(0), true).unwrap();
+        g.open_showdown(0);
+        g.end_showdown();
+        assert_eq!(g.combat.as_ref().unwrap().remaining[p], 5);
+        assert_eq!(g.combat.as_ref().unwrap().remaining[1 - p], 3);
+        g.kill(opponent, None);
+        g.kill(id, None);
+        assert!(!g.live_card(id));
+        assert!(g.cards[t].attached_to.is_none());
+        assert_eq!(g.gear(Some(p), None), [t]);
+    }
+}
+#[test]
+fn both_seats_can_physically_pay_every_feasible_registration_bill() {
+    use crate::pool::{registrations, resources::profile};
+    let mut n = 0;
+    let mut rejected = 0;
+    for (rank, text) in registrations() {
+        let deck = profile(&text).unwrap();
+        for p in 0..2 {
+            let lists = [
+                Loadout::default().with_domains(deck.reserve),
+                Loadout::default().with_domains(deck.reserve),
+            ];
+            let mut base = Game::research_deal(rank as u64, p, &lists).unwrap();
+            base.decision = None;
+            base.actions.clear();
+            base.phase = "main";
+            base.turn = 1;
+            base.channel(p, 12, false);
+            for bill in &deck.bills {
+                let mut g = base.clone();
+                let cost = bill.cost;
+                let mut required = [0u8; 6];
+                for d in Domain::ALL {
+                    required[d as usize] = cost.power(d);
+                }
+                let power = bill.card.power.unwrap_or_default() as usize;
+                let legal = cost.energy <= 12
+                    && power <= 12
+                    && Domain::ALL.into_iter().all(|d| {
+                        deck.reserve.iter().filter(|&&r| r == d).count()
+                            >= usize::from(cost.power(d))
+                    });
+                assert_eq!(g.can_pay(p, cost), legal, "{rank} {}", bill.card.name);
+                if !legal {
+                    rejected += 1;
+                    continue;
+                }
+                g.ask_payment(p, cost, Event::Draw(p, 0));
+                g.advance();
+                let mut energy = usize::from(cost.energy);
+                let mut wildcard = cost.rainbow;
+                let mut steps = 0;
+                while matches!(g.decision, Some(Decision::Payment(..))) {
+                    let action = if energy > 0 {
+                        energy -= 1;
+                        EXHAUST_RUNE + g.runes[p].iter().position(|r| !r.exhausted).unwrap()
+                    } else if let Some((i, r)) = g.runes[p]
+                        .iter()
+                        .enumerate()
+                        .find(|(_, r)| required[r.domain as usize] > 0)
+                    {
+                        required[r.domain as usize] -= 1;
+                        RECYCLE_RUNE + i
+                    } else if wildcard > 0 {
+                        wildcard -= 1;
+                        RECYCLE_RUNE
+                    } else {
+                        panic!("unnecessary payment for {rank} {}", bill.card.name)
+                    };
+                    assert!(g.legal().contains(&action));
+                    g.step(action).unwrap();
+                    steps += 1;
+                    assert!(steps <= 24);
+                }
+                assert_eq!(steps, power + usize::from(cost.energy));
+                assert_eq!(g.runes[p].len() + power, 12);
+                assert_eq!(g.pools[p], Pool::default());
+                for d in Domain::ALL {
+                    assert_eq!(
+                        g.runes[p].iter().filter(|r| r.domain == d).count()
+                            + g.rune_deck[p].iter().filter(|&&r| r == d).count(),
+                        deck.reserve.iter().filter(|&&r| r == d).count()
+                    );
+                }
+                assert_eq!(g.error(), None);
+                n += 1;
+            }
+        }
+    }
+    assert_eq!(n + rejected, 1522);
+    assert_eq!(rejected, 0, "count infeasible printed bills explicitly");
+}

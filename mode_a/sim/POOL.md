@@ -10,6 +10,8 @@ From the RiftLab root in PowerShell after a release build, run
 $pool = ".\mode_a\sim\target\release\pool.exe"
 & $pool audit
 & $pool list 9
+& $pool resources 9
+& $pool resources .\mode_a\sim\irelia.txt
 & $pool card "SFD-225*/221"
 & $pool candidates "Irelia, Blade Dancer"
 & $pool deck .\mode_a\sim\irelia.txt
@@ -33,3 +35,11 @@ The [Riot rules hub](https://playriftbound.com/en-us/rules-hub/) shortens one ba
 ## Results
 
 All 29 registrations pass structural screening. They require 347 distinct names. [Coverage by placement](coverage.csv) shows which of the 313 unsupported names occurs in each list. The signed-delta and other gameplay checks in the simulator are separate from registration tests. No all-card gameplay or interaction certification follows from these results.
+
+## How to read the resource report
+
+The resources command accepts a placement number or a structurally valid list file. It returns tab-separated fractions for every chosen champion, main and sideboard row. For a given number of fresh, ready runes, the engine counts which of the 4,096 physical reserve subsets can cover that one base bill. The denominator for each column counts only subsets of that size. A ready rune can contribute energy before it is recycled for power.
+
+A blank printed power field counts as zero. A multi-domain cost with no split in the metadata uses an optimistic wildcard estimate, labeled in the output. Nineteen distinct names use this estimate in the pinned lists. There is no assumption about drawing the card, prior spending, targets, opponent actions, reductions or the probability of winning. Use these numbers to find resource constraints for further testing. They cannot establish that a play or a deck is legal in a match.
+
+The [registration tests](src/pool/resources.rs) independently check all 761 row profiles and 13 reserve sizes against hypergeometric counts. [Payment tests](src/primitives/tests.rs) exercise both seats through native rune choices on the complete fresh reserve. Runtime readiness still goes through the separate ready command.

@@ -5,6 +5,7 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
+pub mod resources;
 type S = &'static str;
 #[derive(Debug)]
 pub struct Entry {

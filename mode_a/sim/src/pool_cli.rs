@@ -3,6 +3,53 @@ fn main() {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let pool = Pool::global();
     match args.first().map(String::as_str) {
+        Some("resources") if args.len() == 2 => {
+            use riftlab_sim::pool::resources::{curve, profile};
+            let lists = registrations();
+            let input = if let Ok(n) = args[1].parse::<usize>() {
+                lists.get(&n).cloned().unwrap_or_else(|| {
+                    eprintln!("unknown placement");
+                    std::process::exit(1)
+                })
+            } else {
+                std::fs::read_to_string(&args[1]).unwrap_or_else(|e| {
+                    eprintln!("{e}");
+                    std::process::exit(2)
+                })
+            };
+            let p = profile(&input).unwrap_or_else(|report| {
+                eprintln!("{report:#?}");
+                std::process::exit(1)
+            });
+            println!(
+                "section\tcopies\tcard\tdomains\tenergy\tpower\tassumption\t{}",
+                (0..=12)
+                    .map(|i| format!("ready_{i}"))
+                    .collect::<Vec<_>>()
+                    .join("\t")
+            );
+            for b in p.bills {
+                let c = curve(&p.reserve, b.cost);
+                println!(
+                    "{:?}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    b.section,
+                    b.copies,
+                    b.card.name,
+                    b.card.domains,
+                    b.cost.energy,
+                    b.card.power.unwrap_or(0),
+                    if b.flexible_scenario {
+                        "wildcard estimate"
+                    } else {
+                        "base bill"
+                    },
+                    (0..=12)
+                        .map(|i| format!("{:.6}", c.at(i).unwrap()))
+                        .collect::<Vec<_>>()
+                        .join("\t")
+                );
+            }
+        }
         Some("deck" | "ready") if args.len() == 2 => {
             let s = std::fs::read_to_string(&args[1]).unwrap_or_else(|e| {
                 eprintln!("{}: {e}", args[1]);
@@ -74,7 +121,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "pool audit | list PLACE | deck PATH | ready PATH | card NAME | candidates LEGEND"
+                "pool audit | resources PLACE_OR_PATH | list PLACE | deck PATH | ready PATH | card NAME | candidates LEGEND"
             );
             std::process::exit(2)
         }
