@@ -1,0 +1,1061 @@
+{
+  "status": "passed",
+  "at": "2026-12-05T18:41:05.255220+00:00",
+  "engine": "irelia-reference-0.5",
+  "seconds": 86.375,
+  "test_methods": 183,
+  "named_parameter_variants": 6126,
+  "failures": 0,
+  "errors": 0,
+  "source_unchanged_during_tests": true,
+  "coverage_tool": "coverage.py 7.16.2",
+  "coverage_totals": {
+    "covered_lines": 1382,
+    "num_statements": 1465,
+    "percent_covered": 92.7007299270073,
+    "percent_covered_display": "93",
+    "missing_lines": 83,
+    "excluded_lines": 0,
+    "percent_statements_covered": 94.33447098976109,
+    "percent_statements_covered_display": "94",
+    "num_branches": 864,
+    "num_partial_branches": 71,
+    "covered_branches": 777,
+    "missing_branches": 87,
+    "percent_branches_covered": 89.93055555555556,
+    "percent_branches_covered_display": "90"
+  },
+  "provenance": {
+    "backend": "zero-core-python-reference-puct",
+    "zero_core_revision": "9538e15d1b1239e5ea49570b23e39713dcbd4363",
+    "feature_layout": {
+      "revision": 4,
+      "features": 8192,
+      "actions": 2048
+    },
+    "engine_module": "riftbound_zero.game",
+    "engine_source_sha256": "28ef7800417c0f665e65a3faca612b92ae3b0528b7d487cf80a0b3fa53e7df2d",
+    "training_source_sha256": "b489fa9ca472e114b292beb3c751fabaa5f6d2acc1db9205537189777f13782b",
+    "runtime": {
+      "python": "3.10.11",
+      "torch": "2.9.0+cpu",
+      "numpy": "2.2.6"
+    },
+    "engine_version": "irelia-reference-0.5",
+    "deck_sha256": "ebf0485ceeedee639d5d9912862899449d2dab91569d972c905f853bf79e47fa",
+    "card_data_sha256": "9ba26ee2bf7175aef270f72186f5bbe815c9745a803b724bf3b47482a2c4b2fa",
+    "rules_metadata": {
+      "source": "Riot Games official card gallery",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "retrievedAt": "2026-11-29",
+      "cardText": "Printed text from official gallery; check Rules Hub for errata",
+      "rulesUrl": "https://playriftbound.com/en-us/rules-hub/",
+      "coreRulesUrl": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+      "corrections": [
+        {
+          "cardId": "rad-034-167",
+          "field": "type",
+          "value": "Spell",
+          "reason": "Official gallery cardType.type array is empty; official cardImage.accessibilityText explicitly identifies this card as \u201cRiftbound Spell: Hunker Down.\u201d",
+          "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+          "verifiedAt": "2026-11-29"
+        }
+      ],
+      "verifiedEffects": {
+        "date": "2026-11-30",
+        "rulesRevision": "2026-10-09, effective Radiance 2026-10-16",
+        "sources": {
+          "gallery": "https://playriftbound.com/en-us/card-gallery/",
+          "core": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "origins_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-origins-card-errata/",
+          "spiritforged_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-errata/",
+          "spiritforged_faq": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-faq/",
+          "unleashed_faq": "https://playriftbound.com/en-us/news/rules-and-releases/unleashed-rules-faq-and-clarifications/",
+          "good_stuff_image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e7dcc9ad059b471373f0093453a0ca7537d6aa0f-744x1039.png?accountingTag=RB"
+        },
+        "metadataOverrides": [
+          {
+            "id": "rad-106-167",
+            "field": "domains",
+            "from": [
+              "Body"
+            ],
+            "to": [
+              "Chaos"
+            ],
+            "reason": "Actual official printed card image visually shows purple Chaos cost/domain and frame; user identified bad gallery metadata. The Body value is not used.",
+            "evidenceFile": "research/tmp/the-good-stuff.png"
+          }
+        ],
+        "note": "Equipment granted effects and published errata are included. The Good Stuff uses its printed Chaos identity."
+      }
+    },
+    "engine_provenance": {
+      "status": "experimental-faq-conformance-audited-engine",
+      "rules_revision": "2026-10-09, effective Radiance 2026-10-16",
+      "verified_effects_sha256": "1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623",
+      "match_format": "single-game; supplied main deck; sideboard cards implemented but no between-game swaps",
+      "hidden_information": "Uniform current-hard-knowledge sampling constrained to Hidden identities; ambiguous hidden-capable hand knowledge may be forgotten; not a full-history belief or equilibrium solver",
+      "ruling_priority": "Riftbound FAQ reviewed rulings, then official Core Rules and card text/errata, as requested by user",
+      "faq_source_inventory_sha256": "19460e3327f64c5eb1dfef1d8e3784e89a0807c82e3177fac88a26242dd07eb8"
+    },
+    "game_config": {
+      "record_trace": false,
+      "max_turns": 200
+    }
+  },
+  "test_source_sha256": {
+    "test_chain_lifecycle.py": "0438073241b2affef8b28bfceb39a01f4aad3cf36de888fef8c8bef464708370",
+    "test_conformance.py": "4188b94a68e06b92bcaaa50d1ff4540bdde42788ce66a53be5c3451983f64967",
+    "test_conformance_combat.py": "ee9698f25eb93b55b830e9b67a363f8cd3811f765bef5b63330c7bcc38c7df02",
+    "test_conformance_pairs.py": "0293f75ab0940c0e48a75c860b57b97446f4b13374b93ab3edfcb01673fe9a2f",
+    "test_farm.py": "55655800b08f7b2dc897d2feae6a4a3736a6f59e767063b7f4538e6c1cb92486",
+    "test_farm_io.py": "9897e96d174843d469619720dec570861b7fb6a7cd2007b4578054858f68aeca",
+    "test_farm_remote.py": "ef66feeacbb62e80db8ce366adc3fa8041f16143e98bbf4913b5e4003e4b7af6",
+    "test_game.py": "ce84d50f765a6befabfc896d486e74b5d8e376ed395f53c978cfb9d38221b2e6",
+    "test_play_payments.py": "9ffffafe8059ffa50586b0b0b401a90ff06ef8dd3461bf86d512611dd7bba2ec",
+    "test_rules.py": "839ecb4a987db3116337e07811d71b7fa76bb92ff37923037dafa6336a2ea368",
+    "test_server.py": "649c4b890381e180e7df0b1287d7a2effd3278f0598dcc758868f9e347236371",
+    "test_training.py": "4edcab12f6140d127388962009315791bc6256ada1efc20f546d59a46ff82e52"
+  },
+  "tested_backend_source_sha256": {
+    "__init__.py": "8b457d08fef97f31ac43703d70ed952f9a4be478d6aba8f5f129ff6b7f8c633d",
+    "combat.py": "8f7aa4ccf4b0d6bb404410568b124a4dcb0b8229a3483a7b0649eec6d6cad52a",
+    "effects.py": "71a559164dde4371f0d1df37e66919581e535384909fe7b7ea80afe9b6219c3f",
+    "features.py": "3c2eb4ba474b3917cba21fffe7f5bd9e8bef7f39895324c37916d3b9e0126c5e",
+    "game.py": "6f0b6cc455ea40166dfd76485f022f1faff9bfa658309c00a7a3095416b9e850",
+    "network.py": "a13b130bf8372b87ee0610b48879a5a4d282bcdeb26f8f8f70817e64b0c544e7",
+    "rules.py": "f0404718ccac85cf60ca8f471169e0b8ea57334c9918451a48ff67470fb7d323",
+    "search.py": "6a84a4c18781f4767820c102a0a543dd1be353305cc131c827355f12411e889b",
+    "server.py": "de9c8ce6116b9918ce8208fec383e844672323e6702e18d2c2755825e497c316",
+    "train.py": "737e4157e812e262c30f5c86d8f840d18026651206aae116dfef38c39e96199d"
+  },
+  "audit_source_sha256": {
+    "payment_ledger.py": "b543dbe0efa2e2ebedc96339a0abb9ffe409834a184e739f365e97f186c8393f",
+    "validate_engine.py": "b2741538eab18181001d8fae485a1528d5453fe8b3511aad8ed2c4c16f03fa03",
+    "audit_conformance.py": "fa4abe8999b41811413bb414bbf16781b1dfcc0799ae5daf8aba0cb6dbf6ef95"
+  },
+  "families": {
+    "test_chain_lifecycle.ChainLifecycleConformance.test_hidden_unit_resolving_immediately_breaks_previous_priority_pass": {
+      "status": "passed",
+      "variants": 4,
+      "description": "CR339: a played permanent breaks the pass sequence even if it resolves immediately."
+    },
+    "test_conformance.CardEffectConformance.test_adaptatron_can_kill_any_of_the_four_gears_then_buff_once": {
+      "status": "passed",
+      "variants": 32,
+      "description": "Printed Adaptatron: gear has no ownership restriction; buff cannot stack."
+    },
+    "test_conformance.CardEffectConformance.test_adaptatron_completes_buff_before_lethal_cleanup_after_gear_loss": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR158.3/321: cleanup cannot interrupt kill-then-buff resolution."
+    },
+    "test_conformance.CardEffectConformance.test_already_scored_field_does_not_generate_good_stuff_hold_triggers": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR471/472/473.2: retaining control isn't a second Hold that turn."
+    },
+    "test_conformance.CardEffectConformance.test_defiant_dance_keeps_distinct_independent_targets": {
+      "status": "passed",
+      "variants": 6,
+      "description": "Printed Dance; CR355/359: another unit is distinct; either half may mistarget."
+    },
+    "test_conformance.CardEffectConformance.test_evelynn_hidden_pull_uses_actor_not_unit_owner": {
+      "status": "passed",
+      "variants": 2,
+      "description": "Printed Evelynn + FAQ Vex: stunned source can pull an enemy unit."
+    },
+    "test_conformance.CardEffectConformance.test_every_simple_might_spell_affects_each_legal_unit": {
+      "status": "passed",
+      "variants": 42,
+      "description": "Printed effects; CR158/359: modifiers apply independently of targeting triggers."
+    },
+    "test_conformance.CardEffectConformance.test_find_center_channels_at_most_remaining_runes_exhausted": {
+      "status": "passed",
+      "variants": 3,
+      "description": "Printed FYC; CR431.3: draw still occurs with an empty rune deck."
+    },
+    "test_conformance.CardEffectConformance.test_hunker_and_ride_apply_to_each_unit_with_negated_moves": {
+      "status": "passed",
+      "variants": 28,
+      "description": "Printed Hunker/Ride; CR359.3.e.14.b: a negated move may still ready."
+    },
+    "test_conformance.CardEffectConformance.test_not_so_fast_counters_one_item_and_ignores_nontargeting_vex": {
+      "status": "passed",
+      "variants": 0,
+      "description": "FAQ Karthus/CR359.3.e.9.a: separate items; board-to-board relocation counts."
+    },
+    "test_conformance.CardEffectConformance.test_protection_gained_after_targeting_mistargets_only_enemy_effect": {
+      "status": "passed",
+      "variants": 4,
+      "description": "CR359.3.e.2/757/758: target protection is checked on resolution."
+    },
+    "test_conformance.CardEffectConformance.test_scuttle_play_and_death_effects_are_separate": {
+      "status": "passed",
+      "variants": 2,
+      "description": "Printed Scuttle; CR383.4.a/808: play draws; death reveals and grants XP."
+    },
+    "test_conformance.CardEffectConformance.test_sunken_temple_triggers_once_per_mighty_conquest_and_keeps_snapshot": {
+      "status": "passed",
+      "variants": 14,
+      "description": "FAQ Temple/CR473.2: Mighty is checked on conquer, before end-combat cleanup."
+    },
+    "test_conformance.CardEffectConformance.test_tideturner_each_move_can_be_negated_independently": {
+      "status": "passed",
+      "variants": 2,
+      "description": "FAQ Vex/CR359.3.e.14.b: first negation does not negate the second move."
+    },
+    "test_conformance.CombatConformance.test_each_unit_gear_combination_contributes_printed_might": {
+      "status": "passed",
+      "variants": 70,
+      "description": "CR137/143.2/467 plus Orianna restriction; all unit/equipment pairs."
+    },
+    "test_conformance.CombatConformance.test_guardian_angel_protects_each_unit_without_deathknell": {
+      "status": "passed",
+      "variants": 14,
+      "description": "Printed GA; CR367/456/808: replacement prevents death and keeps modifiers."
+    },
+    "test_conformance.CombatConformance.test_multiple_angels_consume_only_the_selected_replacement": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR372: controller orders replacements; healing prevents another death event."
+    },
+    "test_conformance.CombatConformance.test_simultaneous_lethal_death_triggers_follow_turn_player_order": {
+      "status": "passed",
+      "variants": 2,
+      "description": "CR323.4/383.3.d.1/808: simultaneous cleanup deaths use APNAP."
+    },
+    "test_conformance.CombatConformance.test_zero_and_negative_might_need_nonzero_lethal_damage": {
+      "status": "passed",
+      "variants": 3,
+      "description": "CR142.4/143.2.c: zero damage never kills, including negative Might."
+    },
+    "test_conformance.FAQConformance.test_faq_abandon_banishes_flow_spell": {
+      "status": "passed",
+      "variants": 2,
+      "description": "FAQ Abandon; CR829.1.b.1: Flow replaces every departure from the chain."
+    },
+    "test_conformance.FAQConformance.test_faq_countered_spell_does_not_trigger_hall": {
+      "status": "passed",
+      "variants": 0,
+      "description": "FAQ Hall; CR420.4.a.1: a countered spell was never played for this trigger."
+    },
+    "test_conformance.FAQConformance.test_faq_fervent_awaken_only_when_exhausted": {
+      "status": "passed",
+      "variants": 2,
+      "description": "FAQ Irelia Fervent; CR315.1.b/416.1.c: ready state must change."
+    },
+    "test_conformance.FAQConformance.test_faq_flash_base_choice_triggers_fervent_without_moving": {
+      "status": "passed",
+      "variants": 0,
+      "description": "FAQ Flash + Irelia Fervent; CR383.4.b: choosing and moving differ."
+    },
+    "test_conformance.FAQConformance.test_faq_flash_targets_base_and_immobile_friendlies": {
+      "status": "passed",
+      "variants": 84,
+      "description": "FAQ Flash; CR355.9/355.10/448.1: fixed destination doesn't restrict target."
+    },
+    "test_conformance.FAQConformance.test_faq_hall_is_absent_before_spell_resolution": {
+      "status": "passed",
+      "variants": 2,
+      "description": "FAQ Hall; CR420.4.a: choosing triggers precede spell resolution, Hall does not."
+    },
+    "test_conformance.FAQConformance.test_faq_hall_sees_units_moved_in_by_the_resolving_spell": {
+      "status": "passed",
+      "variants": 0,
+      "description": "FAQ Hall movement ruling; target pool is determined after resolution."
+    },
+    "test_conformance.FAQConformance.test_faq_star_crossed_resolves_remaining_target": {
+      "status": "passed",
+      "variants": 4,
+      "description": "FAQ Star-Crossed; CR359.3.e.2/e.8: each target remains independent."
+    },
+    "test_conformance.FAQConformance.test_faq_tideturner_vex_trigger_order_both_turn_players": {
+      "status": "passed",
+      "variants": 2,
+      "description": "FAQ Vex; CR383.3.d.1/359.3.e.14.b: APNAP and negated first move."
+    },
+    "test_conformance.FAQConformance.test_faq_vex_blocks_only_the_unit_player": {
+      "status": "passed",
+      "variants": 14,
+      "description": "FAQ Vex (Charm example); CR412.1: restrictions identify an actor."
+    },
+    "test_conformance.FAQConformance.test_faq_vex_still_applies_after_its_source_leaves": {
+      "status": "passed",
+      "variants": 0,
+      "description": "FAQ Star-Crossed/Vex; CR407.5: already finalized abilities survive."
+    },
+    "test_conformance.FAQConformance.test_hidden_edge_rechecks_original_field": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR811.1.d.3/359.3.e.2: Hidden's location restriction persists at resolution."
+    },
+    "test_conformance.FAQConformance.test_peak_selects_runes_before_response_priority": {
+      "status": "passed",
+      "variants": 2,
+      "description": "CR355.5.b/355.10/383: delayed trigger targets are chosen at finalization."
+    },
+    "test_conformance.ObservationConformance.test_hidden_sampling_never_assigns_a_card_without_hidden": {
+      "status": "passed",
+      "variants": 80,
+      "description": "CR811: observed face-down slots constrain the possible hidden identities."
+    },
+    "test_conformance.ObservationConformance.test_hiding_does_not_reveal_which_previously_shown_hand_card_was_used": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR129.4/811: choosing secretly from a hand must not expose card keys."
+    },
+    "test_conformance.ObservationConformance.test_peeked_hidden_identity_is_remembered_after_permission_ends": {
+      "status": "passed",
+      "variants": 0,
+      "description": "Scuttle grants a look; ending permission doesn't erase learned identity."
+    },
+    "test_conformance.ObservationConformance.test_unknown_hidden_card_has_no_physical_slot_oracle": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR129.4/811: hidden presence and age are public, identity is private."
+    },
+    "test_conformance.ObservationConformance.test_unknown_opponent_hand_has_no_physical_slot_oracle": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR private/secret information: an unseen draw cannot identify a physical card."
+    },
+    "test_conformance.RuneAndCostConformance.test_battle_preparations_may_ready_runes_used_to_pay_for_it": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR355/356/416: rune choices precede cost payment; readiness isn't a restriction."
+    },
+    "test_conformance.RuneAndCostConformance.test_costs_keep_choices_between_runes_referenced_on_the_chain": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR356/430.3: pending rune targets make same-color payment choices distinct."
+    },
+    "test_conformance.RuneAndCostConformance.test_deflect_tax_applies_per_enemy_chosen_unit": {
+      "status": "passed",
+      "variants": 4,
+      "description": "CR809: enemy Irelia and Vex each impose their own one-power tax."
+    },
+    "test_conformance.RuneAndCostConformance.test_explicit_power_can_recycle_ready_or_exhausted_rune": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR163/430: different remaining resource states must remain legal options."
+    },
+    "test_conformance.RuneAndCostConformance.test_find_center_discount_threshold_and_flow_base_cost": {
+      "status": "passed",
+      "variants": 8,
+      "description": "Printed Find Your Center and CR206/829: reduction doesn't change printed cost."
+    },
+    "test_conformance.RuneAndCostConformance.test_selected_rune_departure_does_not_retarget_identical_replacement": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR359.3.e.4: a recycled/rechanneled rune is a new game object."
+    },
+    "test_conformance.RuneAndCostConformance.test_selected_rune_references_clone_independently": {
+      "status": "passed",
+      "variants": 0,
+      "description": "Search clone must preserve target-to-board aliasing without sharing mutable state."
+    },
+    "test_conformance.TargetMatrix.test_all_equipment_unit_pairs_attach_across_locations": {
+      "status": "passed",
+      "variants": 126,
+      "description": "CR equip/attachment; all 3 equipment x 7 units x both seats x 3 locations."
+    },
+    "test_conformance.TargetMatrix.test_all_unit_target_classes_in_both_seats": {
+      "status": "passed",
+      "variants": 1512,
+      "description": "CR355.9/757/758. Explicit expected owner classes across all seven units."
+    },
+    "test_conformance.TargetMatrix.test_counter_matrix_all_thirteen_spells_and_both_seats": {
+      "status": "passed",
+      "variants": 312,
+      "description": "Printed Defy bounds and explicit NSF targeting condition; CR426/355.9."
+    },
+    "test_conformance.TurnAndTimingConformance.test_all_holds_complete_before_hold_trigger_priority": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR315.2.b/334.1: hold all controlled fields as the outstanding task."
+    },
+    "test_conformance.TurnAndTimingConformance.test_departed_contester_is_replaced_before_showdown": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR323.7.a/323.10.a: staged contested status requires its applicant's unit."
+    },
+    "test_conformance.TurnAndTimingConformance.test_ganking_and_group_move_may_use_different_origins": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR144.3.b/810: different origins are allowed, each unit needs a legal move."
+    },
+    "test_conformance.TurnAndTimingConformance.test_hidden_permission_is_a_later_turn_reaction_for_each_hidden_card": {
+      "status": "passed",
+      "variants": 6,
+      "description": "CR811.1.b/d/811.6: eligibility waits until a later turn."
+    },
+    "test_conformance.TurnAndTimingConformance.test_mulligan_and_first_channel_follow_either_first_seat": {
+      "status": "passed",
+      "variants": 2,
+      "description": "CR117/118/487.7: turn-order mulligans; second player channels three first."
+    },
+    "test_conformance.TurnAndTimingConformance.test_noncombat_showdown_precedes_other_staged_combat": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR323.11/323.12: noncombat showdowns are handled before staged combats."
+    },
+    "test_conformance.TurnAndTimingConformance.test_ordinary_burnout_finishes_spell_before_victory_cleanup": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR321/323.1/432.2: first Burn Out doesn't interrupt remaining instructions."
+    },
+    "test_conformance.TurnAndTimingConformance.test_peak_conquer_after_ending_step_does_not_create_delayed_trigger": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR359.3.e.16 explicitly names a late Targon's Peak conquer."
+    },
+    "test_conformance.TurnAndTimingConformance.test_resource_ability_breaks_consecutive_focus_passes": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR348/430.2: resource abilities retain focus but are activated abilities."
+    },
+    "test_conformance.TurnAndTimingConformance.test_resource_ability_breaks_consecutive_priority_passes": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR339/430.2: an intervening Add activation isn't another priority pass."
+    },
+    "test_conformance.TurnAndTimingConformance.test_scoring_threshold_is_adjudicated_at_cleanup": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR323.1/474: crossing eight isn't itself an immediate win instruction."
+    },
+    "test_conformance.TurnAndTimingConformance.test_timing_matrix_every_main_and_sideboard_card": {
+      "status": "passed",
+      "variants": 384,
+      "description": "CR144/155/159/806/811/813: normal, showdown and closed windows."
+    },
+    "test_conformance_combat.CombatPairMatrix.test_every_unit_pair_with_each_gear_combination_in_both_seats": {
+      "status": "passed",
+      "variants": 2450,
+      "description": "CR137/142/144/467/468; Orianna, Backline, Guardian Angel and Deploy."
+    },
+    "test_conformance_combat.CombatPairMatrix.test_scuttle_death_window_hidden_evelynn_restarts_combat_after_recall": {
+      "status": "passed",
+      "variants": 0,
+      "description": "FAQ cleanup timing + CR468.2/468.3.d.1: FEPR can reintroduce an attacker."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_ability_base_costs_are_not_the_sources_printed_cost": {
+      "status": "passed",
+      "variants": 7,
+      "description": "CR206.1: ability base cost is separate from the permanent's printed cost."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_actual_counter_spell_pairs_respect_card_target_schemas": {
+      "status": "passed",
+      "variants": 152,
+      "description": "Printed 13 spell texts; NSF isn't transitive through another counterspell."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_all_counter_effect_dispatches_remove_exactly_the_chosen_item": {
+      "status": "passed",
+      "variants": 12,
+      "description": "Printed Defy/Abandon/NSF, FAQ Abandon; CR426/829."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_charm_moves_every_enemy_unit_even_when_its_owner_is_blocked": {
+      "status": "passed",
+      "variants": 84,
+      "description": "FAQ Vex; printed Charm; CR412/448: movement uses the spell controller."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_current_showdown_becomes_combat_when_second_player_moves_in": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR323.13/344.1: a noncombat showdown becomes combat when both sides enter."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_deploy_can_choose_either_field_regardless_of_controller": {
+      "status": "passed",
+      "variants": 6,
+      "description": "FAQ Rakelstake/CR830: Deploy allows any battlefield, never base."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_end_expiration_clears_temporary_effects_but_keeps_buffs_and_gear": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR317.2: heal before expiration; modifiers expire for both players."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_evelynn_play_effect_only_from_hidden_on_her_controllers_turn": {
+      "status": "passed",
+      "variants": 8,
+      "description": "Printed Evelynn/CR383.4.a/811: both conditions must hold at play."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_evelynn_target_locations_and_protection": {
+      "status": "passed",
+      "variants": 36,
+      "description": "Printed Evelynn/CR355.9/757: enemy, different location, source still at a field."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_flash_can_choose_zero_and_abandon_predicts_after_mistarget": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR355.13/359.3.e.11: zero is legal; independent instructions still execute."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_flash_moves_two_distinct_units_and_their_equipment_without_readying": {
+      "status": "passed",
+      "variants": 42,
+      "description": "Printed Flash/CR355.13/448/716; attached gear follows board relocation."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_good_stuff_discard_is_not_a_cost_or_prerequisite_for_draw": {
+      "status": "passed",
+      "variants": 4,
+      "description": "Printed Good Stuff; CR158/359.3.e.11: draw remains with no card to discard."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_hall_checks_after_outgoing_move_and_after_complete_mistarget": {
+      "status": "passed",
+      "variants": 2,
+      "description": "FAQ Hall/CR359.3.e.10/420.4: a resolving mistarget still counts as played."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_hunker_global_move_prohibition_applies_to_all_movement_effects": {
+      "status": "passed",
+      "variants": 5,
+      "description": "Printed Hunker/CR359.3.e.14/448: a unit-level prohibition covers every actor."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_legend_and_fervent_target_trigger_matrix_all_units_and_both_controllers": {
+      "status": "passed",
+      "variants": 28,
+      "description": "FAQ Irelia/CR383.4.b: only friendly unit targets trigger Blade Dancer."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_legend_conquer_cost_is_optional_even_if_legend_already_ready": {
+      "status": "passed",
+      "variants": 4,
+      "description": "Printed Blade Dancer/CR383.3: optional cost is chosen at finalization."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_permanents_enter_before_any_response_and_cannot_be_countered": {
+      "status": "passed",
+      "variants": 22,
+      "description": "CR337.2/359.2.c: units and gear enter on finalization, not spell resolution."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_predict_keep_recycle_and_empty_deck": {
+      "status": "passed",
+      "variants": 4,
+      "description": "Printed Abandon/CR417/432.1.c: looking at empty deck doesn't Burn Out."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_ride_wind_successful_move_and_ready_every_unit": {
+      "status": "passed",
+      "variants": 14,
+      "description": "Printed Ride; CR416/448: effect movement doesn't itself exhaust a unit."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_temple_optional_payment_draws_and_decline_does_not": {
+      "status": "passed",
+      "variants": 4,
+      "description": "Printed Temple/CR383.3.b: optional base cost is paid before ability resolves."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_tideturner_target_matrix_every_other_location_and_unit": {
+      "status": "passed",
+      "variants": 252,
+      "description": "FAQ errata Tideturner; CR811 exception: own unit at another location."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_turn_player_can_choose_between_two_noncombat_showdowns": {
+      "status": "passed",
+      "variants": 0,
+      "description": "CR323.11: turn player chooses the order of same-priority staged showdowns."
+    },
+    "test_conformance_pairs.NamedPairsConformance.test_vex_play_trigger_matrix_all_units_and_gears": {
+      "status": "passed",
+      "variants": 66,
+      "description": "FAQ Vex/CR420: only played units trigger Vex; ready gear isn't a unit."
+    },
+    "test_farm.LocalFarmTests.test_cached_games_resume_and_hash_or_legal_replay_tampering_is_rejected": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_changed_execution_source_is_rejected_before_a_worker_accepts_it": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_compatible_initialization_copies_weights_without_optimizer_or_old_rows": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_interrupt_preserves_completed_jobs_and_resume_reuses_them": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_model_store_accepts_reference_and_farm_and_rejects_changed_farm": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_optimizer_and_resume_are_independent_of_worker_count": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_real_irelia_workers_match_reference_search_and_training_rows": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_truncated_games_have_no_targets_and_are_retried": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm.LocalFarmTests.test_worker_crash_fails_without_committing_a_checkpoint": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_install_patches_loaded_aliases_and_preserves_provenance": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_optional_progress_failure_keeps_previous_json_then_recovers": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_persistent_critical_error_is_raised_and_nonsharing_errors_do_not_retry": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_persistent_progress_lock_does_not_abort_training_or_checkpoint_commit": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_real_windows_reader_without_delete_sharing_can_close_during_retry": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_serialization_errors_always_raise_even_for_progress": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_io.FarmJsonStorageTests.test_transient_sharing_conflict_retries_complete_json_and_cleans_temp": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_remote.RemoteFarmTests.test_authentication_and_lease_expiry_prevent_unauthorized_or_late_work": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_remote.RemoteFarmTests.test_disconnected_remote_lease_is_completed_by_local_worker": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_remote.RemoteFarmTests.test_incompatible_worker_releases_lease_without_fetching_a_model": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_remote.RemoteFarmTests.test_real_irelia_game_over_http_matches_serial_reference": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_remote.RemoteFarmTests.test_remote_client_downloads_plays_uploads_and_preserves_seed_order": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_farm_remote.RemoteFarmTests.test_unsafe_upload_is_rejected_and_job_is_requeued": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_abandon_counters_to_hand_and_predict_is_private": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_battle_preparations_showoff_readies_up_to_two": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_discipline_draw_is_independent_of_invalid_target": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_good_stuff_hold_returns_and_enemy_hold_kills": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_good_stuff_is_chaos_deploy_discards_then_draws": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_hall_trigger_belongs_to_spell_player": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_ride_wind_negated_move_can_ready_but_invalid_destination_cannot": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_tideturner_target_must_be_controlled_and_at_another_location": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_untargetable_opponent_excluded_and_flow_banishes": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CardEffectTests.test_vex_stuns_played_enemy_unit_without_targeting_it": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_burn_out_recycles_trash_awards_opponent_and_completes_draw": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_combat_cleanup_recalls_before_death_trigger_priority": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_combat_damage_is_simultaneous": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_defending_orianna_retains_shield_when_temple_conquer_triggers": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_empty_burn_out_repeats_until_real_victory": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_final_conquest_after_hold_can_win_otherwise_draws": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_hidden_has_next_turn_delay_and_lost_control_reveals_to_trash": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_lethal_first_backline_and_zero_might_assignment": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_orianna_shield_gear_condition_and_stun": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_peak_end_effect_is_a_chain_item_with_response_priority": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.CombatAndEndTests.test_zero_might_survives_zero_damage_and_dies_to_one": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_attached_equipment_equip_rules_text_is_inactive": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_boots_equip_across_locations_and_ganking": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_choosing_exhausted_irelia_and_legend_ready_are_two_triggers": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_choosing_ready_irelia_still_triggers_once": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_counter_original_spell_preserves_separate_choose_trigger": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_enemy_choose_adds_deflect_but_no_own_choose_trigger": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_guardian_angel_mandatory_death_replacement_recalls_even_immobile": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_hidden_edge_recalls_before_trigger_then_attaches": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.IreliaAndEquipmentTests.test_hunker_ready_draw_and_cannot_move": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_exact_decks_champion_mulligan_and_first_channel": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_hidden_resampling_keeps_root_information_and_pool_counts": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_predict_on_unordered_bottom_group_never_duplicates_a_card": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_public_recycled_rune_order_is_retained_and_consumed": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_revelation_keys_split_same_legal_ids_when_a_private_draw_differs": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_seeded_action_replay_is_exact_and_clone_independent": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_simultaneous_battlefield_choice_hides_first_selection": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_two_card_mulligan_bottom_group_has_no_oracle_order": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_game.SetupAndInformationTests.test_unknown_action_and_unknown_configuration_rejected": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_deflect_is_actually_paid_for_each_enemy_target_before_finalization": {
+      "status": "passed",
+      "variants": 8,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_deploy_cannot_resolve_or_draw_before_domain_payment": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_each_permanent_pays_printed_cost_exactly_once_through_play_actions": {
+      "status": "passed",
+      "variants": 22,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_each_spell_pays_printed_cost_before_joining_chain_in_both_seats": {
+      "status": "passed",
+      "variants": 26,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_equip_pays_domain_power_for_every_gear_unit_pair_and_both_seats": {
+      "status": "passed",
+      "variants": 42,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_find_center_discount_and_flow_pay_actual_alternative_cost": {
+      "status": "passed",
+      "variants": 18,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_hidden_permanents_ignore_printed_cost_without_waiving_hiding_cost": {
+      "status": "passed",
+      "variants": 12,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_receipt_audit_replays_the_seeded_payment_path_without_changing_observations": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_seeded_vex_cannot_enter_until_four_energy_is_actually_paid": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_play_payments.PlayPaymentConformance.test_unfunded_permanents_are_not_legal_plays": {
+      "status": "passed",
+      "variants": 22,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_count_enumerator_matches_every_physical_payment_on_small_boards": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_exhausted_rune_can_supply_power_but_not_energy": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_identical_runes_are_deduplicated_but_resource_outcomes_are_not": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_invalid_boards_and_costs_are_rejected": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_ready_direct_recycle_and_empty_cost": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_same_ready_rune_can_supply_energy_then_power": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.PaymentsTest.test_specific_power_and_rainbow_allocations_preserve_domain_choices": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_above_threshold_conquest_still_applies_final_point_rule_and_bad_inputs_fail": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_conquer_below_final_point_scores_normally": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_direct_card_point_does_not_mark_field_and_can_win": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_earlier_hold_counts_for_final_conquest": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_first_final_conquer_draws_but_marks_field": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_hold_can_score_final_point_without_other_field": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_rules.ScoringTest.test_holding_and_conquering_share_once_per_field_per_turn": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_foreign_origin_and_nonobject_json_rejected": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_hidden_replay_export_unavailable_before_game_finishes": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_new_game_hides_opponent_hand_and_all_deck_order": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_opponent_analysis_never_returns_private_action_options": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_private_battlefield_choice_not_revealed_to_second_picker": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_private_prediction_name_is_redacted_in_public_log": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_server.ApiTests.test_stale_and_illegal_actions_do_not_change_game": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_actual_core_search_finds_terminal_win_from_either_seat": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_checkpoint_roundtrip_and_provenance_mismatch_rejected": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_completed_episode_has_true_terminal_labels_and_truncation_has_none": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_failed_engine_never_produces_training_rows": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_pinned_core_is_real_and_unmodified": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_real_irelia_search_preserves_game_and_masks_legal_actions": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    },
+    "test_training.SearchAndTrainingTests.test_sparse_shard_roundtrip_and_finite_gradient_update": {
+      "status": "passed",
+      "variants": 0,
+      "description": ""
+    }
+  },
+  "limits": [
+    "Finite source-linked equivalence classes, not every possible game history or 3+ card combination",
+    "No independent human judge certification",
+    "No claim of perfect-recall hidden-card beliefs",
+    "Best-of-one gameplay; no between-game sideboarding or tournament procedure engine"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "field": {
+    "Azir": 1,
+    "Diana": 3,
+    "Draven": 1,
+    "Evelynn": 1,
+    "Fiora": 2,
+    "Irelia": 4,
+    "Jarvan IV": 1,
+    "Kai'Sa": 5,
+    "Kennen": 3,
+    "Kha'Zix": 3,
+    "LeBlanc": 1,
+    "Lillia": 3,
+    "Master Yi, Wuju Bladesman": 4,
+    "Mordekaiser": 1,
+    "Nasus": 5,
+    "Ornn": 1,
+    "Pyke": 1,
+    "Rek'Sai": 4,
+    "Rengar": 1,
+    "Riven": 3,
+    "Unknown": 9,
+    "Vex": 5,
+    "Viktor": 1,
+    "Volibear": 1
+  },
+  "note": "Legend column of all 64 published standings rows. No individual match data used."
+}

@@ -1,0 +1,1459 @@
+{
+  "priority": "FAQ rulings first, official rules otherwise, as requested by user",
+  "note": "Raw reading cache is private/ignored; deliverables paraphrase rulings and cite URLs.",
+  "sources": [
+    {
+      "url": "https://www.riftboundfaq.com/",
+      "sha256": "245a5f47e8aaabe6df0c13e7f4a9e4baca7bdd3b3e48a4f81e077d2739681b54",
+      "retrieved_at": "2026-12-04T09:37:48.917584+00:00",
+      "headings": [
+        "Riftbound FAQ",
+        "Latest rulings"
+      ],
+      "local_cache": "research/tmp/faq/home.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/about-riftbound-faq",
+      "sha256": "f7d12d8f914870b2700c98b2adee35917adf9e85295bd4f5f37424b976bbfc0c",
+      "retrieved_at": "2026-12-04T09:37:49.209080+00:00",
+      "headings": [
+        "About Riftbound FAQ",
+        "Using this FAQ Copy Anchor Link",
+        "About rule references Copy Anchor Link",
+        "Feedback and corrections Copy Anchor Link",
+        "Legal Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/about-riftbound-faq.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rules-documents",
+      "sha256": "73ee49dc43262a1dd50bf8c8ac59c439ed84f6a43147608ed62c31e2d306b47e",
+      "retrieved_at": "2026-12-04T09:37:49.591059+00:00",
+      "headings": [
+        "Rules Documents",
+        "Core Rules Copy Anchor Link",
+        "Current Document Copy Anchor Link",
+        "Changes Copy Anchor Link",
+        "Archive Copy Anchor Link",
+        "Tournament Rules Copy Anchor Link",
+        "Current Document Copy Anchor Link",
+        "Changes Copy Anchor Link",
+        "Archive Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rules-documents.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/card-text-updates",
+      "sha256": "af39605dda3de929a59286938d250b43c97630294ac1c11d18c64401d798fd5c",
+      "retrieved_at": "2026-12-04T09:37:49.753060+00:00",
+      "headings": [
+        "Card Text Updates (Errata)",
+        "Arise! Copy Anchor Link",
+        "Current text",
+        "Astral Heron Copy Anchor Link",
+        "Current text",
+        "Ava Achiever Copy Anchor Link",
+        "Current text",
+        "Baited Hook Copy Anchor Link",
+        "Current text",
+        "Blind Fury Copy Anchor Link",
+        "Current text",
+        "Blood Rush Copy Anchor Link",
+        "Current text",
+        "Bone Skewer Copy Anchor Link",
+        "Current text",
+        "Clockwork Keeper Copy Anchor Link",
+        "Current text",
+        "Convergent Mutation Copy Anchor Link",
+        "Current text",
+        "Dark Child - Starter Copy Anchor Link",
+        "Current text",
+        "Dazzling Aurora Copy Anchor Link",
+        "Current text",
+        "Death from Below Copy Anchor Link",
+        "Current text",
+        "Deathgrip Copy Anchor Link",
+        "Current text",
+        "Deceiver Copy Anchor Link",
+        "Current text",
+        "Diana, Lunari Copy Anchor Link",
+        "Current text",
+        "Disintegrate Copy Anchor Link",
+        "Current text",
+        "Dragon's Rage Copy Anchor Link",
+        "Current text",
+        "Draven, Vanquisher Copy Anchor Link",
+        "Current text",
+        "Dune Drake Copy Anchor Link",
+        "Current text",
+        "Edge of Night Copy Anchor Link",
+        "Current text",
+        "Elnuk Herd Copy Anchor Link",
+        "Current text",
+        "Emperor's Dais Copy Anchor Link",
+        "Current text",
+        "Falling Star Copy Anchor Link",
+        "Current text",
+        "Fizz, Trickster Copy Anchor Link",
+        "Current text",
+        "Forbidden Technique Copy Anchor Link",
+        "Current text",
+        "Gangplank, Naval Copy Anchor Link",
+        "Current text",
+        "Guards! Copy Anchor Link",
+        "Current text",
+        "Highlander Copy Anchor Link",
+        "Current text",
+        "Icathian Rain Copy Anchor Link",
+        "Current text",
+        "Janna, Savior Copy Anchor Link",
+        "Current text",
+        "Jax, Unmatched Copy Anchor Link",
+        "Current text",
+        "Karma, Channeler Copy Anchor Link",
+        "Current text",
+        "Kato the Arm Copy Anchor Link",
+        "Current text",
+        "Keeper of Masks Copy Anchor Link",
+        "Current text",
+        "Kinkou Monk Copy Anchor Link",
+        "Current text",
+        "Last Caress Copy Anchor Link",
+        "Current text",
+        "Mirror Image Copy Anchor Link",
+        "Current text",
+        "Neeko, Blending In Copy Anchor Link",
+        "Current text",
+        "Nocturne, Horrifying Copy Anchor Link",
+        "Current text",
+        "Pack of Wonders Copy Anchor Link",
+        "Current text",
+        "Portal Rescue Copy Anchor Link",
+        "Current text",
+        "Promising Future Copy Anchor Link",
+        "Current text",
+        "Ravenborn Tome Copy Anchor Link",
+        "Current text",
+        "Reinforce Copy Anchor Link",
+        "Current text",
+        "Rek'Sai, Swarm Queen Copy Anchor Link",
+        "Current text",
+        "Relentless Pursuit Copy Anchor Link",
+        "Current text",
+        "Rell, Magnetic Copy Anchor Link",
+        "Current text",
+        "Rengar, Trophy Hunter Copy Anchor Link",
+        "Current text",
+        "Resonating Strike Copy Anchor Link",
+        "Current text",
+        "Salvage Copy Anchor Link",
+        "Current text",
+        "Sigil of the Storm Copy Anchor Link",
+        "Current text",
+        "Sona, Harmonious Copy Anchor Link",
+        "Current text",
+        "Stalking Wolf Copy Anchor Link",
+        "Current text",
+        "Symbol of the Solari Copy Anchor Link",
+        "Current text",
+        "Targon's Peak Copy Anchor Link",
+        "Current text",
+        "Teemo, Strategist Copy Anchor Link",
+        "Current text",
+        "The Boss Copy Anchor Link",
+        "Current text",
+        "The Dreaming Tree Copy Anchor Link",
+        "Current text",
+        "The Syren Copy Anchor Link",
+        "Current text",
+        "Tianna Crownguard Copy Anchor Link",
+        "Current text",
+        "Tideturner Copy Anchor Link",
+        "Current text",
+        "Unforgiven Copy Anchor Link",
+        "Current text",
+        "Unlicensed Armory Copy Anchor Link",
+        "Current text",
+        "Unyielding Spirit Copy Anchor Link",
+        "Current text",
+        "Void Burrower Copy Anchor Link",
+        "Current text",
+        "Void Gate Copy Anchor Link",
+        "Current text",
+        "Void Rush Copy Anchor Link",
+        "Current text",
+        "Wraith of Echoes Copy Anchor Link",
+        "Current text",
+        "Yone, Blademaster Copy Anchor Link",
+        "Current text",
+        "Zhonya's Hourglass Copy Anchor Link",
+        "Current text",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__card-text-updates.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/abandon",
+      "sha256": "8d91b4b6ea8f84e6db6cd086f818c0ec121f147e589446d40eaa4cd0afff4cdc",
+      "retrieved_at": "2026-12-04T09:37:49.636058+00:00",
+      "headings": [
+        "Abandon",
+        "Current card text",
+        "Where does a Flow spell countered by Abandon go? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__abandon.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/abandoned-hall",
+      "sha256": "9015fcb0e4659d433e5d4737d11ca50858fcad1e476b23455fa38aaeb8d3ead3",
+      "retrieved_at": "2026-12-04T09:37:49.571059+00:00",
+      "headings": [
+        "Abandoned Hall",
+        "Current card text",
+        "Does Abandoned Hall's ability trigger if the spell is countered? Copy Anchor Link",
+        "Can a unit moved into or away from Abandoned Hall by a spell be targeted? Copy Anchor Link",
+        "Can Abandoned Hall's ability target a unit played by Temporal Breach or a similar spell? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__abandoned-hall.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/agonys-embrace",
+      "sha256": "984854503ce45a32d61259c098be1fc017da9b77969530e2fa8df140cdd5a334",
+      "retrieved_at": "2026-12-04T09:37:49.878050+00:00",
+      "headings": [
+        "Agony's Embrace",
+        "Current card text",
+        "Does Agony's Embrace trigger if a card I play from face down is countered? Copy Anchor Link",
+        "Can I respond between the draw and discard from Agony's Embrace? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__agonys-embrace.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/akali-brash",
+      "sha256": "17d794602a68ea57361709da0075ef906ee4ace5f43c702d7b46502b1907de04",
+      "retrieved_at": "2026-12-04T09:37:49.901048+00:00",
+      "headings": [
+        "Akali, Brash",
+        "Current card text",
+        "When is my \"next Ending Phase\" for Akali, Brash? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__akali-brash.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/akali-silent",
+      "sha256": "82a6558dbf4005fbf9e9e58f7cf840e81c93b999668ee540786950e132c275ab",
+      "retrieved_at": "2026-12-04T09:37:50.004051+00:00",
+      "headings": [
+        "Akali, Silent",
+        "Current card text",
+        "Can an opponent's Deathknell target Akali, Silent after combat damage? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__akali-silent.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/akshan-mischievous",
+      "sha256": "8cb5e6d18bb82fd987309089f3b3eabc16931d59e64cc8a02cee82e7affcc441",
+      "retrieved_at": "2026-12-04T09:37:50.081041+00:00",
+      "headings": [
+        "Akshan, Mischievous",
+        "Current card text",
+        "If my Dazzling Aurora plays Akshan, Mischievous at the end of my turn, will the Dazzling Aurora I take from my opponent trigger that turn? Copy Anchor Link",
+        "If my opponent and I each use Akshan, Mischievous to take the same gear, who controls it when either Akshan dies? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__akshan-mischievous.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/alpha-strike",
+      "sha256": "c4024d9eddaabce553df306481cecab4836a93b65bafe39960e251856ef62f2a",
+      "retrieved_at": "2026-12-04T09:37:50.192537+00:00",
+      "headings": [
+        "Alpha Strike",
+        "Current card text",
+        "How are targets chosen when playing Alpha Strike? Copy Anchor Link",
+        "When and how is Alpha Strike's damage distributed? Copy Anchor Link",
+        "What happens if Alpha Strike's friendly target has its might reduced? Copy Anchor Link",
+        "What if the chosen friendly unit leaves the board or becomes illegal before Alpha Strike resolves? Copy Anchor Link",
+        "What if a chosen enemy unit leaves a battlefield or becomes illegal before Alpha Strike resolves? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__alpha-strike.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/aphelios-exalted",
+      "sha256": "ebcc3079556f9c1a6526b2caaa73675f675dd2f6a01b73c58c6a8fff4ea051fc",
+      "retrieved_at": "2026-12-04T09:37:50.214542+00:00",
+      "headings": [
+        "Aphelios, Exalted",
+        "Current card text",
+        "How does Aphelios, Exalted interact with Svellsongur and Shady Spectacles? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__aphelios-exalted.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/applied-researchers",
+      "sha256": "a4b9e65d60cccb6f4a34ff81bbecbcdcebb67c06d9777f5ffaa2866d21f26f65",
+      "retrieved_at": "2026-12-04T09:37:50.369530+00:00",
+      "headings": [
+        "Applied Researchers",
+        "Current card text",
+        "Does Applied Researchers reduce Repeat, Flow, and Deflect costs? Copy Anchor Link",
+        "Can Applied Researchers reduce Shock Blast's cost to zero? Copy Anchor Link",
+        "Cost Sequence Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__applied-researchers.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/arcane-shift",
+      "sha256": "54880586d1736ed1accc590c9e005c200b6a8568b754723e0030341cfbe64a71",
+      "retrieved_at": "2026-12-04T09:37:50.405029+00:00",
+      "headings": [
+        "Arcane Shift",
+        "Current card text",
+        "Can I use Arcane Shift to banish the only unit I own and control at a battlefield I control, then play it there again? Copy Anchor Link",
+        "Steps Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__arcane-shift.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/astral-heron",
+      "sha256": "e583ff161b38b438a9200844e632a2e44793be042f3859e6f4f1e3039f86631b",
+      "retrieved_at": "2026-12-04T09:37:50.514025+00:00",
+      "headings": [
+        "Astral Heron",
+        "Current card text",
+        "When exactly does Astral Heron trigger, and which card gets its discount? Copy Anchor Link",
+        "Does Astral Heron's ability trigger if it's the first card I play this turn and I play it to a battlefield? Copy Anchor Link",
+        "Does Astral Heron trigger if the first card I play moves Astral Heron to base? Copy Anchor Link",
+        "Once Astral Heron's triggered ability is on the chain, can I stop the cost reduction by killing or moving Astral Heron? Copy Anchor Link",
+        "If the spell that receives Astral Heron's discount is later countered, is the discount granted to a different card instead? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__astral-heron.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/azir-sovereign",
+      "sha256": "01ea0551d3d3f8afa4616b41d3bb72c49fa5389a303aef412502e7a10c801f40",
+      "retrieved_at": "2026-12-04T09:37:50.487526+00:00",
+      "headings": [
+        "Azir, Sovereign",
+        "Current card text",
+        "If Azir, Sovereign is killed or returned to his base before his attack trigger resolves, do token units still move? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__azir-sovereign.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/baited-hook",
+      "sha256": "acb300be627f12c156ddcdba02acfa0bd71d8b6fbd22a25e137217c3bac16017",
+      "retrieved_at": "2026-12-04T09:37:50.538024+00:00",
+      "headings": [
+        "Baited Hook",
+        "Current card text",
+        "Can my opponent react before Baited Hook kills my unit? Copy Anchor Link",
+        "What happens if the targeted unit is removed before Baited Hook's ability resolves? Copy Anchor Link",
+        "If Mordekaiser, Twice Slain replaces Baited Hook's kill, can I still banish and play a unit? Copy Anchor Link",
+        "Does a unit's Deathknell resolve before or after the unit played by Baited Hook and its triggers? Copy Anchor Link",
+        "If Baited Hook kills Glasc Mixologist and plays Karthus, Eternal, does Glasc Mixologist's Deathknell trigger twice? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__baited-hook.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/baron-nashor",
+      "sha256": "c46f59fa40b1f495152e4a5ebc60382a0cc98672b95e9a26db1fc3429bfd4198",
+      "retrieved_at": "2026-12-04T09:37:50.709019+00:00",
+      "headings": [
+        "Baron Nashor",
+        "Current card text",
+        "Does Baron Nashor move to the Baron Pit when it's created as part of playing him? Copy Anchor Link",
+        "Can Hunters' Circle reduce Baron Nashor's cost when he creates the Baron Pit? Copy Anchor Link",
+        "Does The Exile make Baron Nashor enter a newly created Baron Pit ready? Copy Anchor Link",
+        "What happens after Baron Nashor enters the Baron Pit? Copy Anchor Link",
+        "Entry and Showdown Opening Copy Anchor Link",
+        "Closing and Conquest Copy Anchor Link",
+        "After Baron Nashor creates the Baron Pit, does it need to be scored to win by conquering? Copy Anchor Link",
+        "Can a unit survive combat damage that becomes lethal when Baron Nashor dies in the same combat? Copy Anchor Link",
+        "Steps Copy Anchor Link",
+        "Can I play Baron Nashor while an opponent's Mageseeker Warden is at a battlefield? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__baron-nashor.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/bedeviling-stranger",
+      "sha256": "948c8a3da8c60ac3163534a9f81bb314e9e3d4f3e7a95d691bba2c17c8732903",
+      "retrieved_at": "2026-12-04T09:37:50.795515+00:00",
+      "headings": [
+        "Bedeviling Stranger",
+        "Current card text",
+        "Can Bedeviling Stranger's play effect target any battlefield? Copy Anchor Link",
+        "Does Bedeviling Stranger check for four units during finalization or resolution? Copy Anchor Link",
+        "If I play Bedeviling Stranger from face down, does its play effect still work if it leaves the board in response? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__bedeviling-stranger.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/bone-skewer",
+      "sha256": "634cbae6c61359165c85db4ce74c17052e5af0b186905569c4812f74050ace80",
+      "retrieved_at": "2026-12-04T09:37:50.839514+00:00",
+      "headings": [
+        "Bone Skewer",
+        "Current card text",
+        "Can Bone Skewer choose a unit that says it \"can't be chosen by enemy spells and abilities\"? Copy Anchor Link",
+        "Does Bone Skewer stun a unit that can't be chosen by enemy spells or abilities? Copy Anchor Link",
+        "If a unit chosen by Bone Skewer has Hidden, can the opponent hide it instead of playing it? Copy Anchor Link",
+        "Can a unit played for free by Bone Skewer still get an effect for paying an optional additional cost? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__bone-skewer.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/boy-who-shattered-time",
+      "sha256": "09595f0886969b2afb68a0634a5bf924c08faeeaa0698310b352463776314c10",
+      "retrieved_at": "2026-12-04T09:37:50.884013+00:00",
+      "headings": [
+        "Boy Who Shattered Time",
+        "Current card text",
+        "If a unit survives Boy Who Shattered Time's end-of-turn kill, will it die on a later turn? Copy Anchor Link",
+        "Does a unit affected by Boy Who Shattered Time still die if it is banished and played again? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__boy-who-shattered-time.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/brynhir-thundersong",
+      "sha256": "7a329355c033b2fc93fb70363f5a012220bba4bae4cc799cc7b646f5c686a205",
+      "retrieved_at": "2026-12-04T09:37:50.861014+00:00",
+      "headings": [
+        "Brynhir Thundersong",
+        "Current card text",
+        "Does Brynhir Thundersong stop cards already on the chain? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__brynhir-thundersong.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/call-to-battle",
+      "sha256": "79eb5d9aa15dc70ad0532054b09e576238b1b6d00a0deab87f26942f5aa7878c",
+      "retrieved_at": "2026-12-04T09:37:51.126003+00:00",
+      "headings": [
+        "Call to Battle",
+        "Current card text",
+        "Can I choose a unit's current battlefield as Call to Battle's destination? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__call-to-battle.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/cataclysm",
+      "sha256": "4ea074402d03449a9bf5112da1920b3ab4b4c07678738a50b19a5338c70f4c5b",
+      "retrieved_at": "2026-12-04T09:37:51.148003+00:00",
+      "headings": [
+        "Cataclysm",
+        "Current card text",
+        "Does Cataclysm still move a unit if the chosen battlefield is unoccupied when it resolves? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__cataclysm.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/chronobreak",
+      "sha256": "dc663c7fb2266bc1409cf699dc15a8398c4b96f8026b22ee59dd52224cdf574a",
+      "retrieved_at": "2026-12-04T09:37:51.190002+00:00",
+      "headings": [
+        "Chronobreak",
+        "Current card text",
+        "In what order does Chronobreak play unit cards with different owners? Copy Anchor Link",
+        "Can Chronobreak play back a unit token? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__chronobreak.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/consuming-curse",
+      "sha256": "ab3289a77a5b465e4b6f99bb43dd1de71d883254745f18865b5a39374b31a24c",
+      "retrieved_at": "2026-12-04T09:37:51.189503+00:00",
+      "headings": [
+        "Consuming Curse",
+        "Current card text",
+        "When I play Consuming Curse from my trash, does it count itself for the bonus damage? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__consuming-curse.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/deceiver",
+      "sha256": "20de724b857d3227e972b1e284849749fd88291b7a02cd2115bd99ac85e5fda6",
+      "retrieved_at": "2026-12-04T09:37:51.468492+00:00",
+      "headings": [
+        "Deceiver",
+        "Current card text",
+        "How do Reactions that remove units interact with Deceiver's Reflection? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__deceiver.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/demacian-standard",
+      "sha256": "2ad0f01c0e5208462da725077211dac0e4fbed06c1c9ec97076ed333df892ea0",
+      "retrieved_at": "2026-12-04T09:37:51.418493+00:00",
+      "headings": [
+        "Demacian Standard",
+        "Current card text",
+        "Can Demacian Standard trigger more than once in the same combat? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__demacian-standard.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/diana-lunari",
+      "sha256": "e1cdf43fbbdd46e20a97d58785293a355719241a56a3a864d3e7f96f65ac3062",
+      "retrieved_at": "2026-12-04T09:37:51.517990+00:00",
+      "headings": [
+        "Diana, Lunari",
+        "Current card text",
+        "Does Diana, Lunari's ability resolve before or after attack and defend abilities from the start of combat? Copy Anchor Link",
+        "When do I pay the 1 energy for Diana, Lunari's ability? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__diana-lunari.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/drakehound-packmaster",
+      "sha256": "696663e15e4318b2772eb75853d3e66f054e49411d2d98140f7a76552c56f333",
+      "retrieved_at": "2026-12-04T09:37:51.517490+00:00",
+      "headings": [
+        "Drakehound Packmaster",
+        "Current card text",
+        "Can I decline to play the card chosen from those revealed by Drakehound Packmaster? Copy Anchor Link",
+        "Zero resource cost Copy Anchor Link",
+        "Positive resource cost Copy Anchor Link",
+        "Non-standard costs Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__drakehound-packmaster.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/elder-dragon",
+      "sha256": "720dbd968b8f377b8eed8b8ee61e1db5fc94af53452b12fc09d8ce34c6a9723d",
+      "retrieved_at": "2026-12-04T09:37:51.598986+00:00",
+      "headings": [
+        "Elder Dragon",
+        "Current card text",
+        "How does Elder Dragon affect combat damage assignment? Copy Anchor Link",
+        "Does Tank increase how much combat damage is lethal while I control Elder Dragon? Copy Anchor Link",
+        "Does damage from earlier in the turn become lethal when Elder Dragon enters, and can I react? Copy Anchor Link",
+        "Can Elder Dragon target a unit after Zhonya's Hourglass recalls it? Copy Anchor Link",
+        "Does Elder Dragon's play effect finalize if its passive leaves no enemy units to target? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__elder-dragon.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/elnuk-herd",
+      "sha256": "e39c2966e7352db2a58d1b0926d6b974d91a576ead051de8d7a2aa5215045c6b",
+      "retrieved_at": "2026-12-04T09:37:51.786480+00:00",
+      "headings": [
+        "Elnuk Herd",
+        "Current card text",
+        "What happens if I play Elnuk Herd from face down to a battlefield with no other friendly units? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__elnuk-herd.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/emperors-dais",
+      "sha256": "a9e51da743c264614a7bc2ab93dc616e79d3cb72b37753a10f241cd304711822",
+      "retrieved_at": "2026-12-04T09:37:51.891976+00:00",
+      "headings": [
+        "Emperor's Dais",
+        "Current card text",
+        "When do I pay 1 energy and return a unit for Emperor's Dais? Copy Anchor Link",
+        "What happens if Emperor's Dais leaves before its ability resolves? Copy Anchor Link",
+        "Does The Exile make the Sand Soldier from Emperor's Dais enter ready? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__emperors-dais.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/endless-riches",
+      "sha256": "b3fe6aaceb827b3fd4954035f32572ff4535ba657570a3a00f5aa32cc079fd1a",
+      "retrieved_at": "2026-12-04T09:37:51.863978+00:00",
+      "headings": [
+        "Endless Riches",
+        "Current card text",
+        "How long does Endless Riches make me skip my Draw Phase? Copy Anchor Link",
+        "Can I hide cards from my trash while Endless Riches is on the board? Copy Anchor Link",
+        "Where does a spell played by Fizz, Trickster or Kai'Sa, Evolutionary go while Endless Riches is in play? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__endless-riches.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/ezreal-prodigy",
+      "sha256": "c6a66391ba8e932130e625db7b8fd95baad0b49b6dde6eec9d0490c702a5095f",
+      "retrieved_at": "2026-12-04T09:37:51.912474+00:00",
+      "headings": [
+        "Ezreal, Prodigy",
+        "Current card text",
+        "Which costs does Ezreal, Prodigy reduce? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__ezreal-prodigy.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/fallen-feline",
+      "sha256": "ca7e2ef57020f41067b2287f8517767e256ea57a70d68dada1c418b552b10153",
+      "retrieved_at": "2026-12-04T09:37:52.096467+00:00",
+      "headings": [
+        "Fallen Feline",
+        "Current card text",
+        "Does Fallen Feline stop a named spell already on the chain? Copy Anchor Link",
+        "When can I react to Fallen Feline's play effect? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__fallen-feline.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/fire-below-the-mountain",
+      "sha256": "4551462c119349b2e6492ebe217ab268aa88d3cb471d36426664eaf240660a9c",
+      "retrieved_at": "2026-12-04T09:37:52.184964+00:00",
+      "headings": [
+        "Fire Below the Mountain",
+        "Current card text",
+        "Can I use Fire Below the Mountain's ability to pay an Equip cost? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__fire-below-the-mountain.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/flash",
+      "sha256": "3e980852fa780492dfe456ccc68dd3547501ae72d6a19c6a0a55fa5a7c0b3a7c",
+      "retrieved_at": "2026-12-04T09:37:52.183965+00:00",
+      "headings": [
+        "Flash",
+        "Current card text",
+        "Can Flash target a unit that is already in base? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__flash.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/fresh-beans",
+      "sha256": "505349924aee2cab1ecb82a4d2835942d1dcb81b4fe85d7bb784ccf551318c5c",
+      "retrieved_at": "2026-12-04T09:37:52.220463+00:00",
+      "headings": [
+        "Fresh Beans",
+        "Current card text",
+        "Can I draw with Fresh Beans by playing a unit in response to a triggered ability from combat cleanup? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__fresh-beans.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/gangplank-naval",
+      "sha256": "e482b71554d8270ac99a26876cac9b1d15db2c5a579c9adef102ee7712314ba5",
+      "retrieved_at": "2026-12-04T09:37:52.390958+00:00",
+      "headings": [
+        "Gangplank, Naval",
+        "Current card text",
+        "If Gangplank, Naval replaces one part of a spell or ability, does the rest still resolve? Copy Anchor Link",
+        "What happens when Switcheroo would reduce an Empowered Gangplank, Naval's might? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__gangplank-naval.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/get-excited",
+      "sha256": "b046fc388835db40bbacca6c3467dd8b74cf91413a5d4710664c610eb58e59cb",
+      "retrieved_at": "2026-12-04T09:37:52.506953+00:00",
+      "headings": [
+        "Get Excited!",
+        "Current card text",
+        "When does Get Excited! make me discard a card? Copy Anchor Link",
+        "Do I still discard if Get Excited! resolves with an illegal target? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__get-excited.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/glasc-mixologist",
+      "sha256": "4c6008bdf4ca6ca81b35e3da14497efb7f2a8b184a703cfd8fd52f1693321217",
+      "retrieved_at": "2026-12-04T09:37:52.361458+00:00",
+      "headings": [
+        "Glasc Mixologist",
+        "Current card text",
+        "Can Glasc Mixologist's Deathknell target a unit that died from the same event? Copy Anchor Link",
+        "Can Glasc Mixologist's Deathknell play a unit to the battlefield where he died? Copy Anchor Link",
+        "What happens when Glasc Mixologist is my only defender and his Deathknell plays a unit where he died? Copy Anchor Link",
+        "Steps Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__glasc-mixologist.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/glorious-executioner",
+      "sha256": "903aa0aaf845dfb7ab3f629aace3e59ae4325415e6c56921baf658c63c0178a4",
+      "retrieved_at": "2026-12-04T09:37:52.528953+00:00",
+      "headings": [
+        "Glorious Executioner",
+        "Current card text",
+        "Do I draw with Glorious Executioner if the attackers are recalled after combat damage? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__glorious-executioner.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/graves-blasting-through",
+      "sha256": "124b11a35aed1eb5c947a669aca6d02499de3686badeaccf49259450961f0eab",
+      "retrieved_at": "2026-12-04T09:37:52.543951+00:00",
+      "headings": [
+        "Graves, Blasting Through",
+        "Current card text",
+        "Can I play a unit from face down after Graves, Blasting Through's ability kills all my defenders? Copy Anchor Link",
+        "What happens if the defender responds to Graves, Blasting Through's attack trigger with Hostile Takeover? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__graves-blasting-through.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/gravity-field",
+      "sha256": "eede5b0139e5d4f7bf87158f2496d7ebb3cc10d3fff2300fc0aff36c24fa4143",
+      "retrieved_at": "2026-12-04T09:37:52.710952+00:00",
+      "headings": [
+        "Gravity Field",
+        "Current card text",
+        "Does Gravity Field's cost depend on who performs the move or who controls the moved unit? Copy Anchor Link",
+        "Must an opponent pay Gravity Field's cost when an effect tells them to move a unit to its battlefield, or can they decline? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__gravity-field.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/gust",
+      "sha256": "84a712917ed51943e46d2f510848c508b458e0f6bcdd64be2fba8c0fe7a74cc7",
+      "retrieved_at": "2026-12-04T09:37:52.795441+00:00",
+      "headings": [
+        "Gust",
+        "Current card text",
+        "Does Gust stop a triggered ability by returning its source to hand? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__gust.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/heedless-resurrection",
+      "sha256": "d6218ddbc6c53ea916b3e8f983c2d29818630a2634d650323b76618ef821d080",
+      "retrieved_at": "2026-12-04T09:37:52.826941+00:00",
+      "headings": [
+        "Heedless Resurrection",
+        "Current card text",
+        "If Heedless Resurrection is countered, is the killed unit returned? Copy Anchor Link",
+        "Can I kill a unit with Heedless Resurrection's cost and then resurrect that same unit? Copy Anchor Link",
+        "Does Heedless Resurrection's \"ignoring its cost\" instruction also ignore the resurrected unit's additional costs, such as Accelerate? Copy Anchor Link",
+        "If Heedless Resurrection gains Repeat, do I need to kill a friendly unit for each repetition? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__heedless-resurrection.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world",
+      "sha256": "673518a7a46f7f808a92b7022a20658638c6af846fc816a508ffe98a58a3bda9",
+      "retrieved_at": "2026-12-04T09:37:52.922438+00:00",
+      "headings": [
+        "Heisho, Shell of the World",
+        "Current card text",
+        "Does Heisho, Shell of the World let me ignore Deflect on a target at another location? Copy Anchor Link",
+        "Does targeting Heisho, Shell of the World itself let me ignore Deflect? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__heisho-shell-of-the-world.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/hidden-blade",
+      "sha256": "cba88d91694b81b350d3ea43e0f4970b9e8941557693d41efdb6d1ef892b8a74",
+      "retrieved_at": "2026-12-04T09:37:53.026935+00:00",
+      "headings": [
+        "Hidden Blade",
+        "Current card text",
+        "If Hidden Blade's kill is prevented or replaced, does the target's controller draw? Copy Anchor Link",
+        "If Hidden Blade's target becomes illegal, does that target's controller draw? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__hidden-blade.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/immortal-phoenix",
+      "sha256": "da39c0905407c66b719a7b2cfd1bb1800f300d6a119b001efe7854f973410d63",
+      "retrieved_at": "2026-12-04T09:37:53.087432+00:00",
+      "headings": [
+        "Immortal Phoenix",
+        "Current card text",
+        "Can Immortal Phoenix trigger when I kill it with one of my spells? Copy Anchor Link",
+        "Does a unit killed as a spell's additional cost trigger Immortal Phoenix? Copy Anchor Link",
+        "Does Immortal Phoenix trigger when an effect replaces a spell's kill? Copy Anchor Link",
+        "Does Immortal Phoenix trigger when a unit dies from Challenge, Rampage, or Realm of Death? Copy Anchor Link",
+        "Does Cull the Weak trigger Immortal Phoenix? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__immortal-phoenix.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/irelia-fervent",
+      "sha256": "80ce105ec0ca587debd54dcb44c02286a4f981012cfdb97af15132f24f3fd991",
+      "retrieved_at": "2026-12-04T09:37:53.159931+00:00",
+      "headings": [
+        "Irelia, Fervent",
+        "Current card text",
+        "If I target Irelia, Fervent with a spell or ability and it gets countered, does she still get +1 might? Copy Anchor Link",
+        "Does Blade Dancer's ability trigger Irelia, Fervent's +1 might? Copy Anchor Link",
+        "Does Irelia, Fervent get +1 might when she readies during the Awaken Phase? Copy Anchor Link",
+        "Does a Repeat spell targeting Irelia, Fervent for both instructions give her +1 might twice? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__irelia-fervent.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/iron-revenant",
+      "sha256": "7a889a61b17ab59042ad75299ebce38065eb6b39f5345ce02d5070cb0d2a0620",
+      "retrieved_at": "2026-12-04T09:37:53.256932+00:00",
+      "headings": [
+        "Iron Revenant",
+        "Current card text",
+        "Can Iron Revenant banish a unit or gear put into my trash as an additional cost to help pay that play's power cost? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__iron-revenant.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk",
+      "sha256": "e408673b3a8176a918661a717e8a61565a24adfbf31a3047b0944e9b487d2e27",
+      "retrieved_at": "2026-12-04T09:37:53.364421+00:00",
+      "headings": [
+        "Irresistible Faefolk",
+        "Current card text",
+        "If Irresistible Faefolk moves to an uncontested, uncontrolled battlefield outside a showdown and pulls an enemy unit there, who is the attacker? Copy Anchor Link",
+        "If I play Irresistible Faefolk directly to a battlefield, does its ability trigger? Copy Anchor Link",
+        "If an opponent responds to my move trigger by removing Irresistible Faefolk from the battlefield, does the enemy unit still move? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__irresistible-faefolk.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/karthus-eternal",
+      "sha256": "74cd03f92b8c77fb9518bac7a3014376fb06058ff50d250aa18f80a130ebfb0d",
+      "retrieved_at": "2026-12-04T09:37:53.233927+00:00",
+      "headings": [
+        "Karthus, Eternal",
+        "Current card text",
+        "Does Karthus, Eternal's ability apply if he dies from the same effect as the unit with Deathknell? Copy Anchor Link",
+        "Does a single Not So Fast counter both Deathknell triggers when Karthus, Eternal is on the board? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__karthus-eternal.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/kennen-storm-of-shuriken",
+      "sha256": "056269850832e4a177ddc6d93577d4416eec5d1151af27a9fd50835a237d8f7b",
+      "retrieved_at": "2026-12-04T09:37:53.445419+00:00",
+      "headings": [
+        "Kennen, Storm of Shuriken",
+        "Current card text",
+        "Can I play a spell at its Action or Reaction timing after Kennen, Storm of Shuriken grants it Flow? Copy Anchor Link",
+        "Can Kennen, Storm of Shuriken grant Flow to a spell put into the trash by Minefield's ability triggered by the same conquer? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__kennen-storm-of-shuriken.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/khazix-mutating-horror",
+      "sha256": "0d67d2dd30a297ac7d7adfb417d346c55c02b87dab9b154f5129944e9c0ffb99",
+      "retrieved_at": "2026-12-04T09:37:53.539417+00:00",
+      "headings": [
+        "Kha'Zix, Mutating Horror",
+        "Current card text",
+        "Can an opponent play a unit in reaction to Kha'Zix, Mutating Horror's trigger to prevent the effect? Copy Anchor Link",
+        "Can Kha'Zix, Mutating Horror trigger multiple times in the same turn? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__khazix-mutating-horror.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/lacerate",
+      "sha256": "11cbde70ad45ea28ebaff0d710b919735971dda10e56ea86919774291c141419",
+      "retrieved_at": "2026-12-04T09:37:53.539417+00:00",
+      "headings": [
+        "Lacerate",
+        "Current card text",
+        "Can Lacerate target a unit with more than 3 might? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__lacerate.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/lady-of-clockwork",
+      "sha256": "e9e9ef6c3848c5434088de93e076b6120035e2cd9ba6814b6ce946eb3b350740",
+      "retrieved_at": "2026-12-04T09:37:53.715410+00:00",
+      "headings": [
+        "Lady of Clockwork",
+        "Current card text",
+        "Is an equipment's effect text active while Lady of Clockwork makes it a unit gear? Copy Anchor Link",
+        "What happens when Lady of Clockwork makes attached equipment into a unit gear? Copy Anchor Link",
+        "What happens when I activate Equip on equipment that Lady of Clockwork made into a unit gear? Copy Anchor Link",
+        "What happens when Shady Spectacles or Mirror Image copies a non-unit gear that Lady of Clockwork made into a unit? Copy Anchor Link",
+        "What happens when Lady of Clockwork makes Deploy gear into a unit at an uncontested battlefield its controller does not control? Copy Anchor Link",
+        "When does Lady of Clockwork's unit gear become a non-unit gear again? Copy Anchor Link",
+        "What happens to attached equipment when Lady of Clockwork's unit gear stops being a unit? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__lady-of-clockwork.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/last-caress",
+      "sha256": "86605784c35a873c4e5bb62403b5f13f98d75875f4e680603cd74ab75d1f4c0f",
+      "retrieved_at": "2026-12-04T09:37:53.747909+00:00",
+      "headings": [
+        "Last Caress",
+        "Current card text",
+        "Can Last Caress let me play an Ambush unit at a battlefield where I don't control any units? Copy Anchor Link",
+        "If I play Here to Help from face down, can Last Caress let me play a unit from my hand at a different battlefield? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__last-caress.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/life-from-stone",
+      "sha256": "1cbf7ef31a577b195fbf3d4a1c54284b6f8bef04d3f965ac5a19505e37fdb49a",
+      "retrieved_at": "2026-12-04T09:37:53.918902+00:00",
+      "headings": [
+        "Life from Stone",
+        "Current card text",
+        "Does exhausting a unit for Life from Stone's additional cost trigger \"When you choose\" abilities? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__life-from-stone.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/lilting-lullaby",
+      "sha256": "4b81ee85c798ace433f44f43b76630ffbb734e4a500210e116cb601f4f687848",
+      "retrieved_at": "2026-12-04T09:37:53.832912+00:00",
+      "headings": [
+        "Lilting Lullaby",
+        "Current card text",
+        "If my opponent targets my spell with Lilting Lullaby and I counter my own spell in response, can I still play spells? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__lilting-lullaby.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/lotus-trap",
+      "sha256": "bbd53261e969878a817bdeb9f81ad3ce46e9ef9e5497a6d4928c14f95fd771a6",
+      "retrieved_at": "2026-12-04T09:37:54.060397+00:00",
+      "headings": [
+        "Lotus Trap",
+        "Current card text",
+        "Does Lotus Trap affect how much damage needs to be assigned in combat? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__lotus-trap.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/lux-crownguard",
+      "sha256": "92af9479a00c8b78b333ef1c267de490d4aaf0d7ffab6d26069db1870bf3b756",
+      "retrieved_at": "2026-12-04T09:37:54.060397+00:00",
+      "headings": [
+        "Lux, Crownguard",
+        "Current card text",
+        "Can I use Lux, Crownguard's ability to pay for Hard Bargain? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__lux-crownguard.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/meticulous-restorationist",
+      "sha256": "238e4dcf8a92124ab892a9936d76594b584c11ff0ae0d662abad5a11916fbda7",
+      "retrieved_at": "2026-12-04T09:37:54.196392+00:00",
+      "headings": [
+        "Meticulous Restorationist",
+        "Current card text",
+        "Does The Ruination I play trigger Meticulous Restorationist if it kills Meticulous Restorationist? Copy Anchor Link",
+        "Does Raucous Anthem make Meticulous Restorationist enter ready or give it +3 might? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__meticulous-restorationist.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/mordekaiser-dominating",
+      "sha256": "34f761f8f0093192c560de4dc2c4c389cb34bd61b868a327c2dca5268c4b66b1",
+      "retrieved_at": "2026-12-04T09:37:54.274888+00:00",
+      "headings": [
+        "Mordekaiser, Dominating",
+        "Current card text",
+        "When do I discard for Mordekaiser, Dominating's triggered ability? Copy Anchor Link",
+        "Can I use Mordekaiser, Dominating's triggered ability with an empty hand? Copy Anchor Link",
+        "Does Mordekaiser, Dominating's triggered ability still resolve if he leaves the board? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__mordekaiser-dominating.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/mordekaiser-twice-slain",
+      "sha256": "c74ce949fc07450ab2c312ac8aaad35cc9b60ec716cf30e681137fe17b1d69d1",
+      "retrieved_at": "2026-12-04T09:37:54.260395+00:00",
+      "headings": [
+        "Mordekaiser, Twice Slain",
+        "Current card text",
+        "Can Mordekaiser, Twice Slain save himself by killing another friendly unit that is about to die with him? Copy Anchor Link",
+        "Can Mordekaiser, Twice Slain save himself while I control Endless Riches? Copy Anchor Link",
+        "If an opponent's spell would kill Mordekaiser, Twice Slain, does killing him for his own replacement cost trigger that opponent's Immortal Phoenix in their trash? Copy Anchor Link",
+        "What happens when Mordekaiser, Twice Slain replaces the death Deathgrip would cause? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__mordekaiser-twice-slain.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/mystic-vortex",
+      "sha256": "28d6e707ddaca63083eb58eb2f9f1a3dbf299a47dcfa460b61501e4b50311318",
+      "retrieved_at": "2026-12-04T09:37:54.335386+00:00",
+      "headings": [
+        "Mystic Vortex",
+        "Current card text",
+        "Which cards cost more to play during a showdown at Mystic Vortex? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__mystic-vortex.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/nocturne-horrifying",
+      "sha256": "06c3f9a632ab961aa8208d41629532fdf59113aa7176fc2665f3a77e6f37337b",
+      "retrieved_at": "2026-12-04T09:37:54.474881+00:00",
+      "headings": [
+        "Nocturne, Horrifying",
+        "Current card text",
+        "Can I banish and play Nocturne, Horrifying if Burn or Minefield puts it into my trash? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__nocturne-horrifying.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/pridestalker",
+      "sha256": "ede019d291ebda5b11fd4750acf574575e446d15eef217fa3364423e12c80bb2",
+      "retrieved_at": "2026-12-04T09:37:54.625375+00:00",
+      "headings": [
+        "Pridestalker",
+        "Current card text",
+        "Is Pridestalker's triggered ability optional? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__pridestalker.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/promising-future",
+      "sha256": "45ff91b53d7279076377dabd28c321364733a7bb4766acc917aa3853f480aaa1",
+      "retrieved_at": "2026-12-04T09:37:54.438383+00:00",
+      "headings": [
+        "Promising Future",
+        "Current card text",
+        "How does Promising Future resolve? Copy Anchor Link",
+        "Steps Copy Anchor Link",
+        "Can a counterspell chosen with Promising Future counter another chosen card? Copy Anchor Link",
+        "Can Salvage or Brittle Steel target Dazzling Aurora if both are chosen with Promising Future? Copy Anchor Link",
+        "Does Brynhir Thundersong stop an opponent's card chosen with Promising Future from being played? Copy Anchor Link",
+        "When I choose Akshan, Mischievous with Promising Future, do I have to pay his additional cost before knowing whether I can take Dazzling Aurora? Copy Anchor Link",
+        "Dazzling Aurora Is Banished First Copy Anchor Link",
+        "Akshan, Mischievous Is Banished First Copy Anchor Link",
+        "Can Disarming Rake or Tomb-Raider Barbara kill Dazzling Aurora if chosen with Promising Future? Copy Anchor Link",
+        "Can Ravenbloom Prefect banish Dazzling Aurora if both are chosen with Promising Future? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__promising-future.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/rakelstake",
+      "sha256": "d9b7b3b6abe6269cee79af6d9454e4a4717db896c7290719c4a51e0b9c6d753e",
+      "retrieved_at": "2026-12-04T09:37:54.613376+00:00",
+      "headings": [
+        "Rakelstake",
+        "Current card text",
+        "Does gear with Hidden trigger Rakelstake when played from face down? Copy Anchor Link",
+        "Does gear with Deploy trigger Rakelstake? Copy Anchor Link",
+        "Does gear with Quick-Draw trigger Rakelstake? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__rakelstake.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/ravenbloom-conservatory",
+      "sha256": "ee49241db65302434d4c03b381c599fc01dadef63b81479ff50616c8f12af9ff",
+      "retrieved_at": "2026-12-04T09:37:54.716873+00:00",
+      "headings": [
+        "Ravenbloom Conservatory",
+        "Current card text",
+        "Does Ravenbloom Conservatory trigger again if my only defending unit leaves and returns there during the same combat? Copy Anchor Link",
+        "Does Ravenbloom Conservatory trigger if I move a unit there and become the defender while it is uncontrolled? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__ravenbloom-conservatory.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/rebuttal",
+      "sha256": "e741c743ab7a5d768f166e184d65ea4640b10d166eeffcffc07b99ee254b4c9a",
+      "retrieved_at": "2026-12-04T09:37:54.757872+00:00",
+      "headings": [
+        "Rebuttal",
+        "Current card text",
+        "When do I choose whether to make Rebuttal's optional payment? Copy Anchor Link",
+        "What choices can I remake when Rebuttal takes control of a spell? Copy Anchor Link",
+        "Can Rebuttal redirect a spell played from face down to another location? Copy Anchor Link",
+        "Whose \"when you play a spell\" abilities trigger for a spell Rebuttal takes control of? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__rebuttal.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/relentless-pursuit",
+      "sha256": "4f461f658fadce49a0e79505e35ea40dddd5d7f018289aee5073487d7cf35511",
+      "retrieved_at": "2026-12-04T09:37:54.950863+00:00",
+      "headings": [
+        "Relentless Pursuit",
+        "Current card text",
+        "Does Pendulum Blade trigger when Relentless Pursuit moves a unit to a battlefield and then attaches the Blade to it? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__relentless-pursuit.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/rift-herald",
+      "sha256": "911de0841e3df14302502ac514f051a8939dfbfd239f358cf9ae0c1dec356456",
+      "retrieved_at": "2026-12-04T09:37:54.922365+00:00",
+      "headings": [
+        "Rift Herald",
+        "Current card text",
+        "Can I decline to play a unit with Rift Herald's Deathknell even though it doesn't say \"may\"? Copy Anchor Link",
+        "Can a unit played by Rift Herald's Deathknell use Ambush or Dragon Roost to enter a battlefield? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__rift-herald.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/riven-broken-blade",
+      "sha256": "209342e8dfd7b6e092976ba6ac4aa019025cee6ce724a9d309a82376a33ad075",
+      "retrieved_at": "2026-12-04T09:37:55.107358+00:00",
+      "headings": [
+        "Riven, Broken Blade",
+        "Current card text",
+        "When do I spend Riven, Broken Blade's buff for her second and third modes? Copy Anchor Link",
+        "Can I choose Riven, Broken Blade's \"Buff me\" mode if she already has a buff? Copy Anchor Link",
+        "Do Zhonya's Hourglass and Guardian Angel trigger Riven, Broken Blade when they save her? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__riven-broken-blade.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/ruined-monastery",
+      "sha256": "647327b9f465adc1b447277211d306156821608f7535bc7a6b79c72ef65d6391",
+      "retrieved_at": "2026-12-04T09:37:55.106858+00:00",
+      "headings": [
+        "Ruined Monastery",
+        "Current card text",
+        "Can I channel with Ruined Monastery if I have no cards in hand? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__ruined-monastery.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/ruined-rex",
+      "sha256": "dd59ff746f06865ace1a19fbf84d41a3723601d3d494eebb2cdf80fa4a13bc3e",
+      "retrieved_at": "2026-12-04T09:37:55.211854+00:00",
+      "headings": [
+        "Ruined Rex",
+        "Current card text",
+        "Does Ruined Rex's Deathknell deal damage before or after units are healed at the end of combat? Copy Anchor Link",
+        "Can Ruined Rex's Deathknell target the Mech tokens created by Ferrous Forerunner's Deathknell, if both die at the same time? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__ruined-rex.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/runeblade-anvil",
+      "sha256": "10b1bfbfbe2f2dbaec1a5a489297a3cd7852b50c06f9e1d41d11bf17f12076cb",
+      "retrieved_at": "2026-12-04T09:37:55.278851+00:00",
+      "headings": [
+        "Runeblade Anvil",
+        "Current card text",
+        "When is my \"next Ending Phase\" for Runeblade Anvil? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__runeblade-anvil.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/sacrifice",
+      "sha256": "4a7e81ec3849b538fb9265fb28ff1a0f320dea9bd0c67f6da63195d532e55bfd",
+      "retrieved_at": "2026-12-04T09:37:55.453346+00:00",
+      "headings": [
+        "Sacrifice",
+        "Current card text",
+        "If Sacrifice is countered, is the killed unit returned? Copy Anchor Link",
+        "Can Mordekaiser, Twice Slain survive being chosen for Sacrifice's additional cost? Copy Anchor Link",
+        "Can my opponent play a reaction after I choose the Mighty unit for Sacrifice's additional cost but before I kill it? Copy Anchor Link",
+        "Does the Deathknell of the unit killed as the cost resolve before Sacrifice draws and channels? Copy Anchor Link",
+        "Steps Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__sacrifice.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/seraphic-wyvern",
+      "sha256": "df96206147c3bbbe98fcbc14d9c95cbb8747ec3fbb525c3ae0c40a602b40fe63",
+      "retrieved_at": "2026-12-04T09:37:55.377348+00:00",
+      "headings": [
+        "Seraphic Wyvern",
+        "Current card text",
+        "Does Seraphic Wyvern give me an extra rune during my Channel Phase? Copy Anchor Link",
+        "Does playing Seraphic Wyvern let me channel an extra rune with Relentless Storm? Copy Anchor Link",
+        "Do I draw from Mobilize if I control Seraphic Wyvern and have one rune left? Copy Anchor Link",
+        "Do I draw from Catalyst of Aeons if I control Seraphic Wyvern and have two runes left? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__seraphic-wyvern.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/seraphine-not-alone",
+      "sha256": "e97ca6de0824459fc60723ef10e2b839143f99c68afde9da35908cc30b594dd8",
+      "retrieved_at": "2026-12-04T09:37:55.537843+00:00",
+      "headings": [
+        "Seraphine, Not Alone",
+        "Current card text",
+        "Can Seraphine, Not Alone survive combat damage that becomes lethal when other exhausted units die in the same combat? Copy Anchor Link",
+        "Three-Recruit Sequence Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__seraphine-not-alone.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/shadow-assassin",
+      "sha256": "beaf75b691dbbb1ccf393fb5ba5dd8c385bf5da0d99959901a6e1e42136e13e0",
+      "retrieved_at": "2026-12-04T09:37:55.578341+00:00",
+      "headings": [
+        "Shadow Assassin",
+        "Current card text",
+        "Does Shadow Assassin count itself when I play it from my trash? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__shadow-assassin.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/shadowblade-lurker",
+      "sha256": "68a419358662be545d29e72860680e4e3ad453c1b38db947606314b43d9eb0f3",
+      "retrieved_at": "2026-12-04T09:37:55.720336+00:00",
+      "headings": [
+        "Shadowblade Lurker",
+        "Current card text",
+        "When I play Shadowblade Lurker from my trash, does it count itself for its cost reduction? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__shadowblade-lurker.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/shady-spectacles",
+      "sha256": "12cdd5b0abaf4ad621c822472917ef1074062119af3bce9f4a8c3d7b30e729c8",
+      "retrieved_at": "2026-12-04T09:37:55.845830+00:00",
+      "headings": [
+        "Shady Spectacles",
+        "Current card text",
+        "Effect",
+        "Does Shady Spectacles copy Temporary from the chosen unit? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__shady-spectacles.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/smite",
+      "sha256": "ec4846e5dcb09da1dea2b588e96830d1b55f777f46af7cfa19ba2986321c2743",
+      "retrieved_at": "2026-12-04T09:37:55.909330+00:00",
+      "headings": [
+        "Smite",
+        "Current card text",
+        "Can Guardian Angel, Zhonya's Hourglass, or Tactical Retreat save a unit from Smite? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__smite.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/star-crossed",
+      "sha256": "173f417c346b903ad2692cafd8ebc55cf32f99e62ce84f8f3b6c2d669efd4cab",
+      "retrieved_at": "2026-12-04T09:37:55.886830+00:00",
+      "headings": [
+        "Star-Crossed",
+        "Current card text",
+        "Does Star-Crossed stop a triggered ability by returning its source to hand? Copy Anchor Link",
+        "Does Star-Crossed still return one unit if its other target becomes illegal? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__star-crossed.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/sunken-temple",
+      "sha256": "939375bb2cc88ea29984c5b0ce97c977801c13e69dee94be3e032c727b386fc5",
+      "retrieved_at": "2026-12-04T09:37:56.026825+00:00",
+      "headings": [
+        "Sunken Temple",
+        "Current card text",
+        "Does Sunken Temple trigger if I conquer with a unit that is only Mighty due to Assault? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__sunken-temple.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/switcheroo",
+      "sha256": "716fda809e648d71740e1251f71cefd89d59bb8f879b45b645d5601ee8463f4a",
+      "retrieved_at": "2026-12-04T09:37:56.027325+00:00",
+      "headings": [
+        "Switcheroo",
+        "Current card text",
+        "How does Switcheroo work? Copy Anchor Link",
+        "Are existing equipment bonuses or passive effects counted again after Switcheroo resolves? Copy Anchor Link",
+        "What happens when equipment detaches or passives stop applying after Switcheroo? Copy Anchor Link",
+        "Can Switcheroo result in negative might? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__switcheroo.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/temporal-breach",
+      "sha256": "6bb66f4edf361a71c2423697a3dcd5e97465744bbe2a8d546acf0f23e5064eba",
+      "retrieved_at": "2026-12-04T09:37:56.072323+00:00",
+      "headings": [
+        "Temporal Breach",
+        "Current card text",
+        "When I play Temporal Breach from face down, can it banish a unit at a different battlefield? Copy Anchor Link",
+        "Does a unit keep temporary modifications or statuses when Temporal Breach banishes it and its owner plays it again? Copy Anchor Link",
+        "What happens to equipment attached to a unit banished by Temporal Breach? Copy Anchor Link",
+        "Can Temporal Breach cause a unit's attack or defend ability to trigger again during the same combat? Copy Anchor Link",
+        "What happens if Temporal Breach banishes a token unit? Copy Anchor Link",
+        "Can I pay optional additional costs, like Accelerate, when playing a unit banished by Temporal Breach? Copy Anchor Link",
+        "If Temporal Breach banishes my Dragon, can I play it to Dragon Roost instead? Copy Anchor Link",
+        "What happens if a unit's owner can't pay a mandatory additional cost when Temporal Breach instructs them to play it? Copy Anchor Link",
+        "If the unit banished by Temporal Breach has Hidden, can its owner hide it instead of playing it? Copy Anchor Link",
+        "Can Temporal Breach make me conquer the same battlefield again on my opponent's turn? Copy Anchor Link",
+        "Steps Copy Anchor Link",
+        "Can Rockfall Path or Brynhir Thundersong stop the unit from being played after Temporal Breach banishes it? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__temporal-breach.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/the-ball",
+      "sha256": "c1ffdab4c41080b2b55497e74f1055723fb10ebe51945c930c825785601f5601",
+      "retrieved_at": "2026-12-04T09:37:56.193318+00:00",
+      "headings": [
+        "The Ball",
+        "Current card text",
+        "Does The Ball's ability trigger if my opponent moves it? Copy Anchor Link",
+        "Can I stop The Ball's damage by removing it in response? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__the-ball.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/the-empyrean",
+      "sha256": "9d8e913c3786e152fa5127fb296079c017237fc5a11eae42c4715585ad787a65",
+      "retrieved_at": "2026-12-04T09:37:56.352812+00:00",
+      "headings": [
+        "The Empyrean",
+        "Current card text",
+        "Do I have to Show Off a card to draw with The Empyrean? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__the-empyrean.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/thrill-of-the-hunt",
+      "sha256": "84372b1fb0fdfe5619b6e46070fc79af0c2c383bbbd6d96bf7cb070ec6fd1118",
+      "retrieved_at": "2026-12-04T09:37:56.461308+00:00",
+      "headings": [
+        "Thrill of the Hunt",
+        "Current card text",
+        "If I own and control a unit at a battlefield I control, can Thrill of the Hunt make me conquer that battlefield again on my opponent's turn? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__thrill-of-the-hunt.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/transpositionist",
+      "sha256": "27b3debc61e4c2ba18490a28b4b594aabcef73b70261214e946dd290d6fa00a7",
+      "retrieved_at": "2026-12-04T09:37:56.331314+00:00",
+      "headings": [
+        "Transpositionist",
+        "Current card text",
+        "Can Transpositionist still play a unit when an Empowered Gangplank, Naval replaces the return? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__transpositionist.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/vex-apathetic",
+      "sha256": "fa4425d10039dc81ca1d34cbfe55e1f73a647488da7744df2ec7c290dae3cd98",
+      "retrieved_at": "2026-12-04T09:37:56.484307+00:00",
+      "headings": [
+        "Vex, Apathetic",
+        "Current card text",
+        "Does Vex, Apathetic's triggered ability target the unit that was just played? Copy Anchor Link",
+        "Does Vex, Apathetic stun a gear with Deploy at a battlefield when an opponent's Lady of Clockwork makes it a unit? Copy Anchor Link",
+        "Can I move an opponent's unit after Vex, Apathetic says they can't move it? Copy Anchor Link",
+        "Does an opponent's Tideturner swap before Vex, Apathetic stuns it when played from face down? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__vex-apathetic.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/vex-cheerless",
+      "sha256": "4b0f65e057355966fb719620ec6cebc3d973e61f02e88cd844342d366a4900f5",
+      "retrieved_at": "2026-12-04T09:37:56.641301+00:00",
+      "headings": [
+        "Vex, Cheerless",
+        "Current card text",
+        "Does Vex, Cheerless increase the cost of enemy spells played from face down? Copy Anchor Link",
+        "Does Vex, Cheerless reduce Deflect costs when I play spells? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__vex-cheerless.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/cards/void-hatchling",
+      "sha256": "8910caeeda8891f05285173ce2fb200f877e1ea42c955bdfcd780480a90ed404",
+      "retrieved_at": "2026-12-04T09:37:56.658308+00:00",
+      "headings": [
+        "Void Hatchling",
+        "Current card text",
+        "How do I perform Drakehound Packmaster's reveal instruction with one Void Hatchling? Copy Anchor Link",
+        "How do I perform Drakehound Packmaster's reveal instruction with three Void Hatchlings? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__cards__void-hatchling.html"
+    },
+    {
+      "url": "https://www.riftboundfaq.com/rulings/mechanics/disarm",
+      "sha256": "482d9d4d7e63ffef6b18e61e71925755141aed228c166ab791640b7c673d5e9b",
+      "retrieved_at": "2026-12-04T09:37:56.826294+00:00",
+      "headings": [
+        "Disarm",
+        "What happens to Disarm if the attacking unit leaves the board or moves in response? Copy Anchor Link",
+        "On this page"
+      ],
+      "local_cache": "research/tmp/faq/rulings__mechanics__disarm.html"
+    }
+  ]
+}

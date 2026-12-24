@@ -1,0 +1,744 @@
+legend_a,legend_b,a_wins,b_wins
+Ahri,Irelia,0,1
+Ahri,Ivern,1,0
+Ahri,K'Sante,0,1
+Ahri,Kennen,0,1
+Ahri,Rek'Sai,0,1
+Ahri,Sett,1,0
+Ahri,Vex,0,1
+Ahri,Zed,1,0
+Akali,Azir,1,3
+Akali,Diana,1,3
+Akali,Ekko,1,0
+Akali,Evelynn,2,3
+Akali,Fiora,0,5
+Akali,Irelia,1,5
+Akali,Ivern,0,1
+Akali,Jarvan IV,1,1
+Akali,Jhin,4,0
+Akali,K'Sante,3,1
+Akali,Kai'Sa,1,4
+Akali,Kennen,0,4
+Akali,Kha'Zix,0,3
+Akali,LeBlanc,4,2
+Akali,Lillia,0,2
+Akali,"Master Yi, Wuju Bladesman",0,3
+Akali,Mel,1,2
+Akali,Mordekaiser,0,3
+Akali,Nasus,2,5
+Akali,Ornn,3,1
+Akali,Pyke,1,1
+Akali,Rek'Sai,2,2
+Akali,Renekton,0,1
+Akali,Rengar,0,1
+Akali,Riven,4,1
+Akali,Seraphine,1,0
+Akali,Sett,3,1
+Akali,Shen,1,0
+Akali,Teemo,1,0
+Akali,Vex,2,4
+Akali,Vi,1,1
+Akali,Viktor,0,1
+Akali,Ziggs,1,1
+Ambessa,Diana,1,2
+Ambessa,Ekko,1,0
+Ambessa,Ezreal,1,1
+Ambessa,Jarvan IV,0,1
+Ambessa,K'Sante,1,0
+Ambessa,Kai'Sa,0,1
+Ambessa,Kennen,1,1
+Ambessa,Kha'Zix,1,2
+Ambessa,LeBlanc,1,1
+Ambessa,Lillia,1,1
+Ambessa,Miss Fortune,1,0
+Ambessa,Orianna,1,0
+Ambessa,Ornn,0,1
+Ambessa,Pyke,0,1
+Ambessa,Rek'Sai,0,1
+Ambessa,Rengar,0,3
+Ambessa,Riven,0,1
+Ambessa,Seraphine,1,1
+Ambessa,Shen,2,0
+Ambessa,Vex,1,1
+Ambessa,Vi,0,1
+Ambessa,Viktor,1,0
+Ambessa,Ziggs,1,0
+Azir,Diana,11,12
+Azir,Draven,4,8
+Azir,Ekko,1,0
+Azir,Evelynn,3,5
+Azir,Ezreal,3,3
+Azir,Fiora,24,20
+Azir,Irelia,25,21
+Azir,Ivern,1,1
+Azir,Jarvan IV,0,1
+Azir,Jayce,1,3
+Azir,Jhin,1,1
+Azir,K'Sante,1,0
+Azir,Kai'Sa,29,16
+Azir,Kennen,20,14
+Azir,Kha'Zix,6,1
+Azir,LeBlanc,7,12
+Azir,Lillia,14,15
+Azir,Lucian,3,0
+Azir,Lux,1,0
+Azir,"Master Yi, Wuju Bladesman",19,14
+Azir,"Master Yi, Wuju Master",0,2
+Azir,Mel,1,0
+Azir,Miss Fortune,0,1
+Azir,Mordekaiser,4,0
+Azir,Nasus,22,26
+Azir,Ornn,8,17
+Azir,Pyke,0,2
+Azir,Rek'Sai,23,18
+Azir,Rengar,9,12
+Azir,Riven,11,5
+Azir,Rumble,1,1
+Azir,Seraphine,3,1
+Azir,Sett,9,10
+Azir,Shen,1,0
+Azir,Vex,21,26
+Azir,Vi,3,3
+Azir,Viktor,5,2
+Azir,Volibear,2,1
+Azir,Yasuo,1,0
+Diana,Draven,3,1
+Diana,Ekko,1,1
+Diana,Evelynn,8,2
+Diana,Ezreal,1,4
+Diana,Fiora,19,24
+Diana,Irelia,22,18
+Diana,Ivern,3,2
+Diana,Jayce,1,1
+Diana,Jhin,2,2
+Diana,K'Sante,1,0
+Diana,Kai'Sa,16,20
+Diana,Kennen,12,15
+Diana,Kha'Zix,4,3
+Diana,LeBlanc,19,8
+Diana,Lillia,13,11
+Diana,Lucian,1,1
+Diana,"Master Yi, Wuju Bladesman",7,11
+Diana,Mel,2,1
+Diana,Mordekaiser,1,4
+Diana,Nasus,34,35
+Diana,Orianna,1,0
+Diana,Ornn,17,7
+Diana,Poppy,1,0
+Diana,Pyke,1,3
+Diana,Rek'Sai,10,26
+Diana,Renekton,2,0
+Diana,Rengar,8,7
+Diana,Riven,3,8
+Diana,Seraphine,2,0
+Diana,Sett,13,10
+Diana,Shen,3,1
+Diana,Teemo,0,1
+Diana,Vex,23,25
+Diana,Vi,2,2
+Diana,Viktor,3,6
+Diana,Volibear,0,3
+Diana,Yasuo,1,2
+Diana,Zed,2,1
+Diana,Ziggs,1,1
+Draven,Ekko,1,0
+Draven,Evelynn,0,1
+Draven,Ezreal,1,0
+Draven,Fiora,9,12
+Draven,Irelia,4,4
+Draven,Kai'Sa,7,3
+Draven,Kennen,3,5
+Draven,Kha'Zix,1,0
+Draven,LeBlanc,1,0
+Draven,Lillia,2,3
+Draven,Lucian,1,1
+Draven,Lux,0,1
+Draven,"Master Yi, Wuju Bladesman",5,1
+Draven,Mordekaiser,1,0
+Draven,Nasus,9,7
+Draven,Orianna,1,0
+Draven,Ornn,12,5
+Draven,Rek'Sai,10,6
+Draven,Rengar,8,2
+Draven,Riven,0,1
+Draven,Sett,3,0
+Draven,Vex,3,4
+Draven,Viktor,2,0
+Ekko,Evelynn,4,1
+Ekko,Ezreal,1,1
+Ekko,Fiora,0,1
+Ekko,Irelia,0,1
+Ekko,Ivern,0,1
+Ekko,Jarvan IV,1,0
+Ekko,Jhin,1,0
+Ekko,Kai'Sa,0,2
+Ekko,Kennen,5,0
+Ekko,Kha'Zix,2,1
+Ekko,LeBlanc,1,1
+Ekko,Lillia,1,3
+Ekko,Lux,1,0
+Ekko,"Master Yi, Wuju Bladesman",1,1
+Ekko,"Master Yi, Wuju Master",1,0
+Ekko,Mordekaiser,1,1
+Ekko,Nasus,1,2
+Ekko,Ornn,0,1
+Ekko,Pyke,0,2
+Ekko,Rek'Sai,0,3
+Ekko,Rengar,0,3
+Ekko,Seraphine,2,1
+Ekko,Shen,0,1
+Ekko,Teemo,1,0
+Ekko,Vex,3,1
+Ekko,Vi,2,0
+Ekko,Viktor,0,1
+Ekko,Zed,1,0
+Evelynn,Ezreal,1,0
+Evelynn,Fiora,5,11
+Evelynn,Irelia,3,11
+Evelynn,Jarvan IV,0,2
+Evelynn,Jhin,1,0
+Evelynn,Kai'Sa,4,11
+Evelynn,Kennen,13,11
+Evelynn,LeBlanc,8,6
+Evelynn,Lillia,10,8
+Evelynn,Lucian,0,1
+Evelynn,"Master Yi, Wuju Bladesman",4,9
+Evelynn,"Master Yi, Wuju Master",2,1
+Evelynn,Mordekaiser,3,5
+Evelynn,Nasus,7,14
+Evelynn,Orianna,1,1
+Evelynn,Ornn,4,8
+Evelynn,Rek'Sai,2,8
+Evelynn,Rengar,2,8
+Evelynn,Riven,3,1
+Evelynn,Sett,3,0
+Evelynn,Shen,0,1
+Evelynn,Teemo,1,0
+Evelynn,Vex,8,5
+Evelynn,Vi,2,0
+Evelynn,Viktor,2,3
+Evelynn,Volibear,0,1
+Evelynn,Yasuo,0,2
+Evelynn,Ziggs,2,0
+Ezreal,Fiora,3,1
+Ezreal,Irelia,1,5
+Ezreal,Jarvan IV,0,1
+Ezreal,Jhin,3,0
+Ezreal,K'Sante,1,0
+Ezreal,Kai'Sa,2,5
+Ezreal,Kennen,2,4
+Ezreal,Kha'Zix,1,0
+Ezreal,LeBlanc,1,0
+Ezreal,Lillia,3,4
+Ezreal,"Master Yi, Wuju Bladesman",0,2
+Ezreal,Mel,1,1
+Ezreal,Mordekaiser,1,3
+Ezreal,Nasus,3,8
+Ezreal,Orianna,1,2
+Ezreal,Ornn,3,4
+Ezreal,Poppy,1,0
+Ezreal,Pyke,0,1
+Ezreal,Rek'Sai,0,2
+Ezreal,Rengar,2,2
+Ezreal,Riven,3,5
+Ezreal,Seraphine,1,1
+Ezreal,Sett,3,1
+Ezreal,Vex,4,4
+Ezreal,Vi,3,0
+Fiora,Irelia,48,36
+Fiora,Ivern,1,0
+Fiora,Jarvan IV,3,0
+Fiora,Jax,1,2
+Fiora,Jayce,0,1
+Fiora,Jhin,2,1
+Fiora,K'Sante,2,0
+Fiora,Kai'Sa,32,23
+Fiora,Kennen,21,20
+Fiora,Kha'Zix,4,8
+Fiora,LeBlanc,4,11
+Fiora,Lillia,35,18
+Fiora,Lucian,4,4
+Fiora,"Master Yi, Wuju Bladesman",25,15
+Fiora,"Master Yi, Wuju Master",2,0
+Fiora,Mel,2,1
+Fiora,Mordekaiser,1,5
+Fiora,Nasus,60,29
+Fiora,Orianna,1,0
+Fiora,Ornn,29,25
+Fiora,Pyke,2,1
+Fiora,Rek'Sai,22,42
+Fiora,Rengar,13,13
+Fiora,Riven,10,7
+Fiora,Rumble,2,0
+Fiora,Seraphine,0,1
+Fiora,Sett,19,22
+Fiora,Shen,0,1
+Fiora,Teemo,2,0
+Fiora,Vex,42,37
+Fiora,Vi,3,0
+Fiora,Viktor,2,11
+Fiora,Volibear,3,1
+Fiora,Yasuo,0,1
+Fiora,Zed,1,0
+Irelia,Jarvan IV,1,0
+Irelia,Jax,0,1
+Irelia,Jayce,1,1
+Irelia,Jhin,0,1
+Irelia,K'Sante,2,0
+Irelia,Kai'Sa,41,16
+Irelia,Kennen,21,23
+Irelia,Kha'Zix,6,3
+Irelia,LeBlanc,14,10
+Irelia,Lillia,30,26
+Irelia,Lucian,4,3
+Irelia,Lux,0,2
+Irelia,"Master Yi, Wuju Bladesman",27,26
+Irelia,Mel,1,1
+Irelia,Mordekaiser,1,2
+Irelia,Nasus,51,38
+Irelia,Orianna,2,2
+Irelia,Ornn,32,26
+Irelia,Poppy,1,0
+Irelia,Pyke,4,1
+Irelia,Rek'Sai,24,42
+Irelia,Renekton,2,0
+Irelia,Rengar,16,10
+Irelia,Riven,10,6
+Irelia,Seraphine,3,1
+Irelia,Sett,17,31
+Irelia,Teemo,1,1
+Irelia,Vex,35,35
+Irelia,Vi,1,2
+Irelia,Viktor,9,9
+Irelia,Volibear,2,4
+Irelia,Zed,2,1
+Irelia,Ziggs,2,0
+Ivern,Jarvan IV,0,1
+Ivern,Jhin,0,2
+Ivern,K'Sante,1,0
+Ivern,Kai'Sa,0,1
+Ivern,Kha'Zix,0,3
+Ivern,LeBlanc,0,2
+Ivern,Lillia,2,0
+Ivern,"Master Yi, Wuju Bladesman",1,3
+Ivern,"Master Yi, Wuju Master",1,0
+Ivern,Mel,0,2
+Ivern,Nasus,0,3
+Ivern,Ornn,1,0
+Ivern,Rek'Sai,0,1
+Ivern,Renekton,0,1
+Ivern,Rengar,0,2
+Ivern,Riven,1,0
+Ivern,Seraphine,0,1
+Ivern,Shen,0,1
+Ivern,Vex,0,1
+Ivern,Viktor,0,1
+Jarvan IV,Jhin,1,0
+Jarvan IV,K'Sante,1,1
+Jarvan IV,Kai'Sa,0,1
+Jarvan IV,Kennen,2,2
+Jarvan IV,Kha'Zix,1,1
+Jarvan IV,LeBlanc,1,0
+Jarvan IV,Lillia,2,0
+Jarvan IV,"Master Yi, Wuju Bladesman",0,1
+Jarvan IV,"Master Yi, Wuju Master",0,1
+Jarvan IV,Mordekaiser,2,2
+Jarvan IV,Nasus,0,2
+Jarvan IV,Ornn,1,2
+Jarvan IV,Rek'Sai,0,3
+Jarvan IV,Rumble,1,0
+Jarvan IV,Seraphine,2,0
+Jarvan IV,Sett,1,1
+Jarvan IV,Vex,3,4
+Jarvan IV,Vi,1,1
+Jarvan IV,Viktor,1,0
+Jarvan IV,Zed,0,1
+Jarvan IV,Ziggs,1,0
+Jax,Kai'Sa,0,1
+Jax,Lillia,0,2
+Jax,Nasus,0,1
+Jax,Ornn,1,0
+Jayce,Jhin,0,1
+Jayce,Kai'Sa,0,2
+Jayce,Kha'Zix,1,1
+Jayce,LeBlanc,2,0
+Jayce,Lillia,0,1
+Jayce,"Master Yi, Wuju Bladesman",0,1
+Jayce,Mordekaiser,0,1
+Jayce,Nasus,1,2
+Jayce,Rek'Sai,0,1
+Jayce,Rengar,1,2
+Jayce,Riven,1,1
+Jayce,Seraphine,1,0
+Jayce,Sett,3,0
+Jayce,Shen,1,0
+Jayce,Vex,1,0
+Jhin,K'Sante,2,2
+Jhin,Kai'Sa,1,1
+Jhin,Kennen,0,2
+Jhin,LeBlanc,0,1
+Jhin,Lillia,1,3
+Jhin,"Master Yi, Wuju Bladesman",2,2
+Jhin,"Master Yi, Wuju Master",1,0
+Jhin,Miss Fortune,1,0
+Jhin,Mordekaiser,0,2
+Jhin,Nasus,0,1
+Jhin,Orianna,0,1
+Jhin,Ornn,0,1
+Jhin,Pyke,1,0
+Jhin,Rek'Sai,0,2
+Jhin,Rengar,0,1
+Jhin,Riven,0,1
+Jhin,Seraphine,1,0
+Jhin,Sett,0,1
+Jhin,Vex,0,1
+Jhin,Vi,0,1
+Jhin,Volibear,1,0
+Jhin,Zed,1,0
+Jinx,Kai'Sa,1,1
+Jinx,Ornn,0,1
+Jinx,Riven,1,0
+Jinx,Zed,0,1
+K'Sante,Kai'Sa,0,1
+K'Sante,Kennen,0,2
+K'Sante,Kha'Zix,1,1
+K'Sante,LeBlanc,1,0
+K'Sante,Lillia,0,2
+K'Sante,"Master Yi, Wuju Bladesman",2,1
+K'Sante,Mel,0,1
+K'Sante,Mordekaiser,0,2
+K'Sante,Nasus,0,1
+K'Sante,Orianna,0,1
+K'Sante,Poppy,0,1
+K'Sante,Rek'Sai,0,1
+K'Sante,Rengar,1,2
+K'Sante,Riven,1,0
+K'Sante,Rumble,1,0
+K'Sante,Seraphine,3,3
+K'Sante,Sett,1,0
+K'Sante,Shen,1,0
+K'Sante,Teemo,0,1
+K'Sante,Vex,1,2
+K'Sante,Viktor,2,0
+K'Sante,Ziggs,1,1
+Kai'Sa,Kennen,18,10
+Kai'Sa,Kha'Zix,6,3
+Kai'Sa,LeBlanc,5,10
+Kai'Sa,Lillia,16,21
+Kai'Sa,Lucian,1,2
+Kai'Sa,Lux,2,1
+Kai'Sa,"Master Yi, Wuju Bladesman",18,12
+Kai'Sa,"Master Yi, Wuju Master",2,1
+Kai'Sa,Mel,1,1
+Kai'Sa,Mordekaiser,6,3
+Kai'Sa,Nasus,26,40
+Kai'Sa,Orianna,1,1
+Kai'Sa,Ornn,16,15
+Kai'Sa,Poppy,1,0
+Kai'Sa,Pyke,2,0
+Kai'Sa,Rek'Sai,36,17
+Kai'Sa,Rengar,7,14
+Kai'Sa,Riven,6,9
+Kai'Sa,Rumble,1,1
+Kai'Sa,Seraphine,1,1
+Kai'Sa,Sett,11,21
+Kai'Sa,Shen,1,0
+Kai'Sa,Teemo,1,0
+Kai'Sa,Vex,35,32
+Kai'Sa,Vi,0,2
+Kai'Sa,Viktor,0,2
+Kai'Sa,Volibear,5,1
+Kai'Sa,Zed,1,1
+Kai'Sa,Ziggs,2,0
+Kennen,Kha'Zix,4,6
+Kennen,LeBlanc,7,10
+Kennen,Leona,2,0
+Kennen,Lillia,22,21
+Kennen,Lucian,3,1
+Kennen,"Master Yi, Wuju Bladesman",18,14
+Kennen,Mel,0,2
+Kennen,Miss Fortune,0,1
+Kennen,Mordekaiser,5,5
+Kennen,Nasus,20,24
+Kennen,Orianna,4,2
+Kennen,Ornn,17,10
+Kennen,Pyke,2,2
+Kennen,Rek'Sai,19,18
+Kennen,Rengar,11,11
+Kennen,Riven,10,4
+Kennen,Rumble,0,2
+Kennen,Seraphine,2,3
+Kennen,Sett,8,8
+Kennen,Shen,1,0
+Kennen,Teemo,1,0
+Kennen,Vex,32,21
+Kennen,Vi,2,4
+Kennen,Viktor,4,1
+Kennen,Volibear,2,1
+Kennen,Yasuo,0,1
+Kennen,Zed,3,1
+Kennen,Ziggs,0,1
+Kha'Zix,LeBlanc,1,2
+Kha'Zix,Lillia,3,8
+Kha'Zix,"Master Yi, Wuju Bladesman",3,3
+Kha'Zix,Mel,1,0
+Kha'Zix,Mordekaiser,2,1
+Kha'Zix,Nasus,10,6
+Kha'Zix,Ornn,5,1
+Kha'Zix,Rek'Sai,3,11
+Kha'Zix,Renekton,2,0
+Kha'Zix,Rengar,3,3
+Kha'Zix,Riven,2,2
+Kha'Zix,Seraphine,0,1
+Kha'Zix,Sett,5,0
+Kha'Zix,Vex,3,8
+Kha'Zix,Vi,1,0
+Kha'Zix,Viktor,0,1
+Kha'Zix,Volibear,1,0
+Kha'Zix,Zed,1,0
+LeBlanc,Leona,1,0
+LeBlanc,Lillia,10,11
+LeBlanc,Lucian,0,4
+LeBlanc,"Master Yi, Wuju Bladesman",7,7
+LeBlanc,Mel,0,2
+LeBlanc,Miss Fortune,1,0
+LeBlanc,Mordekaiser,5,1
+LeBlanc,Nasus,9,12
+LeBlanc,Orianna,2,0
+LeBlanc,Ornn,6,8
+LeBlanc,Pyke,2,0
+LeBlanc,Rek'Sai,10,10
+LeBlanc,Rengar,9,3
+LeBlanc,Riven,6,4
+LeBlanc,Seraphine,1,1
+LeBlanc,Sett,5,4
+LeBlanc,Shen,1,0
+LeBlanc,Teemo,2,3
+LeBlanc,Vex,3,17
+LeBlanc,Vi,3,0
+LeBlanc,Viktor,2,0
+LeBlanc,Volibear,3,1
+LeBlanc,Yasuo,2,1
+LeBlanc,Zed,1,1
+LeBlanc,Ziggs,1,0
+Leona,Lillia,1,0
+Leona,Nasus,0,2
+Leona,Rek'Sai,0,1
+Leona,Rengar,0,1
+Lillia,Lucian,1,0
+Lillia,"Master Yi, Wuju Bladesman",15,25
+Lillia,"Master Yi, Wuju Master",1,1
+Lillia,Mel,3,0
+Lillia,Mordekaiser,1,5
+Lillia,Nasus,24,23
+Lillia,Orianna,2,0
+Lillia,Ornn,12,19
+Lillia,Pyke,2,0
+Lillia,Rek'Sai,23,11
+Lillia,Rengar,13,13
+Lillia,Riven,3,7
+Lillia,Rumble,1,0
+Lillia,Seraphine,5,1
+Lillia,Sett,7,12
+Lillia,Shen,1,0
+Lillia,Teemo,1,1
+Lillia,Vex,15,27
+Lillia,Vi,6,1
+Lillia,Viktor,5,2
+Lillia,Volibear,4,1
+Lillia,Yasuo,1,0
+Lillia,Zed,1,0
+Lillia,Ziggs,2,0
+Lucian,Lux,0,1
+Lucian,"Master Yi, Wuju Bladesman",2,2
+Lucian,Nasus,1,1
+Lucian,Ornn,1,2
+Lucian,Rek'Sai,0,1
+Lucian,Rengar,2,3
+Lucian,Sett,0,1
+Lucian,Teemo,1,1
+Lucian,Vex,4,3
+Lucian,Vi,1,0
+Lucian,Viktor,0,2
+Lux,Nasus,1,4
+Lux,Ornn,1,1
+Lux,Rek'Sai,1,1
+Lux,Sett,0,1
+"Master Yi, Wuju Bladesman","Master Yi, Wuju Master",1,1
+"Master Yi, Wuju Bladesman",Mel,1,4
+"Master Yi, Wuju Bladesman",Mordekaiser,1,0
+"Master Yi, Wuju Bladesman",Nasus,24,29
+"Master Yi, Wuju Bladesman",Ornn,14,21
+"Master Yi, Wuju Bladesman",Poppy,0,1
+"Master Yi, Wuju Bladesman",Pyke,1,0
+"Master Yi, Wuju Bladesman",Rek'Sai,17,22
+"Master Yi, Wuju Bladesman",Rengar,7,11
+"Master Yi, Wuju Bladesman",Riven,8,4
+"Master Yi, Wuju Bladesman",Rumble,0,1
+"Master Yi, Wuju Bladesman",Seraphine,2,0
+"Master Yi, Wuju Bladesman",Sett,6,21
+"Master Yi, Wuju Bladesman",Teemo,1,0
+"Master Yi, Wuju Bladesman",Vex,19,18
+"Master Yi, Wuju Bladesman",Vi,1,1
+"Master Yi, Wuju Bladesman",Viktor,7,2
+"Master Yi, Wuju Bladesman",Volibear,0,2
+"Master Yi, Wuju Bladesman",Zed,1,0
+"Master Yi, Wuju Master",Nasus,1,1
+"Master Yi, Wuju Master",Ornn,0,1
+"Master Yi, Wuju Master",Poppy,1,0
+"Master Yi, Wuju Master",Rek'Sai,0,2
+"Master Yi, Wuju Master",Riven,0,1
+"Master Yi, Wuju Master",Vex,1,1
+"Master Yi, Wuju Master",Zed,1,1
+Mel,Nasus,0,4
+Mel,Orianna,0,1
+Mel,Ornn,0,1
+Mel,Pyke,0,1
+Mel,Rek'Sai,1,2
+Mel,Rengar,1,4
+Mel,Riven,0,1
+Mel,Sett,0,1
+Mel,Teemo,1,0
+Mel,Vex,1,1
+Mel,Vi,1,0
+Mel,Volibear,0,1
+Miss Fortune,Pyke,1,0
+Miss Fortune,Rek'Sai,0,1
+Mordekaiser,Nasus,3,4
+Mordekaiser,Orianna,3,5
+Mordekaiser,Ornn,3,3
+Mordekaiser,Pyke,2,1
+Mordekaiser,Rek'Sai,4,8
+Mordekaiser,Renekton,0,1
+Mordekaiser,Rengar,3,3
+Mordekaiser,Riven,2,1
+Mordekaiser,Seraphine,2,0
+Mordekaiser,Sett,1,6
+Mordekaiser,Vex,3,6
+Mordekaiser,Vi,1,3
+Mordekaiser,Volibear,2,2
+Mordekaiser,Yasuo,1,0
+Mordekaiser,Zed,1,1
+Nasus,Orianna,2,1
+Nasus,Ornn,19,16
+Nasus,Poppy,1,1
+Nasus,Pyke,4,2
+Nasus,Rek'Sai,37,40
+Nasus,Rengar,15,11
+Nasus,Riven,7,10
+Nasus,Rumble,3,1
+Nasus,Seraphine,3,3
+Nasus,Sett,25,17
+Nasus,Shen,2,1
+Nasus,Teemo,3,0
+Nasus,Vex,41,59
+Nasus,Vi,5,3
+Nasus,Viktor,5,5
+Nasus,Volibear,5,4
+Nasus,Zed,1,1
+Nasus,Ziggs,0,1
+Orianna,Ornn,0,2
+Orianna,Pyke,0,1
+Orianna,Rek'Sai,0,1
+Orianna,Renekton,0,1
+Orianna,Rengar,0,1
+Orianna,Riven,0,2
+Orianna,Rumble,1,0
+Orianna,Seraphine,2,2
+Orianna,Sett,0,1
+Orianna,Vex,0,2
+Orianna,Vi,1,2
+Orianna,Viktor,1,0
+Orianna,Ziggs,1,0
+Ornn,Pyke,1,0
+Ornn,Rek'Sai,14,18
+Ornn,Rengar,13,10
+Ornn,Riven,4,3
+Ornn,Rumble,1,1
+Ornn,Seraphine,1,1
+Ornn,Sett,7,14
+Ornn,Shen,1,0
+Ornn,Vex,24,23
+Ornn,Vi,2,2
+Ornn,Viktor,9,3
+Ornn,Volibear,3,1
+Poppy,Rengar,1,0
+Poppy,Vex,1,0
+Poppy,Vi,1,0
+Poppy,Viktor,0,2
+Poppy,Volibear,0,1
+Pyke,Rek'Sai,0,2
+Pyke,Rengar,0,1
+Pyke,Riven,1,1
+Pyke,Seraphine,1,1
+Pyke,Sett,3,1
+Pyke,Shen,1,0
+Pyke,Vex,0,2
+Pyke,Viktor,1,0
+Pyke,Zed,1,0
+Rek'Sai,Rengar,17,9
+Rek'Sai,Riven,8,3
+Rek'Sai,Seraphine,5,0
+Rek'Sai,Sett,15,13
+Rek'Sai,Shen,1,1
+Rek'Sai,Teemo,1,0
+Rek'Sai,Vex,31,20
+Rek'Sai,Vi,2,3
+Rek'Sai,Viktor,6,2
+Rek'Sai,Volibear,2,0
+Rek'Sai,Ziggs,1,1
+Renekton,Vex,1,0
+Renekton,Vi,1,0
+Renekton,Volibear,0,1
+Renekton,Zed,0,1
+Rengar,Riven,3,3
+Rengar,Rumble,1,0
+Rengar,Seraphine,5,3
+Rengar,Sett,8,9
+Rengar,Shen,0,1
+Rengar,Vex,23,13
+Rengar,Vi,3,2
+Rengar,Viktor,0,1
+Rengar,Zed,2,0
+Riven,Seraphine,1,1
+Riven,Sett,3,4
+Riven,Vex,4,6
+Riven,Vi,4,1
+Riven,Viktor,0,2
+Riven,Volibear,1,1
+Riven,Zed,1,0
+Rumble,Seraphine,1,0
+Rumble,Sett,0,2
+Rumble,Vex,1,2
+Seraphine,Shen,0,1
+Seraphine,Teemo,0,1
+Seraphine,Vex,5,4
+Seraphine,Vi,3,1
+Seraphine,Viktor,0,1
+Seraphine,Ziggs,1,1
+Sett,Shen,1,1
+Sett,Teemo,1,0
+Sett,Vex,16,17
+Sett,Vi,1,1
+Sett,Viktor,5,3
+Sett,Volibear,2,0
+Sett,Yasuo,1,0
+Sett,Zed,1,0
+Sett,Ziggs,2,0
+Shen,Teemo,1,0
+Shen,Vex,0,1
+Shen,Viktor,1,0
+Shen,Zed,0,1
+Shen,Ziggs,0,1
+Teemo,Vex,1,1
+Teemo,Vi,0,1
+Vex,Vi,5,4
+Vex,Viktor,4,3
+Vex,Volibear,3,2
+Vex,Zed,1,0
+Vex,Ziggs,1,0
+Vi,Viktor,0,1
+Vi,Zed,0,2
+Vi,Ziggs,0,1
+Viktor,Volibear,1,1
+Viktor,Yasuo,1,0

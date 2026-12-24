@@ -1,0 +1,4 @@
+# Separate Windows GPU environment; do not replace the running CPU environment.
+numpy==1.26.4
+torch==2.4.1
+torch-directml==0.2.5.dev240914

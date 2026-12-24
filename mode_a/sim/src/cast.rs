@@ -1,0 +1,1245 @@
+//! Action windows, declaration, costs and payments for the supplied mirror.
+//! Action ordering follows the reference so seeded policies can be compared.
+use super::*;
+
+/// Each basic rune may produce energy first, then power. The two budgets
+/// therefore overlap completely, even when every available rune is required.
+/// Checking feasibility needs only these counts, never a permutation search.
+fn available(pool: Pool, board: &[Rune]) -> Pool {
+    let mut total = pool;
+    for rune in board {
+        total.energy += u8::from(!rune.exhausted);
+        match rune.domain {
+            Domain::Calm => total.calm += 1,
+            Domain::Chaos => total.chaos += 1,
+        }
+    }
+    total
+}
+
+fn covers(total: Pool, cost: Cost) -> bool {
+    total.energy >= cost.energy
+        && total.calm >= cost.calm
+        && total.chaos >= cost.chaos
+        && total.calm - cost.calm + (total.chaos - cost.chaos) >= cost.rainbow
+}
+
+/// Iterate legal floating-pool remainders in increasing Calm spend order.
+/// Called only when the pool alone can cover the entire cost.
+fn remainders(pool: Pool, cost: Cost) -> impl Iterator<Item = Pool> {
+    let calm = pool.calm - cost.calm;
+    let chaos = pool.chaos - cost.chaos;
+    let low = cost.rainbow.saturating_sub(chaos);
+    let high = cost.rainbow.min(calm);
+    (low..=high).map(move |use_calm| Pool {
+        energy: pool.energy - cost.energy,
+        calm: calm - use_calm,
+        chaos: chaos - (cost.rainbow - use_calm),
+    })
+}
+
+fn resource_actions(
+    board: &[Rune],
+    total: Pool,
+    cost: Cost,
+    mut actions: Vec<usize>,
+) -> Vec<usize> {
+    actions.reserve(board.len() * 2);
+    for (i, rune) in board.iter().enumerate() {
+        // Tapping preserves total potential. Recycling moves power into the
+        // pool but loses the energy of a ready rune unless it was tapped first.
+        if !rune.exhausted {
+            actions.push(EXHAUST_RUNE + i);
+        }
+        if rune.exhausted || total.energy > cost.energy {
+            actions.push(RECYCLE_RUNE + i);
+        }
+    }
+    actions
+}
+
+fn is_counter(name: &str) -> bool {
+    matches!(name, "Defy" | "Abandon" | "Not So Fast")
+}
+
+fn target_count(name: &str) -> usize {
+    match name {
+        "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
+        "equip"
+        | "Battle Preparations"
+        | "Discipline"
+        | "Charm"
+        | "Hunker Down"
+        | "Twilight Shroud"
+        | "Ride the Wind"
+        | "En Garde"
+        | "Gust"
+        | "Rebuke" => 1,
+        _ => 0,
+    }
+}
+
+fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: usize) -> Cost {
+    let mut c = Cost::default();
+    if flow {
+        c.energy = 2;
+    } else if !hidden {
+        let power = if equip {
+            1
+        } else {
+            c.energy = if def.name == "Find Your Center" && opposing_score >= 5 {
+                def.energy.saturating_sub(2)
+            } else {
+                def.energy
+            };
+            def.power
+        };
+        match def.domain {
+            Some(Domain::Calm) => c.calm = power,
+            Some(Domain::Chaos) => c.chaos = power,
+            None => c.rainbow = power,
+        }
+    }
+    c
+}
+
+/// Temporary bit sets, built at most once for a window. Absolute physical card
+/// indices fit in 80 bits. Iterating lowest bits first preserves prompt order.
+#[derive(Default)]
+struct Units {
+    friendly: u128,
+    enemy: u128,
+    deflect: u128,
+}
+
+impl Units {
+    fn for_actor(g: &Game, p: usize) -> Self {
+        let mut u = Self::default();
+        for (cid, card) in g.cards.iter().enumerate() {
+            if !card.zone.board() || !g.defn(cid).unit {
+                continue;
+            }
+            if card.owner == p {
+                u.friendly |= 1 << cid;
+            } else if !card.untargetable {
+                u.enemy |= 1 << cid;
+                if g.deflect(p, cid) != 0 {
+                    u.deflect |= 1 << cid;
+                }
+            }
+        }
+        u
+    }
+
+    /// Cost already includes Deflect for any selected targets. Movement
+    /// prohibitions affect resolution, not choosing units (e.g. Flash).
+    fn candidates(&self, name: &str, selected: &[usize], total: Pool, cost: Cost) -> u128 {
+        if !covers(total, cost) {
+            return 0;
+        }
+        let spare = total.calm - cost.calm + (total.chaos - cost.chaos) - cost.rainbow;
+        let eligible = if spare > 0 {
+            self.enemy
+        } else {
+            self.enemy & !self.deflect
+        };
+        let mut choices = match name {
+            "Battle Preparations" | "Discipline" => self.friendly | eligible,
+            "Defiant Dance" => {
+                let pool = self.friendly | eligible;
+                // Two distinct targets. When only one tax can be paid, at
+                // least one member of a complete pair must be untaxed.
+                if selected.is_empty()
+                    && (pool.count_ones() < 2 || (spare == 1 && pool & !self.deflect == 0))
+                {
+                    return 0;
+                }
+                pool
+            }
+            "Charm" => eligible,
+            "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
+            "Star-Crossed" if !selected.is_empty() => eligible,
+            "equip" | "Flash" | "Hunker Down" | "Twilight Shroud" | "Ride the Wind" => {
+                self.friendly
+            }
+            _ => 0,
+        };
+        for &cid in selected {
+            choices &= !(1 << cid);
+        }
+        choices
+    }
+}
+
+impl Game {
+    // Reuse the previous prompt's allocation on the high-frequency path.
+    pub(super) fn recycle_actions(&mut self) -> Vec<usize> {
+        let mut v = std::mem::take(&mut self.actions);
+        v.clear();
+        v
+    }
+
+    pub(super) fn can_pay(&self, p: usize, cost: Cost) -> bool {
+        covers(available(self.pools[p], &self.runes[p]), cost)
+    }
+
+    pub(super) fn ask_payment(&mut self, p: usize, cost: Cost, then: Event) {
+        let pool = self.pools[p];
+        if covers(pool, cost) {
+            let mut options = remainders(pool, cost);
+            let first = options.next().expect("covered cost has a remainder");
+            if let Some(second) = options.next() {
+                let mut pools = vec![first, second];
+                pools.extend(options);
+                let actions = (PAYMENT..PAYMENT + pools.len()).collect();
+                self.prompt(p, Decision::Payment(cost, then, pools), actions);
+            } else {
+                self.pools[p] = first;
+                self.events.push(then);
+            }
+            return;
+        }
+        let total = available(pool, &self.runes[p]);
+        if !covers(total, cost) {
+            self.fail("Finalized choice has no legal cost payment");
+            return;
+        }
+        let buffer = self.recycle_actions();
+        let actions = resource_actions(&self.runes[p], total, cost, buffer);
+        self.prompt(p, Decision::Payment(cost, then, Vec::new()), actions);
+    }
+
+    pub(super) fn pay_optional(&mut self, p: usize, cost: Cost, then: Event) {
+        if self.can_pay(p, cost) {
+            self.interact(p, Input::Optional(cost, then), vec![SKIP, YES]);
+        }
+    }
+
+    fn spend_rune(&mut self, p: usize, action: usize) {
+        if action < RECYCLE_RUNE {
+            self.runes[p][action - EXHAUST_RUNE].exhausted = true;
+            self.pools[p].energy += 1;
+        } else {
+            let rune = self.runes[p].remove(action - RECYCLE_RUNE);
+            match rune.domain {
+                Domain::Calm => self.pools[p].calm += 1,
+                Domain::Chaos => self.pools[p].chaos += 1,
+            }
+            self.rune_deck[p].push(rune.domain);
+            self.known_rune_bottom[p].push(rune.domain);
+        }
+        self.priority = p;
+        self.priority_passes = 0;
+        self.focus_passes = 0;
+    }
+
+    pub(super) fn deflect(&self, p: usize, cid: usize) -> u8 {
+        u8::from(
+            self.cards[cid].owner != p
+                && matches!(self.name(cid), "Irelia, Fervent" | "Vex, Apathetic"),
+        )
+    }
+
+    fn cost(&self, item: &Item) -> Cost {
+        let p = item.controller;
+        let mut cost = base_cost(
+            self.defn(item.source.expect("card or equipment play")),
+            item.name == "equip",
+            item.flow,
+            item.data.hidden,
+            self.scores[1 - p],
+        );
+        for &cid in &item.targets {
+            cost.rainbow += self.deflect(p, cid);
+        }
+        cost
+    }
+
+    fn timing(&self, def: &Def, p: usize, priority: bool, hidden: bool) -> bool {
+        if priority {
+            hidden || def.reaction
+        } else if self.mode == "showdown" {
+            hidden || def.reaction || def.action
+        } else {
+            self.mode == "neutral" && self.phase == "main" && self.current_turn_player == p
+        }
+    }
+
+    pub(super) fn counterable(&self, name: &str, p: usize, target: &Item) -> bool {
+        match name {
+            "Defy" => target.kind == "spell" && target.base_energy <= 4 && target.base_power <= 1,
+            "Abandon" => target.kind == "spell",
+            "Not So Fast" => {
+                target.controller != p
+                    && target
+                        .targets
+                        .iter()
+                        .any(|&cid| self.is_board(cid) && self.cards[cid].owner == p)
+            }
+            _ => false,
+        }
+    }
+
+    pub(super) fn counter_targets(&self, item: &Item) -> Vec<usize> {
+        self.stack
+            .iter()
+            .enumerate()
+            .filter_map(|(i, target)| {
+                self.counterable(item.name, item.controller, target)
+                    .then_some(i)
+            })
+            .collect()
+    }
+
+    fn can_hide_at(&self, p: usize, f: usize) -> bool {
+        self.controller[f] == Some(p) && !self.cards.iter().any(|card| card.zone == Hidden(f))
+    }
+
+    pub(super) fn ask_window(&mut self, p: usize, priority: bool) {
+        let total = available(self.pools[p], &self.runes[p]);
+        let mut units = None;
+        let own_open = !priority && self.current_turn_player == p;
+        let mut actions = self.recycle_actions();
+        actions.reserve(8 + self.runes[p].len() * 2);
+        actions.push(if priority || self.mode == "showdown" {
+            PASS
+        } else {
+            END
+        });
+        for slot in 0..40 {
+            let cid = p * 40 + slot;
+            let card = &self.cards[cid];
+            let in_hand = matches!(card.zone, Hand | Champion);
+            let hidden = matches!(card.zone, Hidden(_)) && card.hidden_turn < self.turn;
+            let flow = card.zone == Trash && self.name(cid) == "Twilight Shroud";
+            if in_hand || hidden || flow {
+                let def = self.defn(cid);
+                if self.timing(def, p, priority, hidden) {
+                    let cost = base_cost(def, false, flow, hidden, self.scores[1 - p]);
+                    let can_start = covers(total, cost)
+                        && if is_counter(def.name) {
+                            self.stack
+                                .iter()
+                                .any(|target| self.counterable(def.name, p, target))
+                        } else if matches!(def.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke")
+                        {
+                            self.extra_targets(
+                                p,
+                                def.name,
+                                &[],
+                                total,
+                                cost,
+                                if let Hidden(f) = card.zone {
+                                    Some(f)
+                                } else {
+                                    None
+                                },
+                            ) != 0
+                        } else if target_count(def.name) > 0 && def.name != "Flash" {
+                            units
+                                .get_or_insert_with(|| Units::for_actor(self, p))
+                                .candidates(def.name, &[], total, cost)
+                                != 0
+                        } else {
+                            true
+                        };
+                    if can_start {
+                        let base = if hidden {
+                            HIDDEN
+                        } else if flow {
+                            FLOW
+                        } else {
+                            PLAY
+                        };
+                        actions.push(base + slot);
+                    }
+                }
+                if own_open
+                    && in_hand
+                    && def.hidden
+                    && total.calm + total.chaos > 0
+                    && (0..2).any(|f| self.can_hide_at(p, f))
+                {
+                    actions.push(HIDE + slot);
+                }
+            } else if own_open && self.mode == "neutral" && card.zone.board() {
+                let def = self.defn(cid);
+                if def.equipment
+                    && card.attached_to.is_none()
+                    && covers(
+                        total,
+                        base_cost(def, true, false, false, self.scores[1 - p]),
+                    )
+                    && units
+                        .get_or_insert_with(|| Units::for_actor(self, p))
+                        .friendly
+                        != 0
+                {
+                    actions.push(EQUIP + slot);
+                }
+                // A ready unit in base can reach either field. From any field
+                // it can at least move to base unless movement is prohibited.
+                if def.unit && !card.exhausted && !card.immobile && !card.move_blocked_by[p] {
+                    actions.push(MOVE + slot);
+                }
+            }
+        }
+        for domain in [Domain::Calm, Domain::Chaos] {
+            for (i, rune) in self.runes[p].iter().enumerate() {
+                if rune.domain == domain {
+                    if !rune.exhausted {
+                        actions.push(EXHAUST_RUNE + i);
+                    }
+                    actions.push(RECYCLE_RUNE + i);
+                }
+            }
+        }
+        self.prompt(
+            p,
+            if priority {
+                Decision::Priority
+            } else {
+                Decision::Window
+            },
+            actions,
+        );
+    }
+
+    fn pass(&mut self, p: usize) {
+        if self.stack.is_empty() {
+            self.focus_passes += 1;
+            if self.focus_passes == 2 {
+                self.end_showdown();
+            } else {
+                self.focus = 1 - p;
+            }
+        } else {
+            self.priority_passes += 1;
+            if self.priority_passes == 2 {
+                self.priority_passes = 0;
+                let item = self.stack.pop().expect("nonempty chain");
+                self.resolve_item(item);
+                if let Some(top) = self.stack.last() {
+                    self.priority = top.controller;
+                }
+            } else {
+                self.priority = 1 - p;
+            }
+        }
+    }
+
+    /// Called only for a legal action checked against the actor's prompt.
+    pub(super) fn window_action(&mut self, p: usize, action: usize) {
+        match action {
+            END => self.ending = true,
+            PASS => self.pass(p),
+            EXHAUST_RUNE.. => self.spend_rune(p, action),
+            MOVE..EXHAUST_RUNE => {
+                let cid = action - MOVE + p * 40;
+                let actions = self
+                    .destinations(cid, true, None)
+                    .into_iter()
+                    .map(|z| LOCATION + z.index())
+                    .collect();
+                self.prompt(p, Decision::MoveDestination(cid), actions);
+            }
+            HIDE..EQUIP => {
+                let actions = (0..2)
+                    .filter(|&f| self.can_hide_at(p, f))
+                    .map(|f| LOCATION + f + 1)
+                    .collect();
+                self.prompt(p, Decision::HideLocation(action - HIDE + p * 40), actions);
+            }
+            _ => {
+                let base = match action {
+                    EQUIP.. => EQUIP,
+                    HIDDEN..HIDE => HIDDEN,
+                    FLOW..HIDDEN => FLOW,
+                    _ => PLAY,
+                };
+                let cid = action - base + p * 40;
+                let def = self.defn(cid);
+                let mut item = if base == EQUIP {
+                    self.item("equip", p, Some(cid), "ability")
+                } else {
+                    self.item(
+                        def.name,
+                        p,
+                        Some(cid),
+                        if def.spell { "spell" } else { "permanent" },
+                    )
+                };
+                if let Hidden(f) = self.cards[cid].zone {
+                    item.data.hidden = true;
+                    item.data.hidden_field = f;
+                }
+                item.flow = base == FLOW;
+                self.cast_targets(item);
+            }
+        }
+    }
+
+    pub(super) fn move_group_prompt(&mut self, p: usize, destination: Zone, ids: Vec<usize>) {
+        let mut actions = self.recycle_actions();
+        actions.push(YES);
+        for cid in self.units(Some(p), None) {
+            if !ids.contains(&cid)
+                && !self.cards[cid].exhausted
+                && self.destinations(cid, true, None).contains(&destination)
+            {
+                actions.push(CARD + self.rel(cid, p));
+            }
+        }
+        self.prompt(p, Decision::MoveGroup(destination, ids), actions);
+    }
+
+    pub(super) fn cast_targets(&mut self, item: Item) {
+        let p = item.controller;
+        if item.kind == "permanent" && item.data.destination.is_none() {
+            let mut locations = self.recycle_actions();
+            if item.data.hidden {
+                locations.push(LOCATION + item.data.hidden_field + 1);
+            } else if item.name == "The Good Stuff" {
+                locations.extend([LOCATION + 1, LOCATION + 2]);
+            } else {
+                locations.push(LOCATION);
+                if self.defn(item.source.expect("permanent")).unit {
+                    for (f, &controller) in self.controller.iter().enumerate() {
+                        if controller == Some(p) {
+                            locations.push(LOCATION + f + 1);
+                        }
+                    }
+                }
+            }
+            self.prompt(p, Decision::CastLocation(item), locations);
+        } else if is_counter(item.name) && item.data.stack_target.is_none() {
+            let count = self.counter_targets(&item).len();
+            self.prompt(
+                p,
+                Decision::CastChain(item),
+                (CHAIN..CHAIN + count).collect(),
+            );
+        } else if item.targets.len() < target_count(item.name) {
+            let total = available(self.pools[p], &self.runes[p]);
+            let mut mask = if matches!(item.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
+                self.extra_targets(
+                    p,
+                    item.name,
+                    &item.targets,
+                    total,
+                    self.cost(&item),
+                    item.data.hidden.then_some(item.data.hidden_field),
+                )
+            } else {
+                Units::for_actor(self, p).candidates(
+                    item.name,
+                    &item.targets,
+                    total,
+                    self.cost(&item),
+                )
+            };
+            let mut actions = self.recycle_actions();
+            if item.name == "Flash" {
+                actions.push(YES);
+            }
+            while mask != 0 {
+                let cid = mask.trailing_zeros() as usize;
+                actions.push(CARD + self.rel(cid, p));
+                mask &= mask - 1;
+            }
+            self.prompt(p, Decision::CastTarget(item), actions);
+        } else {
+            self.cast_after_targets(item);
+        }
+    }
+
+    pub(super) fn cast_after_targets(&mut self, item: Item) {
+        let p = item.controller;
+        if matches!(item.name, "Charm" | "Ride the Wind") && item.data.destination.is_none() {
+            let actions = self
+                .destinations(item.targets[0], false, None)
+                .into_iter()
+                .map(|z| LOCATION + z.index())
+                .collect();
+            self.prompt(p, Decision::CastLocation(item), actions);
+        } else if item.name == "Battle Preparations" && item.data.showoff.is_none() {
+            let mut actions = self.recycle_actions();
+            actions.push(SKIP);
+            for cid in p * 40..p * 40 + 40 {
+                let zone = self.cards[cid].zone;
+                if (zone == Hand || zone.board()) && self.defn(cid).gear {
+                    actions.push(CARD + self.rel(cid, p));
+                }
+            }
+            self.prompt(p, Decision::ShowOff(item), actions);
+        } else {
+            self.cast_rune_targets(item);
+        }
+    }
+
+    pub(super) fn cast_rune_targets(&mut self, item: Item) {
+        let p = item.controller;
+        let required = item.name == "peak_end"
+            || (item.name == "Battle Preparations" && item.data.showoff == Some(true));
+        if required && !item.data.rune_targets_done && item.data.rune_targets.len() < 2 {
+            let mut actions = self.recycle_actions();
+            actions.push(YES);
+            for owner in [p, 1 - p] {
+                for (i, rune) in self.runes[owner].iter().enumerate() {
+                    if !item.data.rune_targets.contains(&(owner, rune.id)) {
+                        actions.push(1500 + 12 * usize::from(owner != p) + i);
+                    }
+                }
+            }
+            self.prompt(p, Decision::RuneTarget(item), actions);
+        } else if matches!(item.kind, "spell" | "permanent") || item.name == "equip" {
+            self.ask_payment(p, self.cost(&item), Event::Finalize(item));
+        } else {
+            self.finalize_item(item);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture(p: usize) -> Game {
+        let mut game = Game::new(2);
+        for action in [41, 42, 16, 16] {
+            game.step(action).unwrap();
+        }
+        if p == 1 {
+            game.step(END).unwrap();
+        }
+        game.pools[p] = Pool {
+            energy: 8,
+            calm: 3,
+            chaos: 3,
+        };
+        game.legends[p] = true;
+        game
+    }
+
+    // A physical slot is moved out of the shuffled deck for each fixture.
+    fn place(g: &mut Game, p: usize, name: &str, zone: Zone) -> usize {
+        let cid = g.deck[p].pop().unwrap();
+        g.cards[cid].id = DEFS.iter().position(|d| d.name == name).unwrap();
+        g.cards[cid].zone = zone;
+        g.cards[cid].known_to[p] = true;
+        cid
+    }
+
+    #[test]
+    fn reference_seed_vex_enters_only_on_fourth_tap_and_illegal_recycle_is_atomic() {
+        let mut g = Game::new(2);
+        for action in [40, 41, 16, 16, END, END] {
+            g.step(action).unwrap();
+        }
+        assert_eq!(g.name(2), "Vex, Apathetic");
+        assert_eq!(
+            g.legal(),
+            &[1, 102, 103, 130, 461, 481, 462, 482, 463, 483, 460, 480]
+        );
+        g.step(PLAY + 2).unwrap();
+        g.step(LOCATION).unwrap();
+        for i in 0..4 {
+            assert_eq!(g.cards[2].zone, Hand);
+            assert_eq!(g.pools[0].energy, i as u8);
+            let legal = g.actions.clone();
+            assert!(g.step(RECYCLE_RUNE + i).is_err());
+            assert_eq!(g.legal(), legal);
+            assert_eq!(g.runes[0].len(), 4);
+            g.step(EXHAUST_RUNE + i).unwrap();
+        }
+        assert_eq!(g.cards[2].zone, Base);
+        assert_eq!(g.pools[0], Pool::default());
+        assert!(g.cards[2].exhausted);
+    }
+
+    #[test]
+    fn all_permanents_charge_once_on_their_legal_destinations() {
+        let cases = [
+            ("Irelia, Fervent", 5),
+            ("Scuttle Crab", 2),
+            ("Evelynn, Entrancing", 2),
+            ("Vex, Apathetic", 4),
+            ("Orianna, Exquisite", 3),
+            ("Tideturner", 2),
+            ("Adaptatron", 4),
+            ("Guardian Angel", 2),
+            ("Edge of Night", 3),
+            ("Boots of Swiftness", 3),
+            ("The Good Stuff", 3),
+        ];
+        for p in 0..2 {
+            for (name, energy) in cases {
+                let mut g = fixture(p);
+                let cid = if name == "Irelia, Fervent" {
+                    p * 40 + 39
+                } else {
+                    place(&mut g, p, name, Hand)
+                };
+                place(&mut g, p, "Scuttle Crab", Field(0));
+                g.controller[0] = Some(p);
+                g.ask_window(p, false);
+                let zone = g.cards[cid].zone;
+                g.step(PLAY + cid % 40).unwrap();
+                assert_eq!(g.cards[cid].zone, zone);
+                let deploy = name == "The Good Stuff";
+                let unit = g.defn(cid).unit;
+                let expected: &[usize] = if deploy {
+                    &[701, 702]
+                } else if unit {
+                    &[700, 701]
+                } else {
+                    &[700]
+                };
+                assert_eq!(g.legal(), expected, "{name}");
+                g.step(expected[0]).unwrap();
+                assert_eq!(g.cards[cid].zone, if deploy { Field(0) } else { Base });
+                assert_eq!(g.cards[cid].exhausted, unit);
+                assert_eq!(
+                    g.pools[p],
+                    Pool {
+                        energy: 8 - energy,
+                        calm: 3,
+                        chaos: 3 - u8::from(deploy)
+                    }
+                );
+                assert_eq!(g.pools[1 - p], Pool::default());
+            }
+        }
+    }
+
+    #[test]
+    fn equipment_requires_matching_power_and_stays_pending_until_passes() {
+        for p in 0..2 {
+            for (name, calm) in [
+                ("Boots of Swiftness", false),
+                ("Guardian Angel", true),
+                ("Edge of Night", false),
+            ] {
+                let mut g = fixture(p);
+                let unit = place(&mut g, p, "Scuttle Crab", Base);
+                let gear = place(&mut g, p, name, Base);
+                let action = EQUIP + gear % 40;
+                g.runes[p].clear();
+                g.pools[p] = Pool {
+                    energy: 0,
+                    calm: (!calm) as u8,
+                    chaos: calm as u8,
+                };
+                g.ask_window(p, false);
+                assert!(!g.legal().contains(&action));
+                g.pools[p] = Pool {
+                    energy: 0,
+                    calm: calm as u8,
+                    chaos: (!calm) as u8,
+                };
+                g.ask_window(p, false);
+                g.step(action).unwrap();
+                assert_eq!(g.legal(), &[CARD + unit % 40]);
+                g.step(CARD + unit % 40).unwrap();
+                assert_eq!(g.cards[gear].attached_to, None);
+                assert_eq!(g.pools[p], Pool::default());
+                g.step(PASS).unwrap();
+                g.step(PASS).unwrap();
+                assert_eq!(g.cards[gear].attached_to, Some(unit));
+                assert!(!g.legal().contains(&action));
+            }
+        }
+    }
+
+    #[test]
+    fn hide_charges_one_power_and_delays_reaction_play_to_original_field() {
+        for p in 0..2 {
+            for name in ["Tideturner", "Edge of Night", "Evelynn, Entrancing"] {
+                let mut g = fixture(p);
+                place(&mut g, p, "Scuttle Crab", Field(1));
+                g.controller[1] = Some(p);
+                let cid = place(&mut g, p, name, Hand);
+                g.pools[p] = Pool {
+                    calm: 1,
+                    ..Default::default()
+                };
+                g.ask_window(p, false);
+                g.step(HIDE + cid % 40).unwrap();
+                assert_eq!(g.legal(), &[LOCATION + 2]);
+                g.step(LOCATION + 2).unwrap();
+                assert_eq!(g.pools[p], Pool::default());
+                assert_eq!(g.cards[cid].zone, Hidden(1));
+                g.ask_window(p, true);
+                assert!(!g.legal().contains(&(HIDDEN + cid % 40)));
+                g.turn += 1;
+                g.runes[p].clear();
+                g.ask_window(p, true);
+                g.step(HIDDEN + cid % 40).unwrap();
+                assert_eq!(g.legal(), &[LOCATION + 2]);
+                g.step(LOCATION + 2).unwrap();
+                assert!(g.is_board(cid));
+                assert_eq!(g.pools[p], Pool::default());
+            }
+        }
+    }
+
+    #[test]
+    fn ordered_target_tax_and_friendly_legality_for_both_seats() {
+        for p in 0..2 {
+            let mut g = fixture(p);
+            let spell = place(&mut g, p, "Star-Crossed", Hand);
+            let friend = place(&mut g, p, "Scuttle Crab", Base);
+            let enemy = place(&mut g, 1 - p, "Vex, Apathetic", Base);
+            g.runes[p].clear();
+            g.pools[p] = Pool {
+                energy: 3,
+                calm: 0,
+                chaos: 1,
+            };
+            g.ask_window(p, false);
+            let action = PLAY + spell % 40;
+            assert!(!g.legal().contains(&action));
+            g.pools[p].calm = 1;
+            g.cards[enemy].untargetable = true;
+            g.ask_window(p, false);
+            assert!(!g.legal().contains(&action));
+            g.cards[enemy].untargetable = false;
+            g.ask_window(p, false);
+            g.step(action).unwrap();
+            assert_eq!(g.legal(), &[CARD + friend % 40]);
+            g.step(CARD + friend % 40).unwrap();
+            assert_eq!(g.legal(), &[CARD + 40 + enemy % 40]);
+            g.step(CARD + 40 + enemy % 40).unwrap();
+            assert_eq!(g.cards[spell].zone, Chain);
+            assert_eq!(g.pools[p], Pool::default());
+        }
+    }
+
+    #[test]
+    fn counter_restrictions_use_base_cost_and_direct_targets() {
+        let mut g = fixture(0);
+        let friend = place(&mut g, 0, "Scuttle Crab", Base);
+        let mut spell = Item {
+            kind: "spell",
+            controller: 1,
+            base_energy: 4,
+            base_power: 1,
+            targets: vec![friend],
+            ..Default::default()
+        };
+        assert!(g.counterable("Defy", 0, &spell));
+        assert!(g.counterable("Abandon", 0, &spell));
+        assert!(g.counterable("Not So Fast", 0, &spell));
+        spell.base_energy = 5;
+        assert!(!g.counterable("Defy", 0, &spell));
+        spell.base_energy = 0;
+        spell.base_power = 2;
+        assert!(!g.counterable("Defy", 0, &spell));
+        spell.kind = "ability";
+        assert!(!g.counterable("Abandon", 0, &spell));
+        assert!(g.counterable("Not So Fast", 0, &spell));
+        spell.targets.clear();
+        spell.data.stack_target = Some(12);
+        assert!(!g.counterable("Not So Fast", 0, &spell));
+    }
+
+    #[test]
+    fn every_supported_card_obeys_neutral_showdown_and_closed_window_timing() {
+        for p in 0..2 {
+            let mut g = fixture(p);
+            for d in DEFS.iter().filter(|d| d.unit || d.gear || d.spell) {
+                let reaction = matches!(
+                    d.name,
+                    "En Garde"
+                        | "Gust"
+                        | "Abandon"
+                        | "Battle Preparations"
+                        | "Defiant Dance"
+                        | "Defy"
+                        | "Discipline"
+                        | "Flash"
+                        | "Hunker Down"
+                        | "Not So Fast"
+                        | "Star-Crossed"
+                );
+                let action = matches!(
+                    d.name,
+                    "Find Your Center" | "Ride the Wind" | "Rebuke" | "Switcheroo"
+                );
+                for actor in [p, 1 - p] {
+                    for mode in ["neutral", "showdown"] {
+                        g.mode = mode;
+                        assert_eq!(g.timing(d, actor, true, false), reaction, "{}", d.name);
+                        let open = if mode == "neutral" {
+                            actor == p
+                        } else {
+                            reaction || action
+                        };
+                        assert_eq!(g.timing(d, actor, false, false), open, "{}", d.name);
+                        if d.hidden {
+                            assert!(g.timing(d, actor, true, true));
+                            assert_eq!(
+                                g.timing(d, actor, false, true),
+                                mode == "showdown" || actor == p
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn floating_resources_during_priority_reset_passes_and_preserve_rune_order() {
+        for p in 0..2 {
+            let mut g = fixture(p);
+            let spell = place(&mut g, p, "Find Your Center", Hand);
+            g.ask_window(p, false);
+            g.step(PLAY + spell % 40).unwrap();
+            g.step(PASS).unwrap();
+            assert_eq!(g.priority_passes, 1);
+            if g.runes[1 - p].is_empty() {
+                g.channel(1 - p, 2, false);
+            }
+            let rune = g.runes[1 - p][0];
+            g.ask_window(1 - p, true);
+            g.step(EXHAUST_RUNE).unwrap();
+            assert_eq!(g.to_move(), 1 - p);
+            assert_eq!(g.priority_passes, 0);
+            assert_eq!(g.pools[1 - p].energy, 1);
+            g.step(RECYCLE_RUNE).unwrap();
+            assert_eq!(g.rune_deck[1 - p].last(), Some(&rune.domain));
+            assert_eq!(g.known_rune_bottom[1 - p].last(), Some(&rune.domain));
+            g.step(PASS).unwrap();
+            assert_eq!(g.cards[spell].zone, Chain);
+            g.step(PASS).unwrap();
+            assert_eq!(g.cards[spell].zone, Trash);
+            let pool = g.pools[1 - p];
+            assert_eq!(pool.energy, 1);
+            assert_eq!(pool.calm + pool.chaos, 1);
+        }
+    }
+
+    #[test]
+    fn every_spell_pays_before_priority_for_both_actors() {
+        // Independent expected costs. Defiant Dance is tested with both
+        // domains floating, so a distinct payment choice must be offered.
+        let cases = [
+            ("Abandon", 2, 0, 0),
+            ("Battle Preparations", 2, 0, 0),
+            ("Charm", 1, 1, 0),
+            ("Defiant Dance", 1, 0, 1),
+            ("Defy", 1, 1, 0),
+            ("Discipline", 2, 0, 0),
+            ("Find Your Center", 3, 0, 0),
+            ("Flash", 2, 0, 0),
+            ("Hunker Down", 1, 0, 0),
+            ("Not So Fast", 2, 1, 0),
+            ("Ride the Wind", 2, 0, 1),
+            ("Star-Crossed", 3, 0, 1),
+            ("Twilight Shroud", 1, 0, 0),
+        ];
+        for p in 0..2 {
+            for (name, energy, calm, chaos) in cases {
+                let mut g = fixture(p);
+                let spell = place(&mut g, p, name, Hand);
+                let friend = place(&mut g, p, "Scuttle Crab", Base);
+                let enemy = place(&mut g, 1 - p, "Scuttle Crab", Base);
+                if is_counter(name) {
+                    let target = place(&mut g, 1 - p, "Discipline", Chain);
+                    let mut item = g.item("Discipline", 1 - p, Some(target), "spell");
+                    item.targets.push(friend);
+                    item.refs.push(g.cards[friend].incarnation);
+                    g.stack.push(item);
+                    g.priority = p;
+                    g.chain_active = true;
+                }
+                g.ask_window(p, is_counter(name));
+                g.step(PLAY + spell % 40).unwrap();
+                let own = CARD + friend % 40;
+                let opposing = CARD + 40 + enemy % 40;
+                let actions: &[usize] = match name {
+                    "Abandon" | "Defy" | "Not So Fast" => &[CHAIN],
+                    "Battle Preparations" => &[own, SKIP],
+                    "Charm" => &[opposing, LOCATION + 1],
+                    "Defiant Dance" => &[own, opposing, PAYMENT],
+                    "Find Your Center" => &[],
+                    "Flash" => &[YES],
+                    "Ride the Wind" => &[own, LOCATION + 1],
+                    "Star-Crossed" => &[own, opposing],
+                    _ => &[own],
+                };
+                for &a in actions {
+                    assert_eq!(g.cards[spell].zone, Hand, "{name}");
+                    g.step(a).unwrap();
+                }
+                assert_eq!(g.cards[spell].zone, Chain, "{name}");
+                assert_eq!(g.stack.last().unwrap().name, name);
+                assert_eq!(g.to_move(), p);
+                assert!(matches!(g.decision, Some(Decision::Priority)));
+                assert_eq!(
+                    g.pools[p],
+                    Pool {
+                        energy: 8 - energy,
+                        calm: 3 - calm,
+                        chaos: 3 - chaos
+                    },
+                    "{name}"
+                );
+                assert_eq!(g.pools[1 - p], Pool::default());
+            }
+        }
+    }
+
+    #[test]
+    fn discount_and_flow_do_not_change_base_costs_or_search_timing() {
+        for p in 0..2 {
+            for score in 0..8 {
+                let mut g = fixture(p);
+                let spell = place(&mut g, p, "Find Your Center", Hand);
+                g.scores[1 - p] = score;
+                g.ask_window(p, true);
+                assert!(!g.legal().contains(&(PLAY + spell % 40)));
+                g.ask_window(p, false);
+                g.step(PLAY + spell % 40).unwrap();
+                assert_eq!(g.stack.last().unwrap().base_energy, 3);
+                assert_eq!(g.pools[p].energy, if score < 5 { 5 } else { 7 });
+            }
+            let mut g = fixture(p);
+            let spell = place(&mut g, p, "Twilight Shroud", Trash);
+            let target = place(&mut g, p, "Scuttle Crab", Base);
+            g.ask_window(p, true);
+            assert!(!g.legal().contains(&(FLOW + spell % 40)));
+            g.ask_window(p, false);
+            g.step(FLOW + spell % 40).unwrap();
+            g.step(CARD + target % 40).unwrap();
+            assert_eq!(g.stack.last().unwrap().base_energy, 1);
+            assert_eq!(g.pools[p].energy, 6);
+            g.step(PASS).unwrap();
+            g.step(PASS).unwrap();
+            assert_eq!(g.cards[spell].zone, Banish);
+        }
+    }
+
+    #[test]
+    fn show_off_can_choose_both_ready_runes_then_use_them_for_payment() {
+        for p in 0..2 {
+            let mut g = fixture(p);
+            let spell = place(&mut g, p, "Battle Preparations", Hand);
+            let gear = place(&mut g, p, "The Good Stuff", Hand);
+            let unit = place(&mut g, p, "Scuttle Crab", Base);
+            g.pools[p] = Pool::default();
+            g.ask_window(p, false);
+            for a in [PLAY + spell % 40, CARD + unit % 40, CARD + gear % 40, 1500] {
+                g.step(a).unwrap();
+            }
+            assert!(!g.legal().contains(&1500));
+            assert!(g.cards[gear].known_to[1 - p]);
+            for a in [1501, EXHAUST_RUNE, EXHAUST_RUNE + 1] {
+                g.step(a).unwrap();
+            }
+            assert!(g.runes[p][..2].iter().all(|r| r.exhausted));
+            g.step(PASS).unwrap();
+            g.step(PASS).unwrap();
+            assert!(g.runes[p][..2].iter().all(|r| !r.exhausted));
+        }
+    }
+
+    // Independent slow oracle: physically tap, recycle, do both, or leave each
+    // rune alone. At leaves enumerate every split of rainbow power explicitly.
+    fn brute(pool: Pool, board: &[Rune], cost: Cost) -> bool {
+        let Some((r, tail)) = board.split_first() else {
+            return pool.energy >= cost.energy
+                && (0..=cost.rainbow).any(|calm| {
+                    pool.calm >= cost.calm + calm && pool.chaos >= cost.chaos + cost.rainbow - calm
+                });
+        };
+        for tap in 0..=u8::from(!r.exhausted) {
+            for recycle in 0..=1 {
+                let mut next = pool;
+                next.energy += tap;
+                match r.domain {
+                    Domain::Calm => next.calm += recycle,
+                    Domain::Chaos => next.chaos += recycle,
+                }
+                if brute(next, tail, cost) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    #[test]
+    fn exhaustive_small_board_feasibility_and_resource_choices() {
+        // Each digit denotes absent, ready Calm, exhausted Calm, ready Chaos,
+        // or exhausted Chaos. Includes repeated physical copies and empty boards.
+        for code in 0..125 {
+            let board: Vec<_> = (0..3)
+                .filter_map(|i| {
+                    let state = code / 5usize.pow(i) % 5;
+                    (state > 0).then_some(Rune {
+                        domain: if state <= 2 {
+                            Domain::Calm
+                        } else {
+                            Domain::Chaos
+                        },
+                        exhausted: state % 2 == 0,
+                        id: i,
+                    })
+                })
+                .collect();
+            for data in 0..8 {
+                let pool = Pool {
+                    energy: data & 1,
+                    calm: (data >> 1) & 1,
+                    chaos: data >> 2,
+                };
+                let total = available(pool, &board);
+                for choice in 0..80 {
+                    let cost = Cost {
+                        energy: choice / 16,
+                        calm: choice >> 3 & 1,
+                        chaos: choice >> 2 & 1,
+                        rainbow: choice & 3,
+                    };
+                    let feasible = brute(pool, &board, cost);
+                    assert_eq!(covers(total, cost), feasible, "{board:?} {pool:?} {cost:?}");
+                    if !feasible || covers(pool, cost) {
+                        continue;
+                    }
+                    let mut expected = Vec::new();
+                    for (i, rune) in board.iter().enumerate() {
+                        let mut next = board.clone();
+                        if !rune.exhausted {
+                            next[i].exhausted = true;
+                            if brute(
+                                Pool {
+                                    energy: pool.energy + 1,
+                                    ..pool
+                                },
+                                &next,
+                                cost,
+                            ) {
+                                expected.push(EXHAUST_RUNE + i);
+                            }
+                        }
+                        next.remove(i);
+                        let mut recycled = pool;
+                        match rune.domain {
+                            Domain::Calm => recycled.calm += 1,
+                            Domain::Chaos => recycled.chaos += 1,
+                        }
+                        if brute(recycled, &next, cost) {
+                            expected.push(RECYCLE_RUNE + i);
+                        }
+                    }
+                    assert_eq!(resource_actions(&board, total, cost, Vec::new()), expected);
+                    assert!(!expected.is_empty());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn floating_pool_options_keep_every_distinct_remainder_in_order() {
+        let pool = Pool {
+            energy: 3,
+            calm: 3,
+            chaos: 2,
+        };
+        let cost = Cost {
+            energy: 1,
+            calm: 1,
+            chaos: 0,
+            rainbow: 2,
+        };
+        let options: Vec<_> = remainders(pool, cost).collect();
+        assert_eq!(
+            options,
+            vec![
+                Pool {
+                    energy: 2,
+                    calm: 2,
+                    chaos: 0
+                },
+                Pool {
+                    energy: 2,
+                    calm: 1,
+                    chaos: 1
+                },
+                Pool {
+                    energy: 2,
+                    calm: 0,
+                    chaos: 2
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn enumerate_all_two_target_tax_combinations_and_distinct_slots() {
+        // Occupancy codes represent empty, friendly, enemy and enemy with Deflect.
+        for code in 0..256 {
+            let mut u = Units::default();
+            let mut tax = [0; 4];
+            for (i, t) in tax.iter_mut().enumerate() {
+                match code >> (i * 2) & 3 {
+                    1 => u.friendly |= 1 << i,
+                    2 => u.enemy |= 1 << i,
+                    3 => {
+                        u.enemy |= 1 << i;
+                        u.deflect |= 1 << i;
+                        *t = 1;
+                    }
+                    _ => (),
+                }
+            }
+            for name in ["Defiant Dance", "Star-Crossed"] {
+                let ordered = name == "Star-Crossed";
+                let cost = if ordered {
+                    Cost {
+                        chaos: 1,
+                        ..Default::default()
+                    }
+                } else {
+                    Cost {
+                        rainbow: 1,
+                        ..Default::default()
+                    }
+                };
+                for power in 0..=3 {
+                    let total = Pool {
+                        energy: 3,
+                        calm: 0,
+                        chaos: power,
+                    };
+                    let mut first = 0;
+                    for i in 0..4 {
+                        let mut second = 0;
+                        for j in 0..4 {
+                            let valid = if ordered {
+                                u.friendly & (1 << i) != 0 && u.enemy & (1 << j) != 0
+                            } else {
+                                let units = u.friendly | u.enemy;
+                                units & (1 << i) != 0 && units & (1 << j) != 0
+                            };
+                            if i != j && valid && 1 + tax[i] + tax[j] <= power {
+                                second |= 1 << j;
+                            }
+                        }
+                        if second != 0 {
+                            first |= 1 << i;
+                            let taxed = Cost {
+                                rainbow: cost.rainbow + tax[i],
+                                ..cost
+                            };
+                            assert_eq!(u.candidates(name, &[i], total, taxed), second);
+                        }
+                    }
+                    assert_eq!(u.candidates(name, &[], total, cost), first);
+                }
+            }
+        }
+    }
+}

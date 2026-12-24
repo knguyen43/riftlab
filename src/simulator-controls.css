@@ -1,0 +1,106 @@
+.sim-card-wrap { position: relative; flex-shrink: 0; width: var(--sim-card); }
+.sim-card-wrap:focus-within, .sim-card-wrap:hover { z-index: 8; }
+.sim-card { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sim-card img { -webkit-user-drag: none; }
+.sim-card-quick { position: absolute; inset: auto -5px -10px; display: flex; justify-content: center; gap: 3px; opacity: 0; pointer-events: none; transform: translateY(3px); transition: .15s; z-index: 9; }
+.sim-card-wrap:hover .sim-card-quick, .sim-card-wrap:focus-within .sim-card-quick { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.sim-card-quick button { font-size: 7px; padding: 4px 6px; border: 1px solid #afc7c87a; border-radius: 3px; background: #172b35; color: #deeadf; box-shadow: 0 2px 5px #000b; }
+.sim-card-quick button:hover { background: #3b544c; border-color: #d6bd87; }
+.sim-card-wrap .sim-card.is-exhausted img { transform: rotate(9deg); }
+.sim-hand .sim-card-row { gap: 0; padding: 22px 9px 9px; min-height: 142px; align-items: flex-end; justify-content: center; overflow-y: clip; }
+.sim-hand .sim-card-wrap { margin-left: calc(-1 * var(--hand-overlap,0px)); }
+.sim-hand .sim-card-wrap:first-child { margin-left: 0; }
+.sim-hand .sim-card { transform: rotate(var(--fan-angle,0deg)); transform-origin: center 115%; }
+.sim-hand .sim-card-wrap:hover .sim-card, .sim-hand .sim-card-wrap:focus-within .sim-card, .sim-hand .sim-card.is-selected { transform: translateY(-11px); outline-color: #f1d59e; }
+.sim-hand .sim-card-quick { bottom: -5px; }
+.sim-memory .sim-card-wrap { --sim-card: 48px; }
+.sim-base, .sim-field-side { position: relative; }
+.sim-location-target { position: absolute; inset: 2px; z-index: 6; border: 1px solid #b3e4c8c2; border-radius: 4px; background: #6fe0bc13; color: #e3f7eb; display: grid; place-items: center; box-shadow: inset 0 0 22px #81d3b51a; }
+.sim-location-target > span { background: #112b2bec; padding: 8px 12px; border: 1px solid #a5d9c780; border-radius: 3px; font-size: 10px; }
+.sim-location-target:hover { background: #7fd5b833; border-color: #e7d4ab; }
+.sim-card.is-target { outline: 2px solid #b3e4c8; box-shadow: 0 0 14px #8adeb840; }
+.sim-target-mark { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; color: white; text-shadow: 0 2px 8px #001d18; background: #197a6a22; border-radius: 4px; }
+.sim-hover-preview { position: fixed; z-index: 80; pointer-events: none; filter: drop-shadow(0 10px 25px #000b); }
+.sim-hover-preview img { width: 100%; max-height: inherit; object-fit: contain; border-radius: 9px; display: block; }
+.sim-hover-preview[hidden] { display: none; }
+.sim-drag-ghost { position: fixed; z-index: 100; pointer-events: none; transform: rotate(-6deg); filter: drop-shadow(0 8px 10px #0009); }
+.sim-drag-ghost img { width: 100%; display: block; border-radius: 5px; }
+.sim-drag-ghost .sim-cardback { width: 100%; }
+.is-drag-source { opacity: .3; }
+[data-sim-drop] { transition: background .15s, box-shadow .15s; }
+.is-drop-candidate { box-shadow: inset 0 0 0 1px #81c7b65e; background: #81c7b609; }
+.is-drag-over { box-shadow: inset 0 0 0 2px #d9d5a7 !important; background: #a4dfbb28 !important; }
+.sim-menu-shield { position: fixed; inset: 0; z-index: 85; background: #050a1325; }
+.sim-card-menu { position: fixed; z-index: 86; width: 278px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; background: #121e2cfa; border: 1px solid #9cb6c06e; border-radius: 6px; box-shadow: 0 16px 50px #000b; padding: 13px; }
+.sim-menu-heading { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #9cb5c22a; padding-bottom: 13px; margin-bottom: 5px; }
+.sim-menu-heading > img { width: 43px; border-radius: 3px; }
+.sim-menu-heading h3 { font-size: 12px; line-height: 1.6; margin: 5px 0 0; }
+.sim-menu-heading > div { flex: 1; }
+#sim-menu-close, #sim-help-close { font-size: 22px; color: #b3c2d0; padding: 3px; align-self: flex-start; }
+.sim-menu-action, .sim-menu-inspect { width: 100%; text-align: left; padding: 12px 8px; font-size: 11px; border-bottom: 1px solid #9cb5c21a; color: #d9e2e9; border-radius: 2px; }
+.sim-menu-action > span, .sim-menu-inspect > span { float: right; color: #cbb88d; }
+.sim-menu-action:hover:not(:disabled), .sim-menu-inspect:hover { background: #729aaf20; }
+.sim-menu-inspect { color: #e4ce9f; border-bottom: 0; margin-top: 5px; }
+.sim-unavailable { border-bottom: 1px solid #9cb5c21a; padding: 9px 8px; }
+.sim-unavailable > button { padding: 0; font-size: 11px; opacity: .55; }
+.sim-unavailable p { font-size: 9px; line-height: 1.8; color: #93a7bd; margin: 5px 0 0; }
+.sim-menu-rune { font-size: 32px; padding: 8px; }
+.sim-rune-stones { gap: 2px; }
+.sim-rune-wrap { display: flex; flex-direction: column; align-items: center; position: relative; }
+.sim-rune { border: 0; padding: 2px 0; background: transparent; width: 10px; min-height: 17px; }
+.sim-rune[aria-disabled=true] { cursor: default; }
+.sim-rune.is-usable { text-shadow: 0 0 9px currentColor; }
+.sim-rune.is-usable:hover { filter: brightness(1.5); transform: translateY(-2px); }
+.sim-rune-recycle { font-size: 12px; line-height: 14px; width: 16px; padding: 0; color: #adccb9; border-radius: 2px; }
+.sim-rune-recycle:hover { color: #f0d59d; background: #9cc9bc22; }
+.sim-layout { height: calc(100dvh - 153px); min-height: 590px; }
+.sim-layout.is-rail-collapsed { grid-template-columns: minmax(0,1fr); }
+.sim-layout.is-rail-collapsed .sim-rail { display: none; }
+.sim-turn-controls { display: flex; align-items: center; gap: 13px; border: 1px solid #9cb5c22a; border-radius: 4px; min-height: 45px; margin-top: 8px; padding: 5px 8px 5px 14px; background: #111d28; }
+.sim-turn-controls > div { display: flex; gap: 8px; align-items: center; min-width: 0; margin-right: auto; }
+.sim-turn-controls p { color: #c7d6df; font-size: 10px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-chain-toggle { color: #94aabd; font-size: 10px; white-space: nowrap; }
+.sim-chain-toggle b { font-size: 9px; color: #e8d0a3; padding-left: 4px; }
+.sim-pass-button { background: #dbc48d; color: #15212a; border: 1px solid #f4dfa9; border-radius: 3px; padding: 9px 12px; font-size: 10px; font-weight: 600; display: flex; align-items: center; gap: 25px; white-space: nowrap; }
+.sim-pass-button:hover:not(:disabled) { background: #f3db9e; }
+.simulator kbd { font: inherit; font-size: 9px; padding: 2px 4px; border: 1px solid currentColor; border-radius: 2px; opacity: .6; }
+.sim-help-shield { position: fixed; inset: 0; z-index: 90; background: #030a14ba; display: grid; place-items: center; padding: 20px; }
+.sim-help-dialog { width: 550px; max-width: 100%; max-height: calc(100dvh - 40px); overflow: auto; padding: 28px; border: 1px solid #829fb16e; border-radius: 7px; background: #111d2c; box-shadow: 0 20px 60px #000a; }
+#sim-help-close { float: right; }
+.sim-help-dialog h2 { font-size: 25px; font-weight: 500; margin: 9px 0 24px; }
+.sim-help-dialog b { color: #dfcea8; font-size: 12px; font-weight: 550; }
+.sim-help-dialog p { color: #9eb4c8; font-size: 11px; line-height: 1.9; margin: 5px 0 18px; }
+@media(min-width:1600px) { .sim-hand .sim-card-row { min-height: 163px; } }
+@media(max-width:1150px) { .sim-room-tools { gap: 9px; } .sim-room-tools .sim-chip { display: none; } .sim-layout { min-height: 605px; } }
+@media(min-width:761px) and (max-height:800px) { .sim-layout { min-height: 565px; } .sim-seat-zone { min-height: 116px; padding-top: 7px; padding-bottom: 7px; } .sim-battlefields { min-height: 170px; } .sim-hand .sim-card-row { --sim-card: 67px; min-height: 120px; } .sim-battlefield { grid-template-rows: minmax(64px,1fr) 30px minmax(64px,1fr); } .sim-rune { width: 12px; font-size: 11px; } .sim-rune-stones { gap: 2px; } .sim-rune-recycle { font-size: 10px; } }
+@media(max-width:760px) { .sim-layout { height: auto; min-height: 0; } .sim-layout.is-rail-collapsed .sim-rail { display: none; } .sim-turn-controls { position: sticky; bottom: 5px; z-index: 20; box-shadow: 0 3px 20px #0008; } .sim-room-tools { gap: 12px; } .sim-hand .sim-card-row { min-height: 139px; } .sim-card-quick { display: none; } .sim-rune { min-height: 20px; } .sim-rune-recycle { min-height: 16px; } }
+@media(max-width:600px) { .sim-card-wrap { touch-action: none; } .sim-turn-controls { gap: 8px; padding: 6px 7px; } .sim-turn-controls p { font-size: 8px; max-width: 110px; } .sim-chain-toggle { font-size: 8px; } .sim-pass-button { padding: 10px; font-size: 9px; gap: 10px; } .sim-pass-button kbd { display: none; } .sim-rune-stones { gap: 2px; } .sim-rune { width: 12px; font-size: 10px; } .sim-rune-recycle { font-size: 10px; width: 14px; } .sim-hand .sim-card-row { --sim-card: 70px; min-height: 128px; } .sim-hover-preview { display: none; } .sim-help-dialog { padding: 22px; } .sim-help-dialog h2 { font-size: 22px; } }
+@media(prefers-reduced-motion:reduce) { .sim-card-quick, [data-sim-drop] { transition: none; } }
+@media(min-width:761px) {
+  .sim-rune-wrap { padding-bottom: 5px; }
+  .sim-rune-recycle { position: absolute; top: 12px; right: -3px; opacity: 0; z-index: 2; background: #142b32; }
+  .sim-rune-wrap:hover .sim-rune-recycle, .sim-rune-wrap:focus-within .sim-rune-recycle { opacity: 1; }
+}
+@media(min-width:761px) and (max-height:800px) {
+  .sim-player-avatar { height: 22px; width: 22px; }
+  .sim-score { margin: 4px 0 2px; }
+  .sim-score > b { font-size: 24px; }
+  .sim-score-track { margin: 4px 0; }
+  .sim-rune-stones { margin: 1px 0 2px; }
+  .sim-rune { width: 10px; min-height: 14px; }
+  .sim-battlefields { min-height: 162px; }
+  .sim-battlefield { grid-template-rows: minmax(61px,1fr) 30px minmax(61px,1fr); }
+  .sim-hand .sim-card-row { min-height: 116px; padding-top: 16px; }
+  .sim-opponent-hand { position: absolute; right: 0; top: 13px; max-width: 45%; opacity: .65; height: 24px; }
+  .sim-opponent .sim-base > .sim-card-row { padding-top: 15px; }
+  .sim-battlefields { --sim-card: 40px; min-height: 150px; }
+  .sim-battlefield { grid-template-rows: minmax(55px,1fr) 30px minmax(55px,1fr); }
+  .sim-field-side { padding-top: 2px; padding-bottom: 2px; }
+  .sim-field-side .sim-card-row { min-height: 52px; padding: 2px 0; }
+  .sim-hand { padding-top: 6px; padding-bottom: 6px; }
+}
+@media(max-width:600px) {
+  .sim-rune-stones { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1px; }
+  .sim-rune-wrap { min-width: 0; }
+  .sim-rune, .sim-rune-recycle { width: 10px; font-size: 10px; }
+}

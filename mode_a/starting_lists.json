@@ -1,0 +1,1405 @@
+[
+  {
+    "rank": 1,
+    "Legend": {
+      "Kennen, Heart of the Tempest": 1
+    },
+    "Champion": {
+      "Kennen, Keeper of Balance": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 1,
+      "Carrion Dredger": 3,
+      "Tideturner": 3,
+      "Traveling Merchant": 3,
+      "Hunting Dog": 3,
+      "Vex, Apathetic": 1,
+      "Illaoi, Prophet of the Great Kraken": 3,
+      "Soulgorger": 1,
+      "Baron Nashor": 3,
+      "Gust": 1,
+      "Lightning Rush": 3,
+      "Rebuke": 2,
+      "Ride the Wind": 2,
+      "Switcheroo": 2,
+      "Up from the Deep": 3,
+      "The Harrowing": 3,
+      "Edge of Night": 2
+    },
+    "Battlefields": {
+      "Minefield": 1,
+      "Ruined Monastery": 1,
+      "Zaun Warrens": 1
+    },
+    "Rune Pool": {
+      "Chaos Rune": 12
+    },
+    "Sideboard": {
+      "Ezreal, Prodigy": 1,
+      "Kha'Zix, Mutating Horror": 1,
+      "Vex, Apathetic": 1,
+      "Soulgorger": 2,
+      "Gust": 1,
+      "Abandon": 1,
+      "An Offer You Can't Refuse": 3
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 2,
+    "Legend": {
+      "Sett, The Boss": 1
+    },
+    "Champion": {
+      "Sett, Kingpin": 1
+    },
+    "Main Deck": {
+      "Irresistible Faefolk": 3,
+      "Pit Rookie": 3,
+      "Trifarian Captain": 3,
+      "First Mate": 3,
+      "Kayle, Justified": 2,
+      "Kinkou Initiate": 1,
+      "Nidalee, Cat Form": 1,
+      "Fiora, Victorious": 3,
+      "Rengar, Trophy Hunter": 2,
+      "Vi, Peacekeeper": 2,
+      "Ruin Runner": 2,
+      "Punch First": 3,
+      "Showstopper": 3,
+      "Call to Glory": 3,
+      "Rampage": 2,
+      "Pillaged Armory": 3
+    },
+    "Battlefields": {
+      "Monastery of Hirana": 1,
+      "Amateur Recital": 1,
+      "Valley of Idols": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 6,
+      "Order Rune": 6
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 2,
+      "Vi, Peacekeeper": 1,
+      "Mordekaiser, Dominating": 1,
+      "Decree of Strength": 3,
+      "Repulse": 2,
+      "Rampage": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 3,
+    "Legend": {
+      "Rek'Sai, Void Burrower": 1
+    },
+    "Champion": {
+      "Rek'Sai, Breacher": 1
+    },
+    "Main Deck": {
+      "Carrion Dredger": 3,
+      "Inferna": 3,
+      "Lingering Animus": 1,
+      "Mischievous Marai": 1,
+      "Bilgewater Tracker": 3,
+      "Faithful Manufactor": 1,
+      "Hunting Dog": 3,
+      "Noxus Hopeful": 3,
+      "Ferrous Forerunner": 1,
+      "Undertitan": 3,
+      "Blood Rush": 1,
+      "Cleave": 3,
+      "Cull the Weak": 3,
+      "Falling Star": 3,
+      "Hidden Blade": 1,
+      "Salvage": 1,
+      "Imperial Decree": 2,
+      "Concert Poster": 3
+    },
+    "Battlefields": {
+      "The Candlelit Sanctum": 1,
+      "Forbidding Waste": 1,
+      "Hunters' Circle": 1
+    },
+    "Rune Pool": {
+      "Fury Rune": 7,
+      "Order Rune": 5
+    },
+    "Sideboard": {
+      "Pyke, Dockside Butcher": 1,
+      "Ferrous Forerunner": 2,
+      "Against the Odds": 1,
+      "Salvage": 2,
+      "Smite": 2,
+      "Imperial Decree": 1,
+      "Long Sword": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 4,
+    "Legend": {
+      "Azir, Emperor of the Sands": 1
+    },
+    "Champion": {
+      "Azir, Sovereign": 1
+    },
+    "Main Deck": {
+      "Vi, Peacekeeper": 1,
+      "Defy": 3,
+      "Battle Preparations": 2,
+      "Deathgrip": 2,
+      "Discipline": 3,
+      "Hidden Blade": 3,
+      "Back Off": 2,
+      "Guards!": 3,
+      "Arise!": 3,
+      "Doran's Shield": 3,
+      "Eye of the Herald": 3,
+      "Soul Sword": 3,
+      "Brutalizer": 3,
+      "Hand Hammer": 2,
+      "B.F. Sword": 3
+    },
+    "Battlefields": {
+      "Hall of Legends": 1,
+      "Seat of Power": 1,
+      "Trifarian War Camp": 1
+    },
+    "Rune Pool": {
+      "Calm Rune": 7,
+      "Order Rune": 5
+    },
+    "Sideboard": {
+      "Ashe, Focused": 1,
+      "Vi, Peacekeeper": 1,
+      "Charm": 1,
+      "Decree of Focus": 2,
+      "Hush": 1,
+      "Twilight Shroud": 1,
+      "Decree of Unity": 1,
+      "Salvage": 2
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 5,
+    "Legend": {
+      "Kennen, Heart of the Tempest": 1
+    },
+    "Champion": {
+      "Kennen, Storm of Shuriken": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 2,
+      "Traveling Merchant": 3,
+      "Trifarian Captain": 3,
+      "Ezreal, Prodigy": 1,
+      "Fizz, Trickster": 2,
+      "Tornado Warrior": 3,
+      "Tail-Cloaked Matriarch": 3,
+      "Vex, Apathetic": 2,
+      "Kharox": 1,
+      "Gust": 2,
+      "Lightning Rush": 3,
+      "An Offer You Can't Refuse": 1,
+      "Flash": 1,
+      "Rebuke": 1,
+      "Ride the Wind": 1,
+      "Switcheroo": 1,
+      "Star-Crossed": 2,
+      "Seal of Discord": 3,
+      "Boots of Swiftness": 2,
+      "Edge of Night": 2
+    },
+    "Battlefields": {
+      "Trifarian War Camp": 1,
+      "Zaun Warrens": 1,
+      "Minefield": 1
+    },
+    "Rune Pool": {
+      "Chaos Rune": 9,
+      "Order Rune": 3
+    },
+    "Sideboard": {
+      "Vex, Apathetic": 1,
+      "Gust": 1,
+      "Abandon": 1,
+      "An Offer You Can't Refuse": 2,
+      "Decree of Unity": 2,
+      "Ride the Wind": 1,
+      "Switcheroo": 1,
+      "Shadows of the Past": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 6,
+    "Legend": {
+      "Nasus, Curator of the Sands": 1
+    },
+    "Champion": {
+      "Nasus, Ascended": 1
+    },
+    "Main Deck": {
+      "Steel Paws": 3,
+      "Lonely Poro": 3,
+      "Ravenbloom Student": 3,
+      "Tomb-Raider Barbara": 1,
+      "Thousand-Tailed Watcher": 3,
+      "The Empyrean": 3,
+      "Bellows Breath": 3,
+      "Charm": 1,
+      "Defy": 3,
+      "Life from Stone": 3,
+      "Stupefy": 3,
+      "Discipline": 3,
+      "Temporal Breach": 3,
+      "Find Your Center": 3,
+      "Time Warp": 1
+    },
+    "Battlefields": {
+      "Frozen Fortress": 1,
+      "Rockfall Path": 1,
+      "Sigil of the Storm": 1
+    },
+    "Rune Pool": {
+      "Mind Rune": 7,
+      "Calm Rune": 5
+    },
+    "Sideboard": {
+      "Tomb-Raider Barbara": 2,
+      "Charm": 2,
+      "Crumbling Sands": 1,
+      "Decree of Focus": 1,
+      "Decree of Insight": 1,
+      "Hush": 1,
+      "Twilight Shroud": 1,
+      "Not So Fast": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 7,
+    "Legend": {
+      "Vex, Gloomist": 1
+    },
+    "Champion": {
+      "Vex, Apathetic": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 3,
+      "Evelynn, Entrancing": 3,
+      "Mutated Mouser": 1,
+      "Tideturner": 1,
+      "Gutter Guardian": 2,
+      "Janna, Savior": 1,
+      "Pyke, Returned": 1,
+      "Reckless Innovator": 2,
+      "Vex, Apathetic": 1,
+      "Astral Heron": 3,
+      "Charm": 2,
+      "Defy": 2,
+      "En Garde": 1,
+      "Gust": 1,
+      "An Offer You Can't Refuse": 1,
+      "Battle Preparations": 2,
+      "Switcheroo": 2,
+      "Star-Crossed": 1,
+      "Boots of Swiftness": 2,
+      "Edge of Night": 2,
+      "The Good Stuff": 2,
+      "Hunting Blind": 3
+    },
+    "Battlefields": {
+      "Fortified Position": 1,
+      "Hunters' Circle": 1,
+      "Bandle Scouts' Academy": 1
+    },
+    "Rune Pool": {
+      "Calm Rune": 6,
+      "Chaos Rune": 6
+    },
+    "Sideboard": {
+      "Sneaky Deckhand": 3,
+      "Decree of Focus": 1,
+      "Defy": 1,
+      "Gust": 1,
+      "Hush": 1,
+      "An Offer You Can't Refuse": 1,
+      "Not So Fast": 1,
+      "Star-Crossed": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/",
+    "note": "Test variant. One main Vex plus the chosen champion per secondary sources.",
+    "variant_sources": [
+      "https://mobalytics.gg/riftbound/decks/vex-gloomist-na-regional-championship-top-8-bsweitz",
+      "https://www.riftools.app/decklists/riftbound-regional-championship-north-america-2026/7-bsweitz-vex-gloomist"
+    ]
+  },
+  {
+    "rank": 8,
+    "Legend": {
+      "Fiora, Grand Duelist": 1
+    },
+    "Champion": {
+      "Fiora, Victorious": 1
+    },
+    "Main Deck": {
+      "Pit Rookie": 2,
+      "Trifarian Captain": 3,
+      "First Mate": 2,
+      "Kayle, Justified": 3,
+      "Akshan, Mischievous": 1,
+      "Poppy, Paragon": 1,
+      "Rift Herald": 3,
+      "Mordekaiser, Dominating": 2,
+      "Elder Dragon": 2,
+      "Punch First": 3,
+      "Repulse": 1,
+      "Sacrifice": 3,
+      "Riposte": 2,
+      "Call to Glory": 2,
+      "Rampage": 1,
+      "Pillaged Armory": 3,
+      "Doran's Blade": 1,
+      "Portable Portal": 1,
+      "Shepherd's Heirloom": 3
+    },
+    "Battlefields": {
+      "Monastery of Hirana": 1,
+      "Sunken Temple": 1,
+      "Risen Altar": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 8,
+      "Order Rune": 4
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 2,
+      "Elder Dragon": 1,
+      "Decree of Strength": 2,
+      "Repulse": 1,
+      "Sabotage": 1,
+      "Salvage": 2,
+      "Rampage": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 9,
+    "Legend": {
+      "Irelia, Blade Dancer": 1
+    },
+    "Champion": {
+      "Irelia, Fervent": 1
+    },
+    "Main Deck": {
+      "Scuttle Crab": 3,
+      "Tideturner": 3,
+      "Reckless Innovator": 3,
+      "Vex, Apathetic": 1,
+      "Charm": 1,
+      "Defiant Dance": 3,
+      "Defy": 3,
+      "En Garde": 1,
+      "Gust": 1,
+      "Hunker Down": 2,
+      "Twilight Shroud": 1,
+      "Battle Preparations": 1,
+      "Discipline": 3,
+      "Meditation": 1,
+      "Not So Fast": 1,
+      "Rebuke": 1,
+      "Ride the Wind": 1,
+      "Switcheroo": 1,
+      "Find Your Center": 2,
+      "Star-Crossed": 1,
+      "Guardian Angel": 2,
+      "Boots of Swiftness": 2,
+      "The Good Stuff": 1
+    },
+    "Battlefields": {
+      "Abandoned Hall": 1,
+      "Sunken Temple": 1,
+      "Targon's Peak": 1
+    },
+    "Rune Pool": {
+      "Chaos Rune": 7,
+      "Calm Rune": 5
+    },
+    "Sideboard": {
+      "Pyke, Returned": 1,
+      "Adaptatron": 2,
+      "Vex, Apathetic": 1,
+      "Vex, Cheerless": 1,
+      "Crumbling Sands": 1,
+      "Abandon": 1,
+      "An Offer You Can't Refuse": 1,
+      "Star-Crossed": 1,
+      "Edge of Night": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 15,
+    "Legend": {
+      "Draven, Glorious Executioner": 1
+    },
+    "Champion": {
+      "Draven, Showboat": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 3,
+      "Evelynn, Entrancing": 2,
+      "Teemo, Scout": 1,
+      "Tideturner": 3,
+      "Pyke, Returned": 1,
+      "Reckless Innovator": 3,
+      "Rek'Sai, Breacher": 1,
+      "Kai'Sa, Survivor": 3,
+      "Vex, Apathetic": 3,
+      "Ferrous Forerunner": 3,
+      "Cleave": 2,
+      "Gust": 2,
+      "Falling Star": 2,
+      "Flash": 1,
+      "Hard Bargain": 1,
+      "Rebuke": 1,
+      "Switcheroo": 2,
+      "Star-Crossed": 1,
+      "Spinning Axe": 3,
+      "Edge of Night": 1
+    },
+    "Battlefields": {
+      "Zaun Warrens": 1,
+      "Amateur Recital": 1,
+      "Packed Amphitheater": 1
+    },
+    "Rune Pool": {
+      "Chaos Rune": 7,
+      "Fury Rune": 5
+    },
+    "Sideboard": {
+      "Jhin, Murderous Artist": 1,
+      "Kha'Zix, Mutating Horror": 2,
+      "Beast Below": 1,
+      "Abandon": 1,
+      "Against the Odds": 1,
+      "An Offer You Can't Refuse": 1,
+      "Rebuke": 1,
+      "Star-Crossed": 1,
+      "Thermo Beam": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 17,
+    "Legend": {
+      "Diana, Scorn of the Moon": 1
+    },
+    "Champion": {
+      "Diana, Lunari": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 3,
+      "Tideturner": 3,
+      "Traveling Merchant": 2,
+      "Fizz, Trickster": 1,
+      "Maddened Marauder": 2,
+      "Mega-Mech": 2,
+      "Soulgorger": 3,
+      "The Empyrean": 3,
+      "Baron Nashor": 2,
+      "Gust": 3,
+      "Retreat": 3,
+      "Stupefy": 3,
+      "Abandon": 1,
+      "Ride the Wind": 3,
+      "Temporal Breach": 3,
+      "Moonfall": 1,
+      "Star-Crossed": 1
+    },
+    "Battlefields": {
+      "Zaun Warrens": 1,
+      "Ripper's Bay": 1,
+      "Ruined Monastery": 1
+    },
+    "Rune Pool": {
+      "Chaos Rune": 9,
+      "Mind Rune": 3
+    },
+    "Sideboard": {
+      "Traveling Merchant": 1,
+      "Vex, Apathetic": 1,
+      "Hwei, Brooding Painter": 1,
+      "Maddened Marauder": 1,
+      "Mega-Mech": 1,
+      "Baron Nashor": 1,
+      "Abandon": 1,
+      "Flash": 1,
+      "Moonfall": 1,
+      "Star-Crossed": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 18,
+    "Legend": {
+      "Riven, The Exile": 1
+    },
+    "Champion": {
+      "Riven, Deserter": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 3,
+      "Scuttle Crab": 2,
+      "Tideturner": 2,
+      "Traveling Merchant": 3,
+      "Pyke, Returned": 1,
+      "Reckless Innovator": 3,
+      "Vex, Apathetic": 2,
+      "Blitzcrank, Impassive": 1,
+      "Astral Heron": 3,
+      "Baron Nashor": 1,
+      "Defy": 2,
+      "Life from Stone": 3,
+      "Discipline": 3,
+      "Meditation": 2,
+      "Rebuke": 1,
+      "Switcheroo": 2,
+      "Star-Crossed": 1,
+      "Blade of the Exile": 3,
+      "Edge of Night": 1
+    },
+    "Battlefields": {
+      "Forge of the Fluft": 1,
+      "Bandle Scouts' Academy": 1,
+      "Hunters' Circle": 1
+    },
+    "Rune Pool": {
+      "Calm Rune": 6,
+      "Chaos Rune": 6
+    },
+    "Sideboard": {
+      "Pyke, Returned": 1,
+      "Vex, Apathetic": 1,
+      "Decree of Focus": 1,
+      "Defy": 1,
+      "Gust": 1,
+      "Hush": 2,
+      "An Offer You Can't Refuse": 2,
+      "Star-Crossed": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 24,
+    "Legend": {
+      "Lillia, Bashful Bloom": 1
+    },
+    "Champion": {
+      "Lillia, Fae Fawn": 1
+    },
+    "Main Deck": {
+      "Ravenbloom Student": 3,
+      "Scuttle Crab": 2,
+      "Janna, Savior": 1,
+      "Irelia, Fervent": 3,
+      "Charm": 2,
+      "Defy": 3,
+      "Hunker Down": 3,
+      "Life from Stone": 3,
+      "Stupefy": 3,
+      "Battle Preparations": 2,
+      "Discipline": 3,
+      "Smoke and Mirrors": 3,
+      "Back Off": 1,
+      "Consult the Past": 3,
+      "Frigid Jewel": 3,
+      "Sprite Fountain": 1
+    },
+    "Battlefields": {
+      "Abandoned Hall": 1,
+      "Dusk Rose Lab": 1,
+      "Seat of Power": 1
+    },
+    "Rune Pool": {
+      "Calm Rune": 7,
+      "Mind Rune": 5
+    },
+    "Sideboard": {
+      "Tomb-Raider Barbara": 2,
+      "Dr. Mundo, Expert": 1,
+      "Decree of Focus": 1,
+      "Decree of Insight": 1,
+      "Twilight Shroud": 1,
+      "Lilting Lullaby": 1,
+      "Not So Fast": 1,
+      "Unchecked Power": 1,
+      "Sprite Fountain": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 29,
+    "Legend": {
+      "Master Yi, Wuju Bladesman": 1
+    },
+    "Champion": {
+      "Master Yi, Tempered": 1
+    },
+    "Main Deck": {
+      "Lonely Poro": 3,
+      "Pit Rookie": 3,
+      "Scuttle Crab": 3,
+      "First Mate": 2,
+      "Stalwart Goatherd": 1,
+      "Rengar, Trophy Hunter": 3,
+      "Elnuk Herd": 3,
+      "Ruin Runner": 2,
+      "Charm": 3,
+      "Defy": 3,
+      "En Garde": 2,
+      "Punch First": 3,
+      "Sabotage": 1,
+      "Discipline": 3,
+      "Alpha Strike": 2,
+      "Back Off": 1,
+      "Rampage": 1
+    },
+    "Battlefields": {
+      "Grove of the God-Willow": 1,
+      "Seat of Power": 1,
+      "Zaun Warrens": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 7,
+      "Calm Rune": 5
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 1,
+      "Tomb-Raider Barbara": 2,
+      "Ruin Runner": 1,
+      "Decree of Strength": 2,
+      "Hush": 1,
+      "Not So Fast": 2,
+      "Alpha Strike": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 30,
+    "Legend": {
+      "Ornn, Fire Below the Mountain": 1
+    },
+    "Champion": {
+      "Ornn, Blacksmith": 1
+    },
+    "Main Deck": {
+      "Clockwork Keeper": 3,
+      "Patched Porobot": 3,
+      "Scuttle Crab": 3,
+      "Aspiring Engineer": 2,
+      "Pit Crew": 3,
+      "Charm": 3,
+      "Defy": 3,
+      "Seal of Focus": 3,
+      "Cloth Armor": 1,
+      "Poro Snax": 3,
+      "Brutalizer": 3,
+      "Guardian Angel": 2,
+      "Mask of Foresight": 1,
+      "Sprite Fountain": 3,
+      "Sterak's Gage": 3
+    },
+    "Battlefields": {
+      "Ornn's Forge": 1,
+      "Seat of Power": 1,
+      "Veiled Temple": 1
+    },
+    "Rune Pool": {
+      "Calm Rune": 9,
+      "Mind Rune": 3
+    },
+    "Sideboard": {
+      "Disarming Rake": 3,
+      "Pickpocket": 1,
+      "Decree of Focus": 2,
+      "Decree of Insight": 2,
+      "Twilight Shroud": 1,
+      "Unchecked Power": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 60,
+    "Legend": {
+      "Kha'Zix, Voidreaver": 1
+    },
+    "Champion": {
+      "Kha'Zix, Mutating Horror": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 1,
+      "Demacian Diplomat": 1,
+      "Evelynn, Entrancing": 1,
+      "Irresistible Faefolk": 3,
+      "Traveling Merchant": 2,
+      "Fizz, Trickster": 2,
+      "Reckless Innovator": 3,
+      "Tail-Cloaked Matriarch": 1,
+      "Vex, Apathetic": 3,
+      "Rengar, Trophy Hunter": 1,
+      "Zed, Without a Sound": 2,
+      "Ruin Runner": 1,
+      "Gust": 1,
+      "Punch First": 3,
+      "Sabotage": 2,
+      "Hard Bargain": 1,
+      "Switcheroo": 1,
+      "Void Assault": 3,
+      "Rampage": 1,
+      "Star-Crossed": 2,
+      "Up from the Deep": 1,
+      "Onslaught": 1,
+      "Edge of Night": 1,
+      "The Good Stuff": 1
+    },
+    "Battlefields": {
+      "Zaun Warrens": 1,
+      "Forbidding Waste": 1,
+      "Sandswept Tomb": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 6,
+      "Chaos Rune": 6
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 1,
+      "Rengar, Trophy Hunter": 1,
+      "Ruin Runner": 1,
+      "Decree of Strength": 2,
+      "Gust": 1,
+      "An Offer You Can't Refuse": 1,
+      "Hard Bargain": 1,
+      "Rampage": 1,
+      "The Good Stuff": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 65,
+    "Legend": {
+      "Rengar, Pridestalker": 1
+    },
+    "Champion": {
+      "Rengar, Trophy Hunter": 1
+    },
+    "Main Deck": {
+      "Inferna": 2,
+      "Irresistible Faefolk": 3,
+      "Pit Rookie": 3,
+      "First Mate": 3,
+      "Grim Apothecary": 3,
+      "Kinkou Initiate": 3,
+      "Nidalee, Cat Form": 1,
+      "Kai'Sa, Survivor": 3,
+      "Noxus Hopeful": 3,
+      "Elnuk Herd": 3,
+      "Ferrous Forerunner": 3,
+      "Dunebreaker": 1,
+      "Punch First": 3,
+      "Thrill of the Hunt": 2,
+      "Rampage": 2,
+      "Long Sword": 1
+    },
+    "Battlefields": {
+      "Seat of Power": 1,
+      "Sunken Temple": 1,
+      "Hunters' Circle": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 7,
+      "Fury Rune": 5
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 3,
+      "Decree of Strength": 3,
+      "Repulse": 1,
+      "Sabotage": 1,
+      "Rampage": 1,
+      "Onslaught": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 69,
+    "Legend": {
+      "Kai'Sa, Daughter of the Void": 1
+    },
+    "Champion": {
+      "Kai'Sa, Survivor": 1
+    },
+    "Main Deck": {
+      "Plundering Poro": 3,
+      "Bilgewater Tracker": 2,
+      "Lecturing Yordle": 2,
+      "Noxus Hopeful": 3,
+      "Ferrous Forerunner": 1,
+      "Thousand-Tailed Watcher": 3,
+      "The Empyrean": 3,
+      "Bellows Breath": 2,
+      "Hextech Ray": 3,
+      "Stupefy": 3,
+      "Brittle Steel": 1,
+      "Falling Star": 3,
+      "Smoke Screen": 2,
+      "Temporal Breach": 2,
+      "Perfect Execution": 1,
+      "Singularity": 1,
+      "Sky Splitter": 2,
+      "Time Warp": 2
+    },
+    "Battlefields": {
+      "Void Gate": 1,
+      "Rockfall Path": 1,
+      "Frozen Fortress": 1
+    },
+    "Rune Pool": {
+      "Fury Rune": 6,
+      "Mind Rune": 6
+    },
+    "Sideboard": {
+      "Pickpocket": 1,
+      "Ferrous Forerunner": 1,
+      "Decree of Insight": 1,
+      "Brittle Steel": 1,
+      "Get Excited!": 2,
+      "Thermo Beam": 1,
+      "Singularity": 1,
+      "Icathian Rain": 1,
+      "Unchecked Power": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 135,
+    "Legend": {
+      "LeBlanc, Deceiver": 1
+    },
+    "Champion": {
+      "LeBlanc, Everywhere at Once": 1
+    },
+    "Main Deck": {
+      "Honest Broker": 3,
+      "Meticulous Restorationist": 2,
+      "Soaring Scout": 3,
+      "Black Rose Dignitary": 3,
+      "Karthus, Eternal": 3,
+      "Sprite Queen": 3,
+      "Clocktower Guardian": 3,
+      "Rift Herald": 3,
+      "The Empyrean": 3,
+      "Mordekaiser, Dominating": 3,
+      "Sacrifice": 3,
+      "Deathgrip": 2,
+      "Mirror Image": 2,
+      "Shady Spectacles": 3
+    },
+    "Battlefields": {
+      "Dusk Rose Lab": 1,
+      "Forgotten Monument": 1,
+      "Windswept Hillock": 1
+    },
+    "Rune Pool": {
+      "Order Rune": 7,
+      "Mind Rune": 5
+    },
+    "Sideboard": {
+      "Watchful Sentry": 2,
+      "Thousand-Tailed Watcher": 1,
+      "Decree of Unity": 1,
+      "Salvage": 1,
+      "Sprite Burst": 2,
+      "Unchecked Power": 1,
+      "The Ruination": 1,
+      "Energy Conduit": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 145,
+    "Legend": {
+      "Evelynn, Agony's Embrace": 1
+    },
+    "Champion": {
+      "Evelynn, Entrancing": 1
+    },
+    "Main Deck": {
+      "Bedeviling Stranger": 2,
+      "Evelynn, Entrancing": 1,
+      "Gutter Guardian": 3,
+      "Pyke, Returned": 3,
+      "Reckless Innovator": 3,
+      "Ember Monk": 2,
+      "Vex, Apathetic": 3,
+      "K'Sante, Courageous": 2,
+      "Rengar, Trophy Hunter": 3,
+      "Punch First": 3,
+      "Rebuke": 1,
+      "Switcheroo": 1,
+      "Hold 'Em": 3,
+      "Rampage": 2,
+      "Boots of Swiftness": 2,
+      "Edge of Night": 3,
+      "The Good Stuff": 2
+    },
+    "Battlefields": {
+      "Bandle Scouts' Academy": 1,
+      "Packed Amphitheater": 1,
+      "Startipped Peak": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 6,
+      "Chaos Rune": 6
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 2,
+      "Ruin Runner": 2,
+      "Mindsplitter": 2,
+      "Decree of Strength": 2,
+      "Sabotage": 2
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 194,
+    "Legend": {
+      "Ezreal, Prodigal Explorer": 1
+    },
+    "Champion": {
+      "Ezreal, Prodigy": 1
+    },
+    "Main Deck": {
+      "Ravenbloom Student": 3,
+      "Treasure Hunter": 2,
+      "Fizz, Trickster": 3,
+      "Reckless Innovator": 3,
+      "Kha'Zix, Mutating Horror": 1,
+      "Vex, Apathetic": 3,
+      "Mindsplitter": 1,
+      "Thousand-Tailed Watcher": 2,
+      "Baron Nashor": 1,
+      "Bellows Breath": 2,
+      "Gust": 2,
+      "Stupefy": 3,
+      "An Offer You Can't Refuse": 1,
+      "Hard Bargain": 1,
+      "Rebuke": 1,
+      "Switcheroo": 1,
+      "Arcane Shift": 1,
+      "Eclipse": 1,
+      "Star-Crossed": 2,
+      "Wages of Pain": 3,
+      "Singularity": 1,
+      "Sprite Fountain": 1
+    },
+    "Battlefields": {
+      "Heisho, Shell of the World": 1,
+      "Treasure Hoard": 1,
+      "Void Gate": 1
+    },
+    "Rune Pool": {
+      "Chaos Rune": 6,
+      "Mind Rune": 6
+    },
+    "Sideboard": {
+      "Bewitching Spirit": 2,
+      "Vex, Cheerless": 1,
+      "Bellows Breath": 1,
+      "Decree of Insight": 1,
+      "Gust": 1,
+      "An Offer You Can't Refuse": 1,
+      "Unchecked Power": 1,
+      "Pack of Wonders": 2
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 201,
+    "Legend": {
+      "Lucian, Purifier": 1
+    },
+    "Champion": {
+      "Lucian, Merciless": 1
+    },
+    "Main Deck": {
+      "Irresistible Faefolk": 3,
+      "Legion Rearguard": 2,
+      "Noxian Demolitionist": 2,
+      "Pouty Poro": 2,
+      "First Mate": 3,
+      "Kai'Sa, Survivor": 3,
+      "Ruin Runner": 3,
+      "Punch First": 2,
+      "Sabotage": 1,
+      "Relentless Pursuit": 3,
+      "Rampage": 1,
+      "Long Sword": 3,
+      "Portable Portal": 2,
+      "Pendulum Blade": 3,
+      "Skyfall of Areion": 3,
+      "Trinity Force": 3
+    },
+    "Battlefields": {
+      "Forge of the Fluft": 1,
+      "Sunken Temple": 1,
+      "Trapping Grounds": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 6,
+      "Fury Rune": 6
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 2,
+      "Ferrous Forerunner": 2,
+      "Decree of Strength": 2,
+      "Repulse": 1,
+      "Sabotage": 1,
+      "Unyielding Spirit": 1,
+      "Rampage": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 237,
+    "Legend": {
+      "Viktor, Herald of the Arcane": 1
+    },
+    "Champion": {
+      "Viktor, Leader": 1
+    },
+    "Main Deck": {
+      "Honest Broker": 3,
+      "Plundering Poro": 3,
+      "Chakram Dancer": 1,
+      "Escaped Grayback": 3,
+      "Dune Devourer": 1,
+      "Thousand-Tailed Watcher": 1,
+      "Rift Herald": 3,
+      "The Empyrean": 3,
+      "Mordekaiser, Dominating": 3,
+      "Bellows Breath": 1,
+      "Sacrifice": 1,
+      "Stupefy": 2,
+      "Deathgrip": 2,
+      "Hidden Blade": 3,
+      "Temporal Breach": 3,
+      "Wages of Pain": 3,
+      "Shady Spectacles": 3
+    },
+    "Battlefields": {
+      "Vilemaw's Lair": 1,
+      "Rockfall Path": 1,
+      "Threshold of the Gray": 1
+    },
+    "Rune Pool": {
+      "Order Rune": 7,
+      "Mind Rune": 5
+    },
+    "Sideboard": {
+      "Pickpocket": 2,
+      "Thousand-Tailed Watcher": 2,
+      "Bellows Breath": 2,
+      "Decree of Insight": 1,
+      "Salvage": 3
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 261,
+    "Legend": {
+      "Seraphine, Starry-Eyed Songstress": 1
+    },
+    "Champion": {
+      "Seraphine, Not Alone": 1
+    },
+    "Main Deck": {
+      "Patched Porobot": 3,
+      "Plundering Poro": 2,
+      "Kennen, Keeper of Balance": 2,
+      "Jayce, Man of Progress": 3,
+      "Thousand-Tailed Watcher": 2,
+      "Bellows Breath": 2,
+      "Stupefy": 3,
+      "Hidden Blade": 3,
+      "Encore": 3,
+      "Consult the Past": 2,
+      "Imperial Decree": 3,
+      "Raucous Anthem": 2,
+      "Time Warp": 1,
+      "Seal of Unity": 2,
+      "Concert Poster": 3,
+      "Vanguard Armory": 3
+    },
+    "Battlefields": {
+      "Trifarian War Camp": 1,
+      "Veiled Temple": 1,
+      "Forbidding Waste": 1
+    },
+    "Rune Pool": {
+      "Mind Rune": 6,
+      "Order Rune": 6
+    },
+    "Sideboard": {
+      "Bellows Breath": 1,
+      "Cull the Weak": 2,
+      "Salvage": 2,
+      "Sprite Burst": 1,
+      "Singularity": 1,
+      "Raucous Anthem": 1,
+      "Unchecked Power": 2
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 265,
+    "Legend": {
+      "Pyke, Bloodharbor Ripper": 1
+    },
+    "Champion": {
+      "Pyke, Dockside Butcher": 1
+    },
+    "Main Deck": {
+      "Amateur Demolitionist": 2,
+      "Tideturner": 3,
+      "Traveling Merchant": 3,
+      "Bewitching Spirit": 3,
+      "Bilgewater Tracker": 3,
+      "Fizz, Trickster": 1,
+      "Reckless Innovator": 2,
+      "Baron Nashor": 2,
+      "Falling Star": 3,
+      "Lost to the Sands": 3,
+      "Star-Crossed": 1,
+      "Death from Below": 2,
+      "The List": 3,
+      "Pack of Wonders": 3,
+      "The Good Stuff": 3,
+      "Blighted Battleaxe": 2
+    },
+    "Battlefields": {
+      "Void Gate": 1,
+      "Frozen Fortress": 1,
+      "Ripper's Bay": 1
+    },
+    "Rune Pool": {
+      "Fury Rune": 8,
+      "Chaos Rune": 4
+    },
+    "Sideboard": {
+      "Vex, Apathetic": 2,
+      "Gust": 3,
+      "Brittle Steel": 1,
+      "Hard Bargain": 2,
+      "Switcheroo": 1,
+      "Star-Crossed": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 270,
+    "Legend": {
+      "Volibear, Relentless Storm": 1
+    },
+    "Champion": {
+      "Volibear, Furious": 1
+    },
+    "Main Deck": {
+      "Dragonsoul Sage": 3,
+      "Bilgewater Tracker": 1,
+      "Herald of Scales": 3,
+      "Blazing Scorcher": 3,
+      "Dune Drake": 3,
+      "Rengar, Trophy Hunter": 3,
+      "Seraphic Wyvern": 3,
+      "Gentle Gemdragon": 3,
+      "Kadregrin the Infernal": 3,
+      "Elder Dragon": 3,
+      "Punch First": 1,
+      "Sabotage": 2,
+      "Mobilize": 3,
+      "Show of Strength": 1,
+      "Sky Splitter": 3,
+      "Portable Portal": 1
+    },
+    "Battlefields": {
+      "Sigil of the Storm": 1,
+      "Frozen Fortress": 1,
+      "Dragon Roost": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 7,
+      "Fury Rune": 5
+    },
+    "Sideboard": {
+      "Bilgewater Tracker": 1,
+      "Flurry of Blades": 1,
+      "Repulse": 2,
+      "Unyielding Spirit": 1,
+      "Brittle Steel": 1,
+      "Show of Strength": 1,
+      "Avalanche": 2,
+      "Thermo Beam": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 302,
+    "Legend": {
+      "Jax, Grandmaster at Arms": 1
+    },
+    "Champion": {
+      "Jax, Unmatched": 1
+    },
+    "Main Deck": {
+      "Scuttle Crab": 2,
+      "First Mate": 3,
+      "Lucian, Merciless": 3,
+      "Orianna, Exquisite": 3,
+      "Stalwart Goatherd": 1,
+      "Ruin Runner": 2,
+      "Defy": 3,
+      "Punch First": 3,
+      "Battle Preparations": 2,
+      "Counter Strike": 3,
+      "Not So Fast": 1,
+      "Rampage": 2,
+      "Brutalizer": 3,
+      "Doran's Blade": 3,
+      "Guardian Angel": 3,
+      "Portable Portal": 1,
+      "Sterak's Gage": 1
+    },
+    "Battlefields": {
+      "Sandswept Tomb": 1,
+      "Sunken Temple": 1,
+      "Targon's Peak": 1
+    },
+    "Rune Pool": {
+      "Body Rune": 6,
+      "Calm Rune": 6
+    },
+    "Sideboard": {
+      "Stalwart Goatherd": 2,
+      "Rengar, Trophy Hunter": 2,
+      "Decree of Strength": 2,
+      "Hush": 2,
+      "Sabotage": 1,
+      "Not So Fast": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 338,
+    "Legend": {
+      "Rumble, Mechanized Menace": 1
+    },
+    "Champion": {
+      "Rumble, Hotheaded": 1
+    },
+    "Main Deck": {
+      "Forecaster": 3,
+      "Gem Jammer": 3,
+      "Patched Porobot": 3,
+      "Bubble Bot": 3,
+      "Incorrigible Construct": 3,
+      "Rumble, Hotheaded": 2,
+      "Ferrous Forerunner": 3,
+      "Thousand-Tailed Watcher": 3,
+      "Breakneck Mech": 1,
+      "Stupefy": 3,
+      "Falling Star": 1,
+      "Angle Shot": 1,
+      "Sky Splitter": 2,
+      "Cloth Armor": 1,
+      "Long Sword": 2,
+      "Sprite Fountain": 2,
+      "Blighted Battleaxe": 3
+    },
+    "Battlefields": {
+      "Zaun Warrens": 1,
+      "Forge of the Fluft": 1,
+      "Minefield": 1
+    },
+    "Rune Pool": {
+      "Fury Rune": 7,
+      "Mind Rune": 5
+    },
+    "Sideboard": {
+      "Breakneck Mech": 1,
+      "Bellows Breath": 1,
+      "Danger Zone": 1,
+      "Against the Odds": 1,
+      "Falling Star": 1,
+      "Temporal Breach": 1,
+      "Thermo Beam": 2,
+      "Unchecked Power": 2
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  },
+  {
+    "rank": 358,
+    "Legend": {
+      "Lux, Lady of Luminosity": 1
+    },
+    "Champion": {
+      "Lux, Crownguard": 1
+    },
+    "Main Deck": {
+      "Honest Broker": 3,
+      "Plundering Poro": 1,
+      "Trifarian Captain": 3,
+      "Zaun Punk": 2,
+      "Thousand-Tailed Watcher": 2,
+      "The Empyrean": 3,
+      "Bellows Breath": 1,
+      "Stupefy": 3,
+      "Hidden Blade": 2,
+      "Temporal Breach": 2,
+      "Wages of Pain": 2,
+      "Falling Comet": 1,
+      "Sprite Burst": 3,
+      "Singularity": 1,
+      "Unchecked Power": 1,
+      "The Ruination": 1,
+      "Time Warp": 3,
+      "Seal of Insight": 3,
+      "Cloth Armor": 1,
+      "Garbage Grabber": 1
+    },
+    "Battlefields": {
+      "Sigil of the Storm": 1,
+      "Vilemaw's Lair": 1,
+      "Heisho, Shell of the World": 1
+    },
+    "Rune Pool": {
+      "Mind Rune": 7,
+      "Order Rune": 5
+    },
+    "Sideboard": {
+      "Kennen, Keeper of Balance": 1,
+      "Pickpocket": 2,
+      "Bellows Breath": 1,
+      "Salvage": 2,
+      "Drag Under": 1,
+      "Singularity": 1,
+      "Supernova": 1,
+      "Cloth Armor": 1
+    },
+    "source": "https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship/"
+  }
+]

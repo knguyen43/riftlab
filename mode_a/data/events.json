@@ -1,0 +1,7 @@
+[
+  {"key":"vegas_rc","date":"2026-12-11","country":"US","weekend":"vegas","kind":"championship","players":373,"source":"https://playriftbound.com/en-US/events/117670866933751199"},
+  {"key":"vegas_rebound","date":"2026-12-12","country":"US","weekend":"vegas","kind":"side","players":703,"source":"https://playriftbound.com/en-US/events/117671264015132275"},
+  {"key":"vegas_challenge","date":"2026-12-13","country":"US","weekend":"vegas","kind":"side","players":761,"source":"https://playriftbound.com/en-US/events/117671426764746284"},
+  {"key":"baltimore","date":"2026-12-12","country":"US","weekend":"baltimore","kind":"open","players":64,"source":"https://riftbound.org/meta/tournaments/riftbound-10000-cash-tournament-at-pro-play-summit-baltimore-2026-12-12"},
+  {"key":"mexico_city","date":"2026-12-19","country":"MX","weekend":"cdmx","kind":"open","players":519,"source":"https://playriftbound.com/en-US/events/117788298181288950"}
+]

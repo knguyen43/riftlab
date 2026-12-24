@@ -1,0 +1,893 @@
+{
+  "metadata": {
+    "source": "Riot Games official card gallery",
+    "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+    "retrievedAt": "2026-11-29",
+    "cardText": "Printed text from official gallery; check Rules Hub for errata",
+    "rulesUrl": "https://playriftbound.com/en-us/rules-hub/",
+    "coreRulesUrl": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+    "corrections": [
+      {
+        "cardId": "rad-034-167",
+        "field": "type",
+        "value": "Spell",
+        "reason": "Official gallery cardType.type array is empty; official cardImage.accessibilityText explicitly identifies this card as “Riftbound Spell: Hunker Down.”",
+        "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+        "verifiedAt": "2026-11-29"
+      }
+    ],
+    "verifiedEffects": {
+      "date": "2026-11-30",
+      "rulesRevision": "2026-10-09, effective Radiance 2026-10-16",
+      "sources": {
+        "gallery": "https://playriftbound.com/en-us/card-gallery/",
+        "core": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+        "origins_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-origins-card-errata/",
+        "spiritforged_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-errata/",
+        "spiritforged_faq": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-faq/",
+        "unleashed_faq": "https://playriftbound.com/en-us/news/rules-and-releases/unleashed-rules-faq-and-clarifications/",
+        "good_stuff_image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e7dcc9ad059b471373f0093453a0ca7537d6aa0f-744x1039.png?accountingTag=RB"
+      },
+      "metadataOverrides": [
+        {
+          "id": "rad-106-167",
+          "field": "domains",
+          "from": [
+            "Body"
+          ],
+          "to": [
+            "Chaos"
+          ],
+          "reason": "Actual official printed card image visually shows purple Chaos cost/domain and frame; user identified bad gallery metadata. The Body value is not used.",
+          "evidenceFile": "research/tmp/the-good-stuff.png"
+        }
+      ],
+      "note": "Equipment granted effects and published errata are included. The Good Stuff uses its printed Chaos identity."
+    }
+  },
+  "cards": [
+    {
+      "id": "sfd-195-221",
+      "code": "SFD-195/221",
+      "name": "Irelia, Blade Dancer",
+      "type": "Legend",
+      "domains": [
+        "Calm",
+        "Chaos"
+      ],
+      "energy": null,
+      "power": null,
+      "might": null,
+      "artist": "Pandart Studio",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "When you choose a friendly unit, you may exhaust me and pay {power:rainbow} to ready it.\nWhen you conquer, you may pay {energy:1} to ready me.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/656ef2d1724b818e9e737ec5dcce923de067a316-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm",
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-057-221",
+      "code": "SFD-057/221",
+      "name": "Irelia, Fervent",
+      "type": "Champion Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 5,
+      "power": null,
+      "might": 4,
+      "artist": "Six More Vodka",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Deflect] (Opponents must pay {power:rainbow} to choose me with a spell or ability.)\nWhen you choose or ready me, give me +1 {might} this turn.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fe05fa55781f8036f8bfc9c10bba94326a0c8cc9-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "rad-032-167",
+      "code": "RAD-032/167",
+      "name": "Battle Preparations",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Show Off] a gear. (As you play this, you may reveal a gear from hand or pick a friendly gear.)\nGive a unit +2 {might} this turn. If you showed off, ready up to 2 runes.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9422caf2fcd4cfb346cf0dce48245ef13a77180f-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-133-221",
+      "code": "SFD-133/221",
+      "name": "Boots of Swiftness",
+      "type": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": null,
+      "might": 2,
+      "artist": "黯荧岛Dark Glow",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Equip] {power:chaos} ({power:chaos}: Attach this to a unit you control.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a8a8e977f7427227adac69b5d2db07f643d0df09-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "[Ganking] (I can move from battlefield to battlefield.)",
+      "equipment": true
+    },
+    {
+      "id": "ogn-043-298",
+      "code": "OGN-043/298",
+      "name": "Charm",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": 1,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "Move an enemy unit.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/62ae564505db8fcba70605eac2083ac2d4397b5a-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-196-221",
+      "code": "SFD-196/221",
+      "name": "Defiant Dance",
+      "type": "Signature Spell",
+      "domains": [
+        "Calm",
+        "Chaos"
+      ],
+      "energy": 1,
+      "power": 1,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit +2 {might} this turn and another unit -2 {might} this turn.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/6f5bc5c9e321830337998a2b85e4fec3cd8251c9-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm",
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-045-298",
+      "code": "OGN-045/298",
+      "name": "Defy",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": 1,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter a spell that costs no more than {energy:4} and no more than {power:rainbow}.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4989bfcc4bd7be77051f0c2c349a981ba9c273e0-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-058-298",
+      "code": "OGN-058/298",
+      "name": "Discipline",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit +2 {might} this turn. Draw 1.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8b9613970b505e3ad6abe2d51d091778314a7d48-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-139-221",
+      "code": "SFD-139/221",
+      "name": "Edge of Night",
+      "type": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": null,
+      "might": 2,
+      "artist": "黯荧岛Dark Glow",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Hidden] (Hide now for {power:rainbow} to react with later for {energy:0}.)\nWhen you play this from face down, attach it to a unit you control (here).\n[Equip] {power:chaos} ({power:chaos}: Attach this to a unit you control.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b3e385162bf3566618bb58b7a866eef846beefba-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": true
+    },
+    {
+      "id": "unl-141-219",
+      "code": "UNL-141/219",
+      "name": "Evelynn, Entrancing",
+      "type": "Champion Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": 2,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Hidden] (Hide now for {power:rainbow} to react with later for {energy:0}.)\n[Backline] (I must be assigned combat damage last.)\nWhen you play me from face down on your turn, you may move an enemy unit at a different location to my battlefield.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1cea41a2b9c3de59a1c95ceacc59950be1d01907-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-047-298",
+      "code": "OGN-047/298",
+      "name": "Find Your Center",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 3,
+      "power": null,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Action] (Play on your turn or in showdowns.)\nIf an opponent's score is within 3 points of the Victory Score, this costs {energy:2} less.\nDraw 1 and channel 1 rune exhausted.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/cd9d798b496fdce133c5b0106d636a230b6e7ebe-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogs-011-024",
+      "code": "OGS-011/024",
+      "name": "Flash",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": null,
+      "artist": "Sugar Free",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nMove up to 2 friendly units to base.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4d9cc1c13b75933e509e642213f13359350cd3f9-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-051-221",
+      "code": "SFD-051/221",
+      "name": "Guardian Angel",
+      "type": "Gear",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": 1,
+      "artist": "黯荧岛Dark Glow",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Equip] {power:calm} ({power:calm}: Attach this to a unit you control.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d09a797345659a1853d6d12910cf3c634990ea0c-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "If I would die, kill Guardian Angel instead. Heal me, exhaust me, and recall me.",
+      "equipment": true
+    },
+    {
+      "id": "rad-034-167",
+      "code": "RAD-034/167",
+      "name": "Hunker Down",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": null,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReady a friendly unit. It can't move this turn. Draw 1.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/111c518590b17919e5b851ef6c713c7eb7504ae2-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "rad-042-167",
+      "code": "RAD-042/167",
+      "name": "Orianna, Exquisite",
+      "type": "Champion Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 3,
+      "power": null,
+      "might": 4,
+      "artist": "",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Shield] (+1 {might} while I'm a defender.)\nI don't deal combat damage unless there's a friendly gear here.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3e608c51698b6fb0cc6a00335dbd1bca84f57c73-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-173-298",
+      "code": "OGN-173/298",
+      "name": "Ride the Wind",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": 1,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Action] (Play on your turn or in showdowns.)\nMove a friendly unit and ready it.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/864d9f8992db7f9a9e795d9438d941ca564ddde7-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "unl-053-219",
+      "code": "UNL-053/219",
+      "name": "Scuttle Crab",
+      "type": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": 0,
+      "artist": "黯荧岛Dark Glow",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "(Units with 0 {might} can conquer and hold.)\nWhen you play me, draw 1.\n[Deathknell][>] Choose an opponent. They reveal their hand. You can look at their facedown cards this turn. Gain 1 XP. (When I die, get the effects.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8c9a251b2deb21716fba0ac83c6aac96563fa19d-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "rad-106-167",
+      "code": "RAD-106/167",
+      "name": "The Good Stuff",
+      "type": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": 1,
+      "might": null,
+      "artist": "",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, discard 1, then draw 3.\nWhen you hold here, return this to its owner's hand.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e7dcc9ad059b471373f0093453a0ca7537d6aa0f-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-199-298",
+      "code": "OGN-199/298",
+      "name": "Tideturner",
+      "type": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": 2,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Hidden] (Hide now for {power:rainbow} to react with later for {energy:0}.)\nWhen you play me, you may choose a unit you control at another location. Move me to its location and it to my original location.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/bad355dba8b32d1fba33dc3924cad6a34b61b5af-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ven-031-166",
+      "code": "VEN-031/166",
+      "name": "Twilight Shroud",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": null,
+      "might": null,
+      "artist": "小牛设计",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "Give a friendly unit +1 {might} this turn. It can't be chosen by enemy spells and abilities this turn.\n[Flow] {energy:2} (You may play this from your trash for its Flow cost. Then banish it.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0bd93298503d6b1b2f6faf7e97ab494e6e26db76-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "unl-150-219",
+      "code": "UNL-150/219",
+      "name": "Vex, Apathetic",
+      "type": "Champion Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 4,
+      "power": null,
+      "might": 4,
+      "artist": "League Splash Team",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Deflect] (Opponents must pay {power:rainbow} to choose me with a spell or ability.)\nWhen an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it this turn. (It doesn't deal combat damage this turn.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7f13b0216c5d805400bb64cf26cd119acfc6c5ca-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "unl-205-219",
+      "code": "UNL-205/219",
+      "name": "Abandoned Hall",
+      "type": "Battlefield",
+      "domains": [
+        "Colorless"
+      ],
+      "energy": null,
+      "power": null,
+      "might": null,
+      "artist": "Envar Studio",
+      "orientation": "landscape",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "When a player plays a spell, they may give a unit they control here +1 {might} this turn.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7447b04d1e78192509e89e5ff3556368ea5c471a-1039x744.png?accountingTag=RB",
+      "domain": [
+        "Colorless"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-218-221",
+      "code": "SFD-218/221",
+      "name": "Sunken Temple",
+      "type": "Battlefield",
+      "domains": [
+        "Colorless"
+      ],
+      "energy": null,
+      "power": null,
+      "might": null,
+      "artist": "Envar Studio",
+      "orientation": "landscape",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "When you conquer here with one or more [Mighty] units, you may pay {energy:1} to draw 1. (A unit is Mighty while it has 5+ {might}.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/06f6d17929d19000006cf281d013ecbe1543af0e-1039x744.png?accountingTag=RB",
+      "domain": [
+        "Colorless"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-289-298",
+      "code": "OGN-289/298",
+      "name": "Targon's Peak",
+      "type": "Battlefield",
+      "domains": [
+        "Colorless"
+      ],
+      "energy": null,
+      "power": null,
+      "might": null,
+      "artist": "Six More Vodka",
+      "orientation": "landscape",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "When you conquer here, ready up to 2 runes at the end of this turn.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/6ff1b34ad231645910f670496e1662de0b545a44-1038x744.png?accountingTag=RB",
+      "domain": [
+        "Colorless"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-042-298",
+      "code": "OGN-042/298",
+      "name": "Calm Rune",
+      "type": "Basic Rune",
+      "domains": [
+        "Calm"
+      ],
+      "energy": null,
+      "power": null,
+      "might": null,
+      "artist": "Greg Ghielmetti & Leah Chen",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0a0e8c3d16c2595e2f8efcc2b1466226539b506c-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-166-298",
+      "code": "OGN-166/298",
+      "name": "Chaos Rune",
+      "type": "Basic Rune",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": null,
+      "power": null,
+      "might": null,
+      "artist": "Greg Ghielmetti & Leah Chen",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/daf23b0deaa5e1a5a5d310b59e9ad25d1bd70363-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "unl-131-219",
+      "code": "UNL-131/219",
+      "name": "Abandon",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": null,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter a spell. Return it to its owner's hand instead of putting it in their trash.\n[Predict]. (Look at the top card of your Main Deck. You may recycle it.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/89929cfa4417c99576477793529c6808af145919-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "ogn-056-298",
+      "code": "OGN-056/298",
+      "name": "Adaptatron",
+      "type": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 4,
+      "power": null,
+      "might": 3,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "When I conquer, you may kill a gear. If you do, buff me. (If I don't have a buff, I get a +1 {might} buff.)",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a3ddb00a2a872eaceb96469739531414aa27455d-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "sfd-045-221",
+      "code": "SFD-045/221",
+      "name": "Not So Fast",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": 1,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter an enemy spell or ability that chooses a friendly unit or gear.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e576fefdce72ad862a7e374bf8c0fd509f359da9-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Calm"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    },
+    {
+      "id": "unl-128-219",
+      "code": "UNL-128/219",
+      "name": "Star-Crossed",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": 1,
+      "might": null,
+      "artist": "Kudos Productions",
+      "orientation": "portrait",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "rules": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReturn a friendly unit and an enemy unit to their owners' hands.",
+      "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0bfa45e6e86dfc256de0163f96273b761e9592fb-744x1039.png?accountingTag=RB",
+      "domain": [
+        "Chaos"
+      ],
+      "grantedEffect": "",
+      "equipment": false
+    }
+  ],
+  "deck": {
+    "legend": [
+      {
+        "id": "sfd-195-221",
+        "name": "Irelia, Blade Dancer",
+        "count": 1
+      }
+    ],
+    "champion": [
+      {
+        "id": "sfd-057-221",
+        "name": "Irelia, Fervent",
+        "count": 1
+      }
+    ],
+    "main": [
+      {
+        "id": "rad-032-167",
+        "name": "Battle Preparations",
+        "count": 1
+      },
+      {
+        "id": "sfd-133-221",
+        "name": "Boots of Swiftness",
+        "count": 3
+      },
+      {
+        "id": "ogn-043-298",
+        "name": "Charm",
+        "count": 2
+      },
+      {
+        "id": "sfd-196-221",
+        "name": "Defiant Dance",
+        "count": 3
+      },
+      {
+        "id": "ogn-045-298",
+        "name": "Defy",
+        "count": 3
+      },
+      {
+        "id": "ogn-058-298",
+        "name": "Discipline",
+        "count": 3
+      },
+      {
+        "id": "sfd-139-221",
+        "name": "Edge of Night",
+        "count": 2
+      },
+      {
+        "id": "unl-141-219",
+        "name": "Evelynn, Entrancing",
+        "count": 1
+      },
+      {
+        "id": "ogn-047-298",
+        "name": "Find Your Center",
+        "count": 3
+      },
+      {
+        "id": "ogs-011-024",
+        "name": "Flash",
+        "count": 1
+      },
+      {
+        "id": "sfd-051-221",
+        "name": "Guardian Angel",
+        "count": 3
+      },
+      {
+        "id": "rad-034-167",
+        "name": "Hunker Down",
+        "count": 2
+      },
+      {
+        "id": "rad-042-167",
+        "name": "Orianna, Exquisite",
+        "count": 1
+      },
+      {
+        "id": "ogn-173-298",
+        "name": "Ride the Wind",
+        "count": 1
+      },
+      {
+        "id": "unl-053-219",
+        "name": "Scuttle Crab",
+        "count": 3
+      },
+      {
+        "id": "rad-106-167",
+        "name": "The Good Stuff",
+        "count": 2
+      },
+      {
+        "id": "ogn-199-298",
+        "name": "Tideturner",
+        "count": 2
+      },
+      {
+        "id": "ven-031-166",
+        "name": "Twilight Shroud",
+        "count": 1
+      },
+      {
+        "id": "unl-150-219",
+        "name": "Vex, Apathetic",
+        "count": 2
+      }
+    ],
+    "battlefields": [
+      {
+        "id": "unl-205-219",
+        "name": "Abandoned Hall",
+        "count": 1
+      },
+      {
+        "id": "sfd-218-221",
+        "name": "Sunken Temple",
+        "count": 1
+      },
+      {
+        "id": "ogn-289-298",
+        "name": "Targon's Peak",
+        "count": 1
+      }
+    ],
+    "runes": [
+      {
+        "id": "ogn-042-298",
+        "name": "Calm Rune",
+        "count": 6
+      },
+      {
+        "id": "ogn-166-298",
+        "name": "Chaos Rune",
+        "count": 6
+      }
+    ],
+    "sideboard": [
+      {
+        "id": "unl-131-219",
+        "name": "Abandon",
+        "count": 1
+      },
+      {
+        "id": "ogn-056-298",
+        "name": "Adaptatron",
+        "count": 3
+      },
+      {
+        "id": "sfd-045-221",
+        "name": "Not So Fast",
+        "count": 1
+      },
+      {
+        "id": "rad-042-167",
+        "name": "Orianna, Exquisite",
+        "count": 1
+      },
+      {
+        "id": "unl-128-219",
+        "name": "Star-Crossed",
+        "count": 2
+      },
+      {
+        "id": "rad-106-167",
+        "name": "The Good Stuff",
+        "count": 1
+      },
+      {
+        "id": "ven-031-166",
+        "name": "Twilight Shroud",
+        "count": 1
+      }
+    ]
+  }
+}

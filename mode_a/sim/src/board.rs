@@ -1,0 +1,1041 @@
+//! Board operations and combat for the supplied mirror. In particular, combat
+//! assignment is a snapshot. Neither player's choices deal damage until both
+//! finish, and the defender's designation outlives the damage step.
+use super::*;
+use Zone::{Base, Deck, Field, Hand, Hidden, Trash};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Target {
+    cid: usize,
+    lethal: i16,
+    assigned: i16,
+    backline: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Combat {
+    pub(super) field: usize,
+    pub(super) attacker: usize,
+    pub(super) defender: usize,
+    pub(super) stage: &'static str,
+    pub(super) assigner: usize,
+    pub(super) remaining: [i16; 2],
+    // Indexed by the player assigning damage, not by target owner.
+    targets: [Vec<Target>; 2],
+}
+
+impl Combat {
+    pub(super) fn assignments(&self) -> impl Iterator<Item = (usize, i16)> + '_ {
+        self.targets
+            .iter()
+            .flatten()
+            .filter(|t| t.assigned > 0)
+            .map(|t| (t.cid, t.assigned))
+    }
+
+    pub(super) fn new(field: usize, attacker: usize) -> Self {
+        Self {
+            field,
+            attacker,
+            defender: 1 - attacker,
+            stage: "showdown",
+            assigner: attacker,
+            remaining: [0; 2],
+            targets: [vec![], vec![]],
+        }
+    }
+
+    fn choices(&self, p: usize) -> Vec<(usize, i16)> {
+        let remaining = self.remaining[p];
+        let targets = &self.targets[p];
+        if remaining == 0 || targets.is_empty() {
+            return vec![];
+        }
+        let any_ordinary = targets.iter().any(|t| t.assigned < t.lethal && !t.backline);
+        let mut choices: Vec<_> = targets
+            .iter()
+            .filter(|t| t.assigned < t.lethal && (!any_ordinary || !t.backline))
+            .map(|t| (t.cid, remaining.min(t.lethal - t.assigned)))
+            .collect();
+        // Once all targets have lethal, the player chooses where excess goes.
+        if choices.is_empty() {
+            choices.extend(targets.iter().map(|t| (t.cid, remaining)));
+        }
+        choices
+    }
+}
+
+impl Game {
+    pub(super) fn apply_guardian(&mut self, unit: usize, gear: usize) {
+        self.return_card(gear, Trash);
+        self.cards[unit].damage = 0;
+        self.cards[unit].exhausted = true;
+        self.recall(unit);
+    }
+
+    /// Recall bypasses movement restrictions and follows surviving attachments.
+    pub(super) fn recall(&mut self, cid: usize) {
+        if self.is_board(cid) {
+            self.relocate(cid, Base);
+        }
+    }
+
+    fn relocate(&mut self, cid: usize, dest: Zone) {
+        self.cards[cid].zone = dest;
+        for gear in self.attached_mut(cid) {
+            gear.zone = dest;
+        }
+    }
+
+    // Equipment and its bearer always share an owner in the supplied list.
+    fn attached_mut(&mut self, cid: usize) -> impl Iterator<Item = &mut Card> {
+        let start = self.cards[cid].owner * 40;
+        self.cards[start..start + 40]
+            .iter_mut()
+            .filter(move |c| c.attached_to == Some(cid))
+    }
+
+    pub(super) fn destinations(
+        &self,
+        cid: usize,
+        standard: bool,
+        actor: Option<usize>,
+    ) -> Vec<Zone> {
+        let card = &self.cards[cid];
+        if !self.is_board(cid)
+            || ((standard || actor.is_some())
+                && (card.immobile || card.move_blocked_by[actor.unwrap_or(card.owner)]))
+        {
+            return vec![];
+        }
+        if standard
+            && matches!(card.zone, Field(_))
+            && !(card.owner * 40..card.owner * 40 + 40).any(|g| {
+                self.cards[g].attached_to == Some(cid) && self.name(g) == "Boots of Swiftness"
+            })
+        {
+            return vec![Base];
+        }
+        LOCATIONS.into_iter().filter(|&z| z != card.zone).collect()
+    }
+
+    pub(super) fn move_cards(&mut self, ids: &[usize], destination: Zone, actor: usize) {
+        if !matches!(destination, Base | Field(_)) {
+            return;
+        }
+        for &cid in ids {
+            let card = &self.cards[cid];
+            if !self.is_board(cid)
+                || card.zone == destination
+                || card.immobile
+                || card.move_blocked_by[actor]
+            {
+                continue;
+            }
+            let p = card.owner;
+            self.relocate(cid, destination);
+            if let Field(f) = destination {
+                if self.controller[f] != Some(p) && self.showdown != Some(f) {
+                    self.staged[f].get_or_insert(p);
+                }
+            }
+        }
+        if let Some(f) = self.showdown {
+            if self.combat.is_none() && self.both_present(f) {
+                self.combat = Some(Combat::new(f, self.contest_player));
+            }
+        }
+    }
+
+    fn fighters_at(&self, p: usize, f: usize) -> impl Iterator<Item = usize> + '_ {
+        (p * 40..p * 40 + 40).filter(move |&i| self.cards[i].zone == Field(f) && self.defn(i).unit)
+    }
+
+    fn present_at(&self, p: usize, f: usize) -> bool {
+        self.fighters_at(p, f).next().is_some()
+    }
+
+    fn both_present(&self, f: usize) -> bool {
+        self.present_at(0, f) && self.present_at(1, f)
+    }
+
+    pub(super) fn open_showdown(&mut self, field: usize) {
+        let p = self.staged[field].take().expect("showdown must be staged");
+        self.contest_player = p;
+        let present = [0, 1].map(|seat| self.present_at(seat, field));
+        if present == [false, false] {
+            return;
+        }
+        self.showdown = Some(field);
+        self.mode = "showdown";
+        self.focus = p;
+        self.focus_passes = 0;
+        if present == [true, true] {
+            self.combat = Some(Combat::new(field, p));
+        }
+    }
+
+    pub(super) fn end_showdown(&mut self) {
+        let field = self.showdown.expect("open showdown");
+        if self.combat.is_none() || !self.both_present(field) {
+            self.establish_control();
+            return;
+        }
+        let mut targets = [Vec::new(), Vec::new()];
+        let mut power = [0; 2];
+        for p in 0..2 {
+            let has_gear = || {
+                (p * 40..p * 40 + 40)
+                    .any(|cid| self.cards[cid].zone == Field(field) && self.defn(cid).gear)
+            };
+            for cid in self.fighters_at(p, field) {
+                let might = self.might(cid);
+                let card = &self.cards[cid];
+                if !card.stun && (self.name(cid) != "Orianna, Exquisite" || has_gear()) {
+                    power[p] += might.max(0);
+                }
+                targets[1 - p].push(Target {
+                    cid,
+                    lethal: might.max(1) - card.damage,
+                    assigned: 0,
+                    backline: self.name(cid) == "Evelynn, Entrancing",
+                });
+            }
+        }
+        let combat = self.combat.as_mut().expect("checked combat");
+        combat.remaining = power;
+        combat.targets = targets;
+        combat.stage = "assign";
+        combat.assigner = combat.attacker;
+        self.mode = "combat";
+    }
+
+    pub(super) fn choose_combat(&mut self, p: usize, cid: usize, amount: i16) {
+        let combat = self.combat.as_mut().expect("assigning combat");
+        let target = combat.targets[p]
+            .iter_mut()
+            .find(|t| t.cid == cid)
+            .expect("legal target");
+        target.assigned += amount;
+        combat.remaining[p] -= amount;
+        self.assign_combat(p);
+    }
+
+    pub(super) fn assign_combat(&mut self, p: usize) {
+        let combat = self.combat.as_mut().expect("assigning combat");
+        let choices = combat.choices(p);
+        if !choices.is_empty() {
+            let options = choices
+                .iter()
+                .map(|&(cid, _)| CARD + self.rel(cid, p))
+                .collect();
+            self.prompt(p, Decision::Combat(choices), options);
+            return;
+        }
+        if p == combat.attacker {
+            combat.assigner = combat.defender;
+            return;
+        }
+        for target in combat.targets.iter().flatten() {
+            self.cards[target.cid].damage += target.assigned;
+        }
+        combat.stage = "damage_done";
+        self.mode = "showdown";
+    }
+
+    pub(super) fn combat_cleanup(&mut self) {
+        let combat = self.combat.as_mut().expect("damage completed");
+        let (attacker, defender, field) = (combat.attacker, combat.defender, combat.field);
+        combat.stage = "result_pending";
+        for card in &mut self.cards {
+            if card.damage != 0 && card.zone.board() && DEFS[card.id].unit {
+                card.damage = 0;
+            }
+        }
+        if self.present_at(defender, field) {
+            for cid in attacker * 40..attacker * 40 + 40 {
+                if self.cards[cid].zone == Field(field) && self.defn(cid).unit {
+                    self.recall(cid);
+                }
+            }
+        }
+    }
+
+    pub(super) fn finish_combat(&mut self) {
+        let combat = self.combat.as_ref().expect("combat result pending");
+        if self.both_present(combat.field) {
+            // A post-damage trigger can bring an attacker back into the field.
+            self.staged[combat.field] = Some(combat.attacker);
+            self.combat = None;
+            self.showdown = None;
+            self.mode = "neutral";
+        } else {
+            self.establish_control();
+        }
+    }
+
+    pub(super) fn end_combat(&mut self) {
+        let c = self.combat.take().expect("ending combat");
+        self.showdown = None;
+        self.mode = "neutral";
+        for p in [c.attacker, c.defender] {
+            if self.controller[c.field] != Some(p) && self.present_at(p, c.field) {
+                self.staged[c.field] = Some(p);
+                break;
+            }
+        }
+    }
+
+    pub(super) fn establish_control(&mut self) {
+        let field = self.showdown.expect("establishing control");
+        let present = [0, 1].map(|p| self.present_at(p, field));
+        let previous = self.controller[field];
+        if let Some(c) = self.combat.as_mut() {
+            c.stage = "ending";
+        } else {
+            self.showdown = None;
+            self.mode = "neutral";
+        }
+        self.controller[field] = match present {
+            [true, false] => Some(0),
+            [false, true] => Some(1),
+            _ => None,
+        };
+        if let Some(p) = self.controller[field] {
+            if previous != Some(p) {
+                self.score(p, field, true);
+            }
+        }
+    }
+}
+
+impl Game {
+    /// Evaluate the whole board in slot order. The usual stable pass requires
+    /// no allocations, including when the board contains hidden cards.
+    pub(super) fn cleanup(&mut self) -> bool {
+        if self.check_victory() {
+            return false;
+        }
+        let mut present = [[false; 2]; 2];
+        let mut hidden = [None; 2];
+        let mut loose_gear = Vec::new();
+        for (cid, card) in self.cards.iter().enumerate() {
+            if let Hidden(f) = card.zone {
+                hidden[f] = Some(cid);
+                continue;
+            }
+            if !card.zone.board() {
+                continue;
+            }
+            let def = self.defn(cid);
+            if def.unit {
+                if card.damage > 0 && card.damage >= self.might(cid) {
+                    if self.lethal_batch.is_none() {
+                        self.batch += 1;
+                        self.lethal_batch = Some(self.batch);
+                    }
+                    self.kill(cid, self.lethal_batch);
+                    return true;
+                }
+                if let Field(f) = card.zone {
+                    present[f][card.owner] = true;
+                }
+            } else if def.gear
+                && matches!(card.zone, Field(_))
+                && card.attached_to.is_none()
+                && def.name != "The Good Stuff"
+            {
+                loose_gear.push(cid);
+            }
+        }
+        self.lethal_batch = None;
+        let mut changed = !loose_gear.is_empty();
+        for cid in loose_gear {
+            self.cards[cid].zone = Base;
+        }
+        let open = self.stack.is_empty() && self.pending.is_empty() && !self.chain_active;
+        for f in 0..2 {
+            if self.showdown != Some(f) {
+                if open && self.controller[f].is_some_and(|p| !present[f][p]) {
+                    self.controller[f] = None;
+                    changed = true;
+                }
+                if self.staged[f].is_some_and(|p| !present[f][p]) {
+                    let turn = self.current_turn_player;
+                    self.staged[f] = [turn, 1 - turn]
+                        .into_iter()
+                        .find(|&p| present[f][p] && self.controller[f] != Some(p));
+                    changed = true;
+                }
+            }
+            // Hide is legal only when the field has no other face-down card.
+            if let Some(cid) = hidden[f] {
+                if self.controller[f] != Some(self.cards[cid].owner) {
+                    self.return_card(cid, Trash);
+                    changed = true;
+                }
+            }
+        }
+        changed
+    }
+
+    pub(super) fn check_victory(&mut self) -> bool {
+        for p in 0..2 {
+            if self.scores[p] >= 8 && self.scores[p] > self.scores[1 - p] {
+                self.winner = Some(p);
+                self.decision = None;
+                self.actions.clear();
+                return true;
+            }
+        }
+        false
+    }
+
+    pub(super) fn draw(&mut self, p: usize, count: usize) {
+        let mut burnouts = 0;
+        for _ in 0..count {
+            while self.deck[p].is_empty() && !self.over() {
+                for cid in p * 40..p * 40 + 40 {
+                    let card = &mut self.cards[cid];
+                    if card.zone == Trash {
+                        card.zone = Deck;
+                        card.known_to = [false; 2];
+                        self.deck[p].push(cid);
+                    }
+                }
+                self.rng.shuffle(&mut self.deck[p]);
+                self.bottom_groups[p].clear();
+                self.known_top[p] = None;
+                self.scores[1 - p] += 1;
+                burnouts += 1;
+                // Ordinary points wait for cleanup. Repeated Burn Out is an
+                // exception and guarantees termination even with empty trash.
+                if burnouts > 1 && self.check_victory() {
+                    return;
+                }
+            }
+            if self.over() {
+                return;
+            }
+            let cid = self.deck[p].remove(0);
+            self.cards[cid].zone = Hand;
+            self.cards[cid].known_to[p] = true;
+            self.forget_position(p, cid);
+        }
+    }
+
+    pub(super) fn channel(&mut self, p: usize, count: usize, exhausted: bool) {
+        for _ in 0..count.min(self.rune_deck[p].len()) {
+            if self.rune_deck[p].len() == self.known_rune_bottom[p].len() {
+                self.known_rune_bottom[p].remove(0);
+            }
+            let domain = self.rune_deck[p].remove(0);
+            self.rune_serial += 1;
+            self.runes[p].push(Rune {
+                domain,
+                exhausted,
+                id: self.rune_serial,
+            });
+        }
+    }
+
+    pub(super) fn ready(&mut self, cid: usize, actor: usize) {
+        if self.is_board(cid) && self.cards[cid].exhausted {
+            self.cards[cid].exhausted = false;
+            if actor == self.cards[cid].owner && self.name(cid) == "Irelia, Fervent" {
+                self.batch += 1;
+                let incarnation = self.cards[cid].incarnation;
+                self.add_trigger(
+                    "fervent",
+                    actor,
+                    Some(cid),
+                    Data {
+                        incarnation,
+                        ..Data::default()
+                    },
+                );
+            }
+        }
+    }
+
+    pub(super) fn return_card(&mut self, cid: usize, zone: Zone) {
+        let card = self.cards[cid];
+        let owner = card.owner;
+        if card.zone == Deck {
+            self.deck[owner].retain(|&k| k != cid);
+            self.forget_position(owner, cid);
+        }
+        let mut known_to = card.known_to;
+        if matches!(card.zone, Hidden(_)) || matches!(zone, Trash | Banish) {
+            known_to = [true; 2];
+        }
+        if zone == Hand {
+            known_to[owner] = true;
+        } else if zone == Deck {
+            self.deck[owner].push(cid);
+        }
+        for gear in self.attached_mut(cid) {
+            gear.attached_to = None;
+        }
+        self.cards[cid] = Card {
+            id: card.id,
+            owner,
+            zone,
+            known_to,
+            incarnation: card.incarnation + 1,
+            ..Card::default()
+        };
+    }
+
+    pub(super) fn attach(&mut self, gear: usize, unit: usize) {
+        if self.is_board(gear)
+            && self.defn(gear).gear
+            && self.is_board(unit)
+            && self.defn(unit).unit
+            && self.cards[gear].owner == self.cards[unit].owner
+        {
+            self.cards[gear].attached_to = Some(unit);
+            self.cards[gear].zone = self.cards[unit].zone;
+        }
+    }
+
+    pub(super) fn kill(&mut self, cid: usize, batch: Option<u32>) {
+        if !self.is_board(cid) {
+            return;
+        }
+        let p = self.cards[cid].owner;
+        let mut angels = self.attachments(cid);
+        angels.retain(|&g| self.name(g) == "Guardian Angel");
+        match angels.as_slice() {
+            [] => (),
+            &[gear] => return self.apply_guardian(cid, gear),
+            _ => {
+                let actions = angels.into_iter().map(|g| CARD + self.rel(g, p)).collect();
+                return self.prompt(p, Decision::Guardian(cid), actions);
+            }
+        }
+        if self.name(cid) == "Scuttle Crab" {
+            if batch.is_none() {
+                self.batch += 1;
+            }
+            self.add_trigger("scuttle_death", p, Some(cid), Data::default());
+            if let Some(b) = batch {
+                self.pending.last_mut().expect("new trigger").batch = b;
+            }
+        }
+        self.return_card(cid, Trash);
+    }
+
+    pub(super) fn score(&mut self, p: usize, field: usize, conquer: bool) -> bool {
+        if self.scored[p][field] {
+            return false;
+        }
+        self.scored[p][field] = true;
+        if conquer && self.scores[p] >= 7 && !self.scored[p][1 - field] {
+            self.draw(p, 1);
+        } else {
+            self.scores[p] += 1;
+        }
+        if conquer {
+            self.batch += 1;
+            self.add_trigger("legend_conquer", p, None, Data::default());
+            let units = self.units(Some(p), Some(Field(field)));
+            match self.field_name(field) {
+                "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
+                    self.add_trigger("temple", p, None, Data::default());
+                }
+                "Targon's Peak" => self.add_trigger("peak", p, None, Data::default()),
+                _ => (),
+            }
+            for cid in units {
+                if self.name(cid) == "Adaptatron" {
+                    self.add_trigger("adaptatron", p, Some(cid), Data::default());
+                }
+            }
+        }
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn id(name: &str) -> usize {
+        DEFS.iter()
+            .position(|c| c.name == name)
+            .expect("fixture card")
+    }
+
+    fn position() -> Game {
+        let mut g = Game::new(123);
+        g.decision = None;
+        g.actions.clear();
+        g.phase = "main";
+        g.fields = [Some(id("Sunken Temple")), Some(id("Targon's Peak"))];
+        g
+    }
+
+    fn place(g: &mut Game, cid: usize, name: &str, zone: Zone) {
+        let owner = cid / 40;
+        g.deck[owner].retain(|&c| c != cid);
+        g.cards[cid] = Card {
+            id: id(name),
+            owner,
+            zone,
+            known_to: [true; 2],
+            ..Default::default()
+        };
+    }
+
+    #[test]
+    fn victory_needs_lead_and_cleanup_except_repeated_burnout() {
+        for p in 0..2 {
+            let mut g = position();
+            g.scores = [8, 8];
+            assert!(!g.check_victory());
+            g.score(p, 0, false);
+            assert!(!g.over());
+            g.cleanup();
+            assert_eq!(g.winner(), Some(p));
+            assert!(g.legal().is_empty());
+
+            let mut g = position();
+            while let Some(c) = g.deck[p].pop() {
+                g.cards[c].zone = Banish;
+            }
+            g.scores[1 - p] = 7;
+            place(&mut g, p * 40, "Scuttle Crab", Trash);
+            g.draw(p, 1);
+            assert_eq!(g.cards[p * 40].zone, Hand);
+            assert!(!g.cards[p * 40].known_to[1 - p]);
+            assert!(!g.over());
+            assert_eq!(g.scores[1 - p], 8);
+            g.cleanup();
+            assert_eq!(g.winner(), Some(1 - p));
+
+            let mut g = position();
+            while let Some(c) = g.deck[p].pop() {
+                g.cards[c].zone = Banish;
+            }
+            g.draw(p, 1);
+            assert_eq!(g.scores[1 - p], 8);
+            assert_eq!(g.winner(), Some(1 - p));
+        }
+    }
+
+    #[test]
+    fn conquer_last_point_depends_on_all_scored_fields_including_holds() {
+        for p in 0..2 {
+            for f in 0..2 {
+                for earlier in [false, true] {
+                    let mut g = position();
+                    g.scores[p] = 7 - usize::from(earlier);
+                    if earlier {
+                        assert!(g.score(p, 1 - f, false));
+                    }
+                    let before = g.hand(p).len();
+                    assert!(g.score(p, f, true));
+                    assert!(!g.score(p, f, false));
+                    assert!(!g.score(p, f, true));
+                    assert_eq!(g.hand(p).len(), before + usize::from(!earlier));
+                    assert_eq!(g.scores[p], 7 + usize::from(earlier));
+                    assert_eq!(
+                        g.pending
+                            .iter()
+                            .filter(|t| t.name == "legend_conquer")
+                            .count(),
+                        1
+                    );
+                    assert_eq!(g.pending.iter().filter(|t| t.name == "peak").count(), f);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn shield_stays_through_defending_conquer() {
+        let mut g = position();
+        place(&mut g, 40, "Orianna, Exquisite", Field(0));
+        g.controller[0] = Some(0);
+        g.showdown = Some(0);
+        g.mode = "showdown";
+        g.combat = Some(Combat::new(0, 0));
+        g.establish_control();
+        assert_eq!(g.might(40), 5);
+        assert!(g.pending.iter().any(|item| item.name == "temple"));
+        g.end_combat();
+        assert_eq!(g.might(40), 4);
+        assert_eq!(g.controller[0], Some(1));
+    }
+
+    #[test]
+    fn guardian_replaces_a_death_and_recalls_without_moving() {
+        let mut g = position();
+        place(&mut g, 40, "Scuttle Crab", Field(1));
+        for cid in [41, 42] {
+            place(&mut g, cid, "Guardian Angel", Base);
+            g.attach(cid, 40);
+        }
+        g.cards[40].damage = 10;
+        g.cards[40].buff = true;
+        g.cards[40].stun = true;
+        g.cards[40].immobile = true;
+        assert!(g.cleanup());
+        assert!(matches!(g.decision, Some(Decision::Guardian(40))));
+        assert_eq!(g.legal(), &[CARD + 1, CARD + 2]);
+        g.apply_guardian(40, 42);
+        assert_eq!(g.cards[42].zone, Trash);
+        assert_eq!(g.cards[41].attached_to, Some(40));
+        assert_eq!(g.cards[41].zone, Base);
+        assert!(g.cards[40].exhausted && g.cards[40].stun && g.cards[40].buff);
+        assert_eq!(g.cards[40].zone, Base);
+        assert_eq!(g.cards[40].damage, 0);
+        assert!(g.pending.is_empty());
+    }
+
+    #[test]
+    fn losing_control_removes_hidden_and_recalls_equipment_but_not_deploy() {
+        let mut g = position();
+        g.controller[0] = Some(0);
+        place(&mut g, 0, "Vex, Apathetic", Field(0));
+        place(&mut g, 1, "Tideturner", Hidden(0));
+        place(&mut g, 2, "The Good Stuff", Field(0));
+        place(&mut g, 3, "Edge of Night", Base);
+        g.attach(3, 0);
+        g.return_card(0, Hand);
+        g.chain_active = true;
+        g.cleanup();
+        assert_eq!(g.controller[0], Some(0));
+        assert_eq!(g.cards[1].zone, Hidden(0));
+        assert_eq!(g.cards[3].zone, Base);
+        assert_eq!(g.cards[3].attached_to, None);
+        g.chain_active = false;
+        g.cleanup();
+        assert_eq!(g.controller[0], None);
+        assert_eq!(g.cards[1].zone, Trash);
+        assert_eq!(g.cards[1].known_to, [true; 2]);
+        assert_eq!(g.cards[2].zone, Field(0));
+        assert!(!g.cleanup());
+    }
+
+    #[test]
+    fn actor_specific_prohibition_and_movement_gear() {
+        let mut g = position();
+        place(&mut g, 1, "Irelia, Fervent", Field(0));
+        assert_eq!(g.destinations(1, true, None), [Base]);
+        place(&mut g, 2, "Boots of Swiftness", Base);
+        g.attach(2, 1);
+        assert_eq!(g.destinations(1, true, None), [Base, Field(1)]);
+        g.cards[1].move_blocked_by[0] = true;
+        assert!(g.destinations(1, true, None).is_empty());
+        assert_eq!(g.destinations(1, false, None), [Base, Field(1)]);
+        g.move_cards(&[1], Field(1), 0);
+        assert_eq!(g.cards[1].zone, Field(0));
+        g.move_cards(&[1], Field(1), 1);
+        assert_eq!(g.cards[1].zone, Field(1));
+        assert_eq!(g.cards[2].zone, Field(1));
+        assert_eq!(g.staged[1], Some(0));
+        g.cards[1].exhausted = true;
+        g.ready(1, 0);
+        g.ready(1, 0);
+        assert_eq!(g.pending.iter().filter(|t| t.name == "fervent").count(), 1);
+    }
+
+    #[test]
+    fn changed_contest_and_restarted_combat_preserve_attack_order() {
+        let mut g = position();
+        place(&mut g, 0, "Scuttle Crab", Base);
+        place(&mut g, 40, "Vex, Apathetic", Base);
+        g.move_cards(&[0], Field(0), 0);
+        g.move_cards(&[40], Field(0), 1);
+        g.move_cards(&[0], Base, 0);
+        g.cleanup();
+        assert_eq!(g.staged[0], Some(1));
+        g.open_showdown(0);
+        assert!(g.combat.is_none());
+        g.move_cards(&[0], Field(0), 0);
+        assert_eq!(g.combat.as_ref().unwrap().attacker, 1);
+        g.combat_cleanup();
+        assert_eq!(g.cards[40].zone, Base);
+        g.move_cards(&[40], Field(0), 1);
+        g.finish_combat();
+        assert!(g.combat.is_none());
+        assert_eq!(g.staged[0], Some(1));
+        assert_eq!(g.mode, "neutral");
+    }
+
+    #[test]
+    fn assignments_are_lethal_first_backline_last_and_damage_is_simultaneous() {
+        let mut g = position();
+        place(&mut g, 0, "Vex, Apathetic", Field(0));
+        g.cards[0].temp = 1;
+        place(&mut g, 40, "Scuttle Crab", Field(0));
+        g.cards[40].temp = -1;
+        place(&mut g, 41, "Tideturner", Field(0));
+        g.cards[41].damage = 1;
+        place(&mut g, 42, "Evelynn, Entrancing", Field(0));
+        g.cards[42].stun = true;
+        g.staged[0] = Some(0);
+        g.open_showdown(0);
+        g.end_showdown();
+        assert_eq!(g.combat.as_ref().unwrap().remaining, [5, 2]);
+        assert_eq!(g.combat.as_ref().unwrap().choices(0), [(40, 1), (41, 1)]);
+        g.choose_combat(0, 40, 1);
+        assert_eq!(g.combat.as_ref().unwrap().choices(0), [(41, 1)]);
+        g.choose_combat(0, 41, 1);
+        assert_eq!(g.combat.as_ref().unwrap().choices(0), [(42, 2)]);
+        g.choose_combat(0, 42, 2);
+        assert_eq!(
+            g.combat.as_ref().unwrap().choices(0),
+            [(40, 1), (41, 1), (42, 1)]
+        );
+        g.choose_combat(0, 41, 1);
+        assert_eq!(g.cards[40].damage, 0);
+        assert_eq!(g.cards[41].damage, 1);
+        assert_eq!(g.cards[42].damage, 0);
+        assert_eq!(
+            g.combat.as_ref().unwrap().assignments().collect::<Vec<_>>(),
+            [(40, 1), (41, 2), (42, 2)]
+        );
+        g.choose_combat(1, 0, 2);
+        assert_eq!(g.cards[0].damage, 2);
+        assert_eq!(g.cards[40].damage, 1);
+        assert_eq!(g.cards[41].damage, 3);
+        assert_eq!(g.cards[42].damage, 2);
+    }
+
+    #[test]
+    fn simultaneous_crab_deaths_share_batch_and_zero_damage_is_safe() {
+        let mut g = position();
+        for cid in [0, 40] {
+            place(&mut g, cid, "Scuttle Crab", Base);
+            g.cards[cid].temp = -2;
+        }
+        assert!(!g.cleanup());
+        for cid in [0, 40] {
+            g.cards[cid].damage = 1;
+        }
+        while g.cleanup() {}
+        assert_eq!(g.pending.len(), 2);
+        assert_eq!(g.pending[0].batch, g.pending[1].batch);
+        assert!(g.pending.iter().all(|t| t.name == "scuttle_death"));
+    }
+
+    #[test]
+    fn simultaneous_lethal_triggers_finalize_in_turn_order() {
+        for turn in 0..2 {
+            let mut g = position();
+            g.current_turn_player = turn;
+            for cid in [0, 40] {
+                place(&mut g, cid, "Scuttle Crab", Base);
+                g.cards[cid].damage = 1;
+            }
+            g.advance();
+            assert_eq!(
+                g.stack.iter().map(|t| t.controller).collect::<Vec<_>>(),
+                [turn, 1 - turn]
+            );
+            assert_eq!(g.to_move(), 1 - turn);
+            for _ in 0..4 {
+                g.step(PASS).unwrap();
+            }
+            assert_eq!(g.xp, [1, 1]);
+        }
+    }
+
+    #[test]
+    fn noncombat_precedes_combat_and_two_equal_staged_fields_allow_choice() {
+        let mut g = position();
+        place(&mut g, 0, "Scuttle Crab", Field(0));
+        place(&mut g, 1, "Tideturner", Field(1));
+        g.staged = [Some(0), Some(0)];
+        let mut both = g.clone();
+        both.advance();
+        assert_eq!(both.legal(), [LOCATION + 1, LOCATION + 2]);
+        both.step(LOCATION + 2).unwrap();
+        assert_eq!(both.showdown, Some(1));
+        place(&mut g, 40, "Scuttle Crab", Field(0));
+        g.advance();
+        assert_eq!(g.showdown, Some(1));
+        assert_eq!(g.staged, [Some(0), None]);
+    }
+
+    #[test]
+    fn death_response_can_restart_combat_after_recall() {
+        let mut g = position();
+        g.turn = 3;
+        g.current_turn_player = 1;
+        g.pools[1].chaos = 1;
+        place(&mut g, 0, "Irelia, Fervent", Base);
+        g.cards[0].exhausted = true;
+        place(&mut g, 40, "Orianna, Exquisite", Field(0));
+        place(&mut g, 41, "Scuttle Crab", Field(0));
+        place(&mut g, 42, "Evelynn, Entrancing", Hidden(0));
+        g.controller[0] = Some(1);
+        g.move_cards(&[0], Field(0), 0);
+        g.advance();
+        for a in [PASS, PASS, CARD + 41, CARD + 40] {
+            g.step(a).unwrap();
+        }
+        assert_eq!(g.cards[0].zone, Base);
+        assert_eq!(g.combat.as_ref().unwrap().stage, "result_pending");
+        assert_eq!(g.stack.last().unwrap().name, "scuttle_death");
+        assert_eq!(g.to_move(), 1);
+        for a in [HIDDEN + 2, LOCATION + 1, CARD + 40, PASS, PASS, PASS, PASS] {
+            g.step(a).unwrap();
+        }
+        assert_eq!(g.xp[1], 1);
+        assert_eq!(g.pools[1].chaos, 0);
+        assert_eq!(g.cards[0].zone, Field(0));
+        let combat = g.combat.as_ref().unwrap();
+        assert_eq!(combat.attacker, 0);
+        assert_eq!(combat.defender, 1);
+        assert_eq!(combat.stage, "showdown");
+    }
+
+    #[test]
+    fn channel_preserves_rune_knowledge_and_allocates_distinct_ids() {
+        let mut g = position();
+        g.known_rune_bottom[0] = g.rune_deck[0][9..].to_vec();
+        g.channel(0, 9, false);
+        assert_eq!(g.known_rune_bottom[0], g.rune_deck[0]);
+        g.channel(0, 4, true);
+        assert_eq!(g.runes[0].len(), 12);
+        assert!(g.known_rune_bottom[0].is_empty());
+        assert!(g.runes[0][9..].iter().all(|r| r.exhausted));
+        assert!(g.runes[0].windows(2).all(|pair| pair[0].id != pair[1].id));
+    }
+
+    // Independent expectations from the project's conformance matrix, not
+    // computed using Game::might, combat_power, or engine card metadata.
+    const UNITS: [(&str, i16); 7] = [
+        ("Irelia, Fervent", 4),
+        ("Evelynn, Entrancing", 2),
+        ("Orianna, Exquisite", 4),
+        ("Scuttle Crab", 0),
+        ("Tideturner", 2),
+        ("Vex, Apathetic", 4),
+        ("Adaptatron", 3),
+    ];
+    const GEARS: [(&str, i16); 5] = [
+        ("", 0),
+        ("Boots of Swiftness", 2),
+        ("Edge of Night", 2),
+        ("Guardian Angel", 1),
+        ("The Good Stuff", 0),
+    ];
+
+    #[derive(Clone, Copy, Debug)]
+    struct Fighter<'a> {
+        name: &'a str,
+        gear: &'a str,
+        health: i16,
+        damage: i16,
+    }
+
+    fn fighters(defense: bool) -> impl Iterator<Item = Fighter<'static>> {
+        UNITS.into_iter().flat_map(move |(name, base)| {
+            GEARS.into_iter().map(move |(gear, bonus)| {
+                let orianna = name == "Orianna, Exquisite";
+                let health = base + bonus + i16::from(defense && orianna);
+                let damage = if orianna && gear.is_empty() {
+                    0
+                } else {
+                    health
+                };
+                Fighter {
+                    name,
+                    gear,
+                    health,
+                    damage,
+                }
+            })
+        })
+    }
+
+    impl Fighter<'_> {
+        fn after_damage(self, amount: i16) -> Zone {
+            if amount <= 0 || amount < self.health {
+                Field(0)
+            } else if self.gear == "Guardian Angel" {
+                Base
+            } else {
+                Trash
+            }
+        }
+
+        fn deploy(self, g: &mut Game, cid: usize, zone: Zone) {
+            place(g, cid, self.name, zone);
+            match self.gear {
+                "" => (),
+                "The Good Stuff" => place(g, cid + 1, self.gear, Field(0)),
+                _ => {
+                    place(g, cid + 1, self.gear, Base);
+                    g.attach(cid + 1, cid);
+                }
+            }
+        }
+    }
+
+    fn settle_combat(g: &mut Game) {
+        g.advance();
+        for _ in 0..160 {
+            if g.mode == "neutral"
+                && g.showdown.is_none()
+                && g.stack.is_empty()
+                && g.pending.is_empty()
+            {
+                assert!(g.error().is_none());
+                return;
+            }
+            let action = match g.decision {
+                Some(Decision::Window | Decision::Priority) => PASS,
+                Some(Decision::Effect(_)) if g.legal().contains(&SKIP) => SKIP,
+                Some(Decision::RuneTarget(_)) => YES,
+                _ => g.legal()[0],
+            };
+            g.step(action).expect("legal combat decision");
+        }
+        panic!("combat did not finish");
+    }
+
+    #[test]
+    fn every_attacker_defender_gear_and_seat_combination() {
+        let blank = position();
+        let mut cases = 0;
+        for p in 0..2 {
+            for attack in fighters(false) {
+                for defense in fighters(true) {
+                    cases += 1;
+                    let mut g = blank.clone();
+                    let (a, d) = (40 * p, 40 * (1 - p));
+                    g.current_turn_player = p;
+                    g.controller[0] = Some(1 - p);
+                    attack.deploy(&mut g, a, Base);
+                    defense.deploy(&mut g, d, Field(0));
+                    g.cards[a].exhausted = true;
+                    let d_zone = defense.after_damage(attack.damage);
+                    let mut a_zone = attack.after_damage(defense.damage);
+                    if a_zone == Field(0) && d_zone == Field(0) {
+                        a_zone = Base;
+                    }
+                    g.move_cards(&[a], Field(0), p);
+                    settle_combat(&mut g);
+                    assert_eq!(
+                        (g.cards[a].zone, g.cards[d].zone),
+                        (a_zone, d_zone),
+                        "seat {p}, {attack:?} vs {defense:?}"
+                    );
+                    assert_eq!(g.scores[p], usize::from(a_zone == Field(0)));
+                    assert_eq!(g.scores[1 - p], 0);
+                    assert!(g
+                        .units(None, None)
+                        .into_iter()
+                        .all(|cid| g.cards[cid].damage == 0));
+                }
+            }
+        }
+        assert_eq!(cases, 2450);
+    }
+}

@@ -1,0 +1,926 @@
+{
+  "schemaVersion": 1,
+  "status": "authoritative-input-specification-not-an-engine-conformance-certificate",
+  "verifiedAt": "2026-11-29",
+  "coreRulesRevision": "2026-10-09, effective Radiance 2026-10-16",
+  "sources": {
+    "gallery": "https://playriftbound.com/en-us/card-gallery/",
+    "core": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+    "origins_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-origins-card-errata/",
+    "spiritforged_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-errata/",
+    "spiritforged_faq": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-faq/",
+    "unleashed_faq": "https://playriftbound.com/en-us/news/rules-and-releases/unleashed-rules-faq-and-clarifications/",
+    "good_stuff_image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e7dcc9ad059b471373f0093453a0ca7537d6aa0f-744x1039.png?accountingTag=RB",
+    "riftbound_faq": "https://www.riftboundfaq.com/"
+  },
+  "metadataOverrides": [
+    {
+      "id": "rad-106-167",
+      "field": "domains",
+      "from": [
+        "Body"
+      ],
+      "to": [
+        "Chaos"
+      ],
+      "reason": "Actual official printed card image visually shows purple Chaos cost/domain and frame; user identified bad gallery metadata. The Body value is not used.",
+      "evidenceFile": "research/tmp/the-good-stuff.png"
+    }
+  ],
+  "cards": [
+    {
+      "id": "sfd-195-221",
+      "name": "Irelia, Blade Dancer",
+      "type": "Legend",
+      "domains": [
+        "Calm",
+        "Chaos"
+      ],
+      "energy": null,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [
+        "Irelia"
+      ],
+      "effectiveText": "When you choose a friendly unit, you may exhaust me and pay {power:rainbow} to ready it.\nWhen you conquer, you may pay {energy:1} to ready me.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "trigger:controller_targets_friendly_unit",
+        "optional_cost:exhaust_self_and_one_any_power",
+        "ready:trigger_event_unit",
+        "trigger:controller_conquers",
+        "optional_cost:one_energy",
+        "ready:self"
+      ],
+      "implementationNotes": [
+        "A target instruction targets the unit only once; Blade Dancer refers to that trigger unit without choosing it again.",
+        "Ready event occurs only if exhausted changes to ready. Legend may activate for each qualifying choose event if able to pay and exhaust."
+      ]
+    },
+    {
+      "id": "sfd-057-221",
+      "name": "Irelia, Fervent",
+      "type": "Champion Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 5,
+      "power": 0,
+      "might": 4,
+      "equipment": false,
+      "tags": [
+        "Irelia",
+        "Ionia"
+      ],
+      "effectiveText": "[Deflect] (Opponents must pay {power:rainbow} to choose me with a spell or ability.)\nWhen you choose or ready me, give me +1 {might} this turn.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "keyword:deflect_1",
+        "trigger:controller_chooses_self_or_readies_self",
+        "temporary_might:self,+1,turn"
+      ],
+      "implementationNotes": [
+        "Opposing targeting does not trigger its own choose condition.",
+        "Awaken ready and a controller targeting an already-ready Irelia still produce appropriate independent trigger events; already-ready does not produce a ready event."
+      ]
+    },
+    {
+      "id": "rad-032-167",
+      "name": "Battle Preparations",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Show Off] a gear. (As you play this, you may reveal a gear from hand or pick a friendly gear.)\nGive a unit +2 {might} this turn. If you showed off, ready up to 2 runes.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "optional_finalization:show_off_gear",
+        "target:one_unit",
+        "temporary_might:target,+2,turn",
+        "if_showed_off:ready_up_to_two_runes"
+      ],
+      "implementationNotes": [
+        "Show Off reveal gear in hand or pick friendly gear on board; neither is a target.",
+        "Select any unit for +2, including enemy; owner of spell controls target choice."
+      ]
+    },
+    {
+      "id": "sfd-133-221",
+      "name": "Boots of Swiftness",
+      "type": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": 0,
+      "might": 2,
+      "equipment": true,
+      "tags": [
+        "Equipment"
+      ],
+      "effectiveText": "[Equip] {power:chaos} ({power:chaos}: Attach this to a unit you control.)",
+      "grantedEffectText": "[Ganking] (I can move from battlefield to battlefield.)",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "activated:equip_one_chaos_power,target_unit_you_control",
+        "attachment_might:+2",
+        "granted_keyword:ganking"
+      ],
+      "implementationNotes": [
+        "Equip is normal timing, not Reaction. Can attach across locations; attachment is not movement.",
+        "Granted Ganking is stored separately from gear rules text."
+      ]
+    },
+    {
+      "id": "ogn-043-298",
+      "name": "Charm",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "Move an enemy unit.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:normal",
+        "target:one_enemy_unit",
+        "choose_on_finalization:legal_destination_other_than_current",
+        "move:target,destination"
+      ],
+      "implementationNotes": [
+        "Deflect additional power applies. Destination and unit must be legal on finalization.",
+        "Spell movement does not exhaust unless text says so and ignores standard-move base/field restrictions."
+      ]
+    },
+    {
+      "id": "sfd-196-221",
+      "name": "Defiant Dance",
+      "type": "Signature Spell",
+      "domains": [
+        "Calm",
+        "Chaos"
+      ],
+      "energy": 1,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [
+        "Irelia"
+      ],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit +2 {might} this turn and another unit -2 {might} this turn.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:first_unit",
+        "target:another_distinct_unit",
+        "temporary_might:first,+2,turn",
+        "temporary_might:second,-2,turn"
+      ],
+      "implementationNotes": [
+        "Both units can have either controller; must be distinct.",
+        "One Calm OR Chaos power pays its printed 1 power. Each opposing Deflect target adds any-domain power.",
+        "Might reduction is not damage; 0 or negative Might alone does not kill."
+      ]
+    },
+    {
+      "id": "ogn-045-298",
+      "name": "Defy",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter a spell that costs no more than {energy:4} and no more than {power:rainbow}.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:finalized_spell_with_printed_energy_le_4_and_printed_power_le_1",
+        "counter:target_to_trash"
+      ],
+      "implementationNotes": [
+        "Cannot counter a triggered or activated ability.",
+        "Target comparisons use base printed/copied cost, not discounted amount spent."
+      ]
+    },
+    {
+      "id": "ogn-058-298",
+      "name": "Discipline",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit +2 {might} this turn. Draw 1.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:one_unit",
+        "temporary_might:target,+2,turn",
+        "draw:controller,1"
+      ],
+      "implementationNotes": [
+        "Draw is independent of the unit-related instruction; do as much as possible on resolution."
+      ]
+    },
+    {
+      "id": "sfd-139-221",
+      "name": "Edge of Night",
+      "type": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": 0,
+      "might": 2,
+      "equipment": true,
+      "tags": [
+        "Equipment"
+      ],
+      "effectiveText": "[Hidden] (Hide now for {power:rainbow} to react with later for {energy:0}.)\nWhen you play this from face down, attach it to a unit you control (here).\n[Equip] {power:chaos} ({power:chaos}: Attach this to a unit you control.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery",
+        "spiritforged_errata",
+        "spiritforged_faq"
+      ],
+      "operations": [
+        "keyword:hidden",
+        "trigger:played_from_facedown",
+        "target:unit_you_control_at_played_from_battlefield",
+        "attach:self,target",
+        "activated:equip_one_chaos_power,target_unit_you_control",
+        "attachment_might:+2"
+      ],
+      "implementationNotes": [
+        "Apply official Spiritforged errata; (here) is reminder rather than dynamic source-location restriction.",
+        "Unattached equipment recalls during cleanup before the play trigger can resolve; target remains at source battlefield as required by Hidden."
+      ]
+    },
+    {
+      "id": "unl-141-219",
+      "name": "Evelynn, Entrancing",
+      "type": "Champion Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": 2,
+      "equipment": false,
+      "tags": [
+        "Evelynn",
+        "Demon"
+      ],
+      "effectiveText": "[Hidden] (Hide now for {power:rainbow} to react with later for {energy:0}.)\n[Backline] (I must be assigned combat damage last.)\nWhen you play me from face down on your turn, you may move an enemy unit at a different location to my battlefield.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "keyword:hidden",
+        "keyword:backline",
+        "trigger:played_from_facedown_on_controllers_turn",
+        "optional_target:enemy_unit_at_different_location",
+        "move:target,source_battlefield"
+      ],
+      "implementationNotes": [
+        "Hidden targeting exception permits explicit different-location enemy.",
+        "Default combat damage ordering must assign lethal to other eligible friendly units before Backline."
+      ]
+    },
+    {
+      "id": "ogn-047-298",
+      "name": "Find Your Center",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 3,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Action] (Play on your turn or in showdowns.)\nIf an opponent's score is within 3 points of the Victory Score, this costs {energy:2} less.\nDraw 1 and channel 1 rune exhausted.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:action",
+        "discount:two_energy_if_opponent_score_ge_victory_minus3",
+        "draw:controller,1",
+        "channel:controller,1,exhausted"
+      ],
+      "implementationNotes": [
+        "Cost threshold is checked during total-cost determination.",
+        "Draw and channel are independent instructions. Rune comes from top of rune deck."
+      ]
+    },
+    {
+      "id": "ogs-011-024",
+      "name": "Flash",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nMove up to 2 friendly units to base.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "targets:zero_to_two_distinct_friendly_units",
+        "move:each_target,its_controllers_base"
+      ],
+      "implementationNotes": [
+        "Unit already at its base cannot satisfy a required Move; choose up to two legal movers.",
+        "Movement is not Recall. It can trigger move effects."
+      ]
+    },
+    {
+      "id": "sfd-051-221",
+      "name": "Guardian Angel",
+      "type": "Gear",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": 1,
+      "equipment": true,
+      "tags": [
+        "Equipment"
+      ],
+      "effectiveText": "[Equip] {power:calm} ({power:calm}: Attach this to a unit you control.)",
+      "grantedEffectText": "If I would die, kill Guardian Angel instead. Heal me, exhaust me, and recall me.",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "activated:equip_one_calm_power,target_unit_you_control",
+        "attachment_might:+1",
+        "granted_replacement:if_bearer_would_die_kill_this_gear_instead",
+        "replacement_followup:heal_exhaust_recall_bearer"
+      ],
+      "implementationNotes": [
+        "Separate granted Effect Text must not be dropped by data parsing.",
+        "Death replacement prevents bearer entering trash and prevents its death trigger.",
+        "Multiple applicable replacements require controller choice/order under replacement rules."
+      ]
+    },
+    {
+      "id": "rad-034-167",
+      "name": "Hunker Down",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReady a friendly unit. It can't move this turn. Draw 1.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:one_friendly_unit",
+        "ready:target",
+        "temporary_restriction:target_cannot_move,turn",
+        "draw:controller,1"
+      ],
+      "implementationNotes": [
+        "Can target already-ready friendly unit; ready then has no event.",
+        "Recall bypasses cannot-move restriction. Draw independent of linked unit actions."
+      ]
+    },
+    {
+      "id": "rad-042-167",
+      "name": "Orianna, Exquisite",
+      "type": "Champion Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 3,
+      "power": 0,
+      "might": 4,
+      "equipment": false,
+      "tags": [
+        "Piltover",
+        "Orianna"
+      ],
+      "effectiveText": "[Shield] (+1 {might} while I'm a defender.)\nI don't deal combat damage unless there's a friendly gear here.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "keyword:shield_1",
+        "passive:cannot_deal_combat_damage_unless_friendly_gear_at_same_location"
+      ],
+      "implementationNotes": [
+        "Shield changes Might while defender, not damage prevention.",
+        "Any friendly gear here suffices, including attached gear and Device gear. Orianna still takes damage normally."
+      ]
+    },
+    {
+      "id": "ogn-173-298",
+      "name": "Ride the Wind",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Action] (Play on your turn or in showdowns.)\nMove a friendly unit and ready it.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:action",
+        "target:one_friendly_unit",
+        "choose_on_finalization:legal_destination_other_than_current",
+        "move:target,destination",
+        "ready:target"
+      ],
+      "implementationNotes": [
+        "Move is required for legal finalization; cannot choose current location.",
+        "If move instruction is negated by a later restriction, later linked ready may still execute; if ignored for illegal target, linked ready ignored."
+      ]
+    },
+    {
+      "id": "unl-053-219",
+      "name": "Scuttle Crab",
+      "type": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": 0,
+      "equipment": false,
+      "tags": [
+        "Bilgewater"
+      ],
+      "effectiveText": "(Units with 0 {might} can conquer and hold.)\nWhen you play me, draw 1.\n[Deathknell][>] Choose an opponent. They reveal their hand. You can look at their facedown cards this turn. Gain 1 XP. (When I die, get the effects.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "trigger:on_play,draw1",
+        "keyword:deathknell",
+        "death_trigger:target_opponent",
+        "reveal:opponents_hand",
+        "permission:view_opponents_facedown,turn",
+        "gain_xp:controller,1"
+      ],
+      "implementationNotes": [
+        "0 Might can conquer and hold. A 0-Might unit needs nonzero damage to be lethally damaged.",
+        "Deathknell requires actual kill to trash; replacement recall does not trigger successful death effect."
+      ]
+    },
+    {
+      "id": "rad-106-167",
+      "name": "The Good Stuff",
+      "type": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [
+        "Device"
+      ],
+      "effectiveText": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, discard 1, then draw 3.\nWhen you hold here, return this to its owner's hand.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery",
+        "good_stuff_image"
+      ],
+      "operations": [
+        "keyword:deploy",
+        "trigger:on_play,discard1_then_draw3",
+        "trigger:controller_holds_here,return_self_to_owner_hand",
+        "deploy_trigger:opponent_holds_here,kill_self"
+      ],
+      "implementationNotes": [
+        "Printed card image is Chaos; gallery structured domain Body is erroneous and is overridden.",
+        "Play to any battlefield, including open/enemy; it does not by itself provide a unit or control.",
+        "Discard choice occurs on resolution and is not a target or additional play cost; draw3 still happens if no card can be discarded."
+      ]
+    },
+    {
+      "id": "ogn-199-298",
+      "name": "Tideturner",
+      "type": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": 2,
+      "equipment": false,
+      "tags": [
+        "Bilgewater"
+      ],
+      "effectiveText": "[Hidden] (Hide now for {power:rainbow} to react with later for {energy:0}.)\nWhen you play me, you may choose a unit you control at another location. Move me to its location and it to my original location.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery",
+        "origins_errata"
+      ],
+      "operations": [
+        "keyword:hidden",
+        "trigger:on_play",
+        "optional_target:unit_you_control_at_another_location",
+        "move:self,target_original_location",
+        "move:target,self_original_location"
+      ],
+      "implementationNotes": [
+        "Official Origins errata overrides gallery old friendly-unit wording.",
+        "Read both original locations before moving either unit. Target must be controlled by you and at a different location.",
+        "Hidden explicit other-location restriction enables choosing that target away from the hidden battlefield."
+      ]
+    },
+    {
+      "id": "ven-031-166",
+      "name": "Twilight Shroud",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 1,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "Give a friendly unit +1 {might} this turn. It can't be chosen by enemy spells and abilities this turn.\n[Flow] {energy:2} (You may play this from your trash for its Flow cost. Then banish it.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:normal",
+        "target:one_friendly_unit",
+        "temporary_might:target,+1,turn",
+        "temporary_restriction:enemy_cannot_choose_target,turn",
+        "permission:flow_from_trash_for_two_energy",
+        "flow_replacement:banish_after_leaving_finalized_chain"
+      ],
+      "implementationNotes": [
+        "Flow does not grant Action or Reaction timing.",
+        "Cannot-choose prevents new enemy targeting; existing targeted items recheck validity on resolution."
+      ]
+    },
+    {
+      "id": "unl-150-219",
+      "name": "Vex, Apathetic",
+      "type": "Champion Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 4,
+      "power": 0,
+      "might": 4,
+      "equipment": false,
+      "tags": [
+        "Yordle",
+        "Vex",
+        "Shadow Isles"
+      ],
+      "effectiveText": "[Deflect] (Opponents must pay {power:rainbow} to choose me with a spell or ability.)\nWhen an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it this turn. (It doesn't deal combat damage this turn.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "keyword:deflect_1",
+        "trigger:opponent_plays_unit_while_self_at_battlefield",
+        "stun:played_unit",
+        "temporary_restriction:played_unit_cannot_move,turn"
+      ],
+      "implementationNotes": [
+        "Stun means cannot deal combat damage this turn, not exhaust or Might0.",
+        "Played-unit reference is automatic and not a new targeted choice. Trigger applies wherever opposing unit is played while Vex is at a battlefield."
+      ]
+    },
+    {
+      "id": "unl-205-219",
+      "name": "Abandoned Hall",
+      "type": "Battlefield",
+      "domains": [
+        "Colorless"
+      ],
+      "energy": null,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "When a player plays a spell, they may give a unit they control here +1 {might} this turn.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "trigger:any_player_plays_spell",
+        "controller_of_trigger:spell_player",
+        "optional_target:unit_trigger_controller_controls_here",
+        "temporary_might:target,+1,turn"
+      ],
+      "implementationNotes": [
+        "Spell player controls the triggered ability, even if that player does not control Hall.",
+        "Choosing own Fervent triggers its choose +1 and Blade Dancer normally."
+      ]
+    },
+    {
+      "id": "sfd-218-221",
+      "name": "Sunken Temple",
+      "type": "Battlefield",
+      "domains": [
+        "Colorless"
+      ],
+      "energy": null,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "When you conquer here with one or more [Mighty] units, you may pay {energy:1} to draw 1. (A unit is Mighty while it has 5+ {might}.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "trigger:controller_conquers_here_with_one_or_more_mighty_units",
+        "optional_cost:one_energy",
+        "draw:controller,1"
+      ],
+      "implementationNotes": [
+        "Mighty means current Might at least5 at qualifying conquer event.",
+        "Leading cost within triggered instructions is paid on finalization per CR204.1.c."
+      ]
+    },
+    {
+      "id": "ogn-289-298",
+      "name": "Targon's Peak",
+      "type": "Battlefield",
+      "domains": [
+        "Colorless"
+      ],
+      "energy": null,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "When you conquer here, ready up to 2 runes at the end of this turn.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery",
+        "origins_errata"
+      ],
+      "operations": [
+        "trigger:controller_conquers_here",
+        "delayed_trigger:end_of_this_turn",
+        "targets:up_to_two_runes",
+        "ready:chosen_runes"
+      ],
+      "implementationNotes": [
+        "Origins errata specifies up to2.",
+        "Rune targets selected at delayed trigger finalization, not when initial conquer trigger finalizes."
+      ]
+    },
+    {
+      "id": "ogn-042-298",
+      "name": "Calm Rune",
+      "type": "Basic Rune",
+      "domains": [
+        "Calm"
+      ],
+      "energy": null,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "reaction:exhaust_self_add_one_energy",
+        "reaction:recycle_self_add_one_calm_power"
+      ],
+      "implementationNotes": [
+        "Recycling an exhausted rune is allowed; exhaust then recycle can supply energy and power for one payment.",
+        "Recycle means bottom of rune deck, not trash/shuffle."
+      ]
+    },
+    {
+      "id": "ogn-166-298",
+      "name": "Chaos Rune",
+      "type": "Basic Rune",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": null,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "reaction:exhaust_self_add_one_energy",
+        "reaction:recycle_self_add_one_chaos_power"
+      ],
+      "implementationNotes": [
+        "Recycling an exhausted rune is allowed; exhaust then recycle can supply energy and power for one payment.",
+        "Recycle means bottom of rune deck, not trash/shuffle."
+      ]
+    },
+    {
+      "id": "unl-131-219",
+      "name": "Abandon",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 2,
+      "power": 0,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter a spell. Return it to its owner's hand instead of putting it in their trash.\n[Predict]. (Look at the top card of your Main Deck. You may recycle it.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:one_finalized_spell",
+        "counter:target_return_owner_hand_instead_of_trash",
+        "predict:controller,1"
+      ],
+      "implementationNotes": [
+        "Predict is a private top-card observation with keep-on-top or recycle-to-bottom choice.",
+        "Predict independent of counter target instruction."
+      ]
+    },
+    {
+      "id": "ogn-056-298",
+      "name": "Adaptatron",
+      "type": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 4,
+      "power": 0,
+      "might": 3,
+      "equipment": false,
+      "tags": [
+        "Mech",
+        "Piltover"
+      ],
+      "effectiveText": "When I conquer, you may kill a gear. If you do, buff me. (If I don't have a buff, I get a +1 {might} buff.)",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "trigger:self_conquers",
+        "optional_target:any_gear",
+        "kill:chosen_gear",
+        "if_kill_performed:buff_self"
+      ],
+      "implementationNotes": [
+        "Can kill either friendly or enemy gear.",
+        "Buff is persistent unique +1 status; cannot gain second buff while already buffed."
+      ]
+    },
+    {
+      "id": "sfd-045-221",
+      "name": "Not So Fast",
+      "type": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "energy": 2,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter an enemy spell or ability that chooses a friendly unit or gear.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:enemy_finalized_spell_or_ability_choosing_friendly_unit_or_gear",
+        "counter:target"
+      ],
+      "implementationNotes": [
+        "Targeting relationship can persist through movement while target remains on board; compare relation rather than whether previous restriction currently valid.",
+        "No self-targeting or pending-item target."
+      ]
+    },
+    {
+      "id": "unl-128-219",
+      "name": "Star-Crossed",
+      "type": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "energy": 3,
+      "power": 1,
+      "might": null,
+      "equipment": false,
+      "tags": [],
+      "effectiveText": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReturn a friendly unit and an enemy unit to their owners' hands.",
+      "grantedEffectText": "",
+      "sourceKeys": [
+        "gallery"
+      ],
+      "operations": [
+        "timing:reaction",
+        "target:one_friendly_unit",
+        "target:one_enemy_unit",
+        "return_to_owners_hand:both"
+      ],
+      "implementationNotes": [
+        "Deflect additional cost applies for enemy target.",
+        "If one target unavailable, other independent target may still return."
+      ]
+    }
+  ],
+  "faqAudit": {
+    "reviewedOn": "2026-12-04",
+    "priority": [
+      "Riftbound FAQ reviewed rulings",
+      "Riot Core Rules 2026-10-09 and published card text/errata"
+    ],
+    "requestedBy": "user",
+    "sourceInventory": "research/audit/faq-source-index.json",
+    "scope": "All 30 identities in the supplied main/champion/legend/battlefield/rune/sideboard pool; finite gameplay interaction basis, not every possible game history."
+  }
+}

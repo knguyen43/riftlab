@@ -1,0 +1,23 @@
+[package]
+name = "riftlab-sim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "riftlab_sim"
+crate-type = ["rlib", "cdylib"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+overflow-checks = true
+
+
+[[bin]]
+name = "stress"
+path = "src/main.rs"
+
+[[bin]]
+name="pool"
+path="src/pool_cli.rs"

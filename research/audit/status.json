@@ -1,0 +1,122 @@
+{
+  "status": "finite-conformance-audit-complete",
+  "at": "2026-12-04T11:01:16.106308+00:00",
+  "baseline": "irelia-reference-0.3",
+  "candidate": "irelia-reference-0.4",
+  "source_precedence": "Riftbound FAQ reviewed rulings first, per user instruction; official Core Rules and current card text/errata otherwise",
+  "card_identities_mapped": 30,
+  "python_test_methods": 150,
+  "named_parameter_variants": 5972,
+  "statement_coverage_percent": 94.39507860560492,
+  "branch_coverage_percent": 89.93055555555556,
+  "complete_combat_configurations": 2450,
+  "full_game_sweep": {
+    "games": 1000,
+    "decisions": 260145,
+    "privacy_resamples": 6829
+  },
+  "ui_verification": {
+    "javascript_tests_passed": 25,
+    "syntax_check": "passed",
+    "static_build": "passed",
+    "live_api_engine": "irelia-reference-0.4"
+  },
+  "headless_launcher": {
+    "help": "passed",
+    "exclusive_lock_and_release": "passed",
+    "superseded_run_guard": "passed",
+    "training_started": false
+  },
+  "report_sha256": {
+    "conformance-report.json": "ca12c7575d906bc1ee5bd88a9a37e24d3d765ba50463939809235d721b0b3827",
+    "card-rule-matrix.json": "41fb8f7bd315998cc0dade58092e2890f0597a92fc92b5e7ba6dec2a2b970074",
+    "engine-validation-v04.json": "c508c1ae33d7736b3a5a20bd5dedd2c292225881457119588e50ae290ce89861",
+    "faq-source-index.json": "19460e3327f64c5eb1dfef1d8e3784e89a0807c82e3177fac88a26242dd07eb8"
+  },
+  "provenance": {
+    "backend": "zero-core-python-reference-puct",
+    "zero_core_revision": "9538e15d1b1239e5ea49570b23e39713dcbd4363",
+    "feature_layout": {
+      "revision": 4,
+      "features": 8192,
+      "actions": 2048
+    },
+    "engine_module": "riftbound_zero.game",
+    "engine_source_sha256": "69969b977bd2be4492afbee9711482232c5c1ff3811c64f4cce725d43bcef343",
+    "training_source_sha256": "b489fa9ca472e114b292beb3c751fabaa5f6d2acc1db9205537189777f13782b",
+    "runtime": {
+      "python": "3.10.11",
+      "torch": "2.9.0+cpu",
+      "numpy": "2.2.6"
+    },
+    "engine_version": "irelia-reference-0.4",
+    "deck_sha256": "ebf0485ceeedee639d5d9912862899449d2dab91569d972c905f853bf79e47fa",
+    "card_data_sha256": "9ba26ee2bf7175aef270f72186f5bbe815c9745a803b724bf3b47482a2c4b2fa",
+    "rules_metadata": {
+      "source": "Riot Games official card gallery",
+      "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+      "retrievedAt": "2026-11-29",
+      "cardText": "Printed text from official gallery; check Rules Hub for errata",
+      "rulesUrl": "https://playriftbound.com/en-us/rules-hub/",
+      "coreRulesUrl": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+      "corrections": [
+        {
+          "cardId": "rad-034-167",
+          "field": "type",
+          "value": "Spell",
+          "reason": "Official gallery cardType.type array is empty; official cardImage.accessibilityText explicitly identifies this card as \u201cRiftbound Spell: Hunker Down.\u201d",
+          "sourceUrl": "https://playriftbound.com/en-us/card-gallery/",
+          "verifiedAt": "2026-11-29"
+        }
+      ],
+      "verifiedEffects": {
+        "date": "2026-11-30",
+        "rulesRevision": "2026-10-09, effective Radiance 2026-10-16",
+        "sources": {
+          "gallery": "https://playriftbound.com/en-us/card-gallery/",
+          "core": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "origins_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-origins-card-errata/",
+          "spiritforged_errata": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-errata/",
+          "spiritforged_faq": "https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-faq/",
+          "unleashed_faq": "https://playriftbound.com/en-us/news/rules-and-releases/unleashed-rules-faq-and-clarifications/",
+          "good_stuff_image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e7dcc9ad059b471373f0093453a0ca7537d6aa0f-744x1039.png?accountingTag=RB"
+        },
+        "metadataOverrides": [
+          {
+            "id": "rad-106-167",
+            "field": "domains",
+            "from": [
+              "Body"
+            ],
+            "to": [
+              "Chaos"
+            ],
+            "reason": "Actual official printed card image visually shows purple Chaos cost/domain and frame; user identified bad gallery metadata. The Body value is not used.",
+            "evidenceFile": "research/tmp/the-good-stuff.png"
+          }
+        ],
+        "note": "Equipment granted effects and published errata are included. The Good Stuff uses its printed Chaos identity."
+      }
+    },
+    "engine_provenance": {
+      "status": "experimental-faq-conformance-audited-engine",
+      "rules_revision": "2026-10-09, effective Radiance 2026-10-16",
+      "verified_effects_sha256": "1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623",
+      "match_format": "single-game; supplied main deck; sideboard cards implemented but no between-game swaps",
+      "hidden_information": "Uniform current-hard-knowledge sampling constrained to Hidden identities; ambiguous hidden-capable hand knowledge may be forgotten; not a full-history belief or equilibrium solver",
+      "ruling_priority": "Riftbound FAQ reviewed rulings, then official Core Rules and card text/errata, as requested by user",
+      "faq_source_inventory_sha256": "19460e3327f64c5eb1dfef1d8e3784e89a0807c82e3177fac88a26242dd07eb8"
+    },
+    "game_config": {
+      "record_trace": false,
+      "max_turns": 200
+    }
+  },
+  "limits": [
+    "Finite source-linked equivalence classes, not every possible game history or 3+ card combination",
+    "No independent human judge certification",
+    "No claim of perfect-recall hidden-card beliefs",
+    "Best-of-one gameplay; no between-game sideboarding or tournament procedure engine"
+  ],
+  "training": "Historical runs 001/002/003 remain superseded; weights and data retained. Start a fresh compatible run with python scripts/train_headless.py. No training was started during the audit."
+}

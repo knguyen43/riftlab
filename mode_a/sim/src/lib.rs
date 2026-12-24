@@ -1,0 +1,397 @@
+//! Native adaptation of the supplied RiftLab simulation model.
+//! Use Game::step for checked transitions. Only expose a viewer's observation to an agent.
+mod board;
+mod cast;
+mod data;
+mod effect_bridge;
+pub mod effect_vm;
+mod effects;
+pub mod native_effect;
+use effect_bridge::Input;
+mod engine;
+mod rng;
+mod view;
+use board::Combat;
+use data::*;
+use rng::Rng;
+use Zone::*;
+
+pub const PASS: usize = 0;
+pub const END: usize = 1;
+pub const YES: usize = 2;
+pub const SKIP: usize = 3;
+pub const PLAY: usize = 100;
+pub const FLOW: usize = 160;
+pub const HIDDEN: usize = 220;
+pub const HIDE: usize = 280;
+pub const EQUIP: usize = 340;
+pub const MOVE: usize = 400;
+pub const EXHAUST_RUNE: usize = 460;
+pub const RECYCLE_RUNE: usize = 480;
+pub const CARD: usize = 600;
+pub const LOCATION: usize = 700;
+pub const CHAIN: usize = 720;
+pub const PAYMENT: usize = 900;
+pub const MISC: usize = 1300;
+pub const NUM_ACTIONS: usize = 2048;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Zone {
+    #[default]
+    Deck,
+    Champion,
+    Hand,
+    Base,
+    Field(usize),
+    Hidden(usize),
+    Chain,
+    Trash,
+    Banish,
+}
+impl Zone {
+    fn index(self) -> usize {
+        match self {
+            Base => 0,
+            Field(f) => f + 1,
+            _ => unreachable!("not a board zone"),
+        }
+    }
+    fn board(self) -> bool {
+        matches!(self, Base | Field(_))
+    }
+}
+const LOCATIONS: [Zone; 3] = [Base, Field(0), Field(1)];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Domain {
+    #[default]
+    Calm,
+    Chaos,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Pool {
+    energy: u8,
+    calm: u8,
+    chaos: u8,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Cost {
+    energy: u8,
+    calm: u8,
+    chaos: u8,
+    rainbow: u8,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Rune {
+    domain: Domain,
+    exhausted: bool,
+    id: u32,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Card {
+    id: usize,
+    owner: usize,
+    zone: Zone,
+    exhausted: bool,
+    damage: i16,
+    temp: i16,
+    buff: bool,
+    stun: bool,
+    immobile: bool,
+    move_blocked_by: [bool; 2],
+    untargetable: bool,
+    attached_to: Option<usize>,
+    incarnation: u32,
+    known_to: [bool; 2],
+    hidden_turn: usize,
+}
+#[derive(Debug, Clone, Copy)]
+struct Def {
+    name: &'static str,
+    energy: u8,
+    power: u8,
+    might: i16,
+    domain: Option<Domain>,
+    unit: bool,
+    gear: bool,
+    spell: bool,
+    equipment: bool,
+    action: bool,
+    reaction: bool,
+    hidden: bool,
+}
+#[derive(Debug, Clone, Default)]
+struct Data {
+    field: usize,
+    hidden: bool,
+    hidden_field: usize,
+    unit: usize,
+    incarnation: u32,
+    player: usize,
+    destination: Option<Zone>,
+    stack_target: Option<usize>,
+    showoff: Option<bool>,
+    rune_targets: Vec<(usize, u32)>,
+    rune_targets_done: bool,
+}
+#[derive(Debug, Clone, Default)]
+struct Item {
+    serial: usize,
+    kind: &'static str,
+    name: &'static str,
+    controller: usize,
+    source: Option<usize>,
+    targets: Vec<usize>,
+    refs: Vec<u32>,
+    data: Data,
+    flow: bool,
+    base_energy: u8,
+    base_power: u8,
+    batch: u32,
+}
+#[derive(Debug, Clone)]
+enum Event {
+    Script(Box<native_effect::Script>),
+    Finalize(Item),
+    FinishSpell(Item),
+    Draw(usize, usize),
+    Channel(usize, usize, bool),
+    Move(Vec<usize>, Zone, usize),
+    Might(usize, i16),
+    Ready(usize, usize),
+    Kill(usize),
+    Attach(usize, usize),
+    Return(usize, Zone),
+    ReadyLegend(usize),
+    Stun(usize, usize),
+    ReadyChosenRunes(Vec<(usize, u32)>),
+    Predict(usize),
+    Hide(usize, usize),
+    Buff(usize),
+    Untargetable(usize),
+    Immobile(usize),
+}
+#[derive(Debug, Clone)]
+enum Decision {
+    Battlefield,
+    Mulligan,
+    Window,
+    Priority,
+    CastTarget(Item),
+    CastLocation(Item),
+    CastChain(Item),
+    HideLocation(usize),
+    ShowOff(Item),
+    RuneTarget(Item),
+    Payment(Cost, Event, Vec<Pool>),
+    Effect(Box<effect_bridge::Interaction>),
+    MoveDestination(usize),
+    MoveGroup(Zone, Vec<usize>),
+    Guardian(usize),
+    Combat(Vec<(usize, i16)>),
+    StagedOrder,
+}
+
+#[derive(Clone, Debug)]
+pub struct Game {
+    extended: bool,
+    seed: u64,
+    rng: Rng,
+    cards: [Card; 80],
+    deck: [Vec<usize>; 2],
+    rune_deck: [Vec<Domain>; 2],
+    runes: [Vec<Rune>; 2],
+    rune_serial: u32,
+    pools: [Pool; 2],
+    scores: [usize; 2],
+    xp: [usize; 2],
+    legends: [bool; 2],
+    scored: [[bool; 2]; 2],
+    controller: [Option<usize>; 2],
+    staged: [Option<usize>; 2],
+    fields: [Option<usize>; 2],
+    stack: Vec<Item>,
+    pending: Vec<Item>,
+    events: Vec<Event>,
+    decision: Option<Decision>,
+    actor: usize,
+    actions: Vec<usize>,
+    serial: usize,
+    batch: u32,
+    chain_origin: Option<usize>,
+    chain_active: bool,
+    priority_passes: usize,
+    priority: usize,
+    focus: usize,
+    focus_passes: usize,
+    combat: Option<Combat>,
+    showdown: Option<usize>,
+    contest_player: usize,
+    mode: &'static str,
+    phase: &'static str,
+    turn: usize,
+    current_turn_player: usize,
+    first_player: usize,
+    turns_taken: [usize; 2],
+    start_stage: usize,
+    ending: bool,
+    end_event_fired: bool,
+    lethal_batch: Option<u32>,
+    peak: [usize; 2],
+    winner: Option<usize>,
+    error: Option<&'static str>,
+    look_hidden_until: [Option<usize>; 2],
+    known_top: [Option<usize>; 2],
+    bottom_groups: [Vec<Vec<usize>>; 2],
+    known_rune_bottom: [Vec<Domain>; 2],
+}
+impl Game {
+    pub fn over(&self) -> bool {
+        self.winner.is_some() || self.error.is_some()
+    }
+    pub fn winner(&self) -> Option<usize> {
+        self.winner
+    }
+    pub fn error(&self) -> Option<&'static str> {
+        self.error
+    }
+    pub fn turn(&self) -> usize {
+        self.turn
+    }
+    pub fn scores(&self) -> [usize; 2] {
+        self.scores
+    }
+    pub fn to_move(&self) -> usize {
+        self.actor
+    }
+    pub fn legal(&self) -> &[usize] {
+        &self.actions
+    }
+    fn fail(&mut self, s: &'static str) {
+        self.error = Some(s);
+        self.actions.clear();
+        self.decision = None;
+    }
+    fn defn(&self, cid: usize) -> &'static Def {
+        &DEFS[self.cards[cid].id]
+    }
+    fn name(&self, cid: usize) -> &'static str {
+        self.defn(cid).name
+    }
+    fn field_name(&self, f: usize) -> &'static str {
+        self.fields[f].map_or("", |i| DEFS[i].name)
+    }
+    fn rel(&self, cid: usize, p: usize) -> usize {
+        (cid + p * 40) % 80
+    }
+    fn is_board(&self, cid: usize) -> bool {
+        self.cards[cid].zone.board()
+    }
+    fn can_target(&self, p: usize, cid: usize) -> bool {
+        self.is_board(cid) && (self.cards[cid].owner == p || !self.cards[cid].untargetable)
+    }
+    fn hand(&self, p: usize) -> Vec<usize> {
+        (p * 40..p * 40 + 40)
+            .filter(|&i| self.cards[i].zone == Hand)
+            .collect()
+    }
+    fn units(&self, p: Option<usize>, loc: Option<Zone>) -> Vec<usize> {
+        self.on_board(p, loc, true)
+    }
+    fn gear(&self, p: Option<usize>, loc: Option<Zone>) -> Vec<usize> {
+        self.on_board(p, loc, false)
+    }
+    fn on_board(&self, p: Option<usize>, loc: Option<Zone>, unit: bool) -> Vec<usize> {
+        let start = p.unwrap_or(0) * 40;
+        (start..p.map_or(80, |_| start + 40))
+            .filter(|&i| {
+                self.is_board(i)
+                    && loc.is_none_or(|l| l == self.cards[i].zone)
+                    && if unit {
+                        self.defn(i).unit
+                    } else {
+                        self.defn(i).gear
+                    }
+            })
+            .collect()
+    }
+    fn attachments(&self, cid: usize) -> Vec<usize> {
+        let s = (cid / 40) * 40;
+        (s..s + 40)
+            .filter(|&i| self.cards[i].attached_to == Some(cid))
+            .collect()
+    }
+    fn might(&self, cid: usize) -> i16 {
+        let c = &self.cards[cid];
+        let shield = self.name(cid) == "Orianna, Exquisite"
+            && self
+                .combat
+                .as_ref()
+                .is_some_and(|x| c.zone == Field(x.field) && x.defender == c.owner);
+        self.defn(cid).might
+            + c.temp
+            + i16::from(c.buff)
+            + i16::from(shield)
+            + self
+                .attachments(cid)
+                .iter()
+                .map(|&i| self.defn(i).might)
+                .sum::<i16>()
+    }
+    fn prompt(&mut self, p: usize, d: Decision, a: Vec<usize>) {
+        if a.is_empty() {
+            self.fail("empty decision");
+            return;
+        }
+        debug_assert!(a
+            .iter()
+            .enumerate()
+            .all(|(i, x)| *x < NUM_ACTIONS && !a[..i].contains(x)));
+        self.actor = p;
+        self.decision = Some(d);
+        self.actions = a;
+    }
+    fn item(
+        &mut self,
+        name: &'static str,
+        controller: usize,
+        source: Option<usize>,
+        kind: &'static str,
+    ) -> Item {
+        self.serial += 1;
+        let (base_energy, base_power) = if kind == "ability" {
+            (
+                u8::from(matches!(name, "legend_conquer" | "temple")),
+                u8::from(matches!(name, "equip" | "legend_ready")),
+            )
+        } else {
+            let d = self.defn(source.unwrap());
+            (d.energy, d.power)
+        };
+        Item {
+            serial: self.serial,
+            controller,
+            source,
+            kind,
+            name,
+            base_energy,
+            base_power,
+            ..Item::default()
+        }
+    }
+}
+
+pub use engine::Loadout;
+pub use view::NUM_FEATURES;
+mod ffi;
+mod series;
+mod training;
+pub use series::Series;
+#[cfg(test)]
+mod checks;
+
+mod expansion;
+pub const EXTENDED_FEATURES: usize = NUM_FEATURES + 324;
+
+pub mod catalog;
+pub mod pool;
