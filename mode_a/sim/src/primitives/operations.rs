@@ -59,7 +59,11 @@ pub enum CardOp {
     Return(Placement),
     Reveal,
     HideAt(Target),
-    PutIntoPlay { destination: Target, ready: bool },
+    PutIntoPlay {
+        destination: Target,
+        ready: bool,
+    },
+    /// Set a public board counter. Channels are 0..COUNTER_CHANNELS.
     Counter(u8, Math, Value),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -510,6 +514,9 @@ impl Game {
                 self.detach(id);
             }
             CardOp::Counter(k, op, v) => {
+                if usize::from(k) >= COUNTER_CHANNELS {
+                    return Err("counter outside observable channels");
+                }
                 let n = math(self.counter_value(id, k), op, self.value(v, s))?;
                 let b = self.binding(id);
                 let ex = self.extras();

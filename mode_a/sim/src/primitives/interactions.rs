@@ -1690,3 +1690,5 @@ fn event_filter_cannot_classify_a_private_opponent_draw() {
         assert_eq!(public.xp[p], energy as usize);
     }
 }
+
+mod contracts;

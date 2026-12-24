@@ -45,9 +45,8 @@ impl Game {
         }
         for &(binding, key, n) in &ex.counters {
             if let Some(i) = binding.card(self).filter(|&i| self.visible(i, v)) {
-                if key < 8 {
-                    x[1560 + self.rel(i, v) * 8 + key as usize] = n as f32 / 16.;
-                }
+                debug_assert!(usize::from(key) < COUNTER_CHANNELS);
+                x[1560 + self.rel(i, v) * COUNTER_CHANNELS + usize::from(key)] = n as f32 / 16.;
             }
         }
         // Aggregate observable modifiers without exposing private sources.

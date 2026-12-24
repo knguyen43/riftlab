@@ -31,6 +31,8 @@ pub use resources::Grant;
 
 /// Rich observations are opt-in. Never reinterpret an existing training row.
 pub const EFFECT_FEATURES: usize = 16384;
+/// Public board counters use the same fixed width in the VM and the observation.
+pub const COUNTER_CHANNELS: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Piece {
