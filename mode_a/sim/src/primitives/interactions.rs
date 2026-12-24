@@ -385,7 +385,14 @@ fn randomized_zone_conservation_and_knowledge_oracle() {
             assert_eq!(present, model[p].iter().copied().collect());
             let ex = g.extra.as_ref().unwrap();
             assert!(g.deck[p].starts_with(&ex.inspect[p]));
-            assert!(g.deck[p].starts_with(&ex.revealed[p]));
+            assert_eq!(
+                ex.revealed[p],
+                ex.inspect[p]
+                    .iter()
+                    .copied()
+                    .filter(|id| ex.revealed[p].contains(id))
+                    .collect::<Vec<_>>()
+            );
             assert!(ex.window[p].iter().all(|&id| ex.inspect[p].contains(&id)));
             let bottom: Vec<_> = g.bottom_groups[p].iter().flatten().copied().collect();
             assert!(g.deck[p].ends_with(&bottom));
@@ -1407,5 +1414,82 @@ mod permissions {
             assert_eq!(h.cards[id].zone, Hand);
             assert_eq!(h.hand(p).len(), g.hand(p).len() + 1);
         }
+    }
+}
+
+#[test]
+fn prediction_preserves_the_rest_of_a_known_window_for_both_answers() {
+    const PROGRAM: Program = &[Apply(Do(RevealTop(Acting, 4))), Apply(A::Predict)];
+    for p in 0..2 {
+        let g = fresh(p);
+        let top = g.deck[p][..4].to_vec();
+        let h = run(&g, PROGRAM);
+        assert!(h.legal().contains(&SKIP) && h.legal().contains(&YES));
+        assert_eq!(h.inspect_ids(p), top);
+        for action in [SKIP, YES] {
+            let mut k = h.clone();
+            k.step(action).unwrap();
+            let known = &top[usize::from(action == YES)..];
+            assert_eq!(k.inspect_ids(p), known);
+            for seed in 0..16 {
+                let mut test = k.clone();
+                test.determinize(p, seed).unwrap();
+                assert!(test.deck[p].starts_with(known));
+                assert_eq!(row(&k, p), row(&test, p));
+            }
+            for (pos, &id) in known.iter().enumerate() {
+                assert_eq!(
+                    row(&k, 1 - p)[EXTENDED_FEATURES + 1480 + k.rel(id, 1 - p)],
+                    (pos + 1) as f32 / 40.
+                );
+                assert!(k.visible(id, 1 - p));
+            }
+            k.draw(p, known.len());
+            for &id in known {
+                assert_eq!(k.cards[id].zone, Hand);
+                assert!(k.visible(id, 1 - p));
+            }
+        }
+    }
+}
+#[test]
+fn private_insert_above_public_cards_keeps_sparse_positions_and_masks_the_insert() {
+    for p in 0..2 {
+        let mut g = fresh(p);
+        let opponent = 1 - p;
+        g.inspect(p, 3, true);
+        let public = g.deck[p][..3].to_vec();
+        let secret = g.hand(p)[0];
+        g.place_card(secret, To::Top);
+        g.inspect(p, 2, false);
+        assert!(!g.visible(secret, opponent));
+        for &v in &[p, opponent] {
+            let r = row(&g, v);
+            for (i, &id) in public.iter().enumerate() {
+                assert_eq!(
+                    r[EXTENDED_FEATURES + 1480 + g.rel(id, v)],
+                    (i + 2) as f32 / 40.
+                );
+            }
+            assert_eq!(
+                r[EXTENDED_FEATURES + 1480 + g.rel(secret, v)],
+                if v == p { 1. / 40. } else { 0. }
+            );
+        }
+        let mut alt = g.clone();
+        let j = g.deck[p][8];
+        let tmp = alt.cards[j].id;
+        alt.cards[j].id = alt.cards[secret].id;
+        alt.cards[secret].id = tmp;
+        assert_eq!(row(&g, opponent), row(&alt, opponent));
+        g.draw(p, 1);
+        assert!(!g.visible(secret, opponent));
+        assert_eq!(g.extra.as_ref().unwrap().revealed[p], public);
+        g.place_card(public[1], To::Hand);
+        assert!(g.visible(public[1], opponent));
+        g.apply_primitive(Shuffle(Acting), p, None, &mut Memory::default())
+            .unwrap();
+        assert!(!g.visible(public[0], opponent));
+        assert!(!g.visible(public[0], p));
     }
 }

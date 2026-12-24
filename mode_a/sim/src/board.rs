@@ -485,6 +485,9 @@ impl Game {
             self.cards[cid].zone = Hand;
             self.record(p, primitives::Metric::Drawn);
             self.cards[cid].known_to[p] = true;
+            if self.inspected(1 - p, cid) {
+                self.cards[cid].known_to[1 - p] = true;
+            }
             self.forget_position(p, cid);
             self.notice(Moment::Drew, p, Some(cid), 1);
         }
@@ -564,12 +567,13 @@ impl Game {
             ex.counters
                 .retain(|(r, _, _)| !matches!(*r,primitives::Binding::Card(i,_) if i==cid));
         }
+        let public_deck = card.zone == Deck && self.inspected(1 - owner, cid);
         if card.zone == Deck {
             self.deck[owner].retain(|&k| k != cid);
             self.forget_position(owner, cid);
         }
         let mut known_to = card.known_to;
-        if matches!(card.zone, Hidden(_)) || matches!(zone, Trash | Banish) {
+        if public_deck || matches!(card.zone, Hidden(_)) || matches!(zone, Trash | Banish) {
             known_to = [true; 2];
         }
         if zone == Hand {

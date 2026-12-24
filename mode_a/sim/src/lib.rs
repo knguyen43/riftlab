@@ -10,6 +10,30 @@ use primitives::Moment;
 pub mod native_effect;
 pub mod primitives;
 pub use primitives::EFFECT_FEATURES;
+// Look up a few high-frequency feature flags once at compile time. Keep
+// the symbolic names as the source of truth if the metadata order changes.
+const fn native_id(name: &str) -> usize {
+    let bytes = name.as_bytes();
+    let mut i = 0;
+    while i < DEFS.len() {
+        let b = DEFS[i].name.as_bytes();
+        if b.len() == bytes.len() {
+            let mut j = 0;
+            while j < b.len() && b[j] == bytes[j] {
+                j += 1;
+            }
+            if j == b.len() {
+                return i;
+            }
+        }
+        i += 1;
+    }
+    panic!("missing native definition")
+}
+const SHROUD_ID: usize = native_id("Twilight Shroud");
+const ORIANNA_ID: usize = native_id("Orianna, Exquisite");
+const IRELIA_ID: usize = native_id("Irelia, Fervent");
+const VEX_ID: usize = native_id("Vex, Apathetic");
 const TOKEN_MOVE: usize = 1650;
 const TOKEN_TARGET: usize = 1600;
 const MAX_CARDS: usize = 128;
@@ -373,7 +397,8 @@ impl Game {
     }
     fn might(&self, cid: usize) -> i16 {
         let c = &self.cards[cid];
-        let shield = self.name(cid) == "Orianna, Exquisite"
+        let shield = cid < 80
+            && c.id == ORIANNA_ID
             && self
                 .combat
                 .as_ref()
@@ -384,9 +409,9 @@ impl Game {
             + i16::from(c.buff)
             + i16::from(shield)
             + self
-                .attachments(cid)
-                .iter()
-                .map(|&i| self.defn(i).might)
+                .owned(c.owner)
+                .filter(|&id| self.cards[id].attached_to == Some(cid))
+                .map(|i| self.defn(i).might)
                 .sum::<i16>()
     }
     fn prompt(&mut self, p: usize, d: Decision, a: Vec<usize>) {

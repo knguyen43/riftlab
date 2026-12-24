@@ -37,13 +37,10 @@ impl Game {
             for (k, n) in ex.history[p].iter().enumerate() {
                 x[270 + j * 5 + k] = *n as f32 / 16.;
             }
-            let visible = if p == v {
-                &ex.inspect[p]
-            } else {
-                &ex.revealed[p]
-            };
-            for (pos, &id) in visible.iter().enumerate() {
-                x[1480 + self.rel(id, v)] = (pos + 1) as f32 / 40.;
+            for (pos, &id) in ex.inspect[p].iter().enumerate() {
+                if p == v || ex.revealed[p].contains(&id) {
+                    x[1480 + self.rel(id, v)] = (pos + 1) as f32 / 40.;
+                }
             }
         }
         for &(binding, key, n) in &ex.counters {

@@ -327,6 +327,7 @@ impl Game {
 
     /// Declaration and payment feasibility must agree for a normal window,
     /// an alternate price, and an effect that grants immediate play permission.
+    #[inline]
     fn can_declare(
         &self,
         p: usize,
@@ -424,6 +425,13 @@ impl Game {
     }
 
     pub(super) fn ask_window(&mut self, p: usize, priority: bool) {
+        if self.extra.is_none() {
+            self.build_window::<false>(p, priority)
+        } else {
+            self.build_window::<true>(p, priority)
+        }
+    }
+    fn build_window<const EXT: bool>(&mut self, p: usize, priority: bool) {
         let total = available(self.pools[p], &self.runes[p]);
         let mut units = None;
         let own_open = !priority && self.current_turn_player == p;
@@ -434,22 +442,33 @@ impl Game {
         } else {
             END
         });
-        for slot in 0..40 {
-            let cid = p * 40 + slot;
-            let card = &self.cards[cid];
+        let start = p * 40;
+        for (slot, card) in self.cards[start..start + 40].iter().enumerate() {
+            let cid = start + slot;
+            if matches!(card.zone, Deck | Chain | Banish) {
+                continue;
+            }
             let in_hand = matches!(card.zone, Hand | Champion);
             let hidden = matches!(card.zone, Hidden(_)) && card.hidden_turn < self.turn;
-            let flow = card.zone == Trash && self.name(cid) == "Twilight Shroud";
+            let flow = card.zone == Trash && card.id == SHROUD_ID;
             if in_hand || hidden || flow {
-                let def = self.defn(cid);
-                let rules = self.stats(cid);
+                let def = &DEFS[card.id];
+                let rules = if EXT {
+                    self.stats(cid)
+                } else {
+                    Default::default()
+                };
                 if !rules.forbidden
                     && (rules.fast
                         || (rules.open && self.mode == "showdown" && !priority)
                         || self.timing(def, p, priority, hidden))
                 {
-                    let cost = self
-                        .cost_layers(cid, base_cost(def, false, flow, hidden, self.scores[1 - p]));
+                    let cost = base_cost(def, false, flow, hidden, self.scores[1 - p]);
+                    let cost = if EXT {
+                        self.cost_layers(cid, cost)
+                    } else {
+                        cost
+                    };
                     let can_start = self.can_declare(p, cid, total, cost, &mut units);
                     if can_start {
                         let base = if hidden {
@@ -471,16 +490,17 @@ impl Game {
                     actions.push(HIDE + slot);
                 }
             } else if own_open && self.mode == "neutral" && card.zone.board() {
-                let def = self.defn(cid);
+                let def = &DEFS[card.id];
                 if def.equipment
                     && card.attached_to.is_none()
-                    && covers(
-                        total,
-                        self.cost_layers(
-                            cid,
-                            base_cost(def, true, false, false, self.scores[1 - p]),
-                        ),
-                    )
+                    && covers(total, {
+                        let bill = base_cost(def, true, false, false, self.scores[1 - p]);
+                        if EXT {
+                            self.cost_layers(cid, bill)
+                        } else {
+                            bill
+                        }
+                    })
                     && units
                         .get_or_insert_with(|| Units::for_actor(self, p))
                         .friendly
@@ -493,14 +513,14 @@ impl Game {
                 if def.unit
                     && !card.exhausted
                     && !card.immobile
-                    && !self.stats(cid).stationary
+                    && (!EXT || !self.stats(cid).stationary)
                     && !card.move_blocked_by[p]
                 {
                     actions.push(MOVE + slot);
                 }
             }
         }
-        if own_open && self.mode == "neutral" {
+        if EXT && own_open && self.mode == "neutral" {
             for (i, c) in self.cards[80..].iter().enumerate() {
                 if c.owner == p
                     && c.zone.board()
@@ -514,7 +534,12 @@ impl Game {
                 }
             }
         }
-        for domain in Domain::ALL {
+        let domains = if EXT {
+            &Domain::ALL[..]
+        } else {
+            &Domain::ALL[..2]
+        };
+        for &domain in domains {
             for (i, rune) in self.runes[p].iter().enumerate() {
                 if rune.domain == domain {
                     if !rune.exhausted {
@@ -524,7 +549,7 @@ impl Game {
                 }
             }
         }
-        if self.extra.is_some() {
+        if EXT {
             self.ability_actions(p, priority, &mut actions);
         }
         self.prompt(

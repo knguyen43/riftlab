@@ -79,6 +79,10 @@ impl Pool {
     }
     /// Caller has already established feasibility.
     pub(super) fn spare(self, c: Cost) -> u16 {
+        if self.extra == [0; 4] && c.extra == [0; 4] {
+            return u16::from(self.calm - c.calm) + u16::from(self.chaos - c.chaos)
+                - u16::from(c.rainbow);
+        }
         Domain::ALL
             .into_iter()
             .map(|d| u16::from(self.power(d) - c.power(d)))

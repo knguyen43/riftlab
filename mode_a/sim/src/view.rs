@@ -190,16 +190,39 @@ impl Game {
         }
         row.fill(0.);
         let mut hands = [0; 2];
-        let mut bonus = [0i16; MAX_CARDS];
+        // Look up known deck positions once. Hand, hidden, and board
+        // visibility still use the canonical predicate. Values 1..=40 are
+        // bottom groups, 255 denotes an inspected or known top position.
+        let mut known = [0u8; 80];
+        for (k, group) in self.bottom_groups[v].iter().enumerate() {
+            for &id in group {
+                known[id] = (k + 1) as u8;
+            }
+        }
+        if let Some(id) = self.known_top[v] {
+            known[id] = u8::MAX;
+        }
+        if let Some(ex) = &self.extra {
+            for &id in ex.inspect[v].iter().chain(&ex.revealed[1 - v]) {
+                known[id] = u8::MAX;
+            }
+        }
+        let layers = self.extra.as_ref().is_some_and(|ex| !ex.layers.is_empty());
+        let mut bonus = [0i16; 80];
+        let mut visible = 0u128;
         for (id, c) in self.cards.iter().enumerate() {
             if let Some(i) = c.attached_to {
-                bonus[i] += self.defn(id).might
+                if i < 80 {
+                    bonus[i] += self.defn(id).might;
+                }
             }
+            if id >= 80 {
+                continue;
+            }
+            let i = id;
             if c.zone == Hand {
                 hands[c.owner] += 1;
             }
-        }
-        for (i, c) in self.cards[..80].iter().enumerate() {
             if let Hidden(f) = c.zone {
                 let slot = 5120 + 280 + f * 4;
                 row[slot..slot + 4].copy_from_slice(&[
@@ -209,14 +232,25 @@ impl Game {
                     bit(self.look_hidden_until[v] == Some(self.turn)),
                 ]);
             }
-            if !self.visible(i, v) {
+            if c.zone == Deck {
+                debug_assert_eq!(known[i] != 0, self.visible(i, v));
+                if known[i] == 0 {
+                    continue;
+                }
+            } else if !self.visible(i, v) {
                 continue;
             }
+            visible |= 1u128 << i;
+        }
+        while visible != 0 {
+            let i = visible.trailing_zeros() as usize;
+            visible &= visible - 1;
+            let c = &self.cards[i];
             if c.id >= 30 {
                 row[NUM_FEATURES + self.rel(i, v) * 4 + c.id - 30] = 1.;
             }
             let b = &mut row[self.rel(i, v) * 64..][..64];
-            let d = self.defn(i);
+            let d = &DEFS[c.id];
             if c.id < 30 {
                 b[c.id] = 1.;
             }
@@ -248,30 +282,27 @@ impl Game {
             }
             if c.zone == Deck {
                 b[52] = bit(self.known_top[v] == Some(i)) / 40.;
-                if let Some(k) = self.bottom_groups[v]
-                    .iter()
-                    .position(|group| group.contains(&i))
-                {
-                    b[53] = (k + 1) as f32 / 40.;
+                if known[i] != u8::MAX {
+                    b[53] = known[i] as f32 / 40.;
                 }
             }
-            let shield = d.name == "Orianna, Exquisite"
+            let shield = c.id == ORIANNA_ID
                 && self
                     .combat
                     .as_ref()
                     .is_some_and(|co| co.defender == c.owner && c.zone == Field(co.field));
             let might = d.might
-                + self.stats(i).bonus
+                + if layers { self.stats(i).bonus } else { 0 }
                 + c.temp
                 + i16::from(c.buff)
                 + i16::from(shield)
                 + bonus[i];
             b[54..62].copy_from_slice(&[
-                bit(matches!(d.name, "Irelia, Fervent" | "Vex, Apathetic")),
+                bit(matches!(c.id, IRELIA_ID | VEX_ID)),
                 d.might as f32 / 12.,
                 bit(d.unit),
                 might as f32 / 12.,
-                bit(d.name == "Twilight Shroud" && c.zone == Trash),
+                bit(c.id == SHROUD_ID && c.zone == Trash),
                 bit(c.zone.board()),
                 bit(c.move_blocked_by[v]),
                 bit(c.move_blocked_by[1 - v]),
@@ -472,7 +503,7 @@ impl Game {
             for (i, id) in unknown.into_iter().zip(identities) {
                 self.cards[i].id = id;
             }
-            let top = usize::from(self.known_top[p].is_some()).max(self.known_prefix(p, p));
+            let top = self.known_prefix(p);
             let mut end =
                 self.deck[p].len() - self.bottom_groups[p].iter().map(Vec::len).sum::<usize>();
             if top > end {

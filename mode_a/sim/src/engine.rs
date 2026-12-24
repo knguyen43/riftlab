@@ -551,8 +551,7 @@ impl Game {
             }
             Event::Predict(p) => {
                 if let Some(&id) = self.deck[p].first() {
-                    self.forget_position(p, id);
-                    self.known_top[p] = Some(id);
+                    self.remember_top(p, id);
                     self.interact(p, Input::Predict, vec![SKIP, YES])
                 }
             }

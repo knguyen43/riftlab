@@ -4,6 +4,8 @@ mod abilities;
 #[cfg(test)]
 mod ability_tests;
 mod encoding;
+#[cfg(test)]
+mod stress;
 pub use abilities::{Ability, SourceCost, Timing, ACTIVATE};
 mod layers;
 mod watchers;
