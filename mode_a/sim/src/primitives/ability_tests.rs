@@ -324,3 +324,31 @@ fn bad_grants_fail_before_becoming_game_actions() {
         assert_eq!(start(0).effect_branch(code, TABLE).err(), Some(err));
     }
 }
+
+#[test]
+fn redirection_updates_the_ability_binding_and_respects_its_declared_filter() {
+    for p in 0..2 {
+        let mut g = paid(p);
+        let alt = g.spawn(1 - p, BOT, Field(0), true).unwrap();
+        let mut mem = Memory::default();
+        let selected = Some(Binding::Stack(g.stack[0].serial));
+        let redirect = Effect::Retarget {
+            entry: Target::Current,
+            index: 0,
+            card: Target::Saved(0),
+        };
+        mem.put(0, Some(g.binding(80)));
+        g.apply_primitive(redirect, p, selected, &mut mem).unwrap();
+        assert_eq!(g.stack[0].targets, [81]);
+        mem.put(0, Some(g.binding(alt)));
+        g.apply_primitive(redirect, p, selected, &mut mem).unwrap();
+        assert_eq!(g.stack[0].targets, [alt]);
+        let data = &g.stack[0].data.callback.as_ref().unwrap().memory;
+        assert_eq!(data.subject, Some(g.binding(alt)));
+        assert_eq!(data.place, Some(Binding::Place(Field(0))));
+        finish(&mut g);
+        assert_eq!(g.cards[81].damage, 0);
+        assert_eq!(g.cards[alt].damage, 2);
+        assert_eq!(g.xp[p], 1);
+    }
+}

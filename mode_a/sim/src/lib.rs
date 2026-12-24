@@ -140,11 +140,18 @@ struct Card {
     stun: bool,
     immobile: bool,
     move_blocked_by: [bool; 2],
+    independent_block: [bool; 2],
     untargetable: bool,
     attached_to: Option<usize>,
     incarnation: u32,
     known_to: [bool; 2],
     hidden_turn: usize,
+}
+impl Card {
+    #[inline]
+    fn blocked(&self, p: usize) -> bool {
+        self.move_blocked_by[p] || self.independent_block[p]
+    }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Def {

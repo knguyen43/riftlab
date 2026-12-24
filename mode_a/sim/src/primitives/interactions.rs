@@ -1493,3 +1493,96 @@ fn private_insert_above_public_cards_keeps_sparse_positions_and_masks_the_insert
         assert!(!g.visible(public[0], p));
     }
 }
+
+#[test]
+fn independent_restriction_survives_unstun_and_does_not_block_the_other_actor() {
+    for owner in 0..2 {
+        let mut g = fresh(owner);
+        let x = g.spawn(owner, BODY, Base, true).unwrap();
+        apply(&mut g, x, BlockMove(Acting, true));
+        apply(&mut g, x, Stun);
+        apply(&mut g, x, Unstun);
+        assert!(!g.cards[x].stun);
+        assert!(g.destinations(x, false, Some(0)).is_empty());
+        assert_eq!(g.destinations(x, false, Some(1)), [Field(0), Field(1)]);
+        apply(&mut g, x, Stun);
+        apply(&mut g, x, BlockMove(Acting, false));
+        assert!(g.destinations(x, false, Some(0)).is_empty());
+        apply(&mut g, x, Unstun);
+        assert!(!g.destinations(x, false, Some(0)).is_empty());
+        apply(&mut g, x, BlockMove(Acting, true));
+        g.step(END).unwrap();
+        assert!(!g.cards[x].blocked(0));
+    }
+}
+#[test]
+fn swapping_is_atomic_and_follows_attachments_without_transient_combat() {
+    for p in 0..2 {
+        for blocked in [None, Some(80), Some(81)] {
+            let mut g = fresh(p);
+            let a = g.spawn(p, BODY, Base, true).unwrap();
+            let b = g.spawn(1 - p, SECOND, Field(0), false).unwrap();
+            let gear = g.spawn(p, TOOL, Base, true).unwrap();
+            g.attach(gear, a);
+            g.open_showdown(0);
+            if let Some(id) = blocked {
+                g.cards[id].immobile = true;
+            }
+            let mut m = Memory::default();
+            m.put(2, Some(g.binding(b)));
+            g.apply_primitive(
+                On(It, SwapLocations(Saved(2))),
+                p,
+                Some(g.binding(a)),
+                &mut m,
+            )
+            .unwrap();
+            let (x, y) = if blocked.is_none() {
+                (Field(0), Base)
+            } else {
+                (Base, Field(0))
+            };
+            assert_eq!(
+                (g.cards[a].zone, g.cards[b].zone, g.cards[gear].zone),
+                (x, y, x)
+            );
+            assert!(!g.cards[a].exhausted && g.cards[b].exhausted);
+            assert!(g.combat.is_none());
+            for v in 0..2 {
+                assert_eq!(
+                    g.history(v, Metric::Moved),
+                    i32::from(v != p) + i32::from(blocked.is_none())
+                );
+            }
+        }
+    }
+}
+#[test]
+fn redirection_preserves_sides_distinctness_location_and_other_target_incarnations() {
+    for p in 0..2 {
+        let mut g = fresh(p);
+        let a = g.spawn(p, BODY, Field(0), true).unwrap();
+        let b = g.spawn(1 - p, BODY, Field(0), true).unwrap();
+        let mine = g.spawn(p, SECOND, Field(0), false).unwrap();
+        let enemy = g.spawn(1 - p, BODY, Field(1), false).unwrap();
+        let source = g.hand(p)[0];
+        let mut t = g.item("Star-Crossed", p, Some(source), "spell");
+        t.targets = vec![a, b];
+        t.refs = vec![g.cards[a].incarnation, g.cards[b].incarnation];
+        assert!(g.redirectable(&t, 0, mine));
+        assert!(g.redirectable(&t, 1, enemy));
+        assert!(!g.redirectable(&t, 0, enemy));
+        assert!(!g.redirectable(&t, 1, mine));
+        assert!(!g.redirectable(&t, 0, b));
+        assert!(!g.redirectable(&t, 2, mine));
+        g.cards[enemy].untargetable = true;
+        assert!(!g.redirectable(&t, 1, enemy));
+        g.cards[enemy].untargetable = false;
+        t.name = "Switcheroo";
+        assert!(g.redirectable(&t, 1, mine));
+        assert!(!g.redirectable(&t, 1, enemy));
+        g.return_card(a, Hand);
+        assert_eq!(g.spawn(p, BODY, Field(0), true).unwrap(), a);
+        assert!(!g.redirectable(&t, 1, mine));
+    }
+}

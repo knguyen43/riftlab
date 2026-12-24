@@ -141,8 +141,8 @@ impl Game {
                 flag(card.untargetable),
                 card.attached_to
                     .map_or(0., |j| (self.rel(j, v) + 1) as f32 / 128.),
-                flag(card.move_blocked_by[v]),
-                flag(card.move_blocked_by[1 - v]),
+                flag(card.blocked(v)),
+                flag(card.blocked(1 - v)),
             ]);
             b[17 + card.zone.index()] = 1.;
             if let Some(c) = &self.combat {

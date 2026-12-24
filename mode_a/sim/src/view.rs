@@ -307,8 +307,8 @@ impl Game {
                 might as f32 / 12.,
                 bit(c.id == SHROUD_ID && c.zone == Trash),
                 bit(c.zone.board()),
-                bit(c.move_blocked_by[v]),
-                bit(c.move_blocked_by[1 - v]),
+                bit(c.blocked(v)),
+                bit(c.blocked(1 - v)),
             ]);
         }
         // Announced spells may still be in hand during target selection.

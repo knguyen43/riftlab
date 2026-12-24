@@ -347,19 +347,19 @@ impl Game {
                         let Some(id) = s.card(self, card) else {
                             return Ok(());
                         };
-                        if !self.can_target(self.stack[i].controller, id) {
+                        let j = usize::from(index);
+                        if !self.redirectable(&self.stack[i], j, id) {
                             return Ok(());
                         }
-                        let j = index as usize;
+                        let new = self.binding(id);
                         let item = &mut self.stack[i];
-                        if j >= item.targets.len()
-                            || j >= item.refs.len()
-                            || item.targets.contains(&id)
-                        {
-                            return Ok(());
-                        }
                         item.targets[j] = id;
                         item.refs[j] = self.cards[id].incarnation;
+                        if let Some(cb) = &mut item.data.callback {
+                            cb.memory.subject = Some(new);
+                            cb.memory.place = Some(Binding::Place(self.cards[id].zone));
+                        }
+                        self.notice(Moment::Targeted, self.cards[id].owner, Some(id), 1);
                     }
                     _ => unreachable!(),
                 }
@@ -447,7 +447,9 @@ impl Game {
             CardOp::Buff(b) if unit => self.cards[id].buff = b,
             CardOp::Immobile(b) if unit => self.cards[id].immobile = b,
             CardOp::Untargetable(b) => self.cards[id].untargetable = b,
-            CardOp::BlockMove(seat, b) => self.cards[id].move_blocked_by[seat.resolve(p)] = b,
+            CardOp::BlockMove(seat, b) if unit => {
+                self.cards[id].independent_block[seat.resolve(p)] = b
+            }
             CardOp::Damage(v) if unit => self.damage_unit(id, self.value(v, s))?,
             CardOp::Heal(v) if unit => {
                 let n = self.value(v, s).clamp(0, i16::MAX as i32);
@@ -491,8 +493,12 @@ impl Game {
             CardOp::SwapLocations(t) if unit => {
                 if let Some(j) = other(self, t) {
                     let z = self.cards[j].zone;
-                    self.move_cards(&[id], z, p);
-                    self.move_cards(&[j], c.zone, p);
+                    if z != c.zone
+                        && self.destinations(id, false, Some(p)).contains(&z)
+                        && self.destinations(j, false, Some(p)).contains(&c.zone)
+                    {
+                        self.swap_positions(id, j);
+                    }
                 }
             }
             CardOp::AttachTo(t) if self.defn(id).equipment => {

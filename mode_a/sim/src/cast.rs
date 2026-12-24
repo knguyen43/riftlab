@@ -553,7 +553,7 @@ impl Game {
                     && !card.exhausted
                     && !card.immobile
                     && (!EXT || !self.stats(cid).stationary)
-                    && !card.move_blocked_by[p]
+                    && !card.blocked(p)
                 {
                     actions.push(MOVE + slot);
                 }
@@ -567,7 +567,7 @@ impl Game {
                     && !c.exhausted
                     && !c.immobile
                     && !self.stats(i + 80).stationary
-                    && !c.move_blocked_by[p]
+                    && !c.blocked(p)
                 {
                     actions.push(TOKEN_MOVE + i);
                 }
@@ -767,6 +767,59 @@ impl Game {
         }
     }
 
+    /// Redirection replaces one declared target. Keep all other choices
+    /// fixed. Printed prices and activation costs were paid at declaration.
+    pub(crate) fn redirectable(&self, item: &Item, index: usize, id: usize) -> bool {
+        let p = item.controller;
+        if index >= item.targets.len()
+            || index >= item.refs.len()
+            || item.targets.contains(&id)
+            || !self.can_target(p, id)
+        {
+            return false;
+        }
+        if let Some(cb) = &item.data.callback {
+            let Some(f) = cb.recheck else { return false };
+            let mut redirected = cb.as_ref().clone();
+            redirected.memory.subject = Some(self.binding(id));
+            redirected.memory.place = Some(primitives::Binding::Place(self.cards[id].zone));
+            self.check_ability_target(p, &mut redirected, f);
+            return redirected.memory.subject.is_some();
+        }
+        if target_count(item.name) == 0 {
+            return false;
+        }
+        let mut ids = item.targets.clone();
+        ids[index] = id;
+        let total = Pool {
+            calm: u8::MAX,
+            ..Pool::default()
+        };
+        let mut units = None;
+        for (i, &unit) in ids.iter().enumerate() {
+            if index != i && self.cards[unit].incarnation != item.refs[i] {
+                return false;
+            }
+            let candidates = if matches!(item.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
+                self.extra_targets(
+                    p,
+                    item.name,
+                    &ids[..i],
+                    total,
+                    Cost::FREE,
+                    item.data.hidden.then_some(item.data.hidden_field),
+                )
+            } else {
+                units
+                    .get_or_insert_with(|| Units::for_actor(self, p))
+                    .candidates(item.name, &ids[..i], total, Cost::FREE)
+            };
+            if candidates & (1u128 << unit) == 0 {
+                return false;
+            }
+        }
+        true
+    }
     pub(super) fn cast_after_targets(&mut self, item: Item) {
         let p = item.controller;
         if matches!(item.name, "Charm" | "Ride the Wind") && item.data.destination.is_none() {

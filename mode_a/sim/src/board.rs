@@ -109,7 +109,7 @@ impl Game {
             || ((standard || actor.is_some())
                 && (card.immobile
                     || self.stats(cid).stationary
-                    || card.move_blocked_by[actor.unwrap_or(card.owner)]))
+                    || card.blocked(actor.unwrap_or(card.owner))))
         {
             return vec![];
         }
@@ -125,6 +125,34 @@ impl Game {
         LOCATIONS.into_iter().filter(|&z| z != card.zone).collect()
     }
 
+    /// Both destinations were checked on the same pre-move state. No
+    /// temporary overlap should create a spurious attack during the swap.
+    pub(crate) fn swap_positions(&mut self, a: usize, b: usize) {
+        let (za, zb) = (self.cards[a].zone, self.cards[b].zone);
+        self.relocate(a, zb);
+        self.relocate(b, za);
+        for cid in [a, b] {
+            self.after_move(cid);
+        }
+        self.check_contest();
+    }
+    fn after_move(&mut self, cid: usize) {
+        let p = self.cards[cid].owner;
+        self.record(p, primitives::Metric::Moved);
+        self.notice(Moment::Moved, p, Some(cid), 1);
+        if let Field(f) = self.cards[cid].zone {
+            if self.controller[f] != Some(p) && self.showdown != Some(f) {
+                self.staged[f].get_or_insert(p);
+            }
+        }
+    }
+    fn check_contest(&mut self) {
+        if let Some(f) = self.showdown {
+            if self.combat.is_none() && self.both_present(f) {
+                self.start_combat(f, self.contest_player);
+            }
+        }
+    }
     pub(super) fn move_cards(&mut self, ids: &[usize], destination: Zone, actor: usize) {
         if !matches!(destination, Base | Field(_)) {
             return;
@@ -135,25 +163,14 @@ impl Game {
                 || card.zone == destination
                 || card.immobile
                 || self.stats(cid).stationary
-                || card.move_blocked_by[actor]
+                || card.blocked(actor)
             {
                 continue;
             }
-            let p = card.owner;
             self.relocate(cid, destination);
-            self.record(p, primitives::Metric::Moved);
-            self.notice(Moment::Moved, p, Some(cid), 1);
-            if let Field(f) = destination {
-                if self.controller[f] != Some(p) && self.showdown != Some(f) {
-                    self.staged[f].get_or_insert(p);
-                }
-            }
+            self.after_move(cid);
         }
-        if let Some(f) = self.showdown {
-            if self.combat.is_none() && self.both_present(f) {
-                self.start_combat(f, self.contest_player);
-            }
-        }
+        self.check_contest();
     }
 
     fn fighters_at(&self, p: usize, f: usize) -> impl Iterator<Item = usize> + '_ {

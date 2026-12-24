@@ -391,6 +391,7 @@ impl Game {
             c.stun = false;
             c.immobile = false;
             c.move_blocked_by = [false; 2];
+            c.independent_block = [false; 2];
             c.untargetable = false;
         }
         self.pools = Default::default();
