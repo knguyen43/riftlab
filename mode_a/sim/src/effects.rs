@@ -70,13 +70,13 @@ impl Game {
                         },
                     )
                 {
-                    choices.push(CARD + self.rel(cid, p));
+                    choices.push(self.card_action(cid, p));
                 }
             }
         };
         match item.name {
             "hall" | "edge_hidden" => {
-                for cid in p * 40..p * 40 + 40 {
+                for cid in self.owned(p) {
                     if self.cards[cid].zone == Field(item.data.field) && self.defn(cid).unit {
                         select(cid);
                     }
@@ -92,8 +92,7 @@ impl Game {
                     && self.cards[source].incarnation == item.data.incarnation
                     && (!enemy || matches!(from, Zone::Field(_)))
                 {
-                    let offset = 40 * if enemy { 1 - p } else { p };
-                    for cid in offset..offset + 40 {
+                    for cid in self.owned(if enemy { 1 - p } else { p }) {
                         if self.is_board(cid) && self.cards[cid].zone != from && self.defn(cid).unit
                         {
                             select(cid);

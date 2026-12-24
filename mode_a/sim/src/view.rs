@@ -163,23 +163,26 @@ impl Game {
     /// Fills caller-provided storage, without allocating an observation.
     pub fn encode(&self, v: usize, row: &mut [f32]) -> Result<(), &'static str> {
         if v > 1
-            || !(row.len() == NUM_FEATURES || row.len() == EXTENDED_FEATURES)
-            || (row.len() == NUM_FEATURES && self.extended)
+            || !matches!(
+                row.len(),
+                NUM_FEATURES | EXTENDED_FEATURES | EFFECT_FEATURES
+            )
+            || row.len() < self.feature_count()
         {
             return Err("invalid seat or tensor size");
         }
         row.fill(0.);
         let mut hands = [0; 2];
-        let mut bonus = [0i16; 80];
-        for c in &self.cards {
+        let mut bonus = [0i16; MAX_CARDS];
+        for (id, c) in self.cards.iter().enumerate() {
             if let Some(i) = c.attached_to {
-                bonus[i] += DEFS[c.id].might
+                bonus[i] += self.defn(id).might
             }
             if c.zone == Hand {
                 hands[c.owner] += 1;
             }
         }
-        for (i, c) in self.cards.iter().enumerate() {
+        for (i, c) in self.cards[..80].iter().enumerate() {
             if let Hidden(f) = c.zone {
                 let slot = 5120 + 280 + f * 4;
                 row[slot..slot + 4].copy_from_slice(&[
@@ -339,10 +342,12 @@ impl Game {
                 self.item_features(v, t, &mut g[128..192])
             }
             match d {
-                MoveDestination(i) => g[192 + self.rel(*i, v)] = 1.,
+                MoveDestination(i) if *i < 80 => g[192 + self.rel(*i, v)] = 1.,
                 MoveGroup(z, ids) => {
                     for &i in ids {
-                        g[192 + self.rel(i, v)] = 1.;
+                        if i < 80 {
+                            g[192 + self.rel(i, v)] = 1.;
+                        }
                     }
                     g[272 + z.index()] = 1.;
                 }
@@ -393,8 +398,13 @@ impl Game {
                 .position(|&s| s == c.stage)
                 .unwrap()] = 1.;
             for (i, n) in c.assignments() {
-                g[2896 + self.rel(i, v)] = n as f32 / 20.;
+                if i < 80 {
+                    g[2896 + self.rel(i, v)] = n as f32 / 20.;
+                }
             }
+        }
+        if row.len() == EFFECT_FEATURES {
+            self.encode_extra(v, &mut row[EXTENDED_FEATURES..]);
         }
         Ok(())
     }

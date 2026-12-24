@@ -7,14 +7,14 @@ use Decision::*;
 pub struct Loadout {
     pub(super) main: [usize; 39],
     pub(super) side: [usize; 10],
-    calm: usize,
+    domains: [Domain; 12],
 }
 impl Default for Loadout {
     fn default() -> Self {
         Self {
             main: MAIN,
             side: SIDE,
-            calm: 6,
+            domains: std::array::from_fn(|i| if i < 6 { Domain::Calm } else { Domain::Chaos }),
         }
     }
 }
@@ -30,8 +30,16 @@ impl Loadout {
         if n > 12 {
             return Err("expected 0 to 12 Calm runes");
         }
-        self.calm = n;
+        self.domains = std::array::from_fn(|i| if i < n { Domain::Calm } else { Domain::Chaos });
         Ok(self)
+    }
+    /// Research configurations only. This is not a deck legality check.
+    pub fn with_domains(mut self, domains: [Domain; 12]) -> Self {
+        self.domains = domains;
+        self
+    }
+    pub fn domains(&self) -> [Domain; 12] {
+        self.domains
     }
     pub fn main(&self) -> [&'static str; 39] {
         self.main.map(|id| DEFS[id].name)
@@ -52,7 +60,11 @@ impl Game {
             extended: lists.iter().any(|l| l.main.iter().any(|&i| i >= 30)),
             seed,
             rng: Rng::new(seed),
-            cards: [Card::default(); 80],
+            cards: vec![Card::default(); 80],
+            extra: lists
+                .iter()
+                .any(|l| l.domains.iter().any(|d| *d as usize >= 2))
+                .then(Default::default),
             deck: Default::default(),
             rune_deck: Default::default(),
             runes: Default::default(),
@@ -117,15 +129,7 @@ impl Game {
             }
             g.deck[p] = (p * 40..p * 40 + 39).collect();
             g.rng.shuffle(&mut g.deck[p]);
-            g.rune_deck[p] = (0..12)
-                .map(|i| {
-                    if i < list.calm {
-                        Domain::Calm
-                    } else {
-                        Domain::Chaos
-                    }
-                })
-                .collect();
+            g.rune_deck[p] = list.domains.to_vec();
             g.rng.shuffle(&mut g.rune_deck[p]);
             g.draw(p, 4);
         }
@@ -167,7 +171,7 @@ impl Game {
     }
     fn choose(&mut self, d: Decision, a: usize, index: usize) {
         let p = self.actor;
-        let target = || (a - CARD + 40 * p) % 80;
+        let target = || Self::action_card(a, p);
         match d {
             Battlefield => {
                 self.fields[p] = Some(FIELDS[a - 40]);
@@ -247,7 +251,13 @@ impl Game {
                 self.cast_rune_targets(item)
             }
             Payment(cost, then, pools) => {
-                if a >= PAYMENT {
+                if a >= PAYMENT && pools.is_empty() {
+                    // Large wildcard splits are answered one power at a time.
+                    let mut left = cost;
+                    left.rainbow -= 1;
+                    *self.pools[p].index_mut(Domain::ALL[a - PAYMENT]) -= 1;
+                    self.ask_payment(p, left, then)
+                } else if a >= PAYMENT {
                     self.pools[p] = pools[a - PAYMENT];
                     self.events.push(then)
                 } else {
@@ -357,6 +367,7 @@ impl Game {
             }
             return;
         }
+        self.expire_generated();
         for cid in self.units(None, None) {
             let c = &mut self.cards[cid];
             c.damage = 0;

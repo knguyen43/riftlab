@@ -4,13 +4,13 @@ use super::*;
 use crate::effect_bridge::Interaction;
 use crate::effect_vm::{Block, Context, Cursor, Error, Op, Yield};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Seat {
     Acting,
     Other,
 }
 impl Seat {
-    fn resolve(self, p: usize) -> usize {
+    pub(super) fn resolve(self, p: usize) -> usize {
         match self {
             Self::Acting => p,
             Self::Other => 1 - p,
@@ -28,6 +28,7 @@ pub enum Query {
         energy: u8,
         rainbow: u8,
     },
+    PayCost(Seat, Cost),
     #[doc(hidden)]
     Provided,
 }
@@ -39,6 +40,13 @@ pub enum Action {
     Ready,
     Predict,
     Signal(u16),
+    Create {
+        owner: Seat,
+        piece: &'static primitives::Token,
+        zone: Zone,
+        ready: bool,
+    },
+    Gain(Seat, primitives::Grant),
 }
 pub type Program = Block<Action, Query>;
 pub type Table = &'static [(u16, Program)];
@@ -134,6 +142,17 @@ impl Game {
                     Query::Confirm(s) => {
                         return (s.resolve(p), vec![ctx.target.unwrap_or(usize::MAX)])
                     }
+                    Query::PayCost(s, c) => {
+                        let who = s.resolve(p);
+                        return (
+                            who,
+                            if self.can_pay(who, c) {
+                                vec![ctx.target.unwrap_or(usize::MAX)]
+                            } else {
+                                Vec::new()
+                            },
+                        );
+                    }
                     Query::Pay {
                         seat,
                         energy,
@@ -186,6 +205,7 @@ impl Game {
                         },
                         _ => {
                             let input = match q {
+                                Query::PayCost(_, c) => Input::Pay(c),
                                 Query::Hand(_) => Input::Discard,
                                 Query::FriendlyUnits(_) => Input::Unit,
                                 Query::Confirm(_) => Input::Confirm,
@@ -203,11 +223,16 @@ impl Game {
                                 .map(|c| match c.target {
                                     None => SKIP,
                                     Some(_)
-                                        if matches!(q, Query::Confirm(_) | Query::Pay { .. }) =>
+                                        if matches!(
+                                            q,
+                                            Query::Confirm(_)
+                                                | Query::Pay { .. }
+                                                | Query::PayCost(..)
+                                        ) =>
                                     {
                                         YES
                                     }
-                                    Some(i) => CARD + self.rel(script.refs[i].0, p),
+                                    Some(i) => self.card_action(script.refs[i].0, p),
                                 })
                                 .collect();
                             (input, menu)
@@ -226,6 +251,23 @@ impl Game {
                 Ok(Yield::Apply(a, ctx)) => {
                     let p = ctx.actor;
                     let event = match a {
+                        Action::Create {
+                            owner,
+                            piece,
+                            zone,
+                            ready,
+                        } => {
+                            if let Err(e) = self.spawn(owner.resolve(p), piece, zone, ready) {
+                                return self.fail(e);
+                            }
+                            continue;
+                        }
+                        Action::Gain(s, gain) => {
+                            if let Err(e) = self.grant(s.resolve(p), gain) {
+                                return self.fail(e);
+                            }
+                            continue;
+                        }
                         Action::Signal(key) => {
                             if script.cursor.react(key, ctx, script.table).is_err() {
                                 return self.fail("native effect instruction budget exhausted");
@@ -470,8 +512,8 @@ mod tests {
             }
             assert_eq!(g.deck[p], deck);
             assert!(g.events.is_empty());
-            for v in 0..2 {
-                assert_eq!(g.hand(v), hands[v]);
+            for (v, hand) in hands.iter().enumerate() {
+                assert_eq!(&g.hand(v), hand);
                 assert_eq!(row(&g, v), row(&replay, v));
             }
         }

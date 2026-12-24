@@ -10,7 +10,7 @@ impl Game {
     }
     pub(super) fn for_each_training_action(&self, mut take: impl FnMut(usize)) {
         let p = self.actor;
-        let mut seen = 0_u16;
+        let mut seen = 0_u32;
         let protected = |id| {
             self.stack
                 .iter()
@@ -31,10 +31,10 @@ impl Game {
                 let i = a - if recycle { RECYCLE_RUNE } else { EXHAUST_RUNE };
                 let r = self.runes[p][i];
                 if !protected(r.id) {
-                    let bit = 1u16
-                        << (4 * usize::from(recycle)
-                            + 2 * usize::from(r.exhausted)
-                            + usize::from(r.domain == Domain::Chaos));
+                    let bit = 1u32
+                        << (12 * usize::from(recycle)
+                            + 6 * usize::from(r.exhausted)
+                            + r.domain as usize);
                     if seen & bit != 0 {
                         continue;
                     }

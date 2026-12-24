@@ -138,9 +138,11 @@ impl Game {
                 Input::Target(item) => {
                     item.controller == actor
                         && !menu.is_empty()
-                        && menu
-                            .iter()
-                            .all(|&a| a == SKIP || (CARD..CARD + 80).contains(&a))
+                        && menu.iter().all(|&a| {
+                            a == SKIP
+                                || (CARD..CARD + 80).contains(&a)
+                                || (TOKEN_TARGET..TOKEN_TARGET + self.cards.len() - 80).contains(&a)
+                        })
                 }
                 Input::Discard | Input::Unit | Input::Confirm | Input::Pay(_) => false,
                 Input::Predict => !self.deck[actor].is_empty() && menu == [SKIP, YES],
@@ -167,7 +169,7 @@ impl Game {
             return self.ask_payment(p, *cost, Event::Script(Box::new(prompt.script)));
         }
         self.continue_script(prompt.script);
-        let card = || (action - CARD + 40 * p) % 80;
+        let card = || Self::action_card(action, p);
         match prompt.input {
             Input::Order(ids) => {
                 let item = self.pending.remove(ids[index]);

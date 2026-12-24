@@ -31,7 +31,9 @@ impl Loadout {
 }
 impl Game {
     pub fn feature_count(&self) -> usize {
-        if self.extended {
+        if self.extra.is_some() {
+            EFFECT_FEATURES
+        } else if self.extended {
             EXTENDED_FEATURES
         } else {
             NUM_FEATURES
@@ -46,10 +48,10 @@ impl Game {
         cost: Cost,
         hidden: Option<usize>,
     ) -> u128 {
-        if total.energy < cost.energy || total.calm < cost.calm || total.chaos < cost.chaos {
+        if !total.covers(cost) {
             return 0;
         }
-        let power = total.calm - cost.calm + total.chaos - cost.chaos;
+        let power = total.spare(cost) + u16::from(cost.rainbow);
         let mut options = 0u128;
         for i in self.units(None, None) {
             if !self.can_target(p, i) || selected.contains(&i) {
@@ -57,7 +59,7 @@ impl Game {
             }
             let mut next = cost;
             next.rainbow += self.deflect(p, i);
-            if power < next.rainbow {
+            if power < u16::from(next.rainbow) {
                 continue;
             }
             let loc = self.cards[i].zone;
@@ -220,6 +222,7 @@ mod tests {
                         energy: 2,
                         chaos: power,
                         calm: 0,
+                        extra: [0; 4],
                     },
                     Cost {
                         energy: 2,

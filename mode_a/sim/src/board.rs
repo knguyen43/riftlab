@@ -89,8 +89,7 @@ impl Game {
 
     // Equipment and its bearer always share an owner in the supplied list.
     fn attached_mut(&mut self, cid: usize) -> impl Iterator<Item = &mut Card> {
-        let start = self.cards[cid].owner * 40;
-        self.cards[start..start + 40]
+        self.cards
             .iter_mut()
             .filter(move |c| c.attached_to == Some(cid))
     }
@@ -110,7 +109,7 @@ impl Game {
         }
         if standard
             && matches!(card.zone, Field(_))
-            && !(card.owner * 40..card.owner * 40 + 40).any(|g| {
+            && !self.owned(card.owner).any(|g| {
                 self.cards[g].attached_to == Some(cid) && self.name(g) == "Boots of Swiftness"
             })
         {
@@ -148,7 +147,8 @@ impl Game {
     }
 
     fn fighters_at(&self, p: usize, f: usize) -> impl Iterator<Item = usize> + '_ {
-        (p * 40..p * 40 + 40).filter(move |&i| self.cards[i].zone == Field(f) && self.defn(i).unit)
+        self.owned(p)
+            .filter(move |&i| self.cards[i].zone == Field(f) && self.defn(i).unit)
     }
 
     fn present_at(&self, p: usize, f: usize) -> bool {
@@ -185,7 +185,7 @@ impl Game {
         let mut power = [0; 2];
         for p in 0..2 {
             let has_gear = || {
-                (p * 40..p * 40 + 40)
+                self.owned(p)
                     .any(|cid| self.cards[cid].zone == Field(field) && self.defn(cid).gear)
             };
             for cid in self.fighters_at(p, field) {
@@ -227,7 +227,7 @@ impl Game {
         if !choices.is_empty() {
             let options = choices
                 .iter()
-                .map(|&(cid, _)| CARD + self.rel(cid, p))
+                .map(|&(cid, _)| self.card_action(cid, p))
                 .collect();
             self.prompt(p, Decision::Combat(choices), options);
             return;
@@ -248,15 +248,13 @@ impl Game {
         let (attacker, defender, field) = (combat.attacker, combat.defender, combat.field);
         combat.stage = "result_pending";
         for card in &mut self.cards {
-            if card.damage != 0 && card.zone.board() && DEFS[card.id].unit {
+            if card.damage != 0 && card.zone.board() {
                 card.damage = 0;
             }
         }
         if self.present_at(defender, field) {
-            for cid in attacker * 40..attacker * 40 + 40 {
-                if self.cards[cid].zone == Field(field) && self.defn(cid).unit {
-                    self.recall(cid);
-                }
+            for cid in self.units(Some(attacker), Some(Field(field))) {
+                self.recall(cid);
             }
         }
     }
@@ -459,6 +457,8 @@ impl Game {
     }
 
     pub(super) fn return_card(&mut self, cid: usize, zone: Zone) {
+        // Generated objects cease to exist when leaving play.
+        let zone = if cid >= 80 { Banish } else { zone };
         let card = self.cards[cid];
         let owner = card.owner;
         if card.zone == Deck {
@@ -510,7 +510,7 @@ impl Game {
             [] => (),
             &[gear] => return self.apply_guardian(cid, gear),
             _ => {
-                let actions = angels.into_iter().map(|g| CARD + self.rel(g, p)).collect();
+                let actions = angels.into_iter().map(|g| self.card_action(g, p)).collect();
                 return self.prompt(p, Decision::Guardian(cid), actions);
             }
         }

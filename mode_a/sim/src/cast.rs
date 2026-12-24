@@ -9,34 +9,15 @@ fn available(pool: Pool, board: &[Rune]) -> Pool {
     let mut total = pool;
     for rune in board {
         total.energy += u8::from(!rune.exhausted);
-        match rune.domain {
-            Domain::Calm => total.calm += 1,
-            Domain::Chaos => total.chaos += 1,
-        }
+        *total.index_mut(rune.domain) += 1;
     }
     total
 }
 
 fn covers(total: Pool, cost: Cost) -> bool {
-    total.energy >= cost.energy
-        && total.calm >= cost.calm
-        && total.chaos >= cost.chaos
-        && total.calm - cost.calm + (total.chaos - cost.chaos) >= cost.rainbow
+    total.covers(cost)
 }
-
-/// Iterate legal floating-pool remainders in increasing Calm spend order.
-/// Called only when the pool alone can cover the entire cost.
-fn remainders(pool: Pool, cost: Cost) -> impl Iterator<Item = Pool> {
-    let calm = pool.calm - cost.calm;
-    let chaos = pool.chaos - cost.chaos;
-    let low = cost.rainbow.saturating_sub(chaos);
-    let high = cost.rainbow.min(calm);
-    (low..=high).map(move |use_calm| Pool {
-        energy: pool.energy - cost.energy,
-        calm: calm - use_calm,
-        chaos: chaos - (cost.rainbow - use_calm),
-    })
-}
+use crate::economy::remainders;
 
 fn resource_actions(
     board: &[Rune],
@@ -94,17 +75,17 @@ fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: u
             };
             def.power
         };
-        match def.domain {
-            Some(Domain::Calm) => c.calm = power,
-            Some(Domain::Chaos) => c.chaos = power,
-            None => c.rainbow = power,
+        if let Some(d) = def.domain {
+            c = c.with_power(d, power);
+        } else {
+            c.rainbow = power;
         }
     }
     c
 }
 
-/// Temporary bit sets, built at most once for a window. Absolute physical card
-/// indices fit in 80 bits. Iterating lowest bits first preserves prompt order.
+/// Temporary bit sets, built at most once for a window. Physical cards and generated pieces
+/// fit in 128 bits. Iterating lowest bits first preserves prompt order.
 #[derive(Default)]
 struct Units {
     friendly: u128,
@@ -137,7 +118,7 @@ impl Units {
         if !covers(total, cost) {
             return 0;
         }
-        let spare = total.calm - cost.calm + (total.chaos - cost.chaos) - cost.rainbow;
+        let spare = total.spare(cost);
         let eligible = if spare > 0 {
             self.enemy
         } else {
@@ -187,6 +168,15 @@ impl Game {
         let pool = self.pools[p];
         if covers(pool, cost) {
             let mut options = remainders(pool, cost);
+            if options.len() > NUM_ACTIONS - PAYMENT {
+                let mut actions = self.recycle_actions();
+                for (i, d) in Domain::ALL.iter().enumerate() {
+                    if pool.power(*d) > cost.power(*d) {
+                        actions.push(PAYMENT + i);
+                    }
+                }
+                return self.prompt(p, Decision::Payment(cost, then, Vec::new()), actions);
+            }
             let first = options.next().expect("covered cost has a remainder");
             if let Some(second) = options.next() {
                 let mut pools = vec![first, second];
@@ -221,10 +211,7 @@ impl Game {
             self.pools[p].energy += 1;
         } else {
             let rune = self.runes[p].remove(action - RECYCLE_RUNE);
-            match rune.domain {
-                Domain::Calm => self.pools[p].calm += 1,
-                Domain::Chaos => self.pools[p].chaos += 1,
-            }
+            *self.pools[p].index_mut(rune.domain) += 1;
             self.rune_deck[p].push(rune.domain);
             self.known_rune_bottom[p].push(rune.domain);
         }
@@ -384,7 +371,20 @@ impl Game {
                 }
             }
         }
-        for domain in [Domain::Calm, Domain::Chaos] {
+        if own_open && self.mode == "neutral" {
+            for (i, c) in self.cards[80..].iter().enumerate() {
+                if c.owner == p
+                    && c.zone.board()
+                    && self.defn(i + 80).unit
+                    && !c.exhausted
+                    && !c.immobile
+                    && !c.move_blocked_by[p]
+                {
+                    actions.push(TOKEN_MOVE + i);
+                }
+            }
+        }
+        for domain in Domain::ALL {
             for (i, rune) in self.runes[p].iter().enumerate() {
                 if rune.domain == domain {
                     if !rune.exhausted {
@@ -433,6 +433,15 @@ impl Game {
         match action {
             END => self.ending = true,
             PASS => self.pass(p),
+            TOKEN_MOVE.. => {
+                let id = 80 + action - TOKEN_MOVE;
+                let choices = self
+                    .destinations(id, true, None)
+                    .into_iter()
+                    .map(|z| LOCATION + z.index())
+                    .collect();
+                self.prompt(p, Decision::MoveDestination(id), choices);
+            }
             EXHAUST_RUNE.. => self.spend_rune(p, action),
             MOVE..EXHAUST_RUNE => {
                 let cid = action - MOVE + p * 40;
@@ -487,7 +496,7 @@ impl Game {
                 && !self.cards[cid].exhausted
                 && self.destinations(cid, true, None).contains(&destination)
             {
-                actions.push(CARD + self.rel(cid, p));
+                actions.push(self.card_action(cid, p));
             }
         }
         self.prompt(p, Decision::MoveGroup(destination, ids), actions);
@@ -544,7 +553,7 @@ impl Game {
             }
             while mask != 0 {
                 let cid = mask.trailing_zeros() as usize;
-                actions.push(CARD + self.rel(cid, p));
+                actions.push(self.card_action(cid, p));
                 mask &= mask - 1;
             }
             self.prompt(p, Decision::CastTarget(item), actions);
@@ -568,7 +577,7 @@ impl Game {
             for cid in p * 40..p * 40 + 40 {
                 let zone = self.cards[cid].zone;
                 if (zone == Hand || zone.board()) && self.defn(cid).gear {
-                    actions.push(CARD + self.rel(cid, p));
+                    actions.push(self.card_action(cid, p));
                 }
             }
             self.prompt(p, Decision::ShowOff(item), actions);
@@ -616,6 +625,7 @@ mod tests {
             energy: 8,
             calm: 3,
             chaos: 3,
+            extra: [0; 4],
         };
         game.legends[p] = true;
         game
@@ -704,7 +714,8 @@ mod tests {
                     Pool {
                         energy: 8 - energy,
                         calm: 3,
-                        chaos: 3 - u8::from(deploy)
+                        chaos: 3 - u8::from(deploy),
+                        extra: [0; 4]
                     }
                 );
                 assert_eq!(g.pools[1 - p], Pool::default());
@@ -729,6 +740,7 @@ mod tests {
                     energy: 0,
                     calm: (!calm) as u8,
                     chaos: calm as u8,
+                    extra: [0; 4],
                 };
                 g.ask_window(p, false);
                 assert!(!g.legal().contains(&action));
@@ -736,6 +748,7 @@ mod tests {
                     energy: 0,
                     calm: calm as u8,
                     chaos: (!calm) as u8,
+                    extra: [0; 4],
                 };
                 g.ask_window(p, false);
                 g.step(action).unwrap();
@@ -795,6 +808,7 @@ mod tests {
                 energy: 3,
                 calm: 0,
                 chaos: 1,
+                extra: [0; 4],
             };
             g.ask_window(p, false);
             let action = PLAY + spell % 40;
@@ -982,7 +996,8 @@ mod tests {
                     Pool {
                         energy: 8 - energy,
                         calm: 3 - calm,
-                        chaos: 3 - chaos
+                        chaos: 3 - chaos,
+                        extra: [0; 4]
                     },
                     "{name}"
                 );
@@ -1061,6 +1076,7 @@ mod tests {
                 match r.domain {
                     Domain::Calm => next.calm += recycle,
                     Domain::Chaos => next.chaos += recycle,
+                    _ => unreachable!(),
                 }
                 if brute(next, tail, cost) {
                     return true;
@@ -1094,6 +1110,7 @@ mod tests {
                     energy: data & 1,
                     calm: (data >> 1) & 1,
                     chaos: data >> 2,
+                    extra: [0; 4],
                 };
                 let total = available(pool, &board);
                 for choice in 0..80 {
@@ -1102,6 +1119,7 @@ mod tests {
                         calm: choice >> 3 & 1,
                         chaos: choice >> 2 & 1,
                         rainbow: choice & 3,
+                        extra: [0; 4],
                     };
                     let feasible = brute(pool, &board, cost);
                     assert_eq!(covers(total, cost), feasible, "{board:?} {pool:?} {cost:?}");
@@ -1129,6 +1147,7 @@ mod tests {
                         match rune.domain {
                             Domain::Calm => recycled.calm += 1,
                             Domain::Chaos => recycled.chaos += 1,
+                            _ => unreachable!(),
                         }
                         if brute(recycled, &next, cost) {
                             expected.push(RECYCLE_RUNE + i);
@@ -1147,12 +1166,14 @@ mod tests {
             energy: 3,
             calm: 3,
             chaos: 2,
+            extra: [0; 4],
         };
         let cost = Cost {
             energy: 1,
             calm: 1,
             chaos: 0,
             rainbow: 2,
+            extra: [0; 4],
         };
         let options: Vec<_> = remainders(pool, cost).collect();
         assert_eq!(
@@ -1161,17 +1182,20 @@ mod tests {
                 Pool {
                     energy: 2,
                     calm: 2,
-                    chaos: 0
+                    chaos: 0,
+                    extra: [0; 4]
                 },
                 Pool {
                     energy: 2,
                     calm: 1,
-                    chaos: 1
+                    chaos: 1,
+                    extra: [0; 4]
                 },
                 Pool {
                     energy: 2,
                     calm: 0,
-                    chaos: 2
+                    chaos: 2,
+                    extra: [0; 4]
                 },
             ]
         );
@@ -1213,6 +1237,7 @@ mod tests {
                         energy: 3,
                         calm: 0,
                         chaos: power,
+                        extra: [0; 4],
                     };
                     let mut first = 0;
                     for i in 0..4 {

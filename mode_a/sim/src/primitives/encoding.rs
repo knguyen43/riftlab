@@ -1,0 +1,75 @@
+//! Extension rows start after the 8,516 legacy floats. Other-player choices
+//! and private script scratch space are deliberately absent.
+use super::*;
+impl Game {
+    pub(crate) fn encode_extra(&self, v: usize, x: &mut [f32]) {
+        // Two seat-relative resource blocks, then one payment block.
+        for (j, p) in [v, 1 - v].into_iter().enumerate() {
+            let b = &mut x[j * 128..][..128];
+            for d in Domain::ALL {
+                b[d as usize] = self.pools[p].power(d) as f32 / 12.;
+            }
+            for (i, r) in self.runes[p].iter().enumerate() {
+                b[6 + i * 7 + r.domain as usize] = 1.;
+                b[6 + i * 7 + 6] = u8::from(r.exhausted) as f32;
+            }
+            for (i, d) in self.known_rune_bottom[p].iter().enumerate() {
+                b[90 + i] = (*d as u8 + 1) as f32 / 6.;
+            }
+        }
+        let cost = match &self.decision {
+            Some(Decision::Payment(c, ..)) => Some(c),
+            Some(Decision::Effect(prompt)) => match &prompt.input {
+                Input::Optional(c, _) | Input::Pay(c) => Some(c),
+                _ => None,
+            },
+            _ => None,
+        };
+        if let Some(c) = cost {
+            for d in Domain::ALL {
+                x[256 + d as usize] = c.power(d) as f32 / 12.;
+            }
+        }
+        let Some(ex) = &self.extra else { return };
+        for (i, token) in ex.tokens.iter().enumerate() {
+            let id = 80 + i;
+            let card = &self.cards[id];
+            if !card.zone.board() {
+                continue;
+            }
+            let b = &mut x[320 + i * 24..][..24];
+            let flag = |v: bool| u8::from(v) as f32;
+            b[..17].copy_from_slice(&[
+                1.,
+                flag(card.owner == v),
+                token.code as f32 / 65535.,
+                flag(token.spec.unit),
+                flag(token.spec.gear),
+                flag(token.spec.equipment),
+                flag(token.temporary),
+                self.might(id) as f32 / 12.,
+                card.damage as f32 / 12.,
+                flag(card.buff),
+                flag(card.exhausted),
+                flag(card.stun),
+                flag(card.immobile),
+                flag(card.untargetable),
+                card.attached_to
+                    .map_or(0., |j| (self.rel(j, v) + 1) as f32 / 128.),
+                flag(card.move_blocked_by[v]),
+                flag(card.move_blocked_by[1 - v]),
+            ]);
+            b[17 + card.zone.index()] = 1.;
+            if let Some(c) = &self.combat {
+                if let Some((_, n)) = c.assignments().find(|(k, _)| *k == id) {
+                    b[20] = n as f32 / 20.;
+                }
+            }
+            b[21] = flag(match &self.decision {
+                Some(Decision::MoveDestination(j)) => *j == id,
+                Some(Decision::MoveGroup(_, ids)) => ids.contains(&id),
+                _ => false,
+            });
+        }
+    }
+}

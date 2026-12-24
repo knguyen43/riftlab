@@ -7,6 +7,12 @@ mod effect_bridge;
 pub mod effect_vm;
 mod effects;
 pub mod native_effect;
+pub mod primitives;
+pub use primitives::EFFECT_FEATURES;
+const TOKEN_MOVE: usize = 1650;
+const TOKEN_TARGET: usize = 1600;
+const MAX_CARDS: usize = 128;
+mod economy;
 use effect_bridge::Input;
 mod engine;
 mod rng;
@@ -67,19 +73,26 @@ pub enum Domain {
     #[default]
     Calm,
     Chaos,
+    Body,
+    Fury,
+    Mind,
+    Order,
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Pool {
     energy: u8,
     calm: u8,
     chaos: u8,
+    extra: [u8; 4],
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-struct Cost {
-    energy: u8,
-    calm: u8,
-    chaos: u8,
-    rainbow: u8,
+pub struct Cost {
+    pub energy: u8,
+    pub calm: u8,
+    pub chaos: u8,
+    pub rainbow: u8,
+    /// Body, Fury, Mind, Order. Prefer Cost::with_power.
+    pub extra: [u8; 4],
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Rune {
@@ -105,7 +118,7 @@ struct Card {
     known_to: [bool; 2],
     hidden_turn: usize,
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Def {
     name: &'static str,
     energy: u8,
@@ -197,7 +210,8 @@ pub struct Game {
     extended: bool,
     seed: u64,
     rng: Rng,
-    cards: [Card; 80],
+    cards: Vec<Card>,
+    extra: Option<Box<primitives::Extra>>,
     deck: [Vec<usize>; 2],
     rune_deck: [Vec<Domain>; 2],
     runes: [Vec<Rune>; 2],
@@ -273,7 +287,11 @@ impl Game {
         self.decision = None;
     }
     fn defn(&self, cid: usize) -> &'static Def {
-        &DEFS[self.cards[cid].id]
+        if cid < 80 {
+            &DEFS[self.cards[cid].id]
+        } else {
+            self.token_def(cid)
+        }
     }
     fn name(&self, cid: usize) -> &'static str {
         self.defn(cid).name
@@ -282,7 +300,32 @@ impl Game {
         self.fields[f].map_or("", |i| DEFS[i].name)
     }
     fn rel(&self, cid: usize, p: usize) -> usize {
-        (cid + p * 40) % 80
+        if cid < 80 {
+            (cid + p * 40) % 80
+        } else {
+            cid
+        }
+    }
+    fn card_action(&self, id: usize, p: usize) -> usize {
+        if id < 80 {
+            CARD + self.rel(id, p)
+        } else {
+            TOKEN_TARGET + id - 80
+        }
+    }
+    fn action_card(a: usize, p: usize) -> usize {
+        if a >= TOKEN_TARGET {
+            80 + a - TOKEN_TARGET
+        } else {
+            (a - CARD + 40 * p) % 80
+        }
+    }
+    fn owned(&self, p: usize) -> impl Iterator<Item = usize> + '_ {
+        (p * 40..p * 40 + 40)
+            .chain((80..self.cards.len()).filter(move |&id| self.cards[id].owner == p))
+    }
+    fn live_card(&self, id: usize) -> bool {
+        id < 80 || self.cards[id].zone.board()
     }
     fn is_board(&self, cid: usize) -> bool {
         self.cards[cid].zone.board()
@@ -304,6 +347,7 @@ impl Game {
     fn on_board(&self, p: Option<usize>, loc: Option<Zone>, unit: bool) -> Vec<usize> {
         let start = p.unwrap_or(0) * 40;
         (start..p.map_or(80, |_| start + 40))
+            .chain((80..self.cards.len()).filter(|&i| p.is_none_or(|s| self.cards[i].owner == s)))
             .filter(|&i| {
                 self.is_board(i)
                     && loc.is_none_or(|l| l == self.cards[i].zone)
@@ -316,8 +360,7 @@ impl Game {
             .collect()
     }
     fn attachments(&self, cid: usize) -> Vec<usize> {
-        let s = (cid / 40) * 40;
-        (s..s + 40)
+        self.owned(self.cards[cid].owner)
             .filter(|&i| self.cards[i].attached_to == Some(cid))
             .collect()
     }
