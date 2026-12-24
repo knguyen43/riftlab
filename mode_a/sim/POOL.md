@@ -43,3 +43,18 @@ The resources command accepts a placement number or a structurally valid list fi
 A blank printed power field counts as zero. A multi-domain cost with no split in the metadata uses an optimistic wildcard estimate, labeled in the output. Nineteen distinct names use this estimate in the pinned lists. There is no assumption about drawing the card, prior spending, targets, opponent actions, reductions or the probability of winning. Use these numbers to find resource constraints for further testing. They cannot establish that a play or a deck is legal in a match.
 
 The [registration tests](src/pool/resources.rs) independently check all 761 row profiles and 13 reserve sizes against hypergeometric counts. [Payment tests](src/primitives/tests.rs) exercise both seats through native rune choices on the complete fresh reserve. Runtime readiness still goes through the separate ready command.
+
+## Where the first research matchups could come from
+
+[Coverage planning](coverage_plan.py) combines the saved [paper forecast](../field.csv), actual registration slots, the native registry, and the [missing-identity inventory](coverage.csv). Reproduce the [full table](coverage_plan.csv) offline from the repository root with `python mode_a/sim/coverage_plan.py --check`. Omit `--check` to regenerate it. The first four milestones below are optimal at their respective identity budgets for the three saved forecasts and for the worst of the three.
+
+| Registration targets | Missing identities in union | NA proxy | US proxy | 500+ events proxy |
+|---|---:|---:|---:|---:|
+| #9 Irelia | 6 | 5.48% | 8.01% | 4.89% |
+| #7 Vex and #9 Irelia | 19 | 12.08% | 15.71% | 10.93% |
+| Add #6 Nasus | 37 | 18.75% | 25.28% | 16.61% |
+| Add #24 Lillia | 49 | 23.86% | 30.66% | 21.50% |
+
+The search enumerates feasible subsets up to 100 distinct missing names. It charges once for each shared name, including runes, legends, battlefields, and sideboard slots. Each name has equal cost. Actual development time can differ considerably. Each budget is optimized independently, so a larger budget may replace a list. For example, the best 27-name NA subset includes Riven, and the best 37-name subset includes Nasus in that slot.
+
+These percentages measure the forecast share represented by the chosen list proxies. Two Kennen variants split that legend's weight evenly. The two Master Yi legends remain separate. Unknown and unrepresented decks keep their mass outside the calculation. All 29 proxies together cover 79.61% of this frozen NA forecast. No registration here is currently playable end to end. Finishing a set of names would still require adapter work, an interaction audit and match tests. The Vex list uses the [documented correction](../README.md). Do not transfer these numbers to a new release or use them as win rates.
