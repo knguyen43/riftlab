@@ -179,6 +179,8 @@ pub enum Value {
     /// Read a slot, returning zero before its first assignment.
     Variable(u8),
     EventAmount,
+    /// Value on the public or privately visible object when the event fired.
+    EventStat(Stat),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Predicate {
@@ -242,6 +244,7 @@ pub(crate) struct Memory {
     pub(crate) subject: Option<Binding>,
     pub(crate) place: Option<Binding>,
     pub(crate) amount: i32,
+    pub(super) last_known: Vec<(Stat, i32)>,
 }
 impl Memory {
     pub(crate) fn get(&self, t: Target, current: Option<Binding>) -> Option<Binding> {
@@ -286,7 +289,7 @@ impl Game {
     pub(crate) fn binding(&self, id: usize) -> Binding {
         Binding::Card(id, self.cards[id].incarnation)
     }
-    fn stat(&self, id: usize, s: Stat) -> i32 {
+    pub(super) fn stat(&self, id: usize, s: Stat) -> i32 {
         let d = self.defn(id);
         match s {
             Stat::Might => self.might(id) as i32,
@@ -471,6 +474,12 @@ impl Game {
             },
             Value::Variable(k) => s.memory.var(k),
             Value::EventAmount => s.memory.amount,
+            Value::EventStat(stat) => s
+                .memory
+                .last_known
+                .iter()
+                .find(|(k, _)| *k == stat)
+                .map_or(0, |x| x.1),
         }
     }
     pub(crate) fn test_predicate(&self, test: Predicate, s: &Scope) -> bool {

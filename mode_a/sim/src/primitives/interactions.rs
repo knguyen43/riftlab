@@ -1586,3 +1586,107 @@ fn redirection_preserves_sides_distinctness_location_and_other_target_incarnatio
         assert!(!g.redirectable(&t, 1, mine));
     }
 }
+
+#[test]
+fn event_filter_and_last_known_stats_use_visible_pre_exit_object() {
+    const CODE: Program = &[
+        Apply(A::Watch(Watch {
+            filter: Some(Filter {
+                attributes: &[Attribute::Token(5)],
+                ..FRIEND
+            }),
+            ..Watch::once(Moment::Died, 9)
+        })),
+        Apply(A::Create {
+            owner: Acting,
+            piece: SECOND,
+            zone: Base,
+            ready: true,
+        }),
+        Each(Find(Select::Cards(FRIEND)), &[Apply(Do(On(It, Kill)))]),
+        Apply(A::Create {
+            owner: Acting,
+            piece: BODY,
+            zone: Base,
+            ready: true,
+        }),
+        Each(
+            Find(Select::Cards(FRIEND)),
+            &[
+                Apply(Do(On(It, Buff(true)))),
+                Apply(Do(On(It, CardOp::Counter(4, Math::Set, Fixed(9))))),
+                Apply(Do(On(It, Kill))),
+            ],
+        ),
+        Apply(A::Create {
+            owner: Acting,
+            piece: SECOND,
+            zone: Base,
+            ready: true,
+        }),
+    ];
+    const CALLBACK: crate::native_effect::Table = &[(
+        9,
+        &[
+            Apply(Do(GainBy(
+                Acting,
+                Metric::Experience,
+                Value::EventStat(Stat::Might),
+            ))),
+            Apply(Do(GainBy(
+                Acting,
+                Metric::Experience,
+                Value::EventStat(Stat::Counters(4)),
+            ))),
+            Apply(Do(GainBy(
+                Acting,
+                Metric::Experience,
+                Value::Stat(Target::EventObject, Stat::Might),
+            ))),
+        ],
+    )];
+    for p in 0..2 {
+        let mut g = fresh(p).effect_branch(CODE, CALLBACK).unwrap();
+        assert_eq!(g.stack.len(), 1);
+        assert_eq!(g.might(80), 2);
+        g.step(PASS).unwrap();
+        g.step(PASS).unwrap();
+        assert_eq!(g.xp[p], 14);
+    }
+}
+#[test]
+fn event_filter_cannot_classify_a_private_opponent_draw() {
+    const CODE: Program = &[
+        Apply(A::Watch(Watch {
+            side: Side::Enemy,
+            filter: Some(Filter {
+                area: Area::Zone(Hand),
+                ..Filter::BOARD
+            }),
+            ..Watch::once(Moment::Drew, 1)
+        })),
+        Apply(Do(Draw(Other, Fixed(1)))),
+    ];
+    const TABLE: crate::native_effect::Table = &[(
+        1,
+        &[Apply(Do(GainBy(
+            Acting,
+            Metric::Experience,
+            Value::EventStat(Stat::Energy),
+        )))],
+    )];
+    for p in 0..2 {
+        let g = fresh(p);
+        let private = g.effect_branch(CODE, TABLE).unwrap();
+        assert!(private.stack.is_empty());
+        assert_eq!(private.extra.as_ref().unwrap().watches.len(), 1);
+        let mut public = run(&g, &[Apply(Do(RevealTop(Other, 1)))])
+            .effect_branch(CODE, TABLE)
+            .unwrap();
+        assert_eq!(public.stack.len(), 1);
+        let energy = g.defn(g.deck[1 - p][0]).energy;
+        public.step(PASS).unwrap();
+        public.step(PASS).unwrap();
+        assert_eq!(public.xp[p], energy as usize);
+    }
+}

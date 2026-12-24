@@ -257,6 +257,7 @@ impl Game {
         cb.memory.subject = id.map(|id| self.binding(id));
         cb.memory.place = id.map(|id| Binding::Place(self.cards[id].zone));
         cb.memory.amount = 0;
+        cb.memory.last_known.clear();
         cb.recheck = a.spec.target;
         self.ask_payment(item.controller, bill, Event::Finalize(item));
     }

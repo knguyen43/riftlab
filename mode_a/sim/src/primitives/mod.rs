@@ -75,6 +75,7 @@ pub(crate) struct Extra {
     pub(super) layers: Vec<layers::Layer>,
     watches: Vec<watchers::Listener>,
     abilities: Vec<Option<abilities::Granted>>,
+    pub(crate) opening: Option<[native_effect::Setup; 2]>,
     pub(crate) emitted: usize,
     tokens: Vec<&'static Token>,
     pub(super) history: [[i32; 5]; 2],
@@ -93,6 +94,18 @@ impl Game {
     ) -> Result<Self, &'static str> {
         let mut g = Self::deal(seed, first, lists)?;
         g.extras();
+        Ok(g)
+    }
+    /// At the opening of turn one, after both mulligans, run the first seat's
+    /// trusted setup and then the other seat's. Their listeners see TurnStart.
+    pub fn scripted_deal(
+        seed: u64,
+        first: usize,
+        lists: &[Loadout; 2],
+        opening: [native_effect::Setup; 2],
+    ) -> Result<Self, &'static str> {
+        let mut g = Self::research_deal(seed, first, lists)?;
+        g.extras().opening = Some(opening);
         Ok(g)
     }
     /// Run a trusted test program on an independent branch at a neutral window.

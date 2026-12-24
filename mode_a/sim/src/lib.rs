@@ -203,6 +203,7 @@ struct Item {
 }
 #[derive(Debug, Clone)]
 enum Event {
+    OpeningReady(usize),
     Script(Box<native_effect::Script>),
     Finalize(Item),
     FinishSpell(Item),

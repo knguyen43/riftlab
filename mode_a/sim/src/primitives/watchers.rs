@@ -49,6 +49,8 @@ pub struct Watch {
     pub when: Moment,
     pub side: Side,
     pub subject: Option<Target>,
+    /// Evaluate on a visible event object before its identity can change.
+    pub filter: Option<Filter>,
     pub duration: Duration,
     pub frequency: Frequency,
     pub key: u16,
@@ -60,6 +62,7 @@ impl Watch {
             key,
             side: Side::Friendly,
             subject: None,
+            filter: None,
             duration: Duration::Persistent,
             frequency: Frequency::Once,
         }
@@ -176,10 +179,45 @@ impl Game {
             {
                 continue;
             }
+            let object = b
+                .and_then(|x| x.card(self))
+                .filter(|&id| self.visible(id, w.owner));
             let mut cb = w.callback.clone();
-            cb.memory.subject = b;
+            cb.memory.subject = match b {
+                Some(Binding::Card(..)) if object.is_none() => None,
+                _ => b,
+            };
             cb.memory.place = location.map(Binding::Place);
             cb.memory.amount = amount;
+            cb.memory.last_known.clear();
+            if let Some(f) = w.spec.filter {
+                let Some(id) = object else { continue };
+                let scope = Scope {
+                    actor: w.owner,
+                    current: cb.memory.subject,
+                    memory: &cb.memory,
+                };
+                if !self.matches_filter(id, f, &scope) {
+                    continue;
+                }
+            }
+            if let Some(id) = object {
+                for stat in [
+                    Stat::Might,
+                    Stat::PrintedMight,
+                    Stat::Damage,
+                    Stat::Energy,
+                    Stat::Power,
+                    Stat::Attachments,
+                ] {
+                    cb.memory.last_known.push((stat, self.stat(id, stat)));
+                }
+                for &(r, key, n) in &ex.counters {
+                    if Some(r) == b {
+                        cb.memory.last_known.push((Stat::Counters(key), n));
+                    }
+                }
+            }
             // Hidden event identities are never copied into public Item fields.
             fired.push((index, w.owner, cb));
         }

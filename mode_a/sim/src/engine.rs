@@ -304,7 +304,20 @@ impl Game {
         self.ending = false;
         self.end_event_fired = false;
         self.focus_passes = 0;
-        self.notice(Moment::TurnStart, p, None, 1);
+        if let Some(opening) = self.extra.as_mut().and_then(|x| x.opening.take()) {
+            // LIFO. Both scripts must finish, including any player
+            // decisions, before the first start-of-turn notice.
+            self.events.push(Event::OpeningReady(p));
+            for i in [1 - p, p] {
+                let code = opening[i];
+                if !code.program.is_empty() {
+                    self.events
+                        .push(Self::script_event(i, code.program, code.table));
+                }
+            }
+        } else {
+            self.notice(Moment::TurnStart, p, None, 1);
+        }
     }
     fn advance_start(&mut self) {
         let p = self.current_turn_player;
@@ -525,6 +538,7 @@ impl Game {
     }
     pub(super) fn event(&mut self, e: Event) {
         match e {
+            Event::OpeningReady(p) => self.notice(Moment::TurnStart, p, None, 1),
             Event::Script(script) => self.drive(*script, None),
             Event::Finalize(item) => self.finalize_item(item),
             Event::Draw(p, n) => self.draw(p, n),

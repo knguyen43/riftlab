@@ -1,8 +1,11 @@
 //! Untimed best-of-three. The caller supplies the authorized first seat
 //! and both private sideboard plans together before each subsequent game.
 use super::*;
+#[derive(Clone)]
 pub struct Series {
     game: Game,
+    registration: [Loadout; 2],
+    setup: Option<[native_effect::Setup; 2]>,
     wins: [u8; 2],
     used: [[bool; 3]; 2],
 }
@@ -10,6 +13,24 @@ impl Series {
     pub fn new(seed: u64, first: usize) -> Result<Self, &'static str> {
         Ok(Self {
             game: Game::deal(seed, first, &Default::default())?,
+            registration: Default::default(),
+            setup: None,
+            wins: [0; 2],
+            used: [[false; 3]; 2],
+        })
+    }
+    /// Reset from the registered loadouts and rerun trusted seat programs
+    /// every game. The plans in next() always address the original slots.
+    pub fn scripted(
+        seed: u64,
+        first: usize,
+        registration: [Loadout; 2],
+        setup: [native_effect::Setup; 2],
+    ) -> Result<Self, &'static str> {
+        Ok(Self {
+            game: Game::scripted_deal(seed, first, &registration, setup)?,
+            registration,
+            setup: Some(setup),
             wins: [0; 2],
             used: [[false; 3]; 2],
         })
@@ -52,7 +73,7 @@ impl Series {
         if self.game.winner().is_none() || self.winner().is_some() {
             return Err("no game due");
         }
-        let mut decks: [Loadout; 2] = Default::default();
+        let mut decks = self.registration.clone();
         for p in 0..2 {
             let mut main = [false; 39];
             let mut side = [false; 10];
@@ -65,7 +86,10 @@ impl Series {
                 side[s] = true;
             }
         }
-        self.game = Game::deal(seed, first, &decks)?;
+        self.game = match self.setup {
+            Some(setup) => Game::scripted_deal(seed, first, &decks, setup)?,
+            None => Game::deal(seed, first, &decks)?,
+        };
         self.restrict_fields();
         Ok(())
     }

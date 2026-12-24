@@ -56,6 +56,21 @@ pub enum Action {
 }
 pub type Program = Block<Action, Query>;
 pub type Table = &'static [(u16, Program)];
+/// Host-supplied research initialization, never a legal player action.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Setup {
+    pub program: Program,
+    pub table: Table,
+}
+impl Setup {
+    pub const EMPTY: Self = Self {
+        program: &[],
+        table: &[],
+    };
+    pub const fn new(program: Program, table: Table) -> Self {
+        Self { program, table }
+    }
+}
 pub const DISCARD_DRAW: Program = &[
     Op::Choose {
         query: Query::Hand(Seat::Acting),
