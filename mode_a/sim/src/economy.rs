@@ -63,6 +63,9 @@ impl Pool {
         }
     }
     pub(super) fn covers(self, c: Cost) -> bool {
+        if self.flexible != 0 || self.any_power != 0 {
+            return self.flexible_spare(c).is_some();
+        }
         if self.energy < c.energy || self.calm < c.calm || self.chaos < c.chaos {
             return false;
         }
@@ -77,8 +80,25 @@ impl Pool {
         }
         spare >= u16::from(c.rainbow)
     }
+    /// Assign mutually exclusive energy or power sources to missing
+    /// energy first, then cover fixed-domain shortfalls before generic power.
+    fn flexible_spare(self, c: Cost) -> Option<u16> {
+        let need_energy = c.energy.saturating_sub(self.energy);
+        let mut wild = self.flexible.checked_sub(need_energy)? + self.any_power;
+        let mut rest = 0u16;
+        for d in Domain::ALL {
+            let have = self.power(d);
+            let need = c.power(d);
+            wild = wild.checked_sub(need.saturating_sub(have))?;
+            rest += u16::from(have.saturating_sub(need));
+        }
+        (rest + u16::from(wild)).checked_sub(u16::from(c.rainbow))
+    }
     /// Caller has already established feasibility.
     pub(super) fn spare(self, c: Cost) -> u16 {
+        if self.flexible != 0 || self.any_power != 0 {
+            return self.flexible_spare(c).expect("covered cost");
+        }
         if self.extra == [0; 4] && c.extra == [0; 4] {
             return u16::from(self.calm - c.calm) + u16::from(self.chaos - c.chaos)
                 - u16::from(c.rainbow);

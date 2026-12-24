@@ -82,7 +82,10 @@ impl Granted {
         if let Some(id) = id {
             cost.rainbow = cost.rainbow.checked_add(g.deflect(self.owner, id))?;
         }
-        g.can_pay(self.owner, cost).then_some(cost)
+        let reserved = self.source(g).map_or(0, |id| 1u128 << id);
+        g.with_supplies(self.owner, g.rune_potential(self.owner), reserved)
+            .covers(cost)
+            .then_some(cost)
     }
     fn choices<'a>(&'a self, g: &'a Game) -> impl Iterator<Item = usize> + 'a {
         let f = self.spec.target;

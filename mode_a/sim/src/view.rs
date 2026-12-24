@@ -24,7 +24,7 @@ const ABILITIES: [&str; 18] = [
     "deploy_kill",
     "peak_end",
 ];
-const KINDS: [&str; 30] = [
+const KINDS: [&str; 31] = [
     "battlefield",
     "mulligan",
     "window",
@@ -55,6 +55,7 @@ const KINDS: [&str; 30] = [
     "effect_stack",
     "effect_number",
     "effect_saved",
+    "resource_mode",
 ];
 fn bit(b: bool) -> f32 {
     f32::from(b)
@@ -71,6 +72,7 @@ impl Decision {
             CastChain(_) => 6,
             ShowOff(_) => 7,
             Payment(..) => 8,
+            Supply(..) => 30,
             Effect(prompt) => match &prompt.input {
                 Input::Pick(sel) => match sel {
                     primitives::Select::Cards(_) => 24,
@@ -104,7 +106,8 @@ impl Decision {
             | CastLocation(t)
             | ShowOff(t)
             | RuneTarget(t)
-            | Payment(_, Event::Finalize(t), _) => Some(t),
+            | Payment(_, Event::Finalize(t), _)
+            | Supply(_, Some((_, Event::Finalize(t)))) => Some(t),
             Effect(prompt) => match &prompt.input {
                 Input::Target(t) | Input::Legend(t) | Input::Optional(_, Event::Finalize(t)) => {
                     Some(t)
@@ -407,7 +410,7 @@ impl Game {
                 _ => {}
             }
             let cost = match d {
-                Payment(c, ..) => Some(c),
+                Payment(c, ..) | Supply(_, Some((c, _))) => Some(c),
                 Effect(prompt) => {
                     if let Input::Optional(c, _) | Input::Pay(c) = &prompt.input {
                         Some(c)

@@ -225,7 +225,7 @@ mod tests {
                         energy: 2,
                         chaos: power,
                         calm: 0,
-                        extra: [0; 4],
+                        ..Default::default()
                     },
                     Cost {
                         energy: 2,

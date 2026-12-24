@@ -250,6 +250,7 @@ impl Game {
                 }
                 self.cast_rune_targets(item)
             }
+            Supply(id, then) => self.use_supply(p, id, a, then),
             Payment(cost, then, pools) => {
                 if a >= PAYMENT && pools.is_empty() {
                     // Large wildcard splits are answered one power at a time.
@@ -260,6 +261,8 @@ impl Game {
                 } else if a >= PAYMENT {
                     self.pools[p] = pools[a - PAYMENT];
                     self.events.push(then)
+                } else if a >= primitives::CONSUME {
+                    self.choose_supply(p, a, Some((cost, then)));
                 } else {
                     self.window_action(p, a);
                     self.ask_payment(p, cost, then)

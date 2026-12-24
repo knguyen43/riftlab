@@ -105,6 +105,9 @@ pub enum Domain {
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Pool {
+    // Nonzero only in payment feasibility summaries, never a floating balance.
+    flexible: u8,
+    any_power: u8,
     energy: u8,
     calm: u8,
     chaos: u8,
@@ -226,6 +229,7 @@ enum Decision {
     ShowOff(Item),
     RuneTarget(Item),
     Payment(Cost, Event, Vec<Pool>),
+    Supply(usize, Option<(Cost, Event)>),
     Effect(Box<effect_bridge::Interaction>),
     MoveDestination(usize),
     MoveGroup(Zone, Vec<usize>),

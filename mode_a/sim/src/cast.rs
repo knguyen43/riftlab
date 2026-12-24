@@ -33,7 +33,7 @@ fn resource_actions(
         if !rune.exhausted {
             actions.push(EXHAUST_RUNE + i);
         }
-        if rune.exhausted || total.energy > cost.energy {
+        if rune.exhausted || total.energy > cost.energy || total.flexible > 0 {
             actions.push(RECYCLE_RUNE + i);
         }
     }
@@ -195,8 +195,20 @@ impl Game {
         v
     }
 
+    pub(crate) fn rune_potential(&self, p: usize) -> Pool {
+        available(self.pools[p], &self.runes[p])
+    }
+    #[inline]
+    fn potential(&self, p: usize) -> Pool {
+        let total = self.rune_potential(p);
+        if self.cards.len() > 80 {
+            self.with_supplies(p, total, 0)
+        } else {
+            total
+        }
+    }
     pub(super) fn can_pay(&self, p: usize, cost: Cost) -> bool {
-        covers(available(self.pools[p], &self.runes[p]), cost)
+        covers(self.potential(p), cost)
     }
 
     pub(super) fn ask_payment(&mut self, p: usize, cost: Cost, then: Event) {
@@ -224,13 +236,46 @@ impl Game {
             }
             return;
         }
-        let total = available(pool, &self.runes[p]);
+        let reserved = Self::reserved_source(&then);
+        let total = if reserved == 0 {
+            self.potential(p)
+        } else {
+            self.with_supplies(p, self.rune_potential(p), reserved)
+        };
         if !covers(total, cost) {
             self.fail("Finalized choice has no legal cost payment");
             return;
         }
         let buffer = self.recycle_actions();
-        let actions = resource_actions(&self.runes[p], total, cost, buffer);
+        // With a completely full energy pool a ready rune can still be
+        // recycled. Its lost energy was never needed to finish the bill.
+        let remaining = if pool.energy >= cost.energy {
+            Cost { energy: 0, ..cost }
+        } else {
+            cost
+        };
+        let mut actions = resource_actions(&self.runes[p], total, remaining, buffer);
+        if self.extra.is_some() {
+            // A resource at capacity has no legal addition. With a
+            // flexible source, recycling a ready rune must leave a
+            // feasible split between energy and remaining power.
+            actions.retain(|&a| {
+                if a < RECYCLE_RUNE {
+                    return pool.energy < u8::MAX;
+                }
+                let rune = self.runes[p][a - RECYCLE_RUNE];
+                if pool.power(rune.domain) == u8::MAX {
+                    return false;
+                }
+                if rune.exhausted || total.flexible == 0 || pool.energy >= cost.energy {
+                    return true;
+                }
+                let mut after = total;
+                after.energy = after.energy.saturating_sub(1);
+                after.covers(cost)
+            });
+            self.supply_actions(p, cost, reserved, &mut actions);
+        }
         self.prompt(p, Decision::Payment(cost, then, Vec::new()), actions);
     }
 
@@ -393,14 +438,8 @@ impl Game {
             PlayPrice::Alternate(c) => c,
         };
         let cost = self.cost_layers(cid, bill);
-        self.can_declare(
-            p,
-            cid,
-            available(self.pools[p], &self.runes[p]),
-            cost,
-            &mut None,
-        )
-        .then_some(cost)
+        self.can_declare(p, cid, self.potential(p), cost, &mut None)
+            .then_some(cost)
     }
     pub(crate) fn play_from_effect(&mut self, p: usize, cid: usize, price: primitives::PlayPrice) {
         let Some(cost) = self.effect_quote(p, cid, price) else {
@@ -432,7 +471,7 @@ impl Game {
         }
     }
     fn build_window<const EXT: bool>(&mut self, p: usize, priority: bool) {
-        let total = available(self.pools[p], &self.runes[p]);
+        let total = self.potential(p);
         let mut units = None;
         let own_open = !priority && self.current_turn_player == p;
         let mut actions = self.recycle_actions();
@@ -542,15 +581,18 @@ impl Game {
         for &domain in domains {
             for (i, rune) in self.runes[p].iter().enumerate() {
                 if rune.domain == domain {
-                    if !rune.exhausted {
+                    if !rune.exhausted && (!EXT || self.pools[p].energy < u8::MAX) {
                         actions.push(EXHAUST_RUNE + i);
                     }
-                    actions.push(RECYCLE_RUNE + i);
+                    if !EXT || self.pools[p].power(domain) < u8::MAX {
+                        actions.push(RECYCLE_RUNE + i);
+                    }
                 }
             }
         }
         if EXT {
             self.ability_actions(p, priority, &mut actions);
+            self.supply_actions(p, Cost::FREE, 0, &mut actions);
         }
         self.prompt(
             p,
@@ -601,6 +643,7 @@ impl Game {
                     .collect();
                 self.prompt(p, Decision::MoveDestination(id), choices);
             }
+            primitives::CONSUME.. => self.choose_supply(p, action, None),
             EXHAUST_RUNE.. => self.spend_rune(p, action),
             MOVE..EXHAUST_RUNE => {
                 let cid = action - MOVE + p * 40;
@@ -691,7 +734,7 @@ impl Game {
                 (CHAIN..CHAIN + count).collect(),
             );
         } else if item.targets.len() < target_count(item.name) {
-            let total = available(self.pools[p], &self.runes[p]);
+            let total = self.potential(p);
             let mut mask = if matches!(item.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
                 self.extra_targets(
                     p,
@@ -787,7 +830,7 @@ mod tests {
             energy: 8,
             calm: 3,
             chaos: 3,
-            extra: [0; 4],
+            ..Default::default()
         };
         game.legends[p] = true;
         game
@@ -877,7 +920,7 @@ mod tests {
                         energy: 8 - energy,
                         calm: 3,
                         chaos: 3 - u8::from(deploy),
-                        extra: [0; 4]
+                        ..Default::default()
                     }
                 );
                 assert_eq!(g.pools[1 - p], Pool::default());
@@ -902,7 +945,7 @@ mod tests {
                     energy: 0,
                     calm: (!calm) as u8,
                     chaos: calm as u8,
-                    extra: [0; 4],
+                    ..Default::default()
                 };
                 g.ask_window(p, false);
                 assert!(!g.legal().contains(&action));
@@ -910,7 +953,7 @@ mod tests {
                     energy: 0,
                     calm: calm as u8,
                     chaos: (!calm) as u8,
-                    extra: [0; 4],
+                    ..Default::default()
                 };
                 g.ask_window(p, false);
                 g.step(action).unwrap();
@@ -970,7 +1013,7 @@ mod tests {
                 energy: 3,
                 calm: 0,
                 chaos: 1,
-                extra: [0; 4],
+                ..Default::default()
             };
             g.ask_window(p, false);
             let action = PLAY + spell % 40;
@@ -1159,7 +1202,7 @@ mod tests {
                         energy: 8 - energy,
                         calm: 3 - calm,
                         chaos: 3 - chaos,
-                        extra: [0; 4]
+                        ..Default::default()
                     },
                     "{name}"
                 );
@@ -1272,7 +1315,7 @@ mod tests {
                     energy: data & 1,
                     calm: (data >> 1) & 1,
                     chaos: data >> 2,
-                    extra: [0; 4],
+                    ..Default::default()
                 };
                 let total = available(pool, &board);
                 for choice in 0..80 {
@@ -1328,7 +1371,7 @@ mod tests {
             energy: 3,
             calm: 3,
             chaos: 2,
-            extra: [0; 4],
+            ..Default::default()
         };
         let cost = Cost {
             energy: 1,
@@ -1345,19 +1388,19 @@ mod tests {
                     energy: 2,
                     calm: 2,
                     chaos: 0,
-                    extra: [0; 4]
+                    ..Default::default()
                 },
                 Pool {
                     energy: 2,
                     calm: 1,
                     chaos: 1,
-                    extra: [0; 4]
+                    ..Default::default()
                 },
                 Pool {
                     energy: 2,
                     calm: 0,
                     chaos: 2,
-                    extra: [0; 4]
+                    ..Default::default()
                 },
             ]
         );
@@ -1399,7 +1442,7 @@ mod tests {
                         energy: 3,
                         calm: 0,
                         chaos: power,
-                        extra: [0; 4],
+                        ..Default::default()
                     };
                     let mut first = 0;
                     for i in 0..4 {

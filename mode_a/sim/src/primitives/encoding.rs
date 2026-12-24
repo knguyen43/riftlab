@@ -18,7 +18,7 @@ impl Game {
             }
         }
         let cost = match &self.decision {
-            Some(Decision::Payment(c, ..)) => Some(c),
+            Some(Decision::Payment(c, ..) | Decision::Supply(_, Some((c, _)))) => Some(c),
             Some(Decision::Effect(prompt)) => match &prompt.input {
                 Input::Optional(c, _) | Input::Pay(c) => Some(c),
                 _ => None,
@@ -150,6 +150,8 @@ impl Game {
                     b[20] = n as f32 / 20.;
                 }
             }
+            b[22] = token.supply.map_or(0., Supply::feature);
+            b[23] = flag(matches!(self.decision,Some(Decision::Supply(j,_)) if j==id));
             b[21] = flag(match &self.decision {
                 Some(Decision::MoveDestination(j)) => *j == id,
                 Some(Decision::MoveGroup(_, ids)) => ids.contains(&id),

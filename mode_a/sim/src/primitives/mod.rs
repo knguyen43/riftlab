@@ -23,6 +23,8 @@ pub(crate) use query::{Binding, Memory, Scope};
 #[cfg(test)]
 mod interactions;
 mod resources;
+mod supplies;
+pub use supplies::{Supply, CONSUME, PRODUCE};
 #[cfg(test)]
 mod tests;
 pub use resources::Grant;
@@ -43,12 +45,14 @@ pub struct Token {
     pub code: u16,
     pub temporary: bool,
     spec: Def,
+    supply: Option<Supply>,
 }
 impl Token {
     pub const fn new(code: u16, kind: Piece, might: i16, temporary: bool) -> Self {
         Self {
             code,
             temporary,
+            supply: None,
             spec: Def {
                 name: "generated",
                 energy: 0,
@@ -131,6 +135,9 @@ impl Game {
     ) -> Result<usize, &'static str> {
         if p > 1 || !LOCATIONS.contains(&dest) || token.spec.might.unsigned_abs() > 100 {
             return Err("invalid piece or destination");
+        }
+        if token.supply.is_some() && (!token.spec.gear || token.spec.unit || token.spec.equipment) {
+            return Err("only standalone gear can supply resources");
         }
         let id = (80..self.cards.len())
             .find(|&id| !self.live_card(id))
