@@ -2,6 +2,10 @@
 
 A local Riftbound Irelia mirror workbench with an experimental rules engine, real self-play training, and a browser opponent using Gregg's [zero-core](https://github.com/greggg230/zero-core) MCTS and policy/value network. Inspired by [Delver Lab](https://delverlab.greggg230.com/) and [Stew](https://stew.greggg230.com/).
 
+## Mode A research
+
+Start with the [paper field study](mode_a/README.md), the [native simulator](mode_a/sim/README.md), and [effect tests and limitations](mode_a/sim/PRIMITIVES.md). The [coverage plan](mode_a/sim/POOL.md) ranks development priorities. No complete tournament registration is playable yet. Production run directories and model weights stay local.
+
 ## Run
 
 Current GPU run: [self-play with10% root noise](docs/noise-training.md). `.\train-gpu.cmd` resumes `irelia-noise-016` continuously; `.\track-gpu-elo.cmd` runs its rater. It continues run015's learner751 with weights, optimizer/RNG state, training history and Elo evidence preserved. Only exploratory root noise changes from25% to10%; hard-outcome value training/selection, move temperature, search budgets and evaluation behavior remain unchanged. Each iteration evaluates2 random games and8 against the previous network; Elo favors prior checkpoints with16 random games and160 per network opponent. Forced-action and rune-copy optimizations remain active. The [current dashboard](http://127.0.0.1:5175/#training) distinguishes the learner from the retained playing champion.

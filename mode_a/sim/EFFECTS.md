@@ -8,6 +8,8 @@ no game-specific dependencies. Run the full suite from the RiftLab root.
 .\mode_a\sim\check.ps1 -Compare 16 -Stress 1000 -TrainSmoke
 ```
 
+For the integrated host, see [scripted matches and native effect primitives](PRIMITIVES.md). The standalone interpreter below is also useful for testing small programs in isolation.
+
 ## Adding a program
 
 1. Implement `Host` for a state that clones independently. Keep random state
@@ -101,7 +103,7 @@ const EXAMPLE: Program = &[Choose {
   and zone. Switch back to the original seat before acting on its cards.
 - `Signal` executes matching script reactions in declaration order. Native
   triggers enter the game's pending queue and retain normal priority timing.
-- Queries reuse existing prompt labels and action IDs. A hand query uses
+- The original queries reuse existing prompt labels and action IDs. A hand query uses
   `discard`, a friendly unit query uses `trigger_target`, and confirmations
   and payments use `optional_cost`. The observation does not encode the
   script stack. New kinds of decisions may need additional model features.

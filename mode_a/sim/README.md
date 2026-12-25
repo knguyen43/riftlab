@@ -4,6 +4,8 @@ See the [generic effect engine guide](EFFECTS.md) for programs, host adapters, r
 
 This Rust crate adapts the supplied Irelia simulator and its initial 30 pinned identities, including battlefields, runes and sideboard. It runs independently of the Python engine. Python is used for tests against the old engine, metadata generation and optional training. Production jobs, checkpoints, the practice page and Elo are unchanged.
 
+See [native effect primitives and current validation](PRIMITIVES.md) for scripted games and the [registration and resource report](POOL.md) for the tournament inputs.
+
 ## Competitive pool audit, December 23
 
 The [list report](coverage.csv) counts every starting card and sideboard identity for each of the 29 placements. The inventory has 1,408 local gallery records grouped by 1,103 names, including tokens and variant printings. This is an inventory, not a legality determination. All 347 required names matched. The Rust registry recognizes 34 executable identities, 313 missing. No entire competitive registration passes yet. Use catalog::missing_effects(rank) before attempting a research matchup.
