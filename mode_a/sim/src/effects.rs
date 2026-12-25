@@ -147,11 +147,16 @@ impl Game {
             self.cards[source].known_to = [true; 2];
         }
         if matches!(item.kind, "spell" | "permanent") {
+            // 420.4.b counts finalizations even if later countered.
             self.record(p, primitives::Metric::Plays);
-            self.notice(Moment::Played, p, item.source, 1);
         }
         if item.kind == "permanent" {
+            let source = item.source;
             self.resolve_item(item);
+            if self.error.is_none() {
+                // 420.4.a listeners must see the entered permanent.
+                self.notice(Moment::Played, p, source, 1);
+            }
             self.priority = self.stack.last().map_or(p, |top| top.controller);
             return;
         }

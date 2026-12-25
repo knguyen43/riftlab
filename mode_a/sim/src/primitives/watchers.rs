@@ -8,6 +8,7 @@ use crate::native_effect::Table;
 pub enum Moment {
     TurnStart,
     TurnEnd,
+    /// A card completed resolution (420.4.a). Distinct from Metric::Plays.
     Played,
     Entered,
     Left,

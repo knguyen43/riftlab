@@ -600,6 +600,11 @@ impl Game {
             Event::FinishSpell(item) => {
                 if item.kind == "spell" {
                     self.notice(Moment::SpellResolved, item.controller, item.source, 1);
+                    // Only a completed play emits this trigger. A copied
+                    // stack entry has no corresponding card declaration.
+                    if !item.data.is_copy {
+                        self.notice(Moment::Played, item.controller, item.source, 1);
+                    }
                 }
                 if let Some(id) = item.source.filter(|_| !item.data.is_copy) {
                     if self.cards[id].zone == Chain {

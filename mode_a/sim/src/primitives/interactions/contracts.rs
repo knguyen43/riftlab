@@ -495,3 +495,76 @@ fn all_public_counter_slots_are_visible_and_writes_outside_the_row_are_rejected(
         assert!(g.extra.as_ref().unwrap().counters.is_empty());
     }
 }
+
+#[test]
+fn finalization_counts_but_only_a_completed_play_consumes_the_listener() {
+    for p in 0..2 {
+        let mut g = fresh(p);
+        let memory = Memory::default();
+        let scope = Scope {
+            actor: p,
+            current: None,
+            memory: &memory,
+        };
+        g.watch(Watch::once(Moment::Played, 1), &scope, &[(1, &[])])
+            .unwrap();
+        let hand = g.hand(p);
+        for (n, &id) in hand.iter().take(2).enumerate() {
+            let item = g.item("test", p, Some(id), "spell");
+            let serial = item.serial;
+            g.finalize_item(item);
+            assert_eq!(g.history(p, Metric::Plays), n as i32 + 1);
+            assert!(g.pending.is_empty());
+            if n == 0 {
+                g.counter(serial, false);
+                assert_eq!(g.history(p, Metric::Plays), 1);
+                assert!(g.pending.is_empty());
+            } else {
+                let item = g.stack.pop().unwrap();
+                let mut copy = item.clone();
+                copy.data.is_copy = true;
+                g.event(Event::FinishSpell(copy));
+                assert!(g.pending.is_empty());
+                g.event(Event::FinishSpell(item));
+                assert_eq!(g.pending.len(), 1);
+                assert_eq!(g.pending[0].controller, p);
+            }
+        }
+    }
+}
+
+#[test]
+fn played_filter_checks_permanent_at_final_destination() {
+    for p in 0..2 {
+        for zone in [Base, Field(0), Field(1)] {
+            let mut g = fresh(p);
+            let memory = Memory::default();
+            let scope = Scope {
+                actor: p,
+                current: None,
+                memory: &memory,
+            };
+            let watch = Watch {
+                filter: Some(Filter {
+                    area: Area::Fields,
+                    ..FRIEND
+                }),
+                ..Watch::once(Moment::Played, 1)
+            };
+            g.watch(watch, &scope, &[(1, &[])]).unwrap();
+            let id = g.hand(p)[0];
+            g.cards[id].id = DEFS.iter().position(|d| d.unit && d.might > 0).unwrap();
+            let mut item = g.item(g.name(id), p, Some(id), "permanent");
+            item.data.destination = Some(zone);
+            g.finalize_item(item);
+            assert_eq!(g.cards[id].zone, zone);
+            assert_eq!(
+                g.pending
+                    .iter()
+                    .filter(|i| i.data.callback.is_some())
+                    .count(),
+                usize::from(zone != Base)
+            );
+        }
+    }
+}

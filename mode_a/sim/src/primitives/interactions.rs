@@ -1132,7 +1132,8 @@ mod delayed {
                         if when == M::Countered {
                             g.counter(serial, false);
                         }
-                        if when == M::SpellResolved {
+                        if matches!(when, M::SpellResolved | M::Played) {
+                            assert!(g.pending.is_empty());
                             let item = g.stack.pop().unwrap();
                             g.event(Event::FinishSpell(item));
                         }

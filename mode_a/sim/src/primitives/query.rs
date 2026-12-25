@@ -163,6 +163,7 @@ pub enum Metric {
     Power(Domain),
     Fields,
     Turn,
+    /// Cards finalized this turn, including those later countered (420.4.b).
     Plays,
     Kills,
     Moved,
