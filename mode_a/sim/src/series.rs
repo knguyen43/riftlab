@@ -11,9 +11,17 @@ pub struct Series {
 }
 impl Series {
     pub fn new(seed: u64, first: usize) -> Result<Self, &'static str> {
+        Self::registered(seed, first, Default::default())
+    }
+    /// Best of three with seat-specific legends, champions, fields and sideboards.
+    pub fn registered(
+        seed: u64,
+        first: usize,
+        registration: [Loadout; 2],
+    ) -> Result<Self, &'static str> {
         Ok(Self {
-            game: Game::deal(seed, first, &Default::default())?,
-            registration: Default::default(),
+            game: Game::deal(seed, first, &registration)?,
+            registration,
             setup: None,
             wins: [0; 2],
             used: [[false; 3]; 2],
@@ -95,6 +103,7 @@ impl Series {
             Some(setup) => Game::scripted_deal(seed, first, &decks, setup)?,
             None => Game::deal(seed, first, &decks)?,
         };
+        self.game.prior_fields = self.used[0];
         self.restrict_fields();
         Ok(())
     }
@@ -120,4 +129,63 @@ fn match_setup() {
     }
     assert_eq!(m.winner(), Some(0));
     assert!(m.next(0, 1, [&[], &[]]).is_err());
+}
+
+#[test]
+fn registered_fields_and_sideboards_across_matches() {
+    let lists = pool::registrations();
+    for left in [7, 9] {
+        for right in [7, 9] {
+            let decks = [left, right].map(|rank| pool::loadout(&lists[&rank]).unwrap());
+            for first in 0..2 {
+                for a in 0..3 {
+                    for b in 0..3 {
+                        let mut series = Series::registered(95, first, decks.clone()).unwrap();
+                        for round in 0..3 {
+                            for (p, offset) in [a, b].into_iter().enumerate() {
+                                assert_eq!(series.game().legal().len(), 3 - round);
+                                let pos = (offset + round) % 3;
+                                series.step(40 + pos).unwrap();
+                                let g = series.game();
+                                if p == 0 {
+                                    for sample in 0..12 {
+                                        let mut branch = g.clone();
+                                        branch.determinize(1, sample).unwrap();
+                                        for past in 0..round {
+                                            assert_ne!(
+                                                branch.fields[0],
+                                                Some(decks[0].fields[(a + past) % 3])
+                                            );
+                                        }
+                                    }
+                                }
+                                assert_eq!(g.fields[p], Some(decks[p].fields[pos]));
+                                assert_eq!(g.vex(p), [left, right][p] == 7);
+                                assert_eq!(g.cards[40 * p + 39].id, decks[p].champion);
+                                let mut actual: Vec<_> =
+                                    g.cards[p * 40..p * 40 + 39].iter().map(|c| c.id).collect();
+                                let mut expected = decks[p].main.to_vec();
+                                if round > 0 {
+                                    expected[round] = decks[p].side[round];
+                                }
+                                expected.sort();
+                                actual.sort();
+                                assert_eq!(actual, expected);
+                            }
+                            series.game.scores[round % 2] = 8;
+                            series.step(16).unwrap();
+                            series.step(16).unwrap();
+                            if round < 2 {
+                                let plan = [(round + 1, round + 1)];
+                                series
+                                    .next(99 + round as u64, 1 - first, [&plan, &plan])
+                                    .unwrap();
+                            }
+                        }
+                        assert_eq!(series.winner(), Some(0));
+                    }
+                }
+            }
+        }
+    }
 }

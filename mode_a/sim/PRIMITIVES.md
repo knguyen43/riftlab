@@ -1,8 +1,8 @@
 # Native research effects
 
-The 29 saved tournament registrations pass the structural screen. They use 347 distinct names. The native registry recognizes 34 of them. **313 identities remain unsupported, and zero complete registrations can play.** Keep the readiness check in front of any matchup experiment. Never simulate a missing ability as a blank card.
+The 29 saved tournament registrations pass the structural screen. They use 347 distinct names. The native registry recognizes 53 of them. **[Irelia and Vex](IRELIA_VEX.md) can play.** The other 27 lists require 294 more identities. Keep the readiness check in front of any matchup experiment. Never simulate a missing ability as a blank card.
 
-The [coverage plan](POOL.md) counts shared identities once. The smallest initial target is placement 9 with six gaps. Adding placement 7 brings the union to 19 gaps and represents 12.08% of the pinned North American forecast using one list per legend here. This prioritizes engineering work. It says nothing about win rate.
+The [coverage plan](POOL.md) counts shared identities once. Placements 7 and 9 represent 12.08% of the pinned North American forecast using one list per legend. This measures coverage. It says nothing about win rate.
 
 ## Run a scripted game
 

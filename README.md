@@ -4,7 +4,7 @@ A local Riftbound Irelia mirror workbench with an experimental rules engine, rea
 
 ## Mode A research
 
-Start with the [paper field study](mode_a/README.md), the [native simulator](mode_a/sim/README.md), and [effect tests and limitations](mode_a/sim/PRIMITIVES.md). The [coverage plan](mode_a/sim/POOL.md) ranks development priorities. No complete tournament registration is playable yet. Production run directories and model weights stay local.
+Start with the [paper field study](mode_a/README.md), the [native simulator](mode_a/sim/README.md), and [effect tests and limitations](mode_a/sim/PRIMITIVES.md). The [coverage plan](mode_a/sim/POOL.md) ranks development priorities. The Rust simulator supports [Irelia and Vex](mode_a/sim/IRELIA_VEX.md) from the saved tournament lists. Production run directories and model weights stay local.
 
 ## Run
 

@@ -9,6 +9,7 @@ pub(super) struct State {
     pub(super) heron: [u8; 2],
     pub(super) circle: [[bool; 2]; 2],
     pub(super) pyke: Vec<(usize, u32)>,
+    fallen: Vec<(u32, usize, usize, u32)>,
 }
 impl State {
     pub(super) fn new(lists: &[Loadout; 2]) -> Self {
@@ -111,13 +112,9 @@ impl Game {
                 .is_some_and(|e| e.tokens[id - 80].code == GOLD.code)
     }
     pub(super) fn grant_gold(&mut self, p: usize) {
-        match self.spawn(p, GOLD, Base, false) {
-            Ok(id) => {
-                self.record(p, primitives::Metric::Plays);
-                self.notice(Moment::Played, p, Some(id), 1);
-                self.completed_card(p);
-            }
-            Err(e) => self.fail(e),
+        // 185 and 350.2. Playing a token is not a card play.
+        if let Err(e) = self.spawn(p, GOLD, Base, false) {
+            self.fail(e);
         }
     }
     pub(super) fn completed_card(&mut self, p: usize) {
@@ -141,8 +138,12 @@ impl Game {
         if item.kind == "spell" {
             pair.spells[p].push(item.serial);
         }
-        if let Some(Field(f)) = item.data.destination {
-            pair.circle[p][f] = true;
+        // A movement spell may also carry a destination. It is not a
+        // unit or gear played at that field.
+        if item.kind == "permanent" {
+            if let Some(Field(f)) = item.data.destination {
+                pair.circle[p][f] = true;
+            }
         }
     }
     pub(super) fn pair_locations(&self, p: usize, id: usize) -> Vec<Zone> {
@@ -282,15 +283,31 @@ impl Game {
             .count();
         2 * (blinds as i16 + i16::from(self.name(id) == "Mutated Mouser"))
     }
-    pub(super) fn enemy_death(&mut self, p: usize, batch: Option<u32>) {
-        for id in self.units(Some(p), None) {
-            let key = (id, self.cards[id].incarnation);
-            if self.name(id) == "Pyke, Returned"
-                && matches!(self.cards[id].zone, Field(_))
-                && !self.pair().unwrap().pyke.contains(&key)
-            {
+    pub(super) fn unit_death(&mut self, cid: usize, batch: Option<u32>) {
+        let p = 1 - self.cards[cid].owner;
+        let mut watchers: Vec<_> = self
+            .units(Some(p), None)
+            .into_iter()
+            .filter(|&i| self.name(i) == "Pyke, Returned" && matches!(self.cards[i].zone, Field(_)))
+            .map(|i| (i, self.cards[i].incarnation))
+            .collect();
+        // Cleanup processes one physical slot at a time. A Pyke killed by
+        // the same lethal batch still saw the other simultaneous deaths.
+        if let Some(b) = batch {
+            let incarnation = self.cards[cid].incarnation;
+            let dying =
+                self.name(cid) == "Pyke, Returned" && matches!(self.cards[cid].zone, Field(_));
+            let fallen = &mut self.pair_mut().fallen;
+            fallen.retain(|x| x.0 == b);
+            watchers.extend(fallen.iter().filter(|x| x.1 == p).map(|x| (x.2, x.3)));
+            if dying {
+                fallen.push((b, 1 - p, cid, incarnation));
+            }
+        }
+        for key in watchers {
+            if !self.pair().unwrap().pyke.contains(&key) {
                 self.pair_mut().pyke.push(key);
-                self.add_trigger("pyke", p, Some(id), Data::default());
+                self.add_trigger("pyke", p, Some(key.0), Data::default());
                 if let Some(b) = batch {
                     self.pending.last_mut().unwrap().batch = b;
                 }
@@ -326,8 +343,15 @@ impl Game {
     }
     pub(super) fn pair_trigger_targets(&mut self, item: Item) {
         let p = item.controller;
+        if item.data.hidden
+            && item.source.is_none_or(|id| {
+                !self.is_board(id) || self.cards[id].incarnation != item.data.incarnation
+            })
+        {
+            return;
+        }
         let mut options = vec![];
-        if item.name == "blind" {
+        if matches!(item.name, "blind" | "janna") {
             options.push(SKIP);
         }
         for id in self.units(None, None) {
@@ -358,7 +382,9 @@ impl Game {
                 options.push(self.card_action(id, p));
             }
         }
-        if !options.is_empty() {
+        if item.name == "janna" && options == [SKIP] {
+            self.finalize_item(item);
+        } else if !options.is_empty() {
             self.interact(p, Input::Target(item), options);
         }
     }
@@ -454,8 +480,8 @@ impl Game {
             "stranger" => {
                 if let Some(id) = target {
                     let here = Field(item.data.field);
-                    let allowed =
-                        !item.data.hidden || live.is_some_and(|i| self.cards[i].zone == here);
+                    let allowed = !item.data.hidden
+                        || (live.is_some() && here == Field(item.data.hidden_field));
                     if allowed
                         && self.cards[id].zone == here
                         && self.cards[id].owner != p
@@ -473,3 +499,6 @@ impl Game {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

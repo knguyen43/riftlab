@@ -50,6 +50,12 @@ pub struct Token {
     supply: Option<Supply>,
 }
 impl Token {
+    #[cfg(test)]
+    pub(crate) const fn fury_fixture() -> Self {
+        let mut u = Self::new(612, Piece::Unit, 4, false);
+        u.spec.domain = Some(Domain::Fury);
+        u
+    }
     pub const fn new(code: u16, kind: Piece, might: i16, temporary: bool) -> Self {
         Self {
             code,

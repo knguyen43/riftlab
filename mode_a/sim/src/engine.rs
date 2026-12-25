@@ -83,6 +83,7 @@ impl Game {
             controller: [None; 2],
             staged: [None; 2],
             fields: [None; 2],
+            prior_fields: [false; 3],
             stack: vec![],
             pending: vec![],
             events: vec![],

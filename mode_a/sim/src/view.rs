@@ -477,7 +477,18 @@ impl Game {
         }
         let mut rng = Rng::new(seed);
         if self.phase == "setup" && v == 1 && self.fields[1].is_none() && self.fields[0].is_some() {
-            self.fields[0] = Some(self.field_list(0)[rng.below(3)])
+            let mut available = self.field_list(0);
+            let mut n = 0;
+            for (i, blocked) in self.prior_fields.iter().enumerate() {
+                if !blocked {
+                    available[n] = available[i];
+                    n += 1;
+                }
+            }
+            if n == 0 {
+                return Err("no unused field");
+            }
+            self.fields[0] = Some(available[rng.below(n)])
         }
         for p in 0..2 {
             let mut unknown = vec![];

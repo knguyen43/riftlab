@@ -269,6 +269,7 @@ pub struct Game {
     controller: [Option<usize>; 2],
     staged: [Option<usize>; 2],
     fields: [Option<usize>; 2],
+    prior_fields: [bool; 3],
     stack: Vec<Item>,
     pending: Vec<Item>,
     events: Vec<Event>,

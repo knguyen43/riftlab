@@ -198,6 +198,11 @@ impl Game {
                 let item = self.pending.remove(ids[index]);
                 self.prepare_trigger(item);
             }
+            // Janna's corrected wording permits zero targets. Healing
+            // still resolves through priority when movement is declined.
+            Input::Target(item) if action == SKIP && item.name == "janna" => {
+                self.finalize_item(item)
+            }
             Input::Target(mut item) if action != SKIP => {
                 let cid = card();
                 if item.name == "stranger" {

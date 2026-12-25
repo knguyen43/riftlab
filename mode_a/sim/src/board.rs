@@ -672,7 +672,7 @@ impl Game {
             }
         }
         if self.pair().is_some() && self.defn(cid).unit {
-            self.enemy_death(1 - p, batch);
+            self.unit_death(cid, batch);
         }
         self.record(p, primitives::Metric::Kills);
         if self.extra.is_some() {
