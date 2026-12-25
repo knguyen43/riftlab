@@ -45,6 +45,26 @@ impl Game {
             "hall" | "tideturner" | "evelynn_hidden" | "edge_hidden" | "adaptatron" => {
                 self.prepare_targets(item);
             }
+            "stranger" | "fort" | "janna" | "blind" => self.pair_trigger_targets(item),
+            "gloom" if !self.legends[p] => {
+                self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
+            }
+            "gloom" => {}
+            "innovator" => {
+                if self.can_pay(
+                    p,
+                    Cost {
+                        chaos: 1,
+                        ..Cost::FREE
+                    },
+                ) {
+                    self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]);
+                } else {
+                    let mut item = item;
+                    item.name = "innovator_gold";
+                    self.finalize_item(item);
+                }
+            }
             "peak_end" => self.cast_rune_targets(item),
             _ => self.finalize_item(item),
         }
@@ -149,6 +169,7 @@ impl Game {
         if matches!(item.kind, "spell" | "permanent") {
             // 420.4.b counts finalizations even if later countered.
             self.record(p, primitives::Metric::Plays);
+            self.finalized_card(&item);
         }
         if item.kind == "permanent" {
             let source = item.source;
@@ -156,6 +177,7 @@ impl Game {
             if self.error.is_none() {
                 // 420.4.a listeners must see the entered permanent.
                 self.notice(Moment::Played, p, source, 1);
+                self.completed_card(p);
             }
             self.priority = self.stack.last().map_or(p, |top| top.controller);
             return;
@@ -178,6 +200,9 @@ impl Game {
                             ..Default::default()
                         },
                     );
+                }
+                if self.vex(p) {
+                    continue;
                 }
                 self.add_trigger(
                     "legend_ready",
@@ -231,7 +256,7 @@ impl Game {
         let enter_ready = self.stats(cid).ready;
         let card = &mut self.cards[cid];
         card.zone = destination;
-        card.exhausted = unit && !enter_ready;
+        card.exhausted = unit && !enter_ready && item.data.optional != Some(true);
         card.incarnation += 1;
         let incarnation = card.incarnation;
         self.batch += 1;
@@ -258,6 +283,9 @@ impl Game {
             }
         }
         self.register_play(cid, &item);
+        if self.pair().is_some() {
+            self.pair_enter(cid, &item);
+        }
     }
 
     pub(super) fn counter(&mut self, serial: usize, to_hand: bool) {
@@ -470,6 +498,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.pair().is_some() => self.resolve_pair(item, target),
             _ => self.fail("Unimplemented effect"),
         }
     }

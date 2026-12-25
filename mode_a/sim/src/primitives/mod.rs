@@ -74,12 +74,13 @@ impl Token {
 }
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Extra {
+    pub(crate) pair: Option<Box<competitive::State>>,
     pub(super) layers: Vec<layers::Layer>,
     watches: Vec<watchers::Listener>,
     abilities: Vec<Option<abilities::Granted>>,
     pub(crate) opening: Option<[native_effect::Setup; 2]>,
     pub(crate) emitted: usize,
-    tokens: Vec<&'static Token>,
+    pub(crate) tokens: Vec<&'static Token>,
     pub(super) history: [[i32; 5]; 2],
     pub(super) counters: Vec<(Binding, u8, i32)>,
     pub(super) window: [Vec<usize>; 2],

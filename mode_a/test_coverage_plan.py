@@ -35,18 +35,17 @@ class CoverageTests(unittest.TestCase):
     def test_scenario_accounting_and_no_double_counting(self):
         decks = read()
         self.assertEqual(len(decks), 29)
-        self.assertEqual(len(set().union(*(d.gaps for d in decks))), 313)
+        self.assertEqual(len(set().union(*(d.gaps for d in decks))), 294)
         self.assertEqual(len(set().union(*(d.names for d in decks))), 347)
         self.assertEqual(len({d.legend for d in decks}), 28)
         self.assertEqual(sum(d.mass[0] for d in decks if d.legend == "Kennen"), int(.04854862*SCALE))
         self.assertTrue(all(sum(d.mass[i] for d in decks) < SCALE for i in range(3)))
-        plans = frontier(decks, (0, 6, 19, 37, 49))
+        plans = frontier(decks, (0, 18, 30))
         for objective in (*COLUMNS, "worst_case"):
-            for cap, places in [(0, ()), (6, (9,)), (19, (7, 9)),
-                                (37, (6, 7, 9)), (49, (6, 7, 9, 24))]:
+            for cap, places in [(0, (7, 9)), (18, (6, 7, 9)), (30, (6, 7, 9, 24))]:
                 self.assertEqual(plans[objective, cap].places, places)
                 self.assertEqual(plans[objective, cap].count, cap)
-        self.assertEqual(plans["na", 19].mass, (24168888, 31423788, 21855614))
+        self.assertEqual(plans["na", 0].mass, (24168888, 31423788, 21855614))
 
     def test_report_matches_code_and_increases_at_larger_budgets(self):
         text = report(read())

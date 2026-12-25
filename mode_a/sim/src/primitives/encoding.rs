@@ -30,6 +30,8 @@ impl Game {
                 x[256 + d as usize] = c.power(d) as f32 / 12.;
             }
         }
+        x[262] = f32::from(self.pools[v].any_power) / 12.;
+        x[263] = f32::from(self.pools[1 - v].any_power) / 12.;
         let Some(ex) = &self.extra else { return };
         // Per-turn event counts and visible deck positions. Unknown positions
         // remain zero and no internal handle or private memory is serialized.

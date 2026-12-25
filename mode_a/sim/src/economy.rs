@@ -144,6 +144,42 @@ impl ExactSizeIterator for Remainders {}
 // selects incremental spending, never a truncated payment menu.
 pub(super) fn remainders(mut pool: Pool, cost: Cost) -> Remainders {
     debug_assert!(pool.covers(cost));
+    if pool.any_power > 0 {
+        // Gold and other [A] additions retain their flexibility until spent.
+        let mut outcomes = Vec::new();
+        for wild in 0..=pool.any_power.min(cost.rainbow) {
+            let mut left = cost;
+            left.rainbow -= wild;
+            let mut pay = pool;
+            pay.any_power = 0;
+            fn allocate(p: Pool, c: Cost, i: usize, free: u8, out: &mut Vec<Pool>) {
+                if out.len() > NUM_ACTIONS - PAYMENT {
+                    return;
+                }
+                if i == 6 {
+                    if p.covers(c) {
+                        for mut x in remainders(p, c) {
+                            x.any_power = free;
+                            out.push(x);
+                            if out.len() > NUM_ACTIONS - PAYMENT {
+                                break;
+                            }
+                        }
+                    }
+                    return;
+                }
+                let d = Domain::ALL[i];
+                let n = c.power(d);
+                for k in n.saturating_sub(p.power(d))..=n.min(free) {
+                    allocate(p, c.with_power(d, n - k), i + 1, free - k, out);
+                }
+            }
+            allocate(pay, left, 0, pool.any_power - wild, &mut outcomes);
+        }
+        outcomes.sort_by_key(|x| (x.any_power, x.calm, x.chaos, x.extra));
+        outcomes.dedup();
+        return Remainders::Many(outcomes.into_iter());
+    }
     pool.energy -= cost.energy;
     pool.calm -= cost.calm;
     pool.chaos -= cost.chaos;

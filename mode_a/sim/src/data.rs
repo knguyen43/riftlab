@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;34] = [
+pub(super) static DEFS: [Def;53] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -37,6 +37,25 @@ pub(super) static DEFS: [Def;34] = [
     Def { name:"Gust", domain:Some(Domain::Chaos), energy:1, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
     Def { name:"Rebuke", domain:Some(Domain::Chaos), energy:2, power:2, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
     Def { name:"Switcheroo", domain:Some(Domain::Chaos), energy:2, power:2, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:true },
+    Def { name:"An Offer You Can't Refuse", domain:Some(Domain::Chaos), energy:2, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Astral Heron", domain:Some(Domain::Calm), energy:7, power:0, might:7, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Bandle Scouts' Academy", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Bedeviling Stranger", domain:Some(Domain::Chaos), energy:2, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:true },
+    Def { name:"Crumbling Sands", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Decree of Focus", domain:Some(Domain::Calm), energy:1, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Fortified Position", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Gutter Guardian", domain:Some(Domain::Chaos), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:true },
+    Def { name:"Hunters' Circle", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Hunting Blind", domain:Some(Domain::Calm), energy:4, power:2, might:0, unit:false, gear:true, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Hush", domain:Some(Domain::Calm), energy:1, power:2, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Janna, Savior", domain:Some(Domain::Calm), energy:3, power:1, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Meditation", domain:Some(Domain::Calm), energy:2, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Mutated Mouser", domain:Some(Domain::Calm), energy:2, power:0, might:1, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Pyke, Returned", domain:Some(Domain::Chaos), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:true },
+    Def { name:"Reckless Innovator", domain:Some(Domain::Chaos), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Sneaky Deckhand", domain:Some(Domain::Chaos), energy:3, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Vex, Cheerless", domain:Some(Domain::Chaos), energy:5, power:1, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Vex, Gloomist", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
 ];
 #[rustfmt::skip]
 pub(super) const MAIN: [usize; 39] = [11, 18, 18, 18, 1, 1, 21, 21, 21, 2, 2, 2, 5, 5, 5, 19, 19, 26, 3, 3, 3, 10, 16, 16, 16, 12, 12, 13, 7, 23, 23, 23, 14, 14, 8, 8, 29, 27, 27];

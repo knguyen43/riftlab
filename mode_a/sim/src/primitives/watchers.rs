@@ -258,6 +258,9 @@ impl Game {
     pub(crate) fn exhaust_card(&mut self, id: usize) {
         if self.cards[id].zone.board() && !self.cards[id].exhausted {
             self.cards[id].exhausted = true;
+            if self.name(id) == "Reckless Innovator" {
+                self.add_trigger("innovator", self.cards[id].owner, Some(id), Data::default());
+            }
             self.notice(Moment::Exhausted, self.cards[id].owner, Some(id), 1);
         }
     }

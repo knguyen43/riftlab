@@ -71,6 +71,7 @@ impl Decision {
             CastLocation(_) => 5,
             CastChain(_) => 6,
             ShowOff(_) => 7,
+            OptionCost(_) | ConfirmReturn(..) => 9,
             Payment(..) => 8,
             Supply(..) => 30,
             Effect(prompt) => match &prompt.input {
@@ -104,6 +105,7 @@ impl Decision {
             CastTarget(t)
             | CastChain(t)
             | CastLocation(t)
+            | OptionCost(t)
             | ShowOff(t)
             | RuneTarget(t)
             | Payment(_, Event::Finalize(t), _)
@@ -141,7 +143,7 @@ impl Game {
         }
     }
     fn item_features(&self, viewer: usize, t: &Item, out: &mut [f32]) {
-        let i = if t.data.callback.is_some() {
+        let i = if t.data.callback.is_some() || competitive::ability_code(t.name).is_some() {
             usize::MAX
         } else if t.kind == "ability" {
             30 + ABILITIES
@@ -151,7 +153,7 @@ impl Game {
         } else {
             self.cards[t.source.unwrap()].id
         };
-        if t.data.callback.is_none() && (t.kind == "ability" || i < 30) {
+        if i < 48 && (t.kind == "ability" || i < 30) {
             out[i] = 1.;
         }
         out[48..56].copy_from_slice(&[
@@ -249,7 +251,7 @@ impl Game {
             let i = visible.trailing_zeros() as usize;
             visible &= visible - 1;
             let c = &self.cards[i];
-            if c.id >= 30 {
+            if (30..34).contains(&c.id) {
                 row[NUM_FEATURES + self.rel(i, v) * 4 + c.id - 30] = 1.;
             }
             let b = &mut row[self.rel(i, v) * 64..][..64];
@@ -299,6 +301,7 @@ impl Game {
                 + c.temp
                 + i16::from(c.buff)
                 + i16::from(shield)
+                + self.pair_shield(i)
                 + bonus[i];
             b[54..62].copy_from_slice(&[
                 bit(matches!(c.id, IRELIA_ID | VEX_ID)),
@@ -317,7 +320,7 @@ impl Game {
                 if let Some(id) = t
                     .source
                     .map(|cid| self.cards[cid].id)
-                    .filter(|&id| id >= 30)
+                    .filter(|&id| (30..34).contains(&id))
                 {
                     row[NUM_FEATURES + 320 + id - 30] = 1.;
                 }
@@ -460,6 +463,7 @@ impl Game {
             }
         }
         if row.len() == EFFECT_FEATURES {
+            self.encode_pair(v, row);
             self.encode_extra(v, &mut row[EXTENDED_FEATURES..]);
         }
         Ok(())
@@ -473,7 +477,7 @@ impl Game {
         }
         let mut rng = Rng::new(seed);
         if self.phase == "setup" && v == 1 && self.fields[1].is_none() && self.fields[0].is_some() {
-            self.fields[0] = Some(FIELDS[rng.below(3)])
+            self.fields[0] = Some(self.field_list(0)[rng.below(3)])
         }
         for p in 0..2 {
             let mut unknown = vec![];

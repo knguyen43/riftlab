@@ -41,13 +41,18 @@ fn resource_actions(
 }
 
 fn is_counter(name: &str) -> bool {
-    matches!(name, "Defy" | "Abandon" | "Not So Fast")
+    matches!(
+        name,
+        "Defy" | "Abandon" | "Not So Fast" | "Hush" | "Crumbling Sands"
+    )
 }
 
 fn target_count(name: &str) -> usize {
     match name {
         "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
         "equip"
+        | "An Offer You Can't Refuse"
+        | "Decree of Focus"
         | "Battle Preparations"
         | "Discipline"
         | "Charm"
@@ -316,7 +321,7 @@ impl Game {
         )) + self.stats(cid).tax
     }
 
-    fn cost(&self, item: &Item) -> Cost {
+    fn raw_cost(&self, item: &Item) -> Cost {
         let p = item.controller;
         let mut cost = item.data.quoted_cost.unwrap_or_else(|| {
             let base = base_cost(
@@ -334,6 +339,22 @@ impl Game {
         cost
     }
 
+    fn quote(&self, item: &Item) -> (Cost, u8) {
+        let bill = self.raw_cost(item);
+        if item.kind == "ability" {
+            return (bill, 0);
+        }
+        self.pair_bill(
+            item.controller,
+            item.source.unwrap(),
+            bill,
+            item.data.destination,
+            item.name == "Reckless Innovator" && item.data.optional == Some(true),
+        )
+    }
+    fn cost(&self, item: &Item) -> Cost {
+        self.quote(item).0
+    }
     fn timing(&self, def: &Def, p: usize, priority: bool, hidden: bool) -> bool {
         if priority {
             hidden || def.reaction
@@ -346,6 +367,8 @@ impl Game {
 
     pub(super) fn counterable(&self, name: &str, p: usize, target: &Item) -> bool {
         match name {
+            "Hush" => target.kind == "spell" && target.base_power >= 2,
+            "Crumbling Sands" => target.kind == "spell",
             "Defy" => target.kind == "spell" && target.base_energy <= 4 && target.base_power <= 1,
             "Abandon" => target.kind == "spell",
             "Not So Fast" => {
@@ -383,32 +406,46 @@ impl Game {
     ) -> bool {
         let def = self.defn(cid);
         let card = &self.cards[cid];
-        covers(total, cost)
-            && if is_counter(def.name) {
-                self.stack
-                    .iter()
-                    .any(|target| self.counterable(def.name, p, target))
-            } else if matches!(def.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
-                self.extra_targets(
-                    p,
-                    def.name,
-                    &[],
-                    total,
-                    cost,
-                    if let Hidden(f) = card.zone {
-                        Some(f)
-                    } else {
-                        None
-                    },
-                ) != 0
-            } else if target_count(def.name) > 0 && def.name != "Flash" {
-                units
-                    .get_or_insert_with(|| Units::for_actor(self, p))
-                    .candidates(def.name, &[], total, cost)
-                    != 0
-            } else {
-                true
-            }
+        let mut total = total;
+        if self.pair().is_some() && (def.unit || def.gear) {
+            return self
+                .pair_locations(p, cid)
+                .into_iter()
+                .any(|z| total.covers(self.pair_bill(p, cid, cost, Some(z), false).0));
+        }
+        let (cost, credit) = self.pair_bill(p, cid, cost, None, false);
+        if !total.covers(cost) {
+            return false;
+        }
+        total.any_power = total.any_power.saturating_add(credit);
+        if matches!(def.name, "An Offer You Can't Refuse" | "Decree of Focus") {
+            return self.pair_targets(p, def.name, total, cost) != 0;
+        }
+        if is_counter(def.name) {
+            self.stack
+                .iter()
+                .any(|target| self.counterable(def.name, p, target))
+        } else if matches!(def.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
+            self.extra_targets(
+                p,
+                def.name,
+                &[],
+                total,
+                cost,
+                if let Hidden(f) = card.zone {
+                    Some(f)
+                } else {
+                    None
+                },
+            ) != 0
+        } else if target_count(def.name) > 0 && def.name != "Flash" {
+            units
+                .get_or_insert_with(|| Units::for_actor(self, p))
+                .candidates(def.name, &[], total, cost)
+                != 0
+        } else {
+            true
+        }
     }
     pub(crate) fn effect_quote(
         &self,
@@ -711,7 +748,15 @@ impl Game {
         let p = item.controller;
         if item.kind == "permanent" && item.data.destination.is_none() {
             let mut locations = self.recycle_actions();
-            if item.data.hidden {
+            if self.pair().is_some() {
+                let id = item.source.unwrap();
+                let raw = self.raw_cost(&item);
+                for z in self.pair_locations(p, id) {
+                    if self.can_pay(p, self.pair_bill(p, id, raw, Some(z), false).0) {
+                        locations.push(LOCATION + z.index());
+                    }
+                }
+            } else if item.data.hidden {
                 locations.push(LOCATION + item.data.hidden_field + 1);
             } else if item.name == "The Good Stuff" {
                 locations.extend([LOCATION + 1, LOCATION + 2]);
@@ -734,8 +779,12 @@ impl Game {
                 (CHAIN..CHAIN + count).collect(),
             );
         } else if item.targets.len() < target_count(item.name) {
-            let total = self.potential(p);
-            let mut mask = if matches!(item.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
+            let mut total = self.potential(p);
+            let (bill, credit) = self.quote(&item);
+            total.any_power = total.any_power.saturating_add(credit);
+            let mut mask = if matches!(item.name, "An Offer You Can't Refuse" | "Decree of Focus") {
+                self.pair_targets(p, item.name, total, bill)
+            } else if matches!(item.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
                 self.extra_targets(
                     p,
                     item.name,
@@ -829,12 +878,50 @@ impl Game {
                 .map(|z| LOCATION + z.index())
                 .collect();
             self.prompt(p, Decision::CastLocation(item), actions);
-        } else if item.name == "Battle Preparations" && item.data.showoff.is_none() {
+        } else if matches!(item.name, "Reckless Innovator" | "Meditation")
+            && item.data.optional.is_none()
+        {
+            let mut options = vec![SKIP];
+            if item.name == "Meditation" {
+                for id in self.units(Some(p), None) {
+                    if !self.cards[id].exhausted {
+                        options.push(self.card_action(id, p));
+                    }
+                }
+            } else {
+                let bill = self
+                    .pair_bill(
+                        p,
+                        item.source.unwrap(),
+                        self.raw_cost(&item),
+                        item.data.destination,
+                        true,
+                    )
+                    .0;
+                if self.can_pay(p, bill) {
+                    options.push(YES);
+                }
+            }
+            if options.len() == 1 {
+                self.cast_rune_targets(item);
+            } else {
+                self.prompt(p, Decision::OptionCost(item), options);
+            }
+        } else if matches!(item.name, "Battle Preparations" | "Gutter Guardian")
+            && item.data.showoff.is_none()
+        {
             let mut actions = self.recycle_actions();
             actions.push(SKIP);
             for cid in p * 40..p * 40 + 40 {
                 let zone = self.cards[cid].zone;
-                if (zone == Hand || zone.board()) && self.defn(cid).gear {
+                if (zone == Hand || zone.board())
+                    && item.source != Some(cid)
+                    && if item.name == "Gutter Guardian" {
+                        self.defn(cid).hidden
+                    } else {
+                        self.defn(cid).gear
+                    }
+                {
                     actions.push(self.card_action(cid, p));
                 }
             }
@@ -1133,10 +1220,19 @@ mod tests {
                         | "Hunker Down"
                         | "Not So Fast"
                         | "Star-Crossed"
+                        | "Crumbling Sands"
+                        | "Decree of Focus"
+                        | "Hush"
+                        | "Janna, Savior"
+                        | "Meditation"
                 );
                 let action = matches!(
                     d.name,
-                    "Find Your Center" | "Ride the Wind" | "Rebuke" | "Switcheroo"
+                    "Find Your Center"
+                        | "Ride the Wind"
+                        | "Rebuke"
+                        | "Switcheroo"
+                        | "An Offer You Can't Refuse"
                 );
                 for actor in [p, 1 - p] {
                     for mode in ["neutral", "showdown"] {

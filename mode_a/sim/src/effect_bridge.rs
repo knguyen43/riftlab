@@ -200,6 +200,11 @@ impl Game {
             }
             Input::Target(mut item) if action != SKIP => {
                 let cid = card();
+                if item.name == "stranger" {
+                    if let Field(f) = self.cards[cid].zone {
+                        item.data.field = f;
+                    }
+                }
                 item.targets = vec![cid];
                 self.ask_payment(
                     p,

@@ -5,6 +5,9 @@ use Decision::*;
 /// identities may enter a simulation. Slots identify copies before the shuffle.
 #[derive(Clone, Debug)]
 pub struct Loadout {
+    pub(super) champion: usize,
+    pub(super) fields: [usize; 3],
+    pub(super) vex: bool,
     pub(super) main: [usize; 39],
     pub(super) side: [usize; 10],
     domains: [Domain; 12],
@@ -12,6 +15,9 @@ pub struct Loadout {
 impl Default for Loadout {
     fn default() -> Self {
         Self {
+            champion: CHAMPION[0],
+            fields: FIELDS,
+            vex: false,
             main: MAIN,
             side: SIDE,
             domains: std::array::from_fn(|i| if i < 6 { Domain::Calm } else { Domain::Chaos }),
@@ -112,10 +118,16 @@ impl Game {
             bottom_groups: Default::default(),
             known_rune_bottom: Default::default(),
         };
+        if lists.iter().any(|l| {
+            l.vex || l.fields != FIELDS || l.main.iter().chain(&l.side).any(|&id| id >= 34)
+        }) {
+            g.extra.get_or_insert_with(Default::default).pair =
+                Some(Box::new(competitive::State::new(lists)));
+        }
         for (p, list) in lists.iter().enumerate() {
             let mut main = list.main;
             g.rng.shuffle(&mut main);
-            for (i, id) in main.into_iter().chain(CHAMPION).enumerate() {
+            for (i, id) in main.into_iter().chain([list.champion]).enumerate() {
                 let mut c = Card {
                     id,
                     owner: p,
@@ -174,7 +186,7 @@ impl Game {
         let target = || Self::action_card(a, p);
         match d {
             Battlefield => {
-                self.fields[p] = Some(FIELDS[a - 40]);
+                self.fields[p] = Some(self.field_list(p)[a - 40]);
                 if p == 0 {
                     self.prompt(1, Battlefield, vec![40, 41, 42])
                 } else {
@@ -231,6 +243,44 @@ impl Game {
                 },
                 Event::Hide(id, a - LOCATION - 1),
             ),
+            ConfirmReturn(id, inc) => {
+                if a == YES && self.is_board(id) && self.cards[id].incarnation == inc {
+                    self.return_card(id, Hand);
+                }
+            }
+            OptionCost(mut item) => {
+                item.data.optional = Some(a != SKIP);
+                match item.name {
+                    "gloom" => {
+                        if a == YES {
+                            self.legends[p] = true;
+                            self.finalize_item(item);
+                        }
+                    }
+                    "innovator" => {
+                        if a == YES {
+                            item.name = "innovator_draw";
+                            self.ask_payment(
+                                p,
+                                Cost {
+                                    chaos: 1,
+                                    ..Cost::FREE
+                                },
+                                Event::Finalize(item),
+                            );
+                        } else {
+                            item.name = "innovator_gold";
+                            self.finalize_item(item);
+                        }
+                    }
+                    _ => {
+                        if a != SKIP && item.name == "Meditation" {
+                            self.exhaust_card(target());
+                        }
+                        self.cast_rune_targets(item);
+                    }
+                }
+            }
             ShowOff(mut item) => {
                 item.data.showoff = Some(a != SKIP);
                 if a != SKIP {
@@ -293,6 +343,9 @@ impl Game {
         self.current_turn_player = p;
         if let Some(x) = &mut self.extra {
             x.history = Default::default();
+            if let Some(pair) = &mut x.pair {
+                pair.reset_turn();
+            }
             x.emitted = 0;
         }
         self.turn += 1;
@@ -342,7 +395,9 @@ impl Game {
                 for f in 0..2 {
                     if self.controller[f] == Some(p) && self.score(p, f, false) {
                         for cid in self.gear(None, Some(Field(f))) {
-                            if self.name(cid) == "The Good Stuff" {
+                            if self.name(cid) == "The Good Stuff"
+                                || (self.name(cid) == "Hunting Blind" && self.cards[cid].owner != p)
+                            {
                                 let owner = self.cards[cid].owner;
                                 self.add_trigger(
                                     if owner == p {
@@ -588,6 +643,9 @@ impl Game {
                 c.hidden_turn = self.turn;
                 c.known_to[p] = true;
                 c.known_to[1 - p] = inferred || self.look_hidden_until[1 - p] == Some(self.turn);
+                if self.field_name(f) == "Bandle Scouts' Academy" {
+                    self.add_trigger("academy", p, None, Data::default());
+                }
                 self.signal_event(
                     Moment::Hidden,
                     p,
@@ -604,6 +662,7 @@ impl Game {
                     // stack entry has no corresponding card declaration.
                     if !item.data.is_copy {
                         self.notice(Moment::Played, item.controller, item.source, 1);
+                        self.completed_card(item.controller);
                     }
                 }
                 if let Some(id) = item.source.filter(|_| !item.data.is_copy) {

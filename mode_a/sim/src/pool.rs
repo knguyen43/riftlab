@@ -278,7 +278,7 @@ pub fn registrations() -> BTreeMap<usize, String> {
 }
 
 /// Fail closed if the native engine cannot represent the registration.
-/// The native field menu always uses the pinned field order.
+/// Preserve each registered seat’s champion, legend and battlefield order.
 pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     let (mut report, rows) = parse(text);
     if !report.errors.is_empty() || !report.missing.is_empty() {
@@ -287,6 +287,9 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     let mut main = Vec::new();
     let mut side = Vec::new();
     let mut calm = 0;
+    let mut fields = Vec::new();
+    let mut vex = false;
+    let mut champion = 0;
     for (z, n, c) in rows {
         let id = DEFS
             .iter()
@@ -296,12 +299,9 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
             Zone::Main => main.extend(std::iter::repeat_n(id, n)),
             Zone::Side => side.extend(std::iter::repeat_n(id, n)),
             Zone::Rune if c.name == "Calm Rune" => calm += n,
-            Zone::Champion if id != crate::data::CHAMPION[0] => {
-                report.errors.push("Unsupported chosen champion".into())
-            }
-            Zone::Field if !crate::data::FIELDS.contains(&id) => {
-                report.errors.push("Unsupported battlefield".into())
-            }
+            Zone::Champion => champion = id,
+            Zone::Legend => vex = c.name == "Vex, Gloomist",
+            Zone::Field => fields.push(id),
             _ => {}
         }
     }
@@ -316,6 +316,9 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     let mut deck = crate::Loadout::default()
         .with_calm_runes(calm)
         .expect("audited rune count");
+    deck.champion = champion;
+    deck.vex = vex;
+    deck.fields = fields.try_into().expect("three distinct fields");
     deck.main.copy_from_slice(&main);
     deck.side.copy_from_slice(&side);
     Ok(deck)
@@ -348,6 +351,10 @@ mod tests {
         let lists = registrations();
         assert_eq!(lists.len(), 29);
         for (rank, s) in lists {
+            if matches!(rank, 7 | 9) {
+                assert!(loadout(&s).is_ok());
+                continue;
+            }
             let err = loadout(&s).unwrap_err();
             assert!(err.errors.is_empty(), "{rank} {err:?}");
             assert_eq!(err.missing, crate::catalog::missing_effects(rank).unwrap());

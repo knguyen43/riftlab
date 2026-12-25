@@ -1,0 +1,475 @@
+//! Shared state for the two supplied tournament registrations.
+use super::*;
+#[derive(Clone, Debug, Default)]
+pub(super) struct State {
+    fields: [[usize; 3]; 2],
+    pub(super) vex: [bool; 2],
+    pub(super) spells: [Vec<usize>; 2],
+    pub(super) resolved: [bool; 2],
+    pub(super) heron: [u8; 2],
+    pub(super) circle: [[bool; 2]; 2],
+    pub(super) pyke: Vec<(usize, u32)>,
+}
+impl State {
+    pub(super) fn new(lists: &[Loadout; 2]) -> Self {
+        Self {
+            fields: lists.each_ref().map(|l| l.fields),
+            vex: lists.each_ref().map(|l| l.vex),
+            ..Self::default()
+        }
+    }
+    pub(super) fn reset_turn(&mut self) {
+        *self = Self {
+            fields: self.fields,
+            vex: self.vex,
+            ..Self::default()
+        };
+    }
+}
+const GOLD: &primitives::Token = &primitives::Token::new(0x474f, primitives::Piece::Gear, 0, false)
+    .with_supply(primitives::Supply::AnyPower);
+const ABILITIES: [&str; 12] = [
+    "heron",
+    "stranger",
+    "fort",
+    "blind",
+    "gutter",
+    "janna",
+    "pyke",
+    "innovator_gold",
+    "innovator_draw",
+    "academy",
+    "gloom",
+    "innovator",
+];
+pub(super) fn ability_code(name: &str) -> Option<usize> {
+    ABILITIES.iter().position(|&a| a == name)
+}
+impl Game {
+    pub(super) fn pair(&self) -> Option<&State> {
+        self.extra.as_ref()?.pair.as_deref()
+    }
+    pub(super) fn pair_mut(&mut self) -> &mut State {
+        self.extra.as_mut().unwrap().pair.as_deref_mut().unwrap()
+    }
+    pub(super) fn field_list(&self, p: usize) -> [usize; 3] {
+        self.pair().map_or(FIELDS, |s| s.fields[p])
+    }
+    pub(super) fn vex(&self, p: usize) -> bool {
+        self.pair().is_some_and(|s| s.vex[p])
+    }
+    pub(super) fn encode_pair(&self, v: usize, row: &mut [f32]) {
+        let Some(s) = self.pair() else { return };
+        // Unused tail of the research row. Only visible new identities.
+        let out = &mut row[EFFECT_FEATURES - 108..];
+        for (i, c) in self.cards[..80].iter().enumerate() {
+            if c.id >= 34 && self.visible(i, v) {
+                out[self.rel(i, v)] = (c.id - 33) as f32 / 19.;
+            }
+        }
+        for p in 0..2 {
+            let j = p ^ v;
+            let b = &mut out[80 + j * 6..][..6];
+            b.copy_from_slice(&[
+                u8::from(s.vex[p]) as f32,
+                s.spells[p].len() as f32 / 16.,
+                u8::from(s.resolved[p]) as f32,
+                s.heron[p] as f32 / 3.,
+                u8::from(s.circle[p][0]) as f32,
+                u8::from(s.circle[p][1]) as f32,
+            ]);
+            if self.fields.iter().all(Option::is_some) || v == p {
+                out[92 + p] = self.fields[p].map_or(0., |i| (i + 1) as f32 / 53.);
+            }
+        }
+        for (k, item) in self
+            .stack
+            .iter()
+            .rev()
+            .take(7)
+            .chain(self.pending.iter().take(7))
+            .enumerate()
+        {
+            out[94 + k] = ability_code(item.name).map_or_else(
+                || {
+                    item.source
+                        .filter(|&i| i < 80)
+                        .map_or(0., |i| (self.cards[i].id + 1) as f32 / 70.)
+                },
+                |i| (i + 54) as f32 / 70.,
+            );
+        }
+    }
+}
+
+impl Game {
+    pub(super) fn gold(&self, id: usize) -> bool {
+        id >= 80
+            && self
+                .extra
+                .as_ref()
+                .is_some_and(|e| e.tokens[id - 80].code == GOLD.code)
+    }
+    pub(super) fn grant_gold(&mut self, p: usize) {
+        match self.spawn(p, GOLD, Base, false) {
+            Ok(id) => {
+                self.record(p, primitives::Metric::Plays);
+                self.notice(Moment::Played, p, Some(id), 1);
+                self.completed_card(p);
+            }
+            Err(e) => self.fail(e),
+        }
+    }
+    pub(super) fn completed_card(&mut self, p: usize) {
+        if self.pair().is_none_or(|s| s.resolved[p]) {
+            return;
+        }
+        self.pair_mut().resolved[p] = true;
+        for id in self.units(Some(p), None) {
+            if matches!(self.cards[id].zone, Field(_)) && self.name(id) == "Astral Heron" {
+                self.add_trigger("heron", p, Some(id), Data::default());
+            }
+        }
+    }
+    pub(super) fn finalized_card(&mut self, item: &Item) {
+        if self.pair().is_none() {
+            return;
+        }
+        let p = item.controller;
+        let pair = self.pair_mut();
+        pair.heron[p] = 0;
+        if item.kind == "spell" {
+            pair.spells[p].push(item.serial);
+        }
+        if let Some(Field(f)) = item.data.destination {
+            pair.circle[p][f] = true;
+        }
+    }
+    pub(super) fn pair_locations(&self, p: usize, id: usize) -> Vec<Zone> {
+        let name = self.name(id);
+        if let Hidden(f) = self.cards[id].zone {
+            return vec![Field(f)];
+        }
+        if matches!(name, "The Good Stuff" | "Hunting Blind") {
+            return vec![Field(0), Field(1)];
+        }
+        let mut zones = vec![Base];
+        if self.defn(id).unit {
+            for f in 0..2 {
+                if self.controller[f] == Some(p)
+                    || (name == "Sneaky Deckhand"
+                        && self.controller[f].is_none()
+                        && self.units(None, Some(Field(f))).is_empty())
+                {
+                    zones.push(Field(f));
+                }
+            }
+        }
+        zones
+    }
+    // Return the payable bill and remaining discount for any further targeting tax.
+    pub(super) fn pair_bill(
+        &self,
+        p: usize,
+        id: usize,
+        mut c: Cost,
+        dest: Option<Zone>,
+        accel: bool,
+    ) -> (Cost, u8) {
+        let Some(s) = self.pair() else { return (c, 0) };
+        let mut discount = s.heron[p] * 2;
+        if accel {
+            c.energy += 1;
+            c.chaos += 1;
+        }
+        if self.defn(id).spell {
+            if let Some(b) = &self.combat {
+                let mut friendly = 0;
+                for i in self.units(None, Some(Field(b.field))) {
+                    if self.name(i) == "Vex, Cheerless" {
+                        if self.cards[i].owner == p {
+                            friendly += 1;
+                        } else {
+                            c.energy = c.energy.saturating_add(1);
+                            c.rainbow = c.rainbow.saturating_add(1);
+                        }
+                    }
+                }
+                if friendly > 0 {
+                    if c.energy > 0 {
+                        c.energy = c.energy.saturating_sub(friendly).max(1);
+                    }
+                    discount += friendly;
+                }
+            }
+        } else if let Some(Field(f)) = dest {
+            if self.current_turn_player == p
+                && !s.circle[p][f]
+                && self.field_name(f) == "Hunters' Circle"
+            {
+                c.energy = c.energy.saturating_sub(1);
+            }
+        }
+        c.energy = c.energy.saturating_sub(s.heron[p] * 2);
+        // Waiving a restricted symbol first leaves the least restrictive bill.
+        for amount in [&mut c.calm, &mut c.chaos]
+            .into_iter()
+            .chain(c.extra.iter_mut())
+            .chain([&mut c.rainbow])
+        {
+            let spent = discount.min(*amount);
+            *amount -= spent;
+            discount -= spent;
+        }
+        (c, discount)
+    }
+    pub(super) fn fury_threat(&self, p: usize, id: usize) -> bool {
+        self.cards[id].owner == p
+            && self.is_board(id)
+            && self.defn(id).unit
+            && (self.combat.as_ref().is_some_and(|b| {
+                self.cards[id].zone == Field(b.field)
+                    && self
+                        .units(Some(1 - p), Some(Field(b.field)))
+                        .iter()
+                        .any(|&i| self.defn(i).domain == Some(Domain::Fury))
+            }) || self.stack.iter().any(|t| {
+                t.controller != p
+                    && t.kind == "spell"
+                    && t.source
+                        .is_some_and(|i| self.defn(i).domain == Some(Domain::Fury))
+                    && t.targets
+                        .iter()
+                        .zip(&t.refs)
+                        .any(|(&i, &k)| i == id && k == self.cards[i].incarnation)
+            }))
+    }
+    pub(super) fn pair_targets(&self, p: usize, name: &str, total: Pool, bill: Cost) -> u128 {
+        let mut mask = 0;
+        for id in 0..self.cards.len() {
+            if !self.can_target(p, id) {
+                continue;
+            }
+            let allowed = match name {
+                "An Offer You Can't Refuse" => self.defn(id).gear,
+                "Decree of Focus" => self.fury_threat(p, id),
+                _ => false,
+            };
+            let mut c = bill;
+            c.rainbow = c.rainbow.saturating_add(self.deflect(p, id));
+            if allowed && total.covers(c) {
+                mask |= 1u128 << id;
+            }
+        }
+        mask
+    }
+}
+
+impl Game {
+    pub(super) fn pair_shield(&self, id: usize) -> i16 {
+        let Some(combat) = &self.combat else { return 0 };
+        let c = &self.cards[id];
+        if self.pair().is_none()
+            || c.owner != combat.defender
+            || c.zone != Field(combat.field)
+            || !self.defn(id).unit
+        {
+            return 0;
+        }
+        let blinds = self
+            .owned(c.owner)
+            .filter(|&i| self.cards[i].zone == c.zone && self.name(i) == "Hunting Blind")
+            .count();
+        2 * (blinds as i16 + i16::from(self.name(id) == "Mutated Mouser"))
+    }
+    pub(super) fn enemy_death(&mut self, p: usize, batch: Option<u32>) {
+        for id in self.units(Some(p), None) {
+            let key = (id, self.cards[id].incarnation);
+            if self.name(id) == "Pyke, Returned"
+                && matches!(self.cards[id].zone, Field(_))
+                && !self.pair().unwrap().pyke.contains(&key)
+            {
+                self.pair_mut().pyke.push(key);
+                self.add_trigger("pyke", p, Some(id), Data::default());
+                if let Some(b) = batch {
+                    self.pending.last_mut().unwrap().batch = b;
+                }
+            }
+        }
+    }
+    pub(super) fn pair_enter(&mut self, id: usize, item: &Item) {
+        let p = item.controller;
+        let z = self.cards[id].zone;
+        if let Field(f) = z {
+            if self.name(id) == "Sneaky Deckhand" && self.controller[f].is_none() {
+                self.staged[f].get_or_insert(p);
+            }
+        }
+        let name = match self.name(id) {
+            "Gutter Guardian" if item.data.showoff == Some(true) => "gutter",
+            "Janna, Savior" => "janna",
+            "Hunting Blind" => "blind",
+            "Bedeviling Stranger" => "stranger",
+            _ => return,
+        };
+        self.add_trigger(
+            name,
+            p,
+            Some(id),
+            Data {
+                destination: Some(z),
+                hidden: item.data.hidden,
+                hidden_field: item.data.hidden_field,
+                ..Data::default()
+            },
+        );
+    }
+    pub(super) fn pair_trigger_targets(&mut self, item: Item) {
+        let p = item.controller;
+        let mut options = vec![];
+        if item.name == "blind" {
+            options.push(SKIP);
+        }
+        for id in self.units(None, None) {
+            let c = &self.cards[id];
+            if !self.can_target(p, id)
+                || !self.can_pay(
+                    p,
+                    Cost {
+                        rainbow: self.deflect(p, id),
+                        ..Cost::FREE
+                    },
+                )
+            {
+                continue;
+            }
+            let ok = match item.name {
+                "fort" => true,
+                "janna" => c.owner != p && Some(c.zone) == item.data.destination,
+                "blind" => c.owner != p && Some(c.zone) != item.data.destination,
+                "stranger" => {
+                    c.owner != p
+                        && matches!(c.zone, Field(_))
+                        && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
+                }
+                _ => false,
+            };
+            if ok {
+                options.push(self.card_action(id, p));
+            }
+        }
+        if !options.is_empty() {
+            self.interact(p, Input::Target(item), options);
+        }
+    }
+    pub(super) fn resolve_pair(&mut self, item: &Item, target: Option<usize>) {
+        let p = item.controller;
+        let live = item
+            .source
+            .filter(|&id| self.is_board(id) && self.cards[id].incarnation == item.data.incarnation);
+        match item.name {
+            "An Offer You Can't Refuse" => {
+                if let Some(id) = target.filter(|&i| self.defn(i).gear) {
+                    let owner = self.cards[id].owner;
+                    self.kill(id, None);
+                    self.grant_gold(owner);
+                }
+            }
+            "Meditation" => self.events.push(Event::Draw(
+                p,
+                if item.data.optional == Some(true) {
+                    2
+                } else {
+                    1
+                },
+            )),
+            "Decree of Focus" => {
+                if let Some(id) = target.filter(|&i| self.fury_threat(p, i)) {
+                    self.events.push(Event::Might(id, 4));
+                }
+            }
+            "Hush" | "Crumbling Sands" => {
+                if let Some(serial) = item.data.stack_target {
+                    let ok = item.name == "Hush"
+                        || self.pair().unwrap().spells[1 - p]
+                            .iter()
+                            .any(|&s| s != serial);
+                    if ok
+                        && self
+                            .stack
+                            .iter()
+                            .any(|x| x.serial == serial && self.counterable(item.name, p, x))
+                    {
+                        self.counter(serial, false);
+                    }
+                }
+            }
+            "heron" => self.pair_mut().heron[p] += 1,
+            "academy" | "pyke" | "innovator_gold" => self.grant_gold(p),
+            "gutter" => self.pools[p].any_power += 1,
+            "gloom" | "innovator_draw" => self.events.push(Event::Draw(p, 1)),
+            "fort" => {
+                if let Some(id) = target {
+                    use primitives::*;
+                    let op = Effect::Modify(
+                        Subject::Object(Target::Current),
+                        Modifier::OnDefense(2),
+                        Duration::Combat,
+                    );
+                    if let Err(e) =
+                        self.apply_primitive(op, p, Some(self.binding(id)), &mut Memory::default())
+                    {
+                        self.fail(e);
+                    }
+                }
+            }
+            "janna" => {
+                if let Some(source) = live {
+                    let here = self.cards[source].zone;
+                    for id in self.units(Some(p), Some(here)) {
+                        let damage = self.cards[id].damage;
+                        self.cards[id].damage = 0;
+                        if damage > 0 {
+                            self.notice(Moment::Healed, p, Some(id), damage.into());
+                        }
+                    }
+                    if let Some(id) =
+                        target.filter(|&i| self.cards[i].zone == here && self.cards[i].owner != p)
+                    {
+                        self.events.push(Event::Move(vec![id], Base, p));
+                    }
+                }
+            }
+            "blind" => {
+                if let (Some(source), Some(id)) = (live, target) {
+                    let here = self.cards[source].zone;
+                    if matches!(here, Field(_))
+                        && self.cards[id].owner != p
+                        && self.cards[id].zone != here
+                    {
+                        self.events.push(Event::Move(vec![id], here, p));
+                    }
+                }
+            }
+            "stranger" => {
+                if let Some(id) = target {
+                    let here = Field(item.data.field);
+                    let allowed =
+                        !item.data.hidden || live.is_some_and(|i| self.cards[i].zone == here);
+                    if allowed
+                        && self.cards[id].zone == here
+                        && self.cards[id].owner != p
+                        && self.units(None, Some(here)).len() >= 4
+                    {
+                        self.prompt(
+                            p,
+                            Decision::ConfirmReturn(id, self.cards[id].incarnation),
+                            vec![SKIP, YES],
+                        );
+                    }
+                }
+            }
+            _ => self.fail("unknown competitive effect"),
+        }
+    }
+}

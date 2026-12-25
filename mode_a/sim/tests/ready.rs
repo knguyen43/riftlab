@@ -16,10 +16,10 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
     std::fs::write(&path, original.replace("3 Adaptatron", "2 Adaptatron")).unwrap();
     assert!(run("deck").status.success());
     assert_eq!(run("ready").status.code(), Some(1));
-    for (_, list) in riftlab_sim::pool::registrations() {
+    for (rank, list) in riftlab_sim::pool::registrations() {
         std::fs::write(&path, list).unwrap();
         assert!(run("deck").status.success());
-        assert_eq!(run("ready").status.code(), Some(1));
+        assert_eq!(run("ready").status.success(), matches!(rank, 7 | 9));
     }
     std::fs::remove_file(&path).unwrap();
     assert_eq!(run("ready").status.code(), Some(2));

@@ -188,6 +188,17 @@ impl Game {
 
     fn start_combat(&mut self, field: usize, attacker: usize) {
         self.combat = Some(Combat::new(field, attacker));
+        if self.field_name(field) == "Fortified Position" {
+            self.add_trigger(
+                "fort",
+                1 - attacker,
+                None,
+                Data {
+                    field,
+                    ..Default::default()
+                },
+            );
+        }
         if self.extra.is_some() {
             for (actor, when) in [
                 (attacker, Moment::Attacked),
@@ -257,7 +268,11 @@ impl Game {
                     rank: if stats.order != 0 {
                         stats.order
                     } else {
-                        i8::from(self.name(cid) == "Evelynn, Entrancing")
+                        match self.name(cid) {
+                            "Mutated Mouser" => -1,
+                            "Pyke, Returned" | "Evelynn, Entrancing" => 1,
+                            _ => 0,
+                        }
                     },
                 });
             }
@@ -423,7 +438,7 @@ impl Game {
             } else if def.gear
                 && matches!(card.zone, Field(_))
                 && card.attached_to.is_none()
-                && def.name != "The Good Stuff"
+                && !matches!(def.name, "The Good Stuff" | "Hunting Blind")
             {
                 loose_gear.push(cid);
             }
@@ -656,6 +671,9 @@ impl Game {
                 self.pending.last_mut().expect("new trigger").batch = b;
             }
         }
+        if self.pair().is_some() && self.defn(cid).unit {
+            self.enemy_death(1 - p, batch);
+        }
         self.record(p, primitives::Metric::Kills);
         if self.extra.is_some() {
             self.signal_event(
@@ -675,6 +693,9 @@ impl Game {
             return false;
         }
         self.scored[p][field] = true;
+        if !conquer && self.vex(p) {
+            self.add_trigger("gloom", p, None, Data::default());
+        }
         if conquer && self.scores[p] >= 7 && !self.scored[p][1 - field] {
             self.draw(p, 1);
         } else {
@@ -695,7 +716,9 @@ impl Game {
         );
         if conquer {
             self.batch += 1;
-            self.add_trigger("legend_conquer", p, None, Data::default());
+            if !self.vex(p) {
+                self.add_trigger("legend_conquer", p, None, Data::default());
+            }
             let units = self.units(Some(p), Some(Field(field)));
             match self.field_name(field) {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {

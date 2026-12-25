@@ -39,6 +39,7 @@ const TOKEN_TARGET: usize = 1600;
 const MAX_CARDS: usize = 128;
 mod economy;
 use effect_bridge::Input;
+mod competitive;
 mod engine;
 mod rng;
 mod view;
@@ -183,6 +184,7 @@ struct Data {
     rune_targets_done: bool,
     is_copy: bool,
     quoted_cost: Option<Cost>,
+    optional: Option<bool>,
     activation: Option<u8>,
     callback: Option<Box<primitives::Callback>>,
 }
@@ -235,6 +237,8 @@ enum Decision {
     CastChain(Item),
     HideLocation(usize),
     ShowOff(Item),
+    OptionCost(Item),
+    ConfirmReturn(usize, u32),
     RuneTarget(Item),
     Payment(Cost, Event, Vec<Pool>),
     Supply(usize, Option<(Cost, Event)>),
@@ -420,6 +424,7 @@ impl Game {
             + c.temp
             + i16::from(c.buff)
             + i16::from(shield)
+            + self.pair_shield(cid)
             + self
                 .owned(c.owner)
                 .filter(|&id| self.cards[id].attached_to == Some(cid))

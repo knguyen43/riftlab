@@ -50,7 +50,12 @@ impl Series {
             self.wins[w] += 1;
             for p in 0..2 {
                 let field = self.game.fields[p].unwrap();
-                self.used[p][FIELDS.iter().position(|&id| id == field).unwrap()] = true;
+                self.used[p][self
+                    .game
+                    .field_list(p)
+                    .iter()
+                    .position(|&id| id == field)
+                    .unwrap()] = true;
             }
         } else {
             self.restrict_fields()

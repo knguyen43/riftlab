@@ -117,6 +117,18 @@ impl Game {
     }
     pub(crate) fn choose_supply(&mut self, p: usize, a: usize, then: Option<(Cost, Event)>) {
         let id = 80 + a - CONSUME;
+        if self.gold(id) {
+            self.exhaust_card(id);
+            self.kill(id, None);
+            self.pools[p].any_power += 1;
+            self.priority = p;
+            self.priority_passes = 0;
+            self.focus_passes = 0;
+            if let Some((cost, event)) = then {
+                self.ask_payment(p, cost, event);
+            }
+            return;
+        }
         let menu = self.outputs(
             p,
             id,

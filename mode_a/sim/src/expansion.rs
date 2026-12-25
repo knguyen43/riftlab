@@ -18,7 +18,7 @@ impl Loadout {
             .main
             .iter()
             .chain(&self.side)
-            .chain(&CHAMPION)
+            .chain([&self.champion])
             .filter(|&&x| x == id)
             .count()
             >= 3
