@@ -214,6 +214,9 @@ impl Game {
                 (1 - attacker, Moment::Defended),
             ] {
                 for id in self.units(Some(actor), Some(Field(field))) {
+                    if actor == attacker && self.name(id) == "Dune Drake" {
+                        self.add_trigger("drake", actor, Some(id), Data::default());
+                    }
                     self.notice(when, actor, Some(id), 1);
                 }
             }
@@ -535,7 +538,16 @@ impl Game {
     }
 
     pub(super) fn channel(&mut self, p: usize, count: usize, exhausted: bool) {
-        for _ in 0..count.min(self.rune_deck[p].len()) {
+        let bonus = if count > 0 && self.pair().is_some() {
+            self.units(Some(p), None)
+                .into_iter()
+                .filter(|&u| self.name(u) == "Seraphic Wyvern")
+                .count()
+        } else {
+            0
+        };
+        for index in 0..count.saturating_add(bonus).min(self.rune_deck[p].len()) {
+            let exhausted = exhausted || index >= count;
             if self.rune_deck[p].len() == self.known_rune_bottom[p].len() {
                 self.known_rune_bottom[p].remove(0);
             }
@@ -674,6 +686,8 @@ impl Game {
         if let Some(trigger) = match self.name(cid) {
             "Scuttle Crab" => Some("scuttle_death"),
             "Watchful Sentry" => Some("sentry"),
+            "Honest Broker" => Some("broker"),
+            "Ferrous Forerunner" => Some("forerunner"),
             "Soaring Scout" => Some("scout"),
             _ => None,
         } {
@@ -707,6 +721,13 @@ impl Game {
             return false;
         }
         self.scored[p][field] = true;
+        if !conquer && self.pair().is_some() {
+            for id in self.units(Some(p), Some(Field(field))) {
+                if self.name(id) == "Dunebreaker" {
+                    self.add_trigger("dune_hold", p, Some(id), Data::default());
+                }
+            }
+        }
         if !conquer && self.field_name(field) == "Grove of the God-Willow" {
             self.add_trigger("grove", p, None, Data::default());
         }
@@ -741,6 +762,16 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "Minefield" => self.add_trigger("mine", p, None, Data::default()),
+                "Seat of Power" => self.add_trigger(
+                    "seat",
+                    p,
+                    None,
+                    Data {
+                        field,
+                        ..Default::default()
+                    },
+                ),
                 "Targon's Peak" => self.add_trigger("peak", p, None, Data::default()),
                 _ => (),
             }

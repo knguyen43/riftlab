@@ -1,5 +1,4 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
-Punch First,9,sfd-097-221,,True,False,True,True
 Stupefy,9,ogn-095-298,,True,False,True,True
 Decree of Strength,8,ven-085-166,,True,False,True,True
 Rampage,8,ven-083-166,,True,False,True,True
@@ -11,7 +10,6 @@ Bellows Breath,7,sfd-080-221,,True,False,True,True
 Salvage,7,ogn-224-298,,True,False,True,True
 Zaun Warrens,7,ogn-298-298,,True,False,True,True
 Decree of Insight,6,ven-061-166,,True,False,True,True
-Ferrous Forerunner,6,sfd-021-221,,True,False,True,True
 First Mate,6,ogn-132-298,,True,False,True,True
 Temporal Breach,6,ven-066-166,,True,False,True,True
 The Empyrean,6,rad-060-167,,True,False,True,True
@@ -21,9 +19,7 @@ Falling Star,5,ogn-029-298,,True,False,True,True
 "Fizz, Trickster",5,sfd-140-221,,True,False,True,True
 Hidden Blade,5,ogn-213-298,,True,False,True,True
 Repulse,5,unl-106-219,,True,False,True,True
-Seat of Power,5,sfd-217-221,,True,False,True,True
 Bilgewater Tracker,4,rad-003-167,,True,False,True,True
-Frozen Fortress,4,unl-212-219,,True,False,True,True
 Hard Bargain,4,sfd-136-221,,True,False,True,True
 Irresistible Faefolk,4,unl-112-219,,True,False,True,True
 "Kai'Sa, Survivor",4,ogn-039-298 ogn-039a-298 ven-sp1-006,,True,False,True,True
@@ -45,13 +41,9 @@ Cloth Armor,3,sfd-064-221,,True,True,True,True
 Deathgrip,3,sfd-163-221,,True,False,True,True
 Decree of Unity,3,ven-131-166,,True,False,True,True
 "Ezreal, Prodigy",3,sfd-149-221 sfd-149a-221 ven-sp5-006,,True,False,True,True
-Forbidding Waste,3,unl-210-219,,True,False,True,True
 Forge of the Fluft,3,sfd-208-221,,True,False,True,True
-Honest Broker,3,sfd-155-221,,True,False,True,True
 "Kennen, Keeper of Balance",3,ven-135-166 ven-135a-166,,True,False,True,True
 Life from Stone,3,rad-029-167,,True,False,True,True
-Minefield,3,sfd-212-221,,True,False,True,True
-Noxus Hopeful,3,ogn-012-298,,True,False,True,True
 Patched Porobot,3,ven-058-166,,True,False,True,True
 Rift Herald,3,unl-179-219 unl-179a-219,,True,False,True,True
 Sacrifice,3,unl-173-219,,True,False,True,True
@@ -59,7 +51,6 @@ Sigil of the Storm,3,ogn-287-298,,True,False,True,True
 Sky Splitter,3,ogn-014-298,,True,False,True,True
 Sprite Burst,3,unl-069-219,,True,False,True,True
 Tomb-Raider Barbara,3,ven-037-166,,True,False,True,True
-Void Gate,3,ogn-296-298,,True,False,True,True
 Wages of Pain,3,sfd-070-221,,True,False,True,True
 Amateur Recital,2,unl-207-219,,True,False,True,True
 Bewitching Spirit,2,unl-121-219,,True,False,True,True
@@ -74,7 +65,6 @@ Dusk Rose Lab,2,unl-209-219,,True,False,True,True
 Elder Dragon,2,unl-118-219 unl-118a-219,,True,False,True,True
 Elnuk Herd,2,rad-081-167,,True,False,True,True
 "Fiora, Victorious",2,ogn-232-298,,True,False,True,True
-"Heisho, Shell of the World",2,ven-158-166,,True,False,True,True
 Hunting Dog,2,rad-119-167,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 Inferna,2,unl-002-219,,True,False,True,True
@@ -98,7 +88,6 @@ Shady Spectacles,2,ven-137-166,,True,True,True,True
 Soulgorger,2,ogn-196-298,,True,False,True,True
 Sterak's Gage,2,sfd-056-221,,True,False,True,True
 Tail-Cloaked Matriarch,2,ven-104-166,,True,False,True,True
-Unyielding Spirit,2,ogn-145-298,,True,False,True,True
 Up from the Deep,2,ven-100-166,,True,False,True,True
 Veiled Temple,2,sfd-221-221,,True,False,True,True
 "Vi, Peacekeeper",2,unl-176-219 unl-176a-219,,True,False,True,True
@@ -137,8 +126,6 @@ Dragon Roost,1,ven-157-166,,True,False,True,True
 Dragonsoul Sage,1,unl-093-219,,True,False,True,True
 "Draven, Glorious Executioner",1,sfd-185-221 sfd-242-221,,True,False,True,True
 Dune Devourer,1,rad-125-167,,True,False,True,True
-Dune Drake,1,ogn-131-298,,True,False,True,True
-Dunebreaker,1,sfd-027-221,,True,False,True,True
 Eclipse,1,unl-063-219,,True,False,True,True
 Encore,1,rad-152-167,,True,False,True,True
 Energy Conduit,1,ogn-098-298,,True,False,True,True
@@ -147,9 +134,7 @@ Escaped Grayback,1,ven-124-166,,True,False,True,True
 Eye of the Herald,1,sfd-153-221,,True,True,True,True
 "Ezreal, Prodigal Explorer",1,sfd-199-221 sfd-248-221,,True,False,True,True
 Faithful Manufactor,1,ogn-211-298,,True,False,True,True
-Falling Comet,1,ogn-085-298,,True,False,True,True
 "Fiora, Grand Duelist",1,sfd-205-221 sfd-251-221,,True,False,True,True
-Flurry of Blades,1,ogn-133-298,,True,False,True,True
 Forecaster,1,sfd-065-221,,True,False,True,True
 Forgotten Monument,1,sfd-209-221,,True,False,True,True
 Frigid Jewel,1,unl-074-219,,True,False,True,True
@@ -160,8 +145,6 @@ Get Excited!,1,ogn-008-298,,True,False,True,True
 Grim Apothecary,1,unl-021-219,,True,False,True,True
 Guards!,1,sfd-154-221,,True,False,True,True
 Hall of Legends,1,sfd-210-221,,True,False,True,True
-Herald of Scales,1,ogn-140-298,,True,False,True,True
-Hextech Ray,1,ogn-009-298,,True,False,True,True
 Hold 'Em,1,rad-070-167,,True,False,True,True
 "Hwei, Brooding Painter",1,unl-080-219,,True,False,True,True
 Icathian Rain,1,ogn-248-298,,True,False,True,True
@@ -201,14 +184,12 @@ Moonfall,1,unl-198-219,,True,False,True,True
 "Nasus, Ascended",1,ven-046-166 ven-046a-166,,True,False,True,True
 "Nasus, Curator of the Sands",1,ven-145-166 ven-192-166 ven-192-star-166,,True,False,True,True
 Noxian Demolitionist,1,ven-080-166,,True,False,True,True
-Ornn's Forge,1,sfd-213-221,,True,False,True,True
 "Ornn, Blacksmith",1,sfd-058-221 sfd-058a-221,,True,False,True,True
 "Ornn, Fire Below the Mountain",1,sfd-189-221 sfd-244-221,,True,False,True,True
 Pendulum Blade,1,ven-011-166,,True,True,True,True
 Perfect Execution,1,ven-012-166,,True,False,True,True
 "Poppy, Paragon",1,unl-116-219 unl-116a-219,,True,False,True,True
 Poro Snax,1,sfd-046-221,,True,False,True,True
-Pouty Poro,1,ogn-013-298 unl-220-219,,True,False,True,True
 "Pyke, Bloodharbor Ripper",1,unl-185-219 unl-228-219 unl-228-star-219,,True,False,True,True
 "Rek'Sai, Void Burrower",1,sfd-187-221 sfd-243-221,,True,False,True,True
 Relentless Pursuit,1,sfd-184-221,,True,False,True,True
@@ -224,7 +205,6 @@ Seal of Discord,1,ogn-204-298 sfd-234-221,,True,False,True,True
 Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
 Seal of Insight,1,ogn-120-298 sfd-229-221,,True,False,True,True
 Seal of Unity,1,ogn-245-298 sfd-238-221,,True,False,True,True
-Seraphic Wyvern,1,rad-092-167,,True,False,True,True
 "Seraphine, Not Alone",1,rad-138-167 rad-138a-167 rad-sp5-005,,True,False,True,True
 "Seraphine, Starry-Eyed Songstress",1,rad-151-167 rad-174-167,,True,False,True,True
 "Sett, Kingpin",1,ogn-240-298 ogn-240a-298 rad-183-167,,True,False,True,True

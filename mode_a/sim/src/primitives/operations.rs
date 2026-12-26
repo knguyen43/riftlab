@@ -376,7 +376,15 @@ impl Game {
         if n < 0 {
             return Err("negative damage");
         }
-        let n = self.replace_damage(id, n);
+        if self.pair().is_some_and(|s| s.prevent_damage) {
+            return Ok(());
+        }
+        let bonus =
+            n > 0 && matches!(self.cards[id].zone,Field(f) if self.field_name(f)=="Void Gate");
+        let n = self.replace_damage(
+            id,
+            n.checked_add(i16::from(bonus)).ok_or("damage overflow")?,
+        );
         self.cards[id].damage = self.cards[id]
             .damage
             .checked_add(n)

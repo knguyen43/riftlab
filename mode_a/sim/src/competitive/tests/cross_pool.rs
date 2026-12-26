@@ -1,5 +1,286 @@
 use super::*;
 
+#[test]
+fn heisho_waives_remote_deflect_in_either_order_and_only_for_a_local_choice() {
+    for p in 0..2 {
+        for reverse in [false, true] {
+            let mut g = game(p);
+            g.fields[0] = Some(def("Heisho, Shell of the World"));
+            let local = place(&mut g, p, UNIT, Field(0));
+            let remote = place(&mut g, 1 - p, "Pouty Poro", Base);
+            let other = place(&mut g, 1 - p, "Vex, Apathetic", Base);
+            g.controller[0] = Some(p);
+            g.pools[p] = Pool {
+                energy: 1,
+                chaos: 1,
+                ..Default::default()
+            };
+            let spell = place(&mut g, p, "Defiant Dance", Hand);
+            start(&mut g, p, spell);
+            let (a, b) = if reverse {
+                (remote, local)
+            } else {
+                (local, remote)
+            };
+            let pick = g.card_action(a, p);
+            step(&mut g, pick);
+            if reverse {
+                assert!(!g.legal().contains(&g.card_action(other, p)));
+            }
+            let pick = g.card_action(b, p);
+            step(&mut g, pick);
+            assert_eq!(g.pools[p], Pool::default());
+            assert_eq!(g.stack.last().unwrap().targets, [a, b]);
+        }
+        let mut g = game(p);
+        let local = place(&mut g, p, UNIT, Field(0));
+        let enemy = place(&mut g, 1 - p, "Vex, Apathetic", Base);
+        g.controller[0] = Some(p);
+        let spell = place(&mut g, p, "Star-Crossed", Hand);
+        g.pools[p] = Pool {
+            energy: 3,
+            chaos: 1,
+            ..Default::default()
+        };
+        g.ask_window(p, false);
+        assert!(!g.legal().contains(&(PLAY + spell % 40)));
+        g.fields[0] = Some(def("Heisho, Shell of the World"));
+        start(&mut g, p, spell);
+        step(&mut g, CARD + local % 40);
+        let a = g.card_action(enemy, p);
+        step(&mut g, a);
+        assert_eq!(g.stack.last().unwrap().targets, [local, enemy]);
+    }
+}
+#[test]
+fn wyvern_increases_one_channel_and_mobilize_draws_only_on_zero() {
+    for p in 0..2 {
+        for n in 0..=4 {
+            for count in 1..=2 {
+                let mut g = game(p);
+                for _ in 0..count {
+                    place(&mut g, p, "Seraphic Wyvern", Base);
+                }
+                g.rune_deck[p] = vec![Domain::Body; n];
+                let mut channel = g.clone();
+                channel.channel(p, 2, false);
+                assert_eq!(channel.runes[p].len(), n.min(2 + count));
+                for (i, r) in channel.runes[p].iter().enumerate() {
+                    assert_eq!(r.exhausted, i >= 2);
+                }
+                let before = g.hand(p).len();
+                cast(&mut g, p, "Mobilize");
+                assert_eq!(g.hand(p).len(), before + usize::from(n == 0));
+                assert_eq!(g.runes[p].len(), n.min(1 + count));
+                assert!(g.runes[p].iter().all(|r| r.exhausted));
+            }
+        }
+    }
+}
+#[test]
+fn void_gate_bonus_and_prevention_apply_to_spells_but_not_might() {
+    for p in 0..2 {
+        for prevent in [false, true] {
+            let mut g = game(p);
+            let enemy = place(&mut g, 1 - p, "Dune Drake", Field(0));
+            let ally = place(&mut g, p, "Dune Drake", Field(1));
+            g.controller = [Some(1 - p), Some(p)];
+            g.fields[0] = Some(def("Void Gate"));
+            if prevent {
+                cast(&mut g, p, "Unyielding Spirit");
+            }
+            cast(&mut g, p, "Flurry of Blades");
+            assert_eq!(
+                (g.cards[enemy].damage, g.cards[ally].damage),
+                if prevent { (0, 0) } else { (2, 1) }
+            );
+            let pump = place(&mut g, p, "Punch First", Hand);
+            *g.pools[p].index_mut(Domain::Body) = 2;
+            start(&mut g, p, pump);
+            step(&mut g, CARD + ally % 40);
+            pass(&mut g);
+            assert_eq!(g.might(ally), 10);
+        }
+    }
+}
+#[test]
+fn field_damage_spells_recheck_location_on_resolution() {
+    for p in 0..2 {
+        for name in ["Falling Comet", "Hextech Ray"] {
+            for recall in [false, true] {
+                let mut g = game(p);
+                let id = place(&mut g, p, "Seraphic Wyvern", Field(1));
+                g.controller[1] = Some(p);
+                let base = place(&mut g, p, UNIT, Base);
+                let spell = place(&mut g, p, name, Hand);
+                *g.pools[p].index_mut(Domain::Fury) = 1;
+                start(&mut g, p, spell);
+                assert!(!g.legal().contains(&(CARD + base % 40)));
+                step(&mut g, CARD + id % 40);
+                if recall {
+                    g.recall(id);
+                }
+                pass(&mut g);
+                assert_eq!(
+                    g.cards[id].damage,
+                    if recall {
+                        0
+                    } else if name == "Hextech Ray" {
+                        3
+                    } else {
+                        6
+                    }
+                );
+            }
+        }
+    }
+}
+#[test]
+fn forge_legion_and_dragon_bills_respond_to_different_conditions() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.fields[0] = Some(def("Ornn's Forge"));
+        g.controller[0] = Some(p);
+        place(&mut g, p, UNIT, Field(0));
+        let hopeful = place(&mut g, p, "Noxus Hopeful", Hand);
+        let gear = place(&mut g, p, "Hand Hammer", Hand);
+        let dragon = place(&mut g, p, "Dune Drake", Hand);
+        let price = |g: &Game, id: usize| {
+            g.pair_bill(
+                p,
+                id,
+                Cost {
+                    energy: g.defn(id).energy,
+                    ..Cost::FREE
+                },
+                Some(Base),
+                false,
+            )
+            .0
+            .energy
+        };
+        assert_eq!(
+            (price(&g, hopeful), price(&g, gear), price(&g, dragon)),
+            (4, 1, 5)
+        );
+        g.grant_gold(p);
+        assert_eq!(price(&g, gear), 1);
+        start(&mut g, p, gear);
+        step(&mut g, LOCATION);
+        assert_eq!((price(&g, hopeful), price(&g, gear)), (2, 2));
+        for cost in [3, 1, 1] {
+            place(&mut g, p, "Herald of Scales", Base);
+            assert_eq!(price(&g, dragon), cost);
+        }
+    }
+}
+#[test]
+fn attack_and_defend_recheck_company_and_readiness() {
+    for p in 0..2 {
+        for ready in [false, true] {
+            let mut g = game(p);
+            g.fields[0] = Some(def("Forbidding Waste"));
+            let attacker = place(&mut g, p, "Dune Drake", Field(0));
+            let defender = place(&mut g, 1 - p, "Dune Drake", Field(0));
+            g.controller[0] = Some(1 - p);
+            g.staged[0] = Some(p);
+            g.open_showdown(0);
+            settle(&mut g);
+            assert_eq!(g.might(defender), 3);
+            g.cards[defender].exhausted = !ready;
+            pass(&mut g);
+            assert_eq!(g.might(attacker), if ready { 7 } else { 5 });
+            place(&mut g, 1 - p, UNIT, Field(0));
+            assert_eq!(g.might(defender), 5);
+        }
+    }
+}
+#[test]
+fn deathknells_create_owned_exhausted_tokens_in_base() {
+    for p in 0..2 {
+        for name in ["Ferrous Forerunner", "Honest Broker"] {
+            let mut g = game(p);
+            let u = place(&mut g, p, name, Base);
+            g.kill(u, None);
+            settle(&mut g);
+            assert_eq!(g.cards.len(), 80);
+            pass(&mut g);
+            let gear = name == "Honest Broker";
+            assert_eq!(g.cards.len(), if gear { 81 } else { 82 });
+            for i in 80..g.cards.len() {
+                assert_eq!(
+                    (g.cards[i].owner, g.cards[i].zone, g.cards[i].exhausted),
+                    (p, Base, true)
+                );
+                assert_eq!(g.gold(i), gear);
+                if !gear {
+                    assert_eq!(g.might(i), 3);
+                }
+            }
+        }
+    }
+}
+#[test]
+fn battlefield_rewards_check_control_and_deck_at_resolution() {
+    for p in 0..2 {
+        for name in ["Minefield", "Seat of Power"] {
+            let mut g = game(p);
+            g.fields[0] = Some(def(name));
+            g.controller = [Some(p); 2];
+            for i in 0..2 {
+                place(&mut g, p, UNIT, Field(i));
+            }
+            let top = g.deck[p][..2].to_vec();
+            assert!(g.score(p, 0, true));
+            settle(&mut g);
+            pass(&mut g);
+            if name == "Minefield" {
+                assert!(top.iter().all(|&id| g.cards[id].zone == Trash));
+            } else {
+                assert_eq!(g.cards[top[0]].zone, Hand);
+            }
+        }
+    }
+}
+#[test]
+fn fortress_can_remove_the_only_defender_before_scoring() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.fields[0] = Some(def("Frozen Fortress"));
+        g.controller[0] = Some(1 - p);
+        let u = place(&mut g, 1 - p, "Soaring Scout", Field(0));
+        step(&mut g, END);
+        assert_eq!(g.stack.last().unwrap().name, "frozen");
+        pass(&mut g);
+        assert_eq!(g.cards[u].zone, Trash);
+        pass(&mut g);
+        assert_eq!(g.scores[1 - p], 0);
+    }
+}
+#[test]
+fn dunebreaker_counts_remaining_hand_and_draws_two_on_hold() {
+    for p in 0..2 {
+        for n in [2, 3] {
+            let mut g = game(p);
+            while g.hand(p).len() > n {
+                let id = g.hand(p)[0];
+                g.return_card(id, Trash);
+            }
+            let u = place(&mut g, p, "Dunebreaker", Hand);
+            *g.pools[p].index_mut(Domain::Fury) = 1;
+            start(&mut g, p, u);
+            step(&mut g, LOCATION);
+            assert_eq!(g.cards[u].exhausted, n > 2);
+            g.cards[u].zone = Field(0);
+            g.controller[0] = Some(p);
+            g.pair_mut().vex[p] = false;
+            assert!(g.score(p, 0, false));
+            settle(&mut g);
+            pass(&mut g);
+            assert_eq!(g.hand(p).len(), n + 2);
+        }
+    }
+}
 fn cast(g: &mut Game, p: usize, name: &str) {
     let id = place(g, p, name, Hand);
     if let Some(d) = g.defn(id).domain {

@@ -10,6 +10,15 @@ impl Game {
             Field(f) => match self.field_name(f) {
                 "Packed Amphitheater" if id < 80 && data::CHAMPIONS.contains(&c.id) => 1,
                 "Trifarian War Camp" => 1,
+                "Forbidding Waste"
+                    if self
+                        .combat
+                        .as_ref()
+                        .is_some_and(|b| b.field == f && b.defender == c.owner)
+                        && self.units(Some(c.owner), Some(c.zone)).len() == 1 =>
+                {
+                    -2
+                }
                 _ => 0,
             },
             _ => 0,
@@ -61,6 +70,63 @@ impl Game {
         use Event::*;
         let p = item.controller;
         match item.name {
+            "dune_hold" => self.events.push(Draw(p, 2)),
+            "drake" => {
+                if let Some(u) = live {
+                    let z = self.cards[u].zone;
+                    if matches!(z, Field(_))
+                        && self
+                            .units(Some(1 - p), Some(z))
+                            .into_iter()
+                            .any(|i| !self.cards[i].exhausted)
+                    {
+                        self.events.push(Might(u, 2));
+                    }
+                }
+            }
+            "broker" => self.grant_gold(p),
+            "forerunner" => {
+                const MECH: &primitives::Token =
+                    &primitives::Token::new(0x4d45, primitives::Piece::Unit, 3, false);
+                for _ in 0..2 {
+                    if let Err(e) = self.spawn(p, MECH, Base, false) {
+                        self.fail(e);
+                        break;
+                    }
+                }
+            }
+            "mine" => {
+                for _ in 0..self.deck[p].len().min(2) {
+                    self.return_card(self.deck[p][0], Trash);
+                }
+            }
+            "seat" => {
+                if self.controller[1 - item.data.field] == Some(p) {
+                    self.events.push(Draw(p, 1));
+                }
+            }
+            "frozen" => {
+                for id in self.units(None, Some(Field(item.data.field))) {
+                    if let Err(e) = self.damage_unit(id, 1) {
+                        self.fail(e);
+                    }
+                }
+            }
+            "Punch First" => {
+                if let Some(id) = target {
+                    self.events.push(Might(id, 5));
+                }
+            }
+            "Falling Comet" | "Hextech Ray" => {
+                if let Some(id) = target.filter(|&i| matches!(self.cards[i].zone, Field(_))) {
+                    if let Err(e) =
+                        self.damage_unit(id, if item.name == "Hextech Ray" { 3 } else { 6 })
+                    {
+                        self.fail(e);
+                    }
+                }
+            }
+            "Unyielding Spirit" => self.pair_mut().prevent_damage = true,
             "diplomat" => {
                 self.xp[p] += 1;
                 self.notice(Moment::Experienced, p, None, 1);
@@ -111,16 +177,25 @@ impl Game {
                 self.events
                     .extend(ids.into_iter().map(|id| BatchKill(id, self.batch)));
             }
-            "Avalanche" | "Unchecked Power" => {
+            "Flurry of Blades" | "Avalanche" | "Unchecked Power" => {
                 let bases = item.name == "Avalanche";
-                if !bases {
+                if item.name == "Unchecked Power" {
                     for u in self.units(Some(p), None) {
                         self.exhaust_card(u);
                     }
                 }
                 for u in self.units(None, None) {
                     if (self.cards[u].zone == Base) == bases {
-                        if let Err(e) = self.damage_unit(u, if bases { 3 } else { 12 }) {
+                        if let Err(e) = self.damage_unit(
+                            u,
+                            if bases {
+                                3
+                            } else if item.name == "Flurry of Blades" {
+                                1
+                            } else {
+                                12
+                            },
+                        ) {
                             self.fail(e);
                         }
                     }

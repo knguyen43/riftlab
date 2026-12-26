@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;85] = [
+pub(super) static DEFS: [Def;105] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -88,7 +88,29 @@ pub(super) static DEFS: [Def;85] = [
     Def { name:"Soaring Scout", domain:Some(Domain::Order), energy:2, power:0, might:1, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Kinkou Initiate", domain:Some(Domain::Body), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Lecturing Yordle", domain:Some(Domain::Mind), energy:3, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Minefield", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Seat of Power", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Heisho, Shell of the World", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Frozen Fortress", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Ornn's Forge", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Forbidding Waste", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Void Gate", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Falling Comet", domain:Some(Domain::Mind), energy:5, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Hextech Ray", domain:Some(Domain::Fury), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Punch First", domain:Some(Domain::Body), energy:1, power:2, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Flurry of Blades", domain:Some(Domain::Body), energy:1, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Unyielding Spirit", domain:Some(Domain::Body), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Honest Broker", domain:Some(Domain::Order), energy:2, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Dunebreaker", domain:Some(Domain::Fury), energy:7, power:1, might:7, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Seraphic Wyvern", domain:Some(Domain::Body), energy:7, power:0, might:7, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Dune Drake", domain:Some(Domain::Body), energy:5, power:0, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Pouty Poro", domain:Some(Domain::Fury), energy:2, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Herald of Scales", domain:Some(Domain::Body), energy:4, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Noxus Hopeful", domain:Some(Domain::Fury), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Ferrous Forerunner", domain:Some(Domain::Fury), energy:6, power:1, might:6, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
 ];
+#[rustfmt::skip]
+pub(super) const DRAGONS: &[usize] = &[99, 100];
 #[rustfmt::skip]
 pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75];
 #[rustfmt::skip]

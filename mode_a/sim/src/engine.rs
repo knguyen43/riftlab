@@ -390,6 +390,19 @@ impl Game {
                     self.exhaust_rune(p, i, false);
                 }
                 self.legends[p] = false;
+                for field in 0..2 {
+                    if self.field_name(field) == "Frozen Fortress" {
+                        self.add_trigger(
+                            "frozen",
+                            self.controller[field].unwrap_or(p),
+                            None,
+                            Data {
+                                field,
+                                ..Default::default()
+                            },
+                        );
+                    }
+                }
             }
             1 => {
                 self.batch += 1;

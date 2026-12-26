@@ -9,6 +9,9 @@ pub(super) struct State {
     pub(super) heron: [u8; 2],
     pub(super) circle: [[bool; 2]; 2],
     pub(super) pyke: Vec<(usize, u32)>,
+    finalized: [u128; 2],
+    pub(super) gear_played: [bool; 2],
+    pub(super) prevent_damage: bool,
     fallen: Vec<(u32, usize, usize, u32)>,
 }
 impl State {
@@ -53,6 +56,13 @@ const ABILITIES: &[&str] = &[
     "scout",
     "kinkou",
     "lecture",
+    "mine",
+    "seat",
+    "frozen",
+    "broker",
+    "dune_hold",
+    "drake",
+    "forerunner",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -73,6 +83,10 @@ impl Game {
     pub(super) fn encode_pair(&self, v: usize, row: &mut [f32]) {
         let Some(s) = self.pair() else { return };
         // Unused tail of the research row. Only visible new identities.
+        row[EXTENDED_FEATURES + 264] = u8::from(s.prevent_damage) as f32;
+        for j in 0..2 {
+            row[EXTENDED_FEATURES + 265 + j] = u8::from(s.gear_played[j ^ v]) as f32;
+        }
         let out = &mut row[EFFECT_FEATURES - 108..];
         for (i, c) in self.cards[..80].iter().enumerate() {
             if c.id >= 34 && self.visible(i, v) {
@@ -144,7 +158,14 @@ impl Game {
             return;
         }
         let p = item.controller;
+        let gear = item.source.is_some_and(|i| self.defn(i).gear);
         let pair = self.pair_mut();
+        if let Some(id) = item.source {
+            pair.finalized[p] |= 1 << id;
+        }
+        if gear {
+            pair.gear_played[p] = true;
+        }
         pair.heron[p] = 0;
         if item.kind == "spell" {
             pair.spells[p].push(item.serial);
@@ -197,6 +218,24 @@ impl Game {
     ) -> (Cost, u8) {
         let Some(s) = self.pair() else { return (c, 0) };
         let mut discount = s.heron[p] * 2;
+        if self.name(id) == "Noxus Hopeful" && s.finalized[p] & !(1 << id) != 0 {
+            c.energy = c.energy.saturating_sub(2);
+        }
+        if self.defn(id).gear && !s.gear_played[p] {
+            for f in 0..2 {
+                if self.controller[f] == Some(p) && self.field_name(f) == "Ornn's Forge" {
+                    c.energy = c.energy.saturating_sub(1);
+                }
+            }
+        }
+        if id < 80 && data::DRAGONS.contains(&self.cards[id].id) && c.energy > 0 {
+            let count = self
+                .units(Some(p), None)
+                .into_iter()
+                .filter(|&u| self.name(u) == "Herald of Scales")
+                .count() as u8;
+            c.energy = c.energy.saturating_sub(2 * count).max(1);
+        }
         if accel {
             c.energy += 1;
             c.chaos += 1;

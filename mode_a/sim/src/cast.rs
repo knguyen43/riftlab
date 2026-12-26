@@ -53,6 +53,9 @@ fn target_count(name: &str) -> usize {
         "equip"
         | "An Offer You Can't Refuse"
         | "Decree of Focus"
+        | "Punch First"
+        | "Hextech Ray"
+        | "Falling Comet"
         | "Supernova"
         | "Battle Preparations"
         | "Discipline"
@@ -98,6 +101,8 @@ struct Units {
     friendly: u128,
     enemy: u128,
     deflect: u128,
+    battlefield: u128,
+    heisho: u128,
     higher: Vec<(usize, u8)>,
 }
 
@@ -107,6 +112,12 @@ impl Units {
         for (cid, card) in g.cards.iter().enumerate() {
             if !card.zone.board() || !g.defn(cid).unit {
                 continue;
+            }
+            if matches!(card.zone, Field(_)) {
+                u.battlefield |= 1 << cid;
+            }
+            if g.at_heisho(cid) {
+                u.heisho |= 1 << cid;
             }
             if card.owner == p {
                 u.friendly |= 1 << cid;
@@ -141,7 +152,32 @@ impl Units {
                 eligible &= !(1 << id);
             }
         }
+        // Heisho waives the entire bill's Deflect tax. An initially
+        // unaffordable first target may become payable with the second.
+        if self.heisho != 0 && matches!(name, "Defiant Dance" | "Star-Crossed") {
+            if let Some(&first) = selected.first() {
+                if self.heisho & (1 << first) != 0 {
+                    eligible = self.enemy;
+                }
+            } else {
+                let local = (self.friendly | self.enemy) & self.heisho;
+                if name == "Star-Crossed" {
+                    return if eligible != 0 {
+                        self.friendly
+                    } else if self.enemy != 0 {
+                        self.friendly & local
+                    } else {
+                        0
+                    };
+                }
+                if local != 0 && (self.friendly | self.enemy).count_ones() >= 2 {
+                    return self.friendly | self.enemy;
+                }
+            }
+        }
         let mut choices = match name {
+            "Falling Comet" | "Hextech Ray" => (self.friendly | eligible) & self.battlefield,
+            "Punch First" => self.friendly | eligible,
             "Supernova" | "Battle Preparations" | "Discipline" => self.friendly | eligible,
             "Defiant Dance" => {
                 let pool = self.friendly | eligible;
@@ -312,13 +348,16 @@ impl Game {
         self.focus_passes = 0;
     }
 
+    fn at_heisho(&self, id: usize) -> bool {
+        matches!(self.cards[id].zone, Field(f) if self.field_name(f)=="Heisho, Shell of the World")
+    }
     pub(super) fn deflect(&self, p: usize, cid: usize) -> u8 {
-        if self.cards[cid].owner == p {
+        if self.cards[cid].owner == p || self.at_heisho(cid) {
             return 0;
         }
         u8::from(matches!(
             self.name(cid),
-            "Irelia, Fervent" | "Vex, Apathetic"
+            "Irelia, Fervent" | "Vex, Apathetic" | "Pouty Poro"
         )) + self.stats(cid).tax
     }
 
@@ -334,6 +373,9 @@ impl Game {
             );
             self.cost_layers(item.source.unwrap(), base)
         });
+        if item.targets.iter().any(|&id| self.at_heisho(id)) {
+            return cost;
+        }
         for &cid in &item.targets {
             cost.rainbow += self.deflect(p, cid);
         }
@@ -795,12 +837,23 @@ impl Game {
                     item.data.hidden.then_some(item.data.hidden_field),
                 )
             } else {
-                Units::for_actor(self, p).candidates(
-                    item.name,
-                    &item.targets,
-                    total,
-                    self.cost(&item),
-                )
+                let units = Units::for_actor(self, p);
+                if item.name == "Defiant Dance"
+                    && item.targets.len() == 1
+                    && units.heisho != 0
+                    && !self.at_heisho(item.targets[0])
+                {
+                    let mut bare = item.clone();
+                    bare.targets.clear();
+                    let (base, credit) = self.quote(&bare);
+                    let mut pool = self.potential(p);
+                    pool.any_power = pool.any_power.saturating_add(credit);
+                    let local =
+                        units.candidates(item.name, &item.targets, pool, base) & units.heisho;
+                    local | units.candidates(item.name, &item.targets, total, bill)
+                } else {
+                    units.candidates(item.name, &item.targets, total, bill)
+                }
             };
             let mut actions = self.recycle_actions();
             if item.name == "Flash" {
@@ -1226,10 +1279,15 @@ mod tests {
                         | "Hush"
                         | "Janna, Savior"
                         | "Meditation"
+                        | "Flurry of Blades"
+                        | "Unyielding Spirit"
                 );
                 let action = matches!(
                     d.name,
                     "Find Your Center"
+                        | "Hextech Ray"
+                        | "Falling Comet"
+                        | "Punch First"
                         | "Thermo Beam"
                         | "Ride the Wind"
                         | "Rebuke"

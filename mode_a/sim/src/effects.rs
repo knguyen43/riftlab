@@ -255,7 +255,8 @@ impl Game {
         };
         let p = item.controller;
         let unit = self.defn(cid).unit;
-        let enter_ready = self.stats(cid).ready;
+        let enter_ready =
+            self.stats(cid).ready || (self.name(cid) == "Dunebreaker" && self.hand(p).len() <= 2);
         let card = &mut self.cards[cid];
         card.zone = destination;
         card.exhausted = unit && !enter_ready && item.data.optional != Some(true);

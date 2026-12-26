@@ -272,6 +272,13 @@ fn declaration_matrix_in_both_seats() {
                             | "Vilemaw's Lair"
                             | "Grove of the God-Willow"
                             | "Trifarian War Camp"
+                            | "Frozen Fortress"
+                            | "Heisho, Shell of the World"
+                            | "Minefield"
+                            | "Seat of Power"
+                            | "Forbidding Waste"
+                            | "Ornn's Forge"
+                            | "Void Gate"
                     ))
                 {
                     continue;
@@ -294,7 +301,7 @@ fn declaration_matrix_in_both_seats() {
                     if other.spell {
                         let id = place(&mut g, 1 - p, opposing, Chain);
                         let mut spell = g.item(opposing, 1 - p, Some(id), "spell");
-                        if opposing != "Thermo Beam" {
+                        if !matches!(opposing, "Thermo Beam" | "Hextech Ray") {
                             spell.targets.push(g.units(Some(p), None)[0]);
                             spell.refs.push(0);
                         }
