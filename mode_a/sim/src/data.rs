@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;105] = [
+pub(super) static DEFS: [Def;113] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -108,11 +108,23 @@ pub(super) static DEFS: [Def;105] = [
     Def { name:"Herald of Scales", domain:Some(Domain::Body), energy:4, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Noxus Hopeful", domain:Some(Domain::Fury), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Ferrous Forerunner", domain:Some(Domain::Fury), energy:6, power:1, might:6, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Riven, The Exile", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Master Yi, Wuju Bladesman", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Lux, Lady of Luminosity", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Rumble, Mechanized Menace", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Blazing Scorcher", domain:Some(Domain::Fury), energy:5, power:0, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Legion Rearguard", domain:Some(Domain::Fury), energy:2, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Fiora, Victorious", domain:Some(Domain::Order), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Kadregrin the Infernal", domain:Some(Domain::Fury), energy:9, power:2, might:9, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
 ];
 #[rustfmt::skip]
-pub(super) const DRAGONS: &[usize] = &[99, 100];
+pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108];
 #[rustfmt::skip]
-pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75];
+pub(super) const MECHS: &[usize] = &[4, 104];
+#[rustfmt::skip]
+pub(super) const DRAGONS: &[usize] = &[99, 100, 109, 112];
+#[rustfmt::skip]
+pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111];
 #[rustfmt::skip]
 pub(super) const MAIN: [usize; 39] = [11, 18, 18, 18, 1, 1, 21, 21, 21, 2, 2, 2, 5, 5, 5, 19, 19, 26, 3, 3, 3, 10, 16, 16, 16, 12, 12, 13, 7, 23, 23, 23, 14, 14, 8, 8, 29, 27, 27];
 #[rustfmt::skip]

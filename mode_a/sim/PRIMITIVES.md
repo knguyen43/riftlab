@@ -1,6 +1,6 @@
 # Native research effects
 
-The 29 saved tournament registrations pass the structural screen. They use 347 distinct names. The native registry recognizes 53 of them. **[Irelia and Vex](IRELIA_VEX.md) can play.** The other 27 lists require 294 more identities. Keep the readiness check in front of any matchup experiment. Never simulate a missing ability as a blank card.
+The 29 saved tournament registrations pass the structural screen. They use 347 distinct names. The native registry recognizes 113 of them. **[Irelia and Vex](IRELIA_VEX.md) can play.** The other 27 lists require 234 more identities. Keep the readiness check in front of any matchup experiment. Never simulate a missing ability as a blank card.
 
 The [coverage plan](POOL.md) counts shared identities once. Placements 7 and 9 represent 12.08% of the pinned North American forecast using one list per legend. This measures coverage. It says nothing about win rate.
 

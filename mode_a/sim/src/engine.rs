@@ -7,7 +7,7 @@ use Decision::*;
 pub struct Loadout {
     pub(super) champion: usize,
     pub(super) fields: [usize; 3],
-    pub(super) vex: bool,
+    pub(super) legend: usize,
     pub(super) main: [usize; 39],
     pub(super) side: [usize; 10],
     domains: [Domain; 12],
@@ -17,7 +17,7 @@ impl Default for Loadout {
         Self {
             champion: CHAMPION[0],
             fields: FIELDS,
-            vex: false,
+            legend: DANCER,
             main: MAIN,
             side: SIDE,
             domains: std::array::from_fn(|i| if i < 6 { Domain::Calm } else { Domain::Chaos }),
@@ -25,6 +25,14 @@ impl Default for Loadout {
     }
 }
 impl Loadout {
+    /// Research fixture. Use pool::loadout for structural registration checks.
+    pub fn with_legend(mut self, name: &str) -> Result<Self, &'static str> {
+        self.legend = *data::LEGENDS
+            .iter()
+            .find(|&&id| DEFS[id].name == name)
+            .ok_or("unsupported legend")?;
+        Ok(self)
+    }
     pub fn swap(&mut self, main: usize, side: usize) -> Result<(), &'static str> {
         if main >= 39 || side >= 10 {
             return Err("slot out of range");
@@ -120,7 +128,9 @@ impl Game {
             known_rune_bottom: Default::default(),
         };
         if lists.iter().any(|l| {
-            l.vex || l.fields != FIELDS || l.main.iter().chain(&l.side).any(|&id| id >= 34)
+            l.legend != DANCER
+                || l.fields != FIELDS
+                || l.main.iter().chain(&l.side).any(|&id| id >= 34)
         }) {
             g.extra.get_or_insert_with(Default::default).pair =
                 Some(Box::new(competitive::State::new(lists)));

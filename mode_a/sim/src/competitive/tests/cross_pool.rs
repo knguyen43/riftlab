@@ -273,12 +273,159 @@ fn dunebreaker_counts_remaining_hand_and_draws_two_on_hold() {
             assert_eq!(g.cards[u].exhausted, n > 2);
             g.cards[u].zone = Field(0);
             g.controller[0] = Some(p);
-            g.pair_mut().vex[p] = false;
+            g.pair_mut().legend[p] = DANCER;
             assert!(g.score(p, 0, false));
             settle(&mut g);
             pass(&mut g);
             assert_eq!(g.hand(p).len(), n + 2);
         }
+    }
+}
+#[test]
+fn legend_identity_survives_deal_and_reset_without_irelia_side_effects() {
+    assert!(Loadout::default().with_legend("Dune Drake").is_err());
+    for p in 0..2 {
+        for &id in data::LEGENDS {
+            let mut lists = [Loadout::default(), Loadout::default()];
+            lists[p] = Loadout::default().with_legend(DEFS[id].name).unwrap();
+            let dealt = Game::deal(7, p, &lists).unwrap();
+            assert_eq!(dealt.legend_id(p), id);
+            let mut g = game(p);
+            g.pair_mut().legend[p] = id;
+            g.pair_mut().reset_turn();
+            assert_eq!(g.legend_id(p), id);
+            let u = place(&mut g, p, "Ruin Runner", Field(0));
+            g.controller[0] = Some(p);
+            let spell = place(&mut g, p, "Discipline", Hand);
+            start(&mut g, p, spell);
+            step(&mut g, CARD + u % 40);
+            assert_eq!(g.prompt_name() == "legend_choose", id == DANCER);
+            let mut h = game(p);
+            h.pair_mut().legend[p] = id;
+            h.score(p, 0, true);
+            assert_eq!(
+                h.pending.iter().any(|t| t.name == "legend_conquer"),
+                id == DANCER
+            );
+        }
+    }
+}
+#[test]
+fn riven_enters_ready_only_at_controlled_fields() {
+    for p in 0..2 {
+        for loc in [0, 1, 2] {
+            let mut g = game(p);
+            g.pair_mut().legend[p] = def("Riven, The Exile");
+            place(&mut g, p, UNIT, Field(0));
+            g.controller[0] = Some(p);
+            let u = place(&mut g, p, "Sneaky Deckhand", Hand);
+            start(&mut g, p, u);
+            step(&mut g, LOCATION + loc);
+            assert_eq!(g.cards[u].exhausted, loc != 1);
+        }
+    }
+}
+#[test]
+fn fiora_shield_never_enables_itself_after_losing_the_buff() {
+    for p in 0..2 {
+        let mut g = game(p);
+        let u = place(&mut g, p, "Fiora, Victorious", Field(0));
+        g.combat = Some(Combat::new(0, 1 - p));
+        for buff in [false, true, false] {
+            g.cards[u].buff = buff;
+            assert_eq!(g.might(u), if buff { 6 } else { 4 });
+            assert_eq!(g.deflect(1 - p, u), u8::from(buff));
+            assert_eq!(g.destinations(u, true, None).contains(&Field(1)), buff);
+        }
+        g.pair_mut().legend[p] = def("Master Yi, Wuju Bladesman");
+        assert_eq!(g.might(u), 7);
+        place(&mut g, p, UNIT, Field(0));
+        assert_eq!(g.might(u), 4);
+    }
+}
+#[test]
+fn rumble_grants_shield_to_printed_and_generated_mechs_only_on_defense() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.pair_mut().legend[p] = def("Rumble, Mechanized Menace");
+        let printed = place(&mut g, p, "Ferrous Forerunner", Field(0));
+        let other = place(&mut g, p, "Ruin Runner", Field(0));
+        let maker = place(&mut g, p, "Ferrous Forerunner", Base);
+        g.controller[0] = Some(p);
+        g.kill(maker, None);
+        settle(&mut g);
+        pass(&mut g);
+        g.move_cards(&[80], Field(0), p);
+        for attacker in [p, 1 - p] {
+            g.combat = Some(Combat::new(0, attacker));
+            let n = i16::from(attacker != p);
+            assert_eq!(
+                (g.might(printed), g.might(80), g.might(other)),
+                (6 + n, 3 + n, 5)
+            );
+        }
+    }
+}
+#[test]
+fn lux_uses_spell_cost_and_kadregrin_counts_live_mighty_allies() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.pair_mut().legend[p] = def("Lux, Lady of Luminosity");
+        let before = g.hand(p).len();
+        cast(&mut g, p, "Mobilize");
+        assert!(g.stack.is_empty());
+        cast(&mut g, p, "Thermo Beam");
+        assert_eq!(g.stack.last().unwrap().name, "lux");
+        pass(&mut g);
+        assert_eq!(g.hand(p).len(), before + 1);
+        let dragon = place(&mut g, p, "Kadregrin the Infernal", Hand);
+        *g.pools[p].index_mut(Domain::Fury) = 2;
+        let friend = place(&mut g, p, "Ruin Runner", Base);
+        place(&mut g, 1 - p, "Ruin Runner", Base);
+        start(&mut g, p, dragon);
+        step(&mut g, LOCATION);
+        g.cards[friend].temp = -1;
+        pass(&mut g);
+        assert_eq!(g.hand(p).len(), before + 2);
+    }
+}
+#[test]
+fn accelerate_charges_fury_and_energy_only_on_acceptance() {
+    for p in 0..2 {
+        for name in ["Legion Rearguard", "Blazing Scorcher"] {
+            for accept in [true, false] {
+                let mut g = game(p);
+                let u = place(&mut g, p, name, Hand);
+                *g.pools[p].index_mut(Domain::Fury) = 1;
+                start(&mut g, p, u);
+                step(&mut g, LOCATION);
+                step(&mut g, if accept { YES } else { SKIP });
+                assert_eq!(g.cards[u].exhausted, !accept);
+                assert_eq!(g.pools[p].energy, 30 - g.defn(u).energy - u8::from(accept));
+                assert_eq!(g.pools[p].power(Domain::Fury), u8::from(!accept));
+                assert_eq!(g.pools[p].chaos, 10);
+            }
+        }
+    }
+}
+#[test]
+fn accelerate_is_included_before_the_dragon_discount_floor() {
+    for p in 0..2 {
+        let mut g = game(p);
+        for _ in 0..3 {
+            place(&mut g, p, "Herald of Scales", Base);
+        }
+        let id = place(&mut g, p, "Blazing Scorcher", Hand);
+        g.pools[p] = Pool {
+            energy: 1,
+            ..Pool::default()
+        };
+        *g.pools[p].index_mut(Domain::Fury) = 1;
+        start(&mut g, p, id);
+        step(&mut g, LOCATION);
+        step(&mut g, YES);
+        assert!(!g.cards[id].exhausted);
+        assert_eq!(g.pools[p], Pool::default());
     }
 }
 fn cast(g: &mut Game, p: usize, name: &str) {
@@ -462,7 +609,7 @@ fn only_successful_hold_and_conquest_give_their_respective_rewards() {
     for p in 0..2 {
         for conquer in [false, true] {
             let mut g = game(p);
-            g.pair_mut().vex[p] = conquer;
+            g.pair_mut().legend[p] = if conquer { GLOOMIST } else { DANCER };
             g.fields[0] = Some(def("Grove of the God-Willow"));
             place(&mut g, p, "Plundering Poro", Field(0));
             g.controller[0] = Some(p);

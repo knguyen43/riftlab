@@ -51,6 +51,12 @@ impl Game {
         let Some(id) = played else { return };
         let gear = self.defn(id).gear;
         let spell = self.defn(id).spell;
+        if spell
+            && self.defn(id).energy >= 5
+            && DEFS[self.legend_id(p)].name == "Lux, Lady of Luminosity"
+        {
+            self.add_trigger("lux", p, None, Data::default());
+        }
         for u in self.units(Some(p), None) {
             let trigger = match self.name(u) {
                 "Pit Crew" if gear => "pit",
@@ -70,6 +76,15 @@ impl Game {
         use Event::*;
         let p = item.controller;
         match item.name {
+            "lux" => self.events.push(Draw(p, 1)),
+            "kadregrin" => {
+                let count = self
+                    .units(Some(p), None)
+                    .into_iter()
+                    .filter(|&u| self.might(u) >= 5)
+                    .count();
+                self.events.push(Draw(p, count));
+            }
             "dune_hold" => self.events.push(Draw(p, 2)),
             "drake" => {
                 if let Some(u) = live {

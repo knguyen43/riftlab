@@ -359,6 +359,7 @@ impl Game {
             self.name(cid),
             "Irelia, Fervent" | "Vex, Apathetic" | "Pouty Poro"
         )) + self.stats(cid).tax
+            + u8::from(self.fiora_keywords(cid))
     }
 
     fn raw_cost(&self, item: &Item) -> Cost {
@@ -392,7 +393,10 @@ impl Game {
             item.source.unwrap(),
             bill,
             item.data.destination,
-            item.name == "Reckless Innovator" && item.data.optional == Some(true),
+            matches!(
+                item.name,
+                "Reckless Innovator" | "Blazing Scorcher" | "Legion Rearguard"
+            ) && item.data.optional == Some(true),
         )
     }
     fn cost(&self, item: &Item) -> Cost {
@@ -932,8 +936,10 @@ impl Game {
                 .map(|z| LOCATION + z.index())
                 .collect();
             self.prompt(p, Decision::CastLocation(item), actions);
-        } else if matches!(item.name, "Reckless Innovator" | "Meditation")
-            && item.data.optional.is_none()
+        } else if matches!(
+            item.name,
+            "Reckless Innovator" | "Meditation" | "Blazing Scorcher" | "Legion Rearguard"
+        ) && item.data.optional.is_none()
         {
             let mut options = vec![SKIP];
             if item.name == "Meditation" {

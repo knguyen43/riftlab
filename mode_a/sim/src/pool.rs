@@ -288,7 +288,7 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     let mut side = Vec::new();
     let mut domains = Vec::new();
     let mut fields = Vec::new();
-    let mut vex = false;
+    let mut legend = crate::DANCER;
     let mut champion = 0;
     for (z, n, c) in rows {
         let id = DEFS
@@ -303,7 +303,7 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
                 n,
             )),
             Zone::Champion => champion = id,
-            Zone::Legend => vex = c.name == "Vex, Gloomist",
+            Zone::Legend => legend = id,
             Zone::Field => fields.push(id),
         }
     }
@@ -318,7 +318,7 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     let mut deck =
         crate::Loadout::default().with_domains(domains.try_into().expect("audited rune count"));
     deck.champion = champion;
-    deck.vex = vex;
+    deck.legend = legend;
     deck.fields = fields.try_into().expect("three distinct fields");
     deck.main.copy_from_slice(&main);
     deck.side.copy_from_slice(&side);

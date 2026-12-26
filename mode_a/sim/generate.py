@@ -28,6 +28,7 @@ for name in extras:
 competitive = ["An Offer You Can't Refuse", 'Astral Heron', "Bandle Scouts' Academy", 'Bedeviling Stranger', 'Crumbling Sands', 'Decree of Focus', 'Fortified Position', 'Gutter Guardian', "Hunters' Circle", 'Hunting Blind', 'Hush', 'Janna, Savior', 'Meditation', 'Mutated Mouser', 'Pyke, Returned', 'Reckless Innovator', 'Sneaky Deckhand', 'Vex, Cheerless', 'Vex, Gloomist']
 competitive += ['Grove of the God-Willow', 'Rockfall Path', "Vilemaw's Lair", 'Packed Amphitheater', 'Trifarian War Camp', 'Windswept Hillock', "Doran's Blade", 'Hand Hammer', 'Soul Sword', 'Body Rune', 'Fury Rune', 'Mind Rune', 'Order Rune', 'The Ruination', 'Supernova', 'Avalanche', 'Mobilize', 'Raucous Anthem', 'Thermo Beam', 'Unchecked Power', 'Demacian Diplomat', 'Pit Crew', 'Draven, Showboat', 'Treasure Hunter', 'Ruin Runner', 'Plundering Poro', 'Watchful Sentry', 'Ravenbloom Student', 'Ember Monk', 'Soaring Scout', 'Kinkou Initiate', 'Lecturing Yordle']
 competitive += ['Minefield', 'Seat of Power', 'Heisho, Shell of the World', 'Frozen Fortress', "Ornn's Forge", 'Forbidding Waste', 'Void Gate', 'Falling Comet', 'Hextech Ray', 'Punch First', 'Flurry of Blades', 'Unyielding Spirit', 'Honest Broker', 'Dunebreaker', 'Seraphic Wyvern', 'Dune Drake', 'Pouty Poro', 'Herald of Scales', 'Noxus Hopeful', 'Ferrous Forerunner']
+competitive += ['Riven, The Exile', 'Master Yi, Wuju Bladesman', 'Lux, Lady of Luminosity', 'Rumble, Mechanized Menace', 'Blazing Scorcher', 'Legion Rearguard', 'Fiora, Victorious', 'Kadregrin the Infernal']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -63,6 +64,8 @@ for card in cards:
     fields += [f"{k}:{str(v).lower()}" for k,v in flags.items()]
     rows.append("    Def { " + ", ".join(fields) + " },")
 rows.append("];")
+for key, indices in [("LEGENDS",[str(i) for i,c in enumerate(cards) if records[c["name"]][2]=="legend"]),("MECHS",[str(i) for i,c in enumerate(cards) if "Mech" in records[c["name"]][5].split(",")])]:
+    rows.append("#[rustfmt::skip]\npub(super) const "+key+": &[usize] = &["+", ".join(indices)+"];")
 dragons = [str(i) for i,c in enumerate(cards) if "Dragon" in records[c["name"]][5].split(",")]
 rows.append("#[rustfmt::skip]\npub(super) const DRAGONS: &[usize] = &["+", ".join(dragons)+"];")
 champions = [str(i) for i,c in enumerate(cards) if records[c["name"]][3]=="champion"]

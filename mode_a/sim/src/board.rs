@@ -117,6 +117,7 @@ impl Game {
         if standard
             && matches!(card.zone, Field(f) if self.field_name(f)!="Windswept Hillock")
             && !self.stats(cid).travel
+            && !self.fiora_keywords(cid)
             && !self.owned(card.owner).any(|g| {
                 self.cards[g].attached_to == Some(cid) && self.name(g) == "Boots of Swiftness"
             })
@@ -754,7 +755,7 @@ impl Game {
         );
         if conquer {
             self.batch += 1;
-            if !self.vex(p) {
+            if self.legend_id(p) == DANCER {
                 self.add_trigger("legend_conquer", p, None, Data::default());
             }
             let units = self.units(Some(p), Some(Field(field)));

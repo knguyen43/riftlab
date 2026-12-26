@@ -1,6 +1,6 @@
 # Radiance card pool
 
-The Rust [pool module](src/pool.rs) indexes the six-set local gallery snapshot through Radiance. It covers 1,408 printing IDs and 1,103 name groups, including tokens, helper objects, alternate prints and banned cards. It does not include a Legacy release. The pool supports deck research across all 58 legends. The simulator supports 53 identities.
+The Rust [pool module](src/pool.rs) indexes the six-set local gallery snapshot through Radiance. It covers 1,408 printing IDs and 1,103 name groups, including tokens, helper objects, alternate prints and banned cards. It does not include a Legacy release. The pool supports deck research across all 58 legends. The simulator supports 113 identities.
 
 ## Commands
 
@@ -34,7 +34,7 @@ The [Riot rules hub](https://playriftbound.com/en-us/rules-hub/) shortens one ba
 
 ## Results
 
-All 29 registrations pass structural screening. They require 347 distinct names. [Coverage by placement](coverage.csv) shows which of the 294 unsupported names occurs in each list. The signed-delta and other gameplay checks in the simulator are separate from registration tests. No all-card gameplay or interaction certification follows from these results.
+All 29 registrations pass structural screening. They require 347 distinct names. [Coverage by placement](coverage.csv) shows which of the 234 unsupported names occurs in each list. The signed-delta and other gameplay checks in the simulator are separate from registration tests. No all-card gameplay or interaction certification follows from these results.
 
 ## How to read the resource report
 
@@ -51,10 +51,10 @@ The [native registration tests](IRELIA_VEX.md) exercise #7 Vex and #9 Irelia. [C
 | Registration targets | Additional identities | NA proxy | US proxy | 500+ events proxy |
 |---|---:|---:|---:|---:|
 | #7 Vex and #9 Irelia | 0 | 12.08% | 15.71% | 10.93% |
-| Include #18 Riven | 8 | 14.68% | 17.69% | 13.35% |
-| Include #6 Nasus instead of Riven | 18 | 18.75% | 25.28% | 16.61% |
-| Include both Riven and Nasus | 25 | 21.34% | 27.26% | 19.03% |
+| Include #18 Riven | 7 | 14.68% | 17.69% | 13.35% |
+| Include #6 Nasus instead of Riven | 14 | 18.75% | 25.28% | 16.61% |
+| Include both Riven and Nasus | 20 | 21.34% | 27.26% | 19.03% |
 
-The search enumerates feasible subsets up to 100 distinct missing names. It charges once for each shared name, including runes, legends, battlefields, and sideboard slots. Each name has equal cost. Actual development time can differ considerably. Each budget is optimized independently, so a larger budget may replace a list. For example, the best NA subset at a budget of 16 includes Riven, and the best at 19 includes Nasus in that slot.
+The search enumerates feasible subsets up to 100 distinct missing names. It charges once for each shared name, including runes, legends, battlefields, and sideboard slots. Each name has equal cost. Actual development time can differ considerably. Each budget is optimized independently, so a larger budget may replace a list. At a budget of 16, the NA objective includes Nasus. The [cross-pool report](CROSS_POOL.md) describes the new interaction checks.
 
 These percentages measure the forecast share represented by the chosen list proxies. Two Kennen variants split that legend's weight evenly. The two Master Yi legends remain separate. Unknown and unrepresented decks keep their mass outside the calculation. All 29 proxies together cover 79.61% of this frozen NA forecast. Newly supported registrations still need interaction audits and match tests. The Vex list uses the [documented correction](../README.md). Do not transfer these numbers to a new release or use them as win rates.

@@ -3,7 +3,7 @@ use super::*;
 #[derive(Clone, Debug, Default)]
 pub(super) struct State {
     fields: [[usize; 3]; 2],
-    pub(super) vex: [bool; 2],
+    pub(super) legend: [usize; 2],
     pub(super) spells: [Vec<usize>; 2],
     pub(super) resolved: [bool; 2],
     pub(super) heron: [u8; 2],
@@ -18,14 +18,14 @@ impl State {
     pub(super) fn new(lists: &[Loadout; 2]) -> Self {
         Self {
             fields: lists.each_ref().map(|l| l.fields),
-            vex: lists.each_ref().map(|l| l.vex),
+            legend: lists.each_ref().map(|l| l.legend),
             ..Self::default()
         }
     }
     pub(super) fn reset_turn(&mut self) {
         *self = Self {
             fields: self.fields,
-            vex: self.vex,
+            legend: self.legend,
             ..Self::default()
         };
     }
@@ -63,6 +63,8 @@ const ABILITIES: &[&str] = &[
     "dune_hold",
     "drake",
     "forerunner",
+    "lux",
+    "kadregrin",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -78,7 +80,10 @@ impl Game {
         self.pair().map_or(FIELDS, |s| s.fields[p])
     }
     pub(super) fn vex(&self, p: usize) -> bool {
-        self.pair().is_some_and(|s| s.vex[p])
+        self.legend_id(p) == GLOOMIST
+    }
+    pub(super) fn legend_id(&self, p: usize) -> usize {
+        self.pair().map_or(DANCER, |s| s.legend[p])
     }
     pub(super) fn encode_pair(&self, v: usize, row: &mut [f32]) {
         let Some(s) = self.pair() else { return };
@@ -97,7 +102,7 @@ impl Game {
             let j = p ^ v;
             let b = &mut out[80 + j * 6..][..6];
             b.copy_from_slice(&[
-                u8::from(s.vex[p]) as f32,
+                (s.legend[p] + 1) as f32 / DEFS.len() as f32,
                 s.spells[p].len() as f32 / 16.,
                 u8::from(s.resolved[p]) as f32,
                 s.heron[p] as f32 / 3.,
@@ -218,6 +223,12 @@ impl Game {
     ) -> (Cost, u8) {
         let Some(s) = self.pair() else { return (c, 0) };
         let mut discount = s.heron[p] * 2;
+        // Rule 356. Add Accelerate before applying the Dragon discount floor.
+        if accel {
+            c.energy += 1;
+            let domain = self.defn(id).domain.expect("single-domain accelerate");
+            c = c.with_power(domain, c.power(domain) + 1);
+        }
         if self.name(id) == "Noxus Hopeful" && s.finalized[p] & !(1 << id) != 0 {
             c.energy = c.energy.saturating_sub(2);
         }
@@ -235,10 +246,6 @@ impl Game {
                 .filter(|&u| self.name(u) == "Herald of Scales")
                 .count() as u8;
             c.energy = c.energy.saturating_sub(2 * count).max(1);
-        }
-        if accel {
-            c.energy += 1;
-            c.chaos += 1;
         }
         if self.defn(id).spell {
             if let Some(b) = &self.combat {
@@ -338,7 +345,18 @@ impl Game {
             .owned(c.owner)
             .filter(|&i| self.cards[i].zone == c.zone && self.name(i) == "Hunting Blind")
             .count();
-        2 * (blinds as i16 + i16::from(self.name(id) == "Mutated Mouser"))
+        let legend_bonus = match DEFS[self.legend_id(c.owner)].name {
+            "Master Yi, Wuju Bladesman" if self.units(Some(c.owner), Some(c.zone)).len() == 1 => 2,
+            "Rumble, Mechanized Menace"
+                if (id < 80 && data::MECHS.contains(&c.id))
+                    || (id >= 80
+                        && self.extra.as_ref().unwrap().tokens[id - 80].code == 0x4d45) =>
+            {
+                1
+            }
+            _ => 0,
+        };
+        legend_bonus + 2 * (blinds as i16 + i16::from(self.name(id) == "Mutated Mouser"))
     }
     pub(super) fn unit_death(&mut self, cid: usize, batch: Option<u32>) {
         let p = 1 - self.cards[cid].owner;
@@ -383,6 +401,7 @@ impl Game {
             "Gutter Guardian" if item.data.showoff == Some(true) => "gutter",
             "Demacian Diplomat" => "diplomat",
             "Kinkou Initiate" => "kinkou",
+            "Kadregrin the Infernal" => "kadregrin",
             "Lecturing Yordle" => "lecture",
             "Janna, Savior" => "janna",
             "Hunting Blind" => "blind",

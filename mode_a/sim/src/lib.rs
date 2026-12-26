@@ -30,6 +30,8 @@ const fn native_id(name: &str) -> usize {
     }
     panic!("missing native definition")
 }
+const DANCER: usize = native_id("Irelia, Blade Dancer");
+const GLOOMIST: usize = native_id("Vex, Gloomist");
 const SHROUD_ID: usize = native_id("Twilight Shroud");
 const ORIANNA_ID: usize = native_id("Orianna, Exquisite");
 const IRELIA_ID: usize = native_id("Irelia, Fervent");
@@ -416,6 +418,21 @@ impl Game {
             .collect()
     }
     fn might(&self, cid: usize) -> i16 {
+        let base = self.before_fiora_shield(cid);
+        let c = &self.cards[cid];
+        base + i16::from(
+            base >= 5
+                && self.name(cid) == "Fiora, Victorious"
+                && self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|b| b.defender == c.owner && c.zone == Field(b.field)),
+        )
+    }
+    fn fiora_keywords(&self, cid: usize) -> bool {
+        self.name(cid) == "Fiora, Victorious" && self.before_fiora_shield(cid) >= 5
+    }
+    fn before_fiora_shield(&self, cid: usize) -> i16 {
         let c = &self.cards[cid];
         let shield = cid < 80
             && c.id == ORIANNA_ID

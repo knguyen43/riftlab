@@ -64,7 +64,6 @@ Cull the Weak,2,ogn-209-298,,True,False,True,True
 Dusk Rose Lab,2,unl-209-219,,True,False,True,True
 Elder Dragon,2,unl-118-219 unl-118a-219,,True,False,True,True
 Elnuk Herd,2,rad-081-167,,True,False,True,True
-"Fiora, Victorious",2,ogn-232-298,,True,False,True,True
 Hunting Dog,2,rad-119-167,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 Inferna,2,unl-002-219,,True,False,True,True
@@ -105,7 +104,6 @@ B.F. Sword,1,sfd-161-221,,True,False,True,True
 Beast Below,1,sfd-132-221,,True,False,True,True
 Black Rose Dignitary,1,unl-152-219,,True,False,True,True
 Blade of the Exile,1,rad-150-167,,True,True,True,True
-Blazing Scorcher,1,ogn-001-298,,True,False,True,True
 "Blitzcrank, Impassive",1,ogn-067-298,,True,False,True,True
 Blood Rush,1,sfd-003-221,,True,False,True,True
 Breakneck Mech,1,sfd-071-221,,True,False,True,True
@@ -155,7 +153,6 @@ Incorrigible Construct,1,rad-011-167,,True,False,True,True
 "Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
 "Jhin, Murderous Artist",1,unl-022-219 unl-022a-219,,True,False,True,True
 "K'Sante, Courageous",1,rad-086-167 rad-086a-167 rad-178-167,,True,False,True,True
-Kadregrin the Infernal,1,ogn-038-298,,True,False,True,True
 "Kai'Sa, Daughter of the Void",1,ogn-247-298 ogn-299-298 ogn-299-star-298,,True,False,True,True
 "Karthus, Eternal",1,ogn-236-298,,True,False,True,True
 "Kennen, Storm of Shuriken",1,ven-113-166 ven-113a-166,,True,False,True,True
@@ -163,7 +160,6 @@ Kadregrin the Infernal,1,ogn-038-298,,True,False,True,True
 Kharox,1,ven-114-166,,True,False,True,True
 "LeBlanc, Deceiver",1,unl-199-219 unl-235-219 unl-235-star-219,,True,False,True,True
 "LeBlanc, Everywhere at Once",1,unl-090-219 unl-090a-219,,True,False,True,True
-Legion Rearguard,1,ogn-010-298,,True,False,True,True
 "Lillia, Bashful Bloom",1,unl-189-219 unl-230-219 unl-230-star-219,,True,False,True,True
 "Lillia, Fae Fawn",1,unl-082-219 unl-082a-219,,True,False,True,True
 Lilting Lullaby,1,unl-190-219,,True,False,True,True
@@ -171,11 +167,9 @@ Lingering Animus,1,rad-005-167,,True,False,True,True
 Lost to the Sands,1,rad-013-167,,True,False,True,True
 "Lucian, Purifier",1,sfd-183-221 sfd-241-221,,True,False,True,True
 "Lux, Crownguard",1,ogs-014-024 ven-sp6-006,,True,False,True,True
-"Lux, Lady of Luminosity",1,ogs-021-024,,True,False,True,True
 Maddened Marauder,1,ogn-191-298,,True,False,True,True
 Mask of Foresight,1,ogn-060-298,,True,False,True,True
 "Master Yi, Tempered",1,unl-113-219 unl-113a-219,,True,False,True,True
-"Master Yi, Wuju Bladesman",1,ogs-019-024,,True,False,True,True
 Mega-Mech,1,ogn-088-298,,False,False,True,True
 Meticulous Restorationist,1,rad-120-167,,True,False,True,True
 Mirror Image,1,unl-200-219,,True,False,True,True
@@ -198,9 +192,7 @@ Retreat,1,ogn-104-298,,True,False,True,True
 Riposte,1,sfd-206-221,,True,False,True,True
 Risen Altar,1,ven-163-166,,True,False,True,True
 "Riven, Deserter",1,rad-114-167 rad-114a-167,,True,False,True,True
-"Riven, The Exile",1,rad-149-167 rad-173-167,,True,False,True,True
 "Rumble, Hotheaded",1,sfd-026-221 sfd-026a-221,,True,False,True,True
-"Rumble, Mechanized Menace",1,sfd-181-221 sfd-240-221,,True,False,True,True
 Seal of Discord,1,ogn-204-298 sfd-234-221,,True,False,True,True
 Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
 Seal of Insight,1,ogn-120-298 sfd-229-221,,True,False,True,True

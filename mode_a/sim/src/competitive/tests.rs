@@ -65,7 +65,7 @@ fn friendly_spell_only_offers_irelia_legend_to_the_irelia_seat() {
     for p in 0..2 {
         for vex in [true, false] {
             let mut g = game(p);
-            g.pair_mut().vex[p] = vex;
+            g.pair_mut().legend[p] = if vex { GLOOMIST } else { DANCER };
             let u = place(&mut g, p, UNIT, Base);
             let card = place(&mut g, p, "Discipline", Hand);
             start(&mut g, p, card);
@@ -260,7 +260,7 @@ fn declaration_matrix_in_both_seats() {
                 if !(other.unit
                     || other.gear
                     || other.spell
-                    || other.name == "Vex, Gloomist"
+                    || data::LEGENDS.contains(&def(opposing))
                     || matches!(
                         other.name,
                         "Bandle Scouts' Academy"
@@ -310,8 +310,8 @@ fn declaration_matrix_in_both_seats() {
                         g.priority = p;
                     } else if other.unit || other.gear {
                         place(&mut g, 1 - p, opposing, Field(1));
-                    } else if other.name == "Vex, Gloomist" {
-                        g.pair_mut().vex[1 - p] = true;
+                    } else if data::LEGENDS.contains(&def(opposing)) {
+                        g.pair_mut().legend[1 - p] = def(opposing);
                     } else {
                         g.fields[0] = Some(def(opposing));
                     }
@@ -344,7 +344,7 @@ fn declaration_matrix_in_both_seats() {
         }
     }
     println!("{contexts} declaration contexts, {offered} offers, {leaves} completed paths");
-    assert!(contexts > 1500 && leaves >= offered && offered > 1000);
+    assert!(contexts >= 16_864 && leaves >= 24_383 && offered >= 11_842);
 }
 
 #[test]
@@ -865,7 +865,7 @@ fn def(name: &str) -> usize {
 }
 fn game(p: usize) -> Game {
     let mut lists: [Loadout; 2] = Default::default();
-    lists[p].vex = true;
+    lists[p].legend = GLOOMIST;
     let mut g = Game::deal(88, p, &lists).unwrap();
     for a in [40, 41, 16, 16] {
         g.step(a).unwrap();
