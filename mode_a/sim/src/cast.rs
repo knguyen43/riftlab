@@ -53,6 +53,7 @@ fn target_count(name: &str) -> usize {
         "equip"
         | "An Offer You Can't Refuse"
         | "Decree of Focus"
+        | "Supernova"
         | "Battle Preparations"
         | "Discipline"
         | "Charm"
@@ -141,7 +142,7 @@ impl Units {
             }
         }
         let mut choices = match name {
-            "Battle Preparations" | "Discipline" => self.friendly | eligible,
+            "Supernova" | "Battle Preparations" | "Discipline" => self.friendly | eligible,
             "Defiant Dance" => {
                 let pool = self.friendly | eligible;
                 // Two distinct targets. When only one tax can be paid, at
@@ -1229,6 +1230,7 @@ mod tests {
                 let action = matches!(
                     d.name,
                     "Find Your Center"
+                        | "Thermo Beam"
                         | "Ride the Wind"
                         | "Rebuke"
                         | "Switcheroo"

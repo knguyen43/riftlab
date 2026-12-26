@@ -1,4 +1,5 @@
 use super::*;
+mod cross_pool;
 const OFFER: &str = "An Offer You Can't Refuse";
 
 #[test]
@@ -242,17 +243,7 @@ fn exhaust_declaration(g: &Game, depth: usize, leaves: &mut usize) {
 #[test]
 fn declaration_matrix_in_both_seats() {
     use std::collections::BTreeSet;
-    let names = crate::catalog::REGISTRATIONS
-        .lines()
-        .filter_map(|l| {
-            let mut r = l.split('\t');
-            if !matches!(r.next()?, "7" | "9") {
-                return None;
-            }
-            r.next()?;
-            r.next()
-        })
-        .collect::<BTreeSet<_>>();
+    let names = DEFS.iter().map(|d| d.name).collect::<BTreeSet<_>>();
     let mut contexts = 0;
     let mut offered = 0;
     let mut leaves = 0;
@@ -272,7 +263,15 @@ fn declaration_matrix_in_both_seats() {
                     || other.name == "Vex, Gloomist"
                     || matches!(
                         other.name,
-                        "Bandle Scouts' Academy" | "Hunters' Circle" | "Fortified Position"
+                        "Bandle Scouts' Academy"
+                            | "Hunters' Circle"
+                            | "Fortified Position"
+                            | "Rockfall Path"
+                            | "Windswept Hillock"
+                            | "Packed Amphitheater"
+                            | "Vilemaw's Lair"
+                            | "Grove of the God-Willow"
+                            | "Trifarian War Camp"
                     ))
                 {
                     continue;
@@ -282,6 +281,11 @@ fn declaration_matrix_in_both_seats() {
                         continue;
                     }
                     let mut g = game(p);
+                    if card.power > 0 {
+                        if let Some(domain) = card.domain {
+                            *g.pools[p].index_mut(domain) = 10;
+                        }
+                    }
                     g.controller[0] = Some(p);
                     place(&mut g, p, UNIT, Field(0));
                     place(&mut g, p, "Pyke, Returned", Hand);
@@ -290,8 +294,10 @@ fn declaration_matrix_in_both_seats() {
                     if other.spell {
                         let id = place(&mut g, 1 - p, opposing, Chain);
                         let mut spell = g.item(opposing, 1 - p, Some(id), "spell");
-                        spell.targets.push(g.units(Some(p), None)[0]);
-                        spell.refs.push(0);
+                        if opposing != "Thermo Beam" {
+                            spell.targets.push(g.units(Some(p), None)[0]);
+                            spell.refs.push(0);
+                        }
                         g.pair_mut().spells[1 - p].push(spell.serial);
                         g.stack.push(spell);
                         g.priority = p;

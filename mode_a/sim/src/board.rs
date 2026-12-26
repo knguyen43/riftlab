@@ -113,16 +113,20 @@ impl Game {
         {
             return vec![];
         }
+        let lair = matches!(card.zone,Field(f) if self.field_name(f)=="Vilemaw's Lair");
         if standard
-            && matches!(card.zone, Field(_))
+            && matches!(card.zone, Field(f) if self.field_name(f)!="Windswept Hillock")
             && !self.stats(cid).travel
             && !self.owned(card.owner).any(|g| {
                 self.cards[g].attached_to == Some(cid) && self.name(g) == "Boots of Swiftness"
             })
         {
-            return vec![Base];
+            return if lair { vec![] } else { vec![Base] };
         }
-        LOCATIONS.into_iter().filter(|&z| z != card.zone).collect()
+        LOCATIONS
+            .into_iter()
+            .filter(|&z| z != card.zone && !(lair && z == Base))
+            .collect()
     }
 
     /// Both destinations were checked on the same pre-move state. No
@@ -138,6 +142,9 @@ impl Game {
     }
     fn after_move(&mut self, cid: usize) {
         let p = self.cards[cid].owner;
+        if self.name(cid) == "Treasure Hunter" {
+            self.add_trigger("treasure", p, Some(cid), Data::default());
+        }
         self.record(p, primitives::Metric::Moved);
         self.notice(Moment::Moved, p, Some(cid), 1);
         if let Field(f) = self.cards[cid].zone {
@@ -161,6 +168,8 @@ impl Game {
             let card = &self.cards[cid];
             if !self.is_board(cid)
                 || card.zone == destination
+                || (destination == Base
+                    && matches!(card.zone,Field(f) if self.field_name(f)=="Vilemaw's Lair"))
                 || card.immobile
                 || self.stats(cid).stationary
                 || card.blocked(actor)
@@ -269,7 +278,7 @@ impl Game {
                         stats.order
                     } else {
                         match self.name(cid) {
-                            "Mutated Mouser" => -1,
+                            "Mutated Mouser" | "Lecturing Yordle" => -1,
                             "Pyke, Returned" | "Evelynn, Entrancing" => 1,
                             _ => 0,
                         }
@@ -662,11 +671,16 @@ impl Game {
                 return self.prompt(p, Decision::Guardian(cid), actions);
             }
         }
-        if self.name(cid) == "Scuttle Crab" {
+        if let Some(trigger) = match self.name(cid) {
+            "Scuttle Crab" => Some("scuttle_death"),
+            "Watchful Sentry" => Some("sentry"),
+            "Soaring Scout" => Some("scout"),
+            _ => None,
+        } {
             if batch.is_none() {
                 self.batch += 1;
             }
-            self.add_trigger("scuttle_death", p, Some(cid), Data::default());
+            self.add_trigger(trigger, p, Some(cid), Data::default());
             if let Some(b) = batch {
                 self.pending.last_mut().expect("new trigger").batch = b;
             }
@@ -693,6 +707,9 @@ impl Game {
             return false;
         }
         self.scored[p][field] = true;
+        if !conquer && self.field_name(field) == "Grove of the God-Willow" {
+            self.add_trigger("grove", p, None, Data::default());
+        }
         if !conquer && self.vex(p) {
             self.add_trigger("gloom", p, None, Data::default());
         }
@@ -728,6 +745,9 @@ impl Game {
                 _ => (),
             }
             for cid in units {
+                if self.name(cid) == "Plundering Poro" {
+                    self.add_trigger("plunder", p, Some(cid), Data::default());
+                }
                 if self.name(cid) == "Adaptatron" {
                     self.add_trigger("adaptatron", p, Some(cid), Data::default());
                 }

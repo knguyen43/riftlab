@@ -29,7 +29,7 @@ impl State {
 }
 const GOLD: &primitives::Token = &primitives::Token::new(0x474f, primitives::Piece::Gear, 0, false)
     .with_supply(primitives::Supply::AnyPower);
-const ABILITIES: [&str; 12] = [
+const ABILITIES: &[&str] = &[
     "heron",
     "stranger",
     "fort",
@@ -42,6 +42,17 @@ const ABILITIES: [&str; 12] = [
     "academy",
     "gloom",
     "innovator",
+    "grove",
+    "diplomat",
+    "pit",
+    "treasure",
+    "plunder",
+    "sentry",
+    "student",
+    "monk",
+    "scout",
+    "kinkou",
+    "lecture",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -65,7 +76,7 @@ impl Game {
         let out = &mut row[EFFECT_FEATURES - 108..];
         for (i, c) in self.cards[..80].iter().enumerate() {
             if c.id >= 34 && self.visible(i, v) {
-                out[self.rel(i, v)] = (c.id - 33) as f32 / 19.;
+                out[self.rel(i, v)] = (c.id - 33) as f32 / (DEFS.len() - 34) as f32;
             }
         }
         for p in 0..2 {
@@ -80,7 +91,7 @@ impl Game {
                 u8::from(s.circle[p][1]) as f32,
             ]);
             if self.fields.iter().all(Option::is_some) || v == p {
-                out[92 + p] = self.fields[p].map_or(0., |i| (i + 1) as f32 / 53.);
+                out[92 + p] = self.fields[p].map_or(0., |i| (i + 1) as f32 / DEFS.len() as f32);
             }
         }
         for (k, item) in self
@@ -93,11 +104,11 @@ impl Game {
         {
             out[94 + k] = ability_code(item.name).map_or_else(
                 || {
-                    item.source
-                        .filter(|&i| i < 80)
-                        .map_or(0., |i| (self.cards[i].id + 1) as f32 / 70.)
+                    item.source.filter(|&i| i < 80).map_or(0., |i| {
+                        (self.cards[i].id + 1) as f32 / (DEFS.len() + ABILITIES.len()) as f32
+                    })
                 },
-                |i| (i + 54) as f32 / 70.,
+                |i| (i + DEFS.len() + 1) as f32 / (DEFS.len() + ABILITIES.len()) as f32,
             );
         }
     }
@@ -149,7 +160,11 @@ impl Game {
     pub(super) fn pair_locations(&self, p: usize, id: usize) -> Vec<Zone> {
         let name = self.name(id);
         if let Hidden(f) = self.cards[id].zone {
-            return vec![Field(f)];
+            return if self.defn(id).unit && self.field_name(f) == "Rockfall Path" {
+                vec![]
+            } else {
+                vec![Field(f)]
+            };
         }
         if matches!(name, "The Good Stuff" | "Hunting Blind") {
             return vec![Field(0), Field(1)];
@@ -157,6 +172,9 @@ impl Game {
         let mut zones = vec![Base];
         if self.defn(id).unit {
             for f in 0..2 {
+                if self.field_name(f) == "Rockfall Path" {
+                    continue;
+                }
                 if self.controller[f] == Some(p)
                     || (name == "Sneaky Deckhand"
                         && self.controller[f].is_none()
@@ -324,6 +342,9 @@ impl Game {
         }
         let name = match self.name(id) {
             "Gutter Guardian" if item.data.showoff == Some(true) => "gutter",
+            "Demacian Diplomat" => "diplomat",
+            "Kinkou Initiate" => "kinkou",
+            "Lecturing Yordle" => "lecture",
             "Janna, Savior" => "janna",
             "Hunting Blind" => "blind",
             "Bedeviling Stranger" => "stranger",
@@ -500,5 +521,6 @@ impl Game {
     }
 }
 
+mod shared;
 #[cfg(test)]
 mod tests;

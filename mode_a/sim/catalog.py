@@ -31,7 +31,7 @@ for x in effects:
     names[clean(x["name"])] = x["name"]
 import re
 native = {clean(n) for n in re.findall(r'name:"([^"]+)"', (HERE / "src/data.rs").read_text(encoding="utf8"))}
-assert len(native)==53
+assert len(native)==85
 banned = {clean(n) for n in BANNED}
 decks = {}
 frequency = collections.Counter()

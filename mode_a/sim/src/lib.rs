@@ -215,6 +215,7 @@ enum Event {
     Might(usize, i16),
     Ready(usize, usize),
     Kill(usize),
+    BatchKill(usize, u32),
     Attach(usize, usize),
     Return(usize, Zone),
     ReadyLegend(usize),
@@ -379,7 +380,9 @@ impl Game {
     fn can_target(&self, p: usize, cid: usize) -> bool {
         self.is_board(cid)
             && (self.cards[cid].owner == p
-                || (!self.cards[cid].untargetable && !self.stats(cid).protected))
+                || (self.name(cid) != "Ruin Runner"
+                    && !self.cards[cid].untargetable
+                    && !self.stats(cid).protected))
     }
     fn hand(&self, p: usize) -> Vec<usize> {
         (p * 40..p * 40 + 40)
@@ -426,10 +429,11 @@ impl Game {
             + i16::from(c.buff)
             + i16::from(shield)
             + self.pair_shield(cid)
+            + self.continuous_bonus(cid)
             + self
                 .owned(c.owner)
                 .filter(|&id| self.cards[id].attached_to == Some(cid))
-                .map(|i| self.defn(i).might)
+                .map(|i| self.gear_bonus(cid, i))
                 .sum::<i16>()
     }
     fn prompt(&mut self, p: usize, d: Decision, a: Vec<usize>) {

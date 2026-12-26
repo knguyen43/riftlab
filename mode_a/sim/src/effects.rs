@@ -173,10 +173,12 @@ impl Game {
         }
         if item.kind == "permanent" {
             let source = item.source;
+            let hidden = item.data.hidden;
             self.resolve_item(item);
             if self.error.is_none() {
                 // 420.4.a listeners must see the entered permanent.
                 self.notice(Moment::Played, p, source, 1);
+                self.shared_play(p, source, hidden);
                 self.completed_card(p);
             }
             self.priority = self.stack.last().map_or(p, |top| top.controller);
@@ -498,6 +500,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.shared_resolution(item, source, target) => (),
             _ if self.pair().is_some() => self.resolve_pair(item, target),
             _ => self.fail("Unimplemented effect"),
         }

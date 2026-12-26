@@ -371,7 +371,7 @@ impl Game {
         }
         Ok(())
     }
-    fn damage_unit(&mut self, id: usize, n: i32) -> Result<()> {
+    pub(crate) fn damage_unit(&mut self, id: usize, n: i32) -> Result<()> {
         let n = i16::try_from(n).map_err(|_| "invalid damage")?;
         if n < 0 {
             return Err("negative damage");

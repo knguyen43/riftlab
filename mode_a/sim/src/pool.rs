@@ -286,7 +286,7 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     }
     let mut main = Vec::new();
     let mut side = Vec::new();
-    let mut calm = 0;
+    let mut domains = Vec::new();
     let mut fields = Vec::new();
     let mut vex = false;
     let mut champion = 0;
@@ -298,11 +298,13 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
         match z {
             Zone::Main => main.extend(std::iter::repeat_n(id, n)),
             Zone::Side => side.extend(std::iter::repeat_n(id, n)),
-            Zone::Rune if c.name == "Calm Rune" => calm += n,
+            Zone::Rune => domains.extend(std::iter::repeat_n(
+                DEFS[id].domain.expect("basic domain"),
+                n,
+            )),
             Zone::Champion => champion = id,
             Zone::Legend => vex = c.name == "Vex, Gloomist",
             Zone::Field => fields.push(id),
-            _ => {}
         }
     }
     if side.len() != 10 {
@@ -313,9 +315,8 @@ pub fn loadout(text: &str) -> Result<crate::Loadout, Audit> {
     if !report.errors.is_empty() {
         return Err(report);
     }
-    let mut deck = crate::Loadout::default()
-        .with_calm_runes(calm)
-        .expect("audited rune count");
+    let mut deck =
+        crate::Loadout::default().with_domains(domains.try_into().expect("audited rune count"));
     deck.champion = champion;
     deck.vex = vex;
     deck.fields = fields.try_into().expect("three distinct fields");

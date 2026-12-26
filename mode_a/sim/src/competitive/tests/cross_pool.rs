@@ -1,0 +1,245 @@
+use super::*;
+
+fn cast(g: &mut Game, p: usize, name: &str) {
+    let id = place(g, p, name, Hand);
+    if let Some(d) = g.defn(id).domain {
+        *g.pools[p].index_mut(d) = 5;
+    }
+    start(g, p, id);
+    pass(g);
+}
+
+#[test]
+fn mobilize_checks_the_original_channel_in_all_six_domains() {
+    for p in 0..2 {
+        for d in Domain::ALL {
+            for n in 0..=2 {
+                let mut g = game(p);
+                g.rune_deck[p] = vec![d; n];
+                let before = g.hand(p).len();
+                cast(&mut g, p, "Mobilize");
+                assert_eq!(g.hand(p).len(), before + usize::from(n == 0));
+                assert_eq!(g.runes[p].len(), n.min(1));
+                assert!(g.runes[p].iter().all(|r| r.domain == d && r.exhausted));
+            }
+        }
+    }
+}
+#[test]
+fn anthem_resolves_before_play_listeners_and_cannot_buff_later_arrivals() {
+    for p in 0..2 {
+        let mut g = game(p);
+        let u = place(&mut g, p, "Ravenbloom Student", Base);
+        let other = place(&mut g, 1 - p, "Ravenbloom Student", Base);
+        g.exhaust_card(u);
+        g.exhaust_card(other);
+        cast(&mut g, p, "Raucous Anthem");
+        assert!(!g.cards[u].exhausted && g.cards[other].exhausted);
+        assert_eq!((g.cards[u].temp, g.cards[other].temp), (3, 0));
+        assert_eq!(g.stack.last().unwrap().name, "student");
+        let late = place(&mut g, p, UNIT, Base);
+        pass(&mut g);
+        assert_eq!((g.cards[u].temp, g.cards[late].temp), (4, 0));
+    }
+}
+#[test]
+fn damage_sweeps_ignore_target_immunity_and_obey_location() {
+    for p in 0..2 {
+        for name in ["Unchecked Power", "Avalanche"] {
+            let mut g = game(p);
+            let mut ids = vec![];
+            for side in 0..2 {
+                for z in [Base, Field(side)] {
+                    let u = place(&mut g, side, "Ruin Runner", z);
+                    assert!(!g.can_target(1 - side, u) && g.can_target(side, u));
+                    ids.push((u, z, side));
+                }
+            }
+            cast(&mut g, p, name);
+            for (u, z, side) in ids {
+                if name == "Avalanche" {
+                    assert_eq!(g.cards[u].damage, if z == Base { 3 } else { 0 });
+                    assert_eq!(g.cards[u].zone, z);
+                } else if z == Base {
+                    assert_eq!(g.cards[u].exhausted, side == p);
+                } else {
+                    assert_eq!(g.cards[u].zone, Trash);
+                }
+            }
+        }
+    }
+}
+#[test]
+fn supernova_rechecks_target_and_draws_even_after_removal() {
+    for p in 0..2 {
+        for remove in [false, true] {
+            let mut g = game(p);
+            let enemy = place(&mut g, 1 - p, "Demacian Diplomat", Base);
+            let protected = place(&mut g, 1 - p, "Ruin Runner", Base);
+            let before = g.hand(p).len();
+            let spell = place(&mut g, p, "Supernova", Hand);
+            *g.pools[p].index_mut(Domain::Mind) = 1;
+            start(&mut g, p, spell);
+            assert!(!g.legal().contains(&g.card_action(protected, p)));
+            let a = g.card_action(enemy, p);
+            step(&mut g, a);
+            if remove {
+                g.return_card(enemy, Hand);
+            }
+            pass(&mut g);
+            assert_eq!(g.cards[enemy].zone, if remove { Hand } else { Trash });
+            assert_eq!(g.hand(p).len(), before + 2);
+        }
+    }
+}
+#[test]
+fn ruination_and_thermo_beam_distinguish_equipment_from_units() {
+    for p in 0..2 {
+        for name in ["The Ruination", "Thermo Beam"] {
+            let mut g = game(p);
+            let unit = place(&mut g, p, "Ruin Runner", Base);
+            let angel = place(&mut g, p, "Guardian Angel", Base);
+            g.attach(angel, unit);
+            let enemy = place(&mut g, 1 - p, "Watchful Sentry", Base);
+            let blade = place(&mut g, 1 - p, "Doran's Blade", Base);
+            g.attach(blade, enemy);
+            assert_eq!(g.might(enemy), 3);
+            let before = g.hand(1 - p).len();
+            cast(&mut g, p, name);
+            assert_eq!(g.cards[unit].zone, Base);
+            assert_eq!(g.cards[angel].zone, Trash);
+            if name == "The Ruination" {
+                assert!(g.cards[unit].exhausted);
+                assert_eq!(g.cards[enemy].zone, Trash);
+                assert_eq!(g.cards[blade].zone, Base);
+                pass(&mut g);
+                assert_eq!(g.hand(1 - p).len(), before + 1);
+            } else {
+                assert_eq!(g.cards[enemy].zone, Base);
+                assert_eq!(g.cards[blade].zone, Trash);
+                assert_eq!(g.might(enemy), 1);
+            }
+        }
+    }
+}
+#[test]
+fn dynamic_might_updates_with_company_score_location_and_xp() {
+    for p in 0..2 {
+        let mut g = game(p);
+        let u = place(&mut g, p, "Draven, Showboat", Field(0));
+        let hammer = place(&mut g, p, "Hand Hammer", Base);
+        let sword = place(&mut g, p, "Soul Sword", Base);
+        g.attach(hammer, u);
+        g.attach(sword, u);
+        g.fields = [
+            Some(def("Packed Amphitheater")),
+            Some(def("Trifarian War Camp")),
+        ];
+        assert_eq!(g.might(u), 6);
+        let ally = place(&mut g, p, "Demacian Diplomat", Field(0));
+        assert_eq!((g.might(u), g.might(ally)), (8, 2));
+        place(&mut g, 1 - p, UNIT, Field(0));
+        assert_eq!(g.might(u), 8);
+        g.scores[p] = 4;
+        g.xp[p] = 2;
+        assert_eq!(g.might(u), 12);
+        g.xp[p] = 3;
+        assert_eq!(g.might(u), 13);
+        g.move_cards(&[ally], Field(1), p);
+        assert_eq!((g.might(u), g.might(ally)), (11, 3));
+        g.recall(u);
+        assert_eq!(g.might(u), 10);
+    }
+}
+#[test]
+fn movement_legality_is_distinct_from_play_and_recall() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.fields = [Some(def("Rockfall Path")), Some(def("Vilemaw's Lair"))];
+        g.controller = [Some(p); 2];
+        let u = place(&mut g, p, "Treasure Hunter", Hand);
+        assert_eq!(g.pair_locations(p, u), [Base, Field(1)]);
+        g.cards[u].zone = Hidden(0);
+        assert!(g.pair_locations(p, u).is_empty());
+        g.cards[u].zone = Base;
+        g.move_cards(&[u], Field(0), p);
+        assert_eq!(g.cards[u].zone, Field(0));
+        assert_eq!(g.destinations(u, true, None), [Base]);
+        g.fields[0] = Some(def("Windswept Hillock"));
+        assert!(g.destinations(u, true, None).contains(&Field(1)));
+        g.move_cards(&[u], Field(1), p);
+        assert!(g.destinations(u, true, None).is_empty());
+        g.move_cards(&[u], Base, p);
+        assert_eq!(g.cards[u].zone, Field(1));
+        g.recall(u);
+        assert_eq!(g.cards[u].zone, Base);
+        assert_eq!(g.pending.iter().filter(|t| t.name == "treasure").count(), 2);
+    }
+}
+#[test]
+fn only_successful_hold_and_conquest_give_their_respective_rewards() {
+    for p in 0..2 {
+        for conquer in [false, true] {
+            let mut g = game(p);
+            g.pair_mut().vex[p] = conquer;
+            g.fields[0] = Some(def("Grove of the God-Willow"));
+            place(&mut g, p, "Plundering Poro", Field(0));
+            g.controller[0] = Some(p);
+            let before = g.hand(p).len();
+            assert!(g.score(p, 0, conquer));
+            assert!(!g.score(p, 0, conquer));
+            settle(&mut g);
+            pass(&mut g);
+            assert_eq!(golds(&g, p).len(), usize::from(conquer));
+            assert_eq!(g.hand(p).len(), before + usize::from(!conquer));
+        }
+    }
+}
+#[test]
+fn enter_death_and_gear_listeners_wait_for_resolution() {
+    for p in 0..2 {
+        for (name, total) in [
+            ("Demacian Diplomat", 0),
+            ("Kinkou Initiate", 4),
+            ("Kinkou Initiate", 5),
+            ("Lecturing Yordle", 0),
+        ] {
+            let mut g = game(p);
+            let ally = place(&mut g, p, "Ruin Runner", Base);
+            g.cards[ally].temp = total - 5;
+            let before = g.hand(p).len();
+            let id = place(&mut g, p, name, Hand);
+            start(&mut g, p, id);
+            step(&mut g, LOCATION);
+            assert_eq!(g.xp[p], 0);
+            pass(&mut g);
+            assert_eq!(g.xp[p], usize::from(name == "Demacian Diplomat"));
+            assert_eq!(
+                g.hand(p).len(),
+                before + usize::from(total == 5 || name == "Lecturing Yordle")
+            );
+        }
+        let mut g = game(p);
+        let pit = place(&mut g, p, "Pit Crew", Base);
+        g.exhaust_card(pit);
+        let gear = place(&mut g, p, "Hand Hammer", Hand);
+        start(&mut g, p, gear);
+        step(&mut g, LOCATION);
+        assert!(g.cards[pit].exhausted);
+        pass(&mut g);
+        assert!(!g.cards[pit].exhausted);
+        let scout = place(&mut g, p, "Soaring Scout", Base);
+        g.kill(scout, None);
+        settle(&mut g);
+        pass(&mut g);
+        assert!(g.runes[p].last().unwrap().exhausted);
+        let monk = place(&mut g, p, "Ember Monk", Base);
+        g.shared_play(p, Some(gear), false);
+        assert!(!g.pending.iter().any(|t| t.name == "monk"));
+        g.pending.clear();
+        g.shared_play(p, Some(scout), true);
+        settle(&mut g);
+        pass(&mut g);
+        assert_eq!(g.cards[monk].temp, 2);
+    }
+}

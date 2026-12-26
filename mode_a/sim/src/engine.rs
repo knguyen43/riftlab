@@ -607,6 +607,7 @@ impl Game {
             }
             Event::Ready(id, p) => self.ready(id, p),
             Event::Kill(id) => self.kill(id, None),
+            Event::BatchKill(id, batch) => self.kill(id, Some(batch)),
             Event::Attach(g, u) => self.attach(g, u),
             Event::Return(id, z) => self.return_card(id, z),
             Event::ReadyLegend(p) => self.legends[p] = false,
@@ -663,6 +664,7 @@ impl Game {
                     // stack entry has no corresponding card declaration.
                     if !item.data.is_copy {
                         self.notice(Moment::Played, item.controller, item.source, 1);
+                        self.shared_play(item.controller, item.source, item.data.hidden);
                         self.completed_card(item.controller);
                     }
                 }
