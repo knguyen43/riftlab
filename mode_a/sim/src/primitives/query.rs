@@ -425,8 +425,8 @@ impl Game {
                 }
                 selected
             }
-            Select::Places { base, controlled } => LOCATIONS
-                .into_iter()
+            Select::Places { base, controlled } => self
+                .locations()
                 .filter(|z| match *z {
                     Base => base,
                     Field(i) => controlled.is_none_or(|side| {

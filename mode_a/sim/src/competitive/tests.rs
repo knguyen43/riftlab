@@ -1,5 +1,6 @@
 use super::*;
 mod cross_pool;
+mod exile;
 const OFFER: &str = "An Offer You Can't Refuse";
 
 #[test]
@@ -40,7 +41,7 @@ fn apathetic_and_guardian_triggers_stack_in_turn_order_without_retargeting() {
             let show = place(&mut g, p, "Pyke, Returned", Hand);
             let guardian = place(&mut g, p, "Gutter Guardian", Hidden(0));
             place(&mut g, p, UNIT, Field(0));
-            g.controller = [Some(p), Some(1 - p)];
+            g.controller = [Some(p), Some(1 - p), None];
             g.focus = p;
             g.mode = "showdown";
             g.showdown = Some(0);
@@ -301,7 +302,10 @@ fn declaration_matrix_in_both_seats() {
                     if other.spell {
                         let id = place(&mut g, 1 - p, opposing, Chain);
                         let mut spell = g.item(opposing, 1 - p, Some(id), "spell");
-                        if !matches!(opposing, "Thermo Beam" | "Hextech Ray") {
+                        if !matches!(
+                            opposing,
+                            "Thermo Beam" | "Hextech Ray" | "Sky Splitter" | "Brittle Steel"
+                        ) {
                             spell.targets.push(g.units(Some(p), None)[0]);
                             spell.refs.push(0);
                         }

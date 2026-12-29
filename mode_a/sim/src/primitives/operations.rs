@@ -488,7 +488,7 @@ impl Game {
             CardOp::Kill => self.events.push(Event::Kill(id)),
             CardOp::Recall if c.attached_to.is_none() => self.recall(id),
             CardOp::Move(z) if unit => {
-                if !LOCATIONS.contains(&z) {
+                if !self.locations().any(|loc| loc == z) {
                     return Err("invalid destination");
                 }
                 self.events.push(Event::Move(vec![id], z, p));

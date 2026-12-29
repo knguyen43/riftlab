@@ -29,6 +29,8 @@ competitive = ["An Offer You Can't Refuse", 'Astral Heron', "Bandle Scouts' Acad
 competitive += ['Grove of the God-Willow', 'Rockfall Path', "Vilemaw's Lair", 'Packed Amphitheater', 'Trifarian War Camp', 'Windswept Hillock', "Doran's Blade", 'Hand Hammer', 'Soul Sword', 'Body Rune', 'Fury Rune', 'Mind Rune', 'Order Rune', 'The Ruination', 'Supernova', 'Avalanche', 'Mobilize', 'Raucous Anthem', 'Thermo Beam', 'Unchecked Power', 'Demacian Diplomat', 'Pit Crew', 'Draven, Showboat', 'Treasure Hunter', 'Ruin Runner', 'Plundering Poro', 'Watchful Sentry', 'Ravenbloom Student', 'Ember Monk', 'Soaring Scout', 'Kinkou Initiate', 'Lecturing Yordle']
 competitive += ['Minefield', 'Seat of Power', 'Heisho, Shell of the World', 'Frozen Fortress', "Ornn's Forge", 'Forbidding Waste', 'Void Gate', 'Falling Comet', 'Hextech Ray', 'Punch First', 'Flurry of Blades', 'Unyielding Spirit', 'Honest Broker', 'Dunebreaker', 'Seraphic Wyvern', 'Dune Drake', 'Pouty Poro', 'Herald of Scales', 'Noxus Hopeful', 'Ferrous Forerunner']
 competitive += ['Riven, The Exile', 'Master Yi, Wuju Bladesman', 'Lux, Lady of Luminosity', 'Rumble, Mechanized Menace', 'Blazing Scorcher', 'Legion Rearguard', 'Fiora, Victorious', 'Kadregrin the Infernal']
+competitive += ['Zaun Warrens', 'Forge of the Fluft', 'Blade of the Exile', 'Life from Stone', 'Traveling Merchant', 'Riven, Deserter', 'Blitzcrank, Impassive', 'First Mate', 'Bubble Bot', 'Pit Rookie', 'Smoke Screen', 'Stupefy', 'Sky Splitter', 'Thousand-Tailed Watcher', 'Onslaught', 'Brittle Steel']
+competitive += ['Baron Nashor']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}

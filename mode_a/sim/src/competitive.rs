@@ -7,8 +7,11 @@ pub(super) struct State {
     pub(super) spells: [Vec<usize>; 2],
     pub(super) resolved: [bool; 2],
     pub(super) heron: [u8; 2],
-    pub(super) circle: [[bool; 2]; 2],
+    pub(super) circle: [[bool; 3]; 2],
+    pub(super) pit: bool,
+    pub(super) combat_lethal: Option<u128>,
     pub(super) pyke: Vec<(usize, u32)>,
+    pub(super) riven_used: Vec<(usize, u32)>,
     finalized: [u128; 2],
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
@@ -25,6 +28,7 @@ impl State {
     pub(super) fn reset_turn(&mut self) {
         *self = Self {
             fields: self.fields,
+            pit: self.pit,
             legend: self.legend,
             ..Self::default()
         };
@@ -65,6 +69,17 @@ const ABILITIES: &[&str] = &[
     "forerunner",
     "lux",
     "kadregrin",
+    "riven_gain",
+    "riven_ready",
+    "forge",
+    "blitz",
+    "blitz_hold",
+    "merchant",
+    "mate",
+    "bubble",
+    "rookie",
+    "watcher",
+    "warrens",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -91,6 +106,16 @@ impl Game {
         row[EXTENDED_FEATURES + 264] = u8::from(s.prevent_damage) as f32;
         for j in 0..2 {
             row[EXTENDED_FEATURES + 265 + j] = u8::from(s.gear_played[j ^ v]) as f32;
+        }
+        let m = EFFECT_FEATURES - 124;
+        if s.pit {
+            row[m] = 1.;
+            row[m + 1] = u8::from(self.showdown == Some(2)) as f32;
+            for j in 0..2 {
+                row[m + 2 + j] = u8::from(self.controller[2] == Some(j ^ v)) as f32;
+                row[m + 4 + j] = u8::from(self.staged[2] == Some(j ^ v)) as f32;
+                row[m + 6 + j] = u8::from(self.scored[j ^ v][2]) as f32;
+            }
         }
         let out = &mut row[EFFECT_FEATURES - 108..];
         for (i, c) in self.cards[..80].iter().enumerate() {
@@ -193,11 +218,11 @@ impl Game {
             };
         }
         if matches!(name, "The Good Stuff" | "Hunting Blind") {
-            return vec![Field(0), Field(1)];
+            return (0..self.field_count()).map(Field).collect();
         }
         let mut zones = vec![Base];
         if self.defn(id).unit {
-            for f in 0..2 {
+            for f in 0..self.field_count() {
                 if self.field_name(f) == "Rockfall Path" {
                     continue;
                 }
@@ -229,11 +254,20 @@ impl Game {
             let domain = self.defn(id).domain.expect("single-domain accelerate");
             c = c.with_power(domain, c.power(domain) + 1);
         }
+        if self.name(id) == "Sky Splitter" {
+            let best = self
+                .units(Some(p), None)
+                .into_iter()
+                .map(|u| self.might(u))
+                .max()
+                .unwrap_or(0);
+            c.energy = c.energy.saturating_sub(best.clamp(0, 255) as u8);
+        }
         if self.name(id) == "Noxus Hopeful" && s.finalized[p] & !(1 << id) != 0 {
             c.energy = c.energy.saturating_sub(2);
         }
         if self.defn(id).gear && !s.gear_played[p] {
-            for f in 0..2 {
+            for f in 0..self.field_count() {
                 if self.controller[f] == Some(p) && self.field_name(f) == "Ornn's Forge" {
                     c.energy = c.energy.saturating_sub(1);
                 }
@@ -316,7 +350,7 @@ impl Game {
                 continue;
             }
             let allowed = match name {
-                "An Offer You Can't Refuse" => self.defn(id).gear,
+                "Brittle Steel" | "An Offer You Can't Refuse" => self.defn(id).gear,
                 "Decree of Focus" => self.fury_threat(p, id),
                 _ => false,
             };
@@ -331,6 +365,13 @@ impl Game {
 }
 
 impl Game {
+    pub(super) fn is_mech(&self, id: usize) -> bool {
+        if id < 80 {
+            data::MECHS.contains(&self.cards[id].id)
+        } else {
+            self.extra.as_ref().unwrap().tokens[id - 80].code == 0x4d45
+        }
+    }
     pub(super) fn pair_shield(&self, id: usize) -> i16 {
         let Some(combat) = &self.combat else { return 0 };
         let c = &self.cards[id];
@@ -403,6 +444,11 @@ impl Game {
             "Kinkou Initiate" => "kinkou",
             "Kadregrin the Infernal" => "kadregrin",
             "Lecturing Yordle" => "lecture",
+            "Blitzcrank, Impassive" if matches!(z, Field(_)) => "blitz",
+            "First Mate" => "mate",
+            "Bubble Bot" => "bubble",
+            "Pit Rookie" => "rookie",
+            "Thousand-Tailed Watcher" => "watcher",
             "Janna, Savior" => "janna",
             "Hunting Blind" => "blind",
             "Bedeviling Stranger" => "stranger",
@@ -430,7 +476,7 @@ impl Game {
             return;
         }
         let mut options = vec![];
-        if matches!(item.name, "blind" | "janna") {
+        if matches!(item.name, "blind" | "janna" | "blitz") {
             options.push(SKIP);
         }
         for id in self.units(None, None) {
@@ -448,6 +494,13 @@ impl Game {
             }
             let ok = match item.name {
                 "fort" => true,
+                "mate" | "rookie" | "bubble" => {
+                    let same = item.source == Some(id) && c.incarnation == item.data.incarnation;
+                    !same
+                        && (item.name == "mate"
+                            || (c.owner == p && (item.name != "bubble" || self.is_mech(id))))
+                }
+                "blitz" => c.owner != p,
                 "janna" => c.owner != p && Some(c.zone) == item.data.destination,
                 "blind" => c.owner != p && Some(c.zone) != item.data.destination,
                 "stranger" => {

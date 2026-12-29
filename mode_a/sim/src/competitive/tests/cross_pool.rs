@@ -84,7 +84,7 @@ fn void_gate_bonus_and_prevention_apply_to_spells_but_not_might() {
             let mut g = game(p);
             let enemy = place(&mut g, 1 - p, "Dune Drake", Field(0));
             let ally = place(&mut g, p, "Dune Drake", Field(1));
-            g.controller = [Some(1 - p), Some(p)];
+            g.controller = [Some(1 - p), Some(p), None];
             g.fields[0] = Some(def("Void Gate"));
             if prevent {
                 cast(&mut g, p, "Unyielding Spirit");
@@ -226,7 +226,7 @@ fn battlefield_rewards_check_control_and_deck_at_resolution() {
         for name in ["Minefield", "Seat of Power"] {
             let mut g = game(p);
             g.fields[0] = Some(def(name));
-            g.controller = [Some(p); 2];
+            g.controller = [Some(p), Some(p), None];
             for i in 0..2 {
                 place(&mut g, p, UNIT, Field(i));
             }
@@ -584,7 +584,7 @@ fn movement_legality_is_distinct_from_play_and_recall() {
     for p in 0..2 {
         let mut g = game(p);
         g.fields = [Some(def("Rockfall Path")), Some(def("Vilemaw's Lair"))];
-        g.controller = [Some(p); 2];
+        g.controller = [Some(p), Some(p), None];
         let u = place(&mut g, p, "Treasure Hunter", Hand);
         assert_eq!(g.pair_locations(p, u), [Base, Field(1)]);
         g.cards[u].zone = Hidden(0);

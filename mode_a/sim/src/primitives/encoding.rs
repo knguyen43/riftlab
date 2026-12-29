@@ -145,7 +145,11 @@ impl Game {
                 flag(card.blocked(v)),
                 flag(card.blocked(1 - v)),
             ]);
-            b[17 + card.zone.index()] = 1.;
+            if card.zone == Field(2) {
+                b[17] = -1.;
+            } else {
+                b[17 + card.zone.index()] = 1.;
+            }
             if let Some(c) = &self.combat {
                 if let Some((_, n)) = c.assignments().find(|(k, _)| *k == id) {
                     b[20] = n as f32 / 20.;

@@ -265,7 +265,7 @@ fn scoring_records_one_credit_per_field_and_conquest_at_seven_may_draw() {
         apply_as(&mut g, p, other, &mut m, ScoreField(Acting, It, false));
         assert_eq!(g.scores[p], 8);
         assert_eq!(g.scores[1 - p], 0);
-        assert!(g.scored[p].iter().all(|f| *f));
+        assert!(g.scored[p][..g.field_count()].iter().all(|f| *f));
         g.grant(p, Grant::LosePoints(12)).unwrap();
         assert_eq!(g.scores[p], 0);
         g.grant(p, Grant::Experience(3)).unwrap();

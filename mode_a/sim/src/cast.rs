@@ -50,7 +50,14 @@ fn is_counter(name: &str) -> bool {
 fn target_count(name: &str) -> usize {
     match name {
         "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
-        "equip"
+        "forge"
+        | "riven_ready"
+        | "Smoke Screen"
+        | "Stupefy"
+        | "Sky Splitter"
+        | "Onslaught"
+        | "Brittle Steel"
+        | "equip"
         | "An Offer You Can't Refuse"
         | "Decree of Focus"
         | "Punch First"
@@ -73,7 +80,14 @@ fn target_count(name: &str) -> usize {
 fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: usize) -> Cost {
     let mut c = Cost::default();
     if flow {
-        c.energy = 2;
+        match def.name {
+            "Brittle Steel" => {
+                c.energy = 4;
+                c = c.with_power(Domain::Fury, 1);
+            }
+            "Onslaught" => c.energy = 4,
+            _ => c.energy = 2,
+        }
     } else if !hidden {
         let power = if equip {
             1
@@ -176,8 +190,12 @@ impl Units {
             }
         }
         let mut choices = match name {
-            "Falling Comet" | "Hextech Ray" => (self.friendly | eligible) & self.battlefield,
-            "Punch First" => self.friendly | eligible,
+            "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
+                (self.friendly | eligible) & self.battlefield
+            }
+            "riven_ready" | "Smoke Screen" | "Stupefy" | "Onslaught" | "Punch First" => {
+                self.friendly | eligible
+            }
             "Supernova" | "Battle Preparations" | "Discipline" => self.friendly | eligible,
             "Defiant Dance" => {
                 let pool = self.friendly | eligible;
@@ -217,7 +235,7 @@ impl Units {
             "Charm" => eligible,
             "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
             "Star-Crossed" if !selected.is_empty() => eligible,
-            "equip" | "Flash" | "Hunker Down" | "Twilight Shroud" | "Ride the Wind" => {
+            "forge" | "equip" | "Flash" | "Hunker Down" | "Twilight Shroud" | "Ride the Wind" => {
                 self.friendly
             }
             _ => 0,
@@ -395,7 +413,10 @@ impl Game {
             item.data.destination,
             matches!(
                 item.name,
-                "Reckless Innovator" | "Blazing Scorcher" | "Legion Rearguard"
+                "Reckless Innovator"
+                    | "Blazing Scorcher"
+                    | "Legion Rearguard"
+                    | "Thousand-Tailed Watcher"
             ) && item.data.optional == Some(true),
         )
     }
@@ -453,6 +474,9 @@ impl Game {
     ) -> bool {
         let def = self.defn(cid);
         let card = &self.cards[cid];
+        if def.name == "Life from Stone" && !self.has_ready_unit(p) {
+            return false;
+        }
         let mut total = total;
         if self.pair().is_some() && (def.unit || def.gear) {
             return self
@@ -465,7 +489,10 @@ impl Game {
             return false;
         }
         total.any_power = total.any_power.saturating_add(credit);
-        if matches!(def.name, "An Offer You Can't Refuse" | "Decree of Focus") {
+        if matches!(
+            def.name,
+            "Brittle Steel" | "An Offer You Can't Refuse" | "Decree of Focus"
+        ) {
             return self.pair_targets(p, def.name, total, cost) != 0;
         }
         if is_counter(def.name) {
@@ -543,6 +570,10 @@ impl Game {
         item.data.quoted_cost = Some(cost);
         self.cast_targets(item);
     }
+    fn has_ready_unit(&self, p: usize) -> bool {
+        self.owned(p)
+            .any(|u| self.is_board(u) && self.defn(u).unit && !self.cards[u].exhausted)
+    }
     fn can_hide_at(&self, p: usize, f: usize) -> bool {
         self.controller[f] == Some(p) && !self.cards.iter().any(|card| card.zone == Hidden(f))
     }
@@ -573,7 +604,9 @@ impl Game {
             }
             let in_hand = matches!(card.zone, Hand | Champion);
             let hidden = matches!(card.zone, Hidden(_)) && card.hidden_turn < self.turn;
-            let flow = card.zone == Trash && card.id == SHROUD_ID;
+            let flow = card.zone == Trash
+                && (card.id == SHROUD_ID
+                    || matches!(DEFS[card.id].name, "Brittle Steel" | "Onslaught"));
             if in_hand || hidden || flow {
                 let def = &DEFS[card.id];
                 let rules = if EXT {
@@ -608,22 +641,45 @@ impl Game {
                     && in_hand
                     && def.hidden
                     && total.spare(Cost::FREE) > 0
-                    && (0..2).any(|f| self.can_hide_at(p, f))
+                    && (0..self.field_count()).any(|f| self.can_hide_at(p, f))
                 {
                     actions.push(HIDE + slot);
                 }
             } else if own_open && self.mode == "neutral" && card.zone.board() {
                 let def = &DEFS[card.id];
+                if EXT
+                    && def.name == "Riven, Deserter"
+                    && self.has_ready_unit(p)
+                    && self
+                        .pair()
+                        .is_some_and(|s| !s.riven_used.contains(&(cid, card.incarnation)))
+                {
+                    actions.push(RIVEN + slot);
+                }
+                if EXT
+                    && def.equipment
+                    && !self.legends[p]
+                    && (0..2).any(|f| {
+                        self.controller[f] == Some(p) && self.field_name(f) == "Forge of the Fluft"
+                    })
+                    && units
+                        .get_or_insert_with(|| Units::for_actor(self, p))
+                        .friendly
+                        != 0
+                {
+                    actions.push(FORGE + slot);
+                }
                 if def.equipment
                     && card.attached_to.is_none()
-                    && covers(total, {
-                        let bill = base_cost(def, true, false, false, self.scores[1 - p]);
-                        if EXT {
-                            self.cost_layers(cid, bill)
-                        } else {
-                            bill
-                        }
-                    })
+                    && ((def.name == "Blade of the Exile" && self.has_ready_unit(p))
+                        || covers(total, {
+                            let bill = base_cost(def, true, false, false, self.scores[1 - p]);
+                            if EXT {
+                                self.cost_layers(cid, bill)
+                            } else {
+                                bill
+                            }
+                        }))
                     && units
                         .get_or_insert_with(|| Units::for_actor(self, p))
                         .friendly
@@ -638,6 +694,7 @@ impl Game {
                     && !card.immobile
                     && (!EXT || !self.stats(cid).stationary)
                     && !card.blocked(p)
+                    && (!EXT || !self.destinations(cid, true, None).is_empty())
                 {
                     actions.push(MOVE + slot);
                 }
@@ -652,6 +709,7 @@ impl Game {
                     && !c.immobile
                     && !self.stats(i + 80).stationary
                     && !c.blocked(p)
+                    && !self.destinations(i + 80, true, None).is_empty()
                 {
                     actions.push(TOKEN_MOVE + i);
                 }
@@ -717,6 +775,18 @@ impl Game {
         match action {
             END => self.ending = true,
             PASS => self.pass(p),
+            FORGE.. => {
+                let (base, name) = if action >= RIVEN {
+                    (RIVEN, "riven_ready")
+                } else {
+                    (FORGE, "forge")
+                };
+                let id = action - base + 40 * p;
+                let mut item = self.item(name, p, Some(id), "ability");
+                item.data.incarnation = self.cards[id].incarnation;
+                item.data.quoted_cost = Some(Cost::FREE);
+                self.cast_targets(item);
+            }
             primitives::ACTIVATE.. => self.declare_ability(p, action - primitives::ACTIVATE),
             TOKEN_MOVE.. => {
                 let id = 80 + action - TOKEN_MOVE;
@@ -739,7 +809,7 @@ impl Game {
                 self.prompt(p, Decision::MoveDestination(cid), actions);
             }
             HIDE..EQUIP => {
-                let actions = (0..2)
+                let actions = (0..self.field_count())
                     .filter(|&f| self.can_hide_at(p, f))
                     .map(|f| LOCATION + f + 1)
                     .collect();
@@ -827,9 +897,19 @@ impl Game {
             );
         } else if item.targets.len() < target_count(item.name) {
             let mut total = self.potential(p);
-            let (bill, credit) = self.quote(&item);
+            let (bill, credit) = if item.name == "equip"
+                && self.name(item.source.unwrap()) == "Blade of the Exile"
+                && self.has_ready_unit(p)
+            {
+                (Cost::FREE, 0)
+            } else {
+                self.quote(&item)
+            };
             total.any_power = total.any_power.saturating_add(credit);
-            let mut mask = if matches!(item.name, "An Offer You Can't Refuse" | "Decree of Focus") {
+            let mut mask = if matches!(
+                item.name,
+                "Brittle Steel" | "An Offer You Can't Refuse" | "Decree of Focus"
+            ) {
                 self.pair_targets(p, item.name, total, bill)
             } else if matches!(item.name, "Switcheroo" | "Gust" | "En Garde" | "Rebuke") {
                 self.extra_targets(
@@ -936,9 +1016,26 @@ impl Game {
                 .map(|z| LOCATION + z.index())
                 .collect();
             self.prompt(p, Decision::CastLocation(item), actions);
+        } else if matches!(item.name, "Life from Stone" | "riven_ready")
+            || (item.name == "equip" && self.name(item.source.unwrap()) == "Blade of the Exile")
+        {
+            let mut options = vec![];
+            if item.name == "equip" && self.can_pay(p, self.cost(&item)) {
+                options.push(SKIP);
+            }
+            for u in self.units(Some(p), None) {
+                if !self.cards[u].exhausted {
+                    options.push(self.card_action(u, p));
+                }
+            }
+            self.prompt(p, Decision::OptionCost(item), options);
         } else if matches!(
             item.name,
-            "Reckless Innovator" | "Meditation" | "Blazing Scorcher" | "Legion Rearguard"
+            "Reckless Innovator"
+                | "Meditation"
+                | "Blazing Scorcher"
+                | "Legion Rearguard"
+                | "Thousand-Tailed Watcher"
         ) && item.data.optional.is_none()
         {
             let mut options = vec![SKIP];
@@ -1009,6 +1106,9 @@ impl Game {
         } else if matches!(item.kind, "spell" | "permanent") || item.name == "equip" {
             self.ask_payment(p, self.cost(&item), Event::Finalize(item));
         } else {
+            if item.name == "forge" {
+                self.legends[p] = true;
+            }
             self.finalize_item(item);
         }
     }
@@ -1284,6 +1384,9 @@ mod tests {
                         | "Decree of Focus"
                         | "Hush"
                         | "Janna, Savior"
+                        | "Life from Stone"
+                        | "Smoke Screen"
+                        | "Stupefy"
                         | "Meditation"
                         | "Flurry of Blades"
                         | "Unyielding Spirit"
@@ -1292,6 +1395,7 @@ mod tests {
                     d.name,
                     "Find Your Center"
                         | "Hextech Ray"
+                        | "Sky Splitter"
                         | "Falling Comet"
                         | "Punch First"
                         | "Thermo Beam"

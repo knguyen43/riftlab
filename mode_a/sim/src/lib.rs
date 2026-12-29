@@ -59,6 +59,8 @@ pub const FLOW: usize = 160;
 pub const HIDDEN: usize = 220;
 pub const HIDE: usize = 280;
 pub const EQUIP: usize = 340;
+pub const FORGE: usize = 1800;
+pub const RIVEN: usize = 1840;
 pub const MOVE: usize = 400;
 pub const EXHAUST_RUNE: usize = 460;
 pub const RECYCLE_RUNE: usize = 480;
@@ -94,6 +96,8 @@ impl Zone {
         matches!(self, Base | Field(_))
     }
 }
+const ALL_ZONES: [Zone; 4] = [Base, Field(0), Field(1), Field(2)];
+#[cfg(test)]
 const LOCATIONS: [Zone; 3] = [Base, Field(0), Field(1)];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -268,9 +272,9 @@ pub struct Game {
     scores: [usize; 2],
     xp: [usize; 2],
     legends: [bool; 2],
-    scored: [[bool; 2]; 2],
-    controller: [Option<usize>; 2],
-    staged: [Option<usize>; 2],
+    scored: [[bool; 3]; 2],
+    controller: [Option<usize>; 3],
+    staged: [Option<usize>; 3],
     fields: [Option<usize>; 2],
     prior_fields: [bool; 3],
     stack: Vec<Item>,
@@ -345,7 +349,16 @@ impl Game {
     fn name(&self, cid: usize) -> &'static str {
         self.defn(cid).name
     }
+    fn field_count(&self) -> usize {
+        2 + usize::from(self.pair().is_some_and(|s| s.pit))
+    }
+    fn locations(&self) -> impl Iterator<Item = Zone> {
+        ALL_ZONES.into_iter().take(self.field_count() + 1)
+    }
     fn field_name(&self, f: usize) -> &'static str {
+        if f == 2 {
+            return "Baron Pit";
+        }
         self.fields[f].map_or("", |i| DEFS[i].name)
     }
     fn rel(&self, cid: usize, p: usize) -> usize {
@@ -382,7 +395,7 @@ impl Game {
     fn can_target(&self, p: usize, cid: usize) -> bool {
         self.is_board(cid)
             && (self.cards[cid].owner == p
-                || (self.name(cid) != "Ruin Runner"
+                || (!matches!(self.name(cid), "Ruin Runner" | "Baron Nashor")
                     && !self.cards[cid].untargetable
                     && !self.stats(cid).protected))
     }

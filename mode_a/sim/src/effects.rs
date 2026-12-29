@@ -45,7 +45,9 @@ impl Game {
             "hall" | "tideturner" | "evelynn_hidden" | "edge_hidden" | "adaptatron" => {
                 self.prepare_targets(item);
             }
-            "stranger" | "fort" | "janna" | "blind" => self.pair_trigger_targets(item),
+            "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna" | "blind" => {
+                self.pair_trigger_targets(item)
+            }
             "gloom" if !self.legends[p] => {
                 self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
             }
@@ -260,6 +262,14 @@ impl Game {
                 && DEFS[self.legend_id(p)].name == "Riven, The Exile"
                 && matches!(destination,Field(f) if self.controller[f]==Some(p)))
             || (self.name(cid) == "Dunebreaker" && self.hand(p).len() <= 2);
+        // The chosen play location still determined cost and Riven readiness.
+        let destination = if self.name(cid) == "Baron Nashor" && self.field_count() == 2 {
+            self.pair_mut().pit = true;
+            self.staged[2] = Some(p);
+            Field(2)
+        } else {
+            destination
+        };
         let card = &mut self.cards[cid];
         card.zone = destination;
         card.exhausted = unit && !enter_ready && item.data.optional != Some(true);
@@ -365,7 +375,9 @@ impl Game {
             "peak_end" => self.events.push(ReadyChosenRunes(std::mem::take(
                 &mut item.data.rune_targets,
             ))),
-            "Find Your Center" => self.queue_program(p, crate::effect_bridge::DRAW_CHANNEL),
+            "Life from Stone" | "Find Your Center" => {
+                self.queue_program(p, crate::effect_bridge::DRAW_CHANNEL)
+            }
             "scuttle_death" => {
                 self.reveal_hand(1 - p, p);
                 self.reveal_hidden(1 - p, p);
@@ -416,7 +428,7 @@ impl Game {
                     }
                 }
             }
-            "good_stuff_play" => {
+            "merchant" | "warrens" | "good_stuff_play" => {
                 self.events
                     .push(Self::script_event(p, native_effect::DISCARD_DRAW, &[]))
             }
@@ -575,6 +587,8 @@ mod tests {
             for def in DEFS.iter().filter(|d| d.unit || d.gear) {
                 for loc in LOCATIONS {
                     let mut g = fresh(p);
+                    g.extra.get_or_insert_with(Default::default).pair =
+                        Some(Box::new(competitive::State::new(&Default::default())));
                     place(&mut g, "Vex, Apathetic", 1 - p, loc);
                     let item = permanent(&mut g, p, def.name, false);
                     let src = item.source.unwrap();

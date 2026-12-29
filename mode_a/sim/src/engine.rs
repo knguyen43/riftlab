@@ -87,9 +87,9 @@ impl Game {
             scores: [0; 2],
             xp: [0; 2],
             legends: [false; 2],
-            scored: [[false; 2]; 2],
-            controller: [None; 2],
-            staged: [None; 2],
+            scored: [[false; 3]; 2],
+            controller: [None; 3],
+            staged: [None; 3],
             fields: [None; 2],
             prior_fields: [false; 3],
             stack: vec![],
@@ -238,7 +238,7 @@ impl Game {
                 }
             }
             CastLocation(mut item) => {
-                item.data.destination = Some(LOCATIONS[a - LOCATION]);
+                item.data.destination = Some(ALL_ZONES[a - LOCATION]);
                 self.cast_targets(item)
             }
             CastChain(mut item) => {
@@ -285,7 +285,27 @@ impl Game {
                         }
                     }
                     _ => {
-                        if a != SKIP && item.name == "Meditation" {
+                        if item.name == "riven_ready" {
+                            self.pair_mut()
+                                .riven_used
+                                .push((item.source.unwrap(), item.data.incarnation));
+                            self.exhaust_card(target());
+                            self.ask_payment(
+                                p,
+                                Cost {
+                                    rainbow: self.deflect(p, item.targets[0]),
+                                    ..Cost::FREE
+                                },
+                                Event::Finalize(item),
+                            );
+                            return;
+                        }
+                        if a != SKIP && item.name == "equip" {
+                            item.data.quoted_cost = Some(Cost::FREE);
+                        }
+                        if a != SKIP
+                            && matches!(item.name, "Meditation" | "Life from Stone" | "equip")
+                        {
                             self.exhaust_card(target());
                         }
                         self.cast_rune_targets(item);
@@ -330,7 +350,7 @@ impl Game {
                 }
             }
             Effect(prompt) => self.resume_effect(*prompt, a, index),
-            MoveDestination(cid) => self.move_group_prompt(p, LOCATIONS[a - LOCATION], vec![cid]),
+            MoveDestination(cid) => self.move_group_prompt(p, ALL_ZONES[a - LOCATION], vec![cid]),
             MoveGroup(loc, mut ids) => {
                 if a == YES {
                     for &cid in &ids {
@@ -362,7 +382,7 @@ impl Game {
         self.turn += 1;
         self.turns_taken[p] += 1;
         self.prune_layers();
-        self.scored = [[false; 2]; 2];
+        self.scored = [[false; 3]; 2];
         self.phase = "start";
         self.start_stage = 0;
         self.ending = false;
@@ -416,7 +436,7 @@ impl Game {
             }
             1 => {
                 self.batch += 1;
-                for f in 0..2 {
+                for f in 0..self.field_count() {
                     if self.controller[f] == Some(p) && self.score(p, f, false) {
                         for cid in self.gear(None, Some(Field(f))) {
                             if self.name(cid) == "The Good Stuff"
@@ -570,7 +590,7 @@ impl Game {
                 self.advance_start();
                 continue;
             }
-            let staged = self.staged != [None; 2];
+            let staged = self.staged != [None; 3];
             if self.ending && self.mode == "neutral" && !staged {
                 self.finish_turn();
                 continue;
@@ -581,7 +601,9 @@ impl Game {
                 continue;
             }
             if staged && self.mode == "neutral" {
-                let mut fs: Vec<usize> = (0..2).filter(|&f| self.staged[f].is_some()).collect();
+                let mut fs: Vec<usize> = (0..self.field_count())
+                    .filter(|&f| self.staged[f].is_some())
+                    .collect();
                 if fs.len() > 1 {
                     let uncontested: Vec<_> = fs
                         .iter()
@@ -698,7 +720,7 @@ impl Game {
                 }
                 if item.kind == "spell" {
                     self.batch += 1;
-                    for f in 0..2 {
+                    for f in 0..self.field_count() {
                         if self.field_name(f) == "Abandoned Hall"
                             && !self.units(Some(item.controller), Some(Field(f))).is_empty()
                         {

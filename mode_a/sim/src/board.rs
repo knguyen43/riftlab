@@ -119,13 +119,17 @@ impl Game {
             && !self.stats(cid).travel
             && !self.fiora_keywords(cid)
             && !self.owned(card.owner).any(|g| {
-                self.cards[g].attached_to == Some(cid) && self.name(g) == "Boots of Swiftness"
+                self.cards[g].attached_to == Some(cid)
+                    && matches!(self.name(g), "Boots of Swiftness" | "Blade of the Exile")
             })
         {
-            return if lair { vec![] } else { vec![Base] };
+            let mut dest = if lair { vec![] } else { vec![Base] };
+            if self.field_count() == 3 && card.zone != Field(2) {
+                dest.push(Field(2));
+            }
+            return dest;
         }
-        LOCATIONS
-            .into_iter()
+        self.locations()
             .filter(|&z| z != card.zone && !(lair && z == Base))
             .collect()
     }
@@ -143,6 +147,9 @@ impl Game {
     }
     fn after_move(&mut self, cid: usize) {
         let p = self.cards[cid].owner;
+        if self.name(cid) == "Traveling Merchant" {
+            self.add_trigger("merchant", p, Some(cid), Data::default());
+        }
         if self.name(cid) == "Treasure Hunter" {
             self.add_trigger("treasure", p, Some(cid), Data::default());
         }
@@ -282,7 +289,7 @@ impl Game {
                         stats.order
                     } else {
                         match self.name(cid) {
-                            "Mutated Mouser" | "Lecturing Yordle" => -1,
+                            "Blitzcrank, Impassive" | "Mutated Mouser" | "Lecturing Yordle" => -1,
                             "Pyke, Returned" | "Evelynn, Entrancing" => 1,
                             _ => 0,
                         }
@@ -350,6 +357,9 @@ impl Game {
     }
 
     pub(super) fn combat_cleanup(&mut self) {
+        if self.field_count() == 3 {
+            self.pair_mut().combat_lethal = None;
+        }
         let combat = self.combat.as_mut().expect("damage completed");
         let (attacker, defender, field) = (combat.attacker, combat.defender, combat.field);
         combat.stage = "result_pending";
@@ -424,8 +434,26 @@ impl Game {
         if self.check_victory() {
             return false;
         }
-        let mut present = [[false; 2]; 2];
-        let mut hidden = [None; 2];
+        // FAQ Baron Nashor / 323.4. Snapshot combat lethals once. Death
+        // replacements can suspend this pass, without recalculating Might.
+        if self.field_count() == 3
+            && self
+                .combat
+                .as_ref()
+                .is_some_and(|b| b.stage == "damage_done")
+            && self.pair().unwrap().combat_lethal.is_none()
+        {
+            let mut ids = 0u128;
+            for u in self.units(None, None) {
+                if self.cards[u].damage > 0 && self.cards[u].damage >= self.might(u) {
+                    ids |= 1 << u;
+                }
+            }
+            self.pair_mut().combat_lethal = Some(ids);
+        }
+        let lethal = self.pair().and_then(|s| s.combat_lethal);
+        let mut present = [[false; 2]; 3];
+        let mut hidden = [None; 3];
         let mut loose_gear = Vec::new();
         for (cid, card) in self.cards.iter().enumerate() {
             if let Hidden(f) = card.zone {
@@ -437,7 +465,15 @@ impl Game {
             }
             let def = self.defn(cid);
             if def.unit {
-                if card.damage > 0 && card.damage >= self.might(cid) {
+                if card.damage > 0
+                    && lethal.map_or_else(
+                        || card.damage >= self.might(cid),
+                        |mask| mask & (1 << cid) != 0,
+                    )
+                {
+                    if let Some(mask) = lethal {
+                        self.pair_mut().combat_lethal = Some(mask & !(1 << cid));
+                    }
                     if self.lethal_batch.is_none() {
                         self.batch += 1;
                         self.lethal_batch = Some(self.batch);
@@ -462,7 +498,7 @@ impl Game {
             self.cards[cid].zone = Base;
         }
         let open = self.stack.is_empty() && self.pending.is_empty() && !self.chain_active;
-        for f in 0..2 {
+        for f in 0..self.field_count() {
             if self.showdown != Some(f) {
                 if open && self.controller[f].is_some_and(|p| !present[f][p]) {
                     self.controller[f] = None;
@@ -724,6 +760,9 @@ impl Game {
         self.scored[p][field] = true;
         if !conquer && self.pair().is_some() {
             for id in self.units(Some(p), Some(Field(field))) {
+                if self.name(id) == "Blitzcrank, Impassive" {
+                    self.add_trigger("blitz_hold", p, Some(id), Data::default());
+                }
                 if self.name(id) == "Dunebreaker" {
                     self.add_trigger("dune_hold", p, Some(id), Data::default());
                 }
@@ -735,7 +774,10 @@ impl Game {
         if !conquer && self.vex(p) {
             self.add_trigger("gloom", p, None, Data::default());
         }
-        if conquer && self.scores[p] >= 7 && !self.scored[p][1 - field] {
+        if conquer
+            && self.scores[p] >= 7
+            && !self.scored[p][..self.field_count()].iter().all(|&s| s)
+        {
             self.draw(p, 1);
         } else {
             self.scores[p] += 1;
@@ -763,6 +805,7 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "Zaun Warrens" => self.add_trigger("warrens", p, None, Data::default()),
                 "Minefield" => self.add_trigger("mine", p, None, Data::default()),
                 "Seat of Power" => self.add_trigger(
                     "seat",
@@ -1081,7 +1124,7 @@ mod tests {
         let mut g = position();
         place(&mut g, 0, "Scuttle Crab", Field(0));
         place(&mut g, 1, "Tideturner", Field(1));
-        g.staged = [Some(0), Some(0)];
+        g.staged = [Some(0), Some(0), None];
         let mut both = g.clone();
         both.advance();
         assert_eq!(both.legal(), [LOCATION + 1, LOCATION + 2]);
@@ -1090,7 +1133,7 @@ mod tests {
         place(&mut g, 40, "Scuttle Crab", Field(0));
         g.advance();
         assert_eq!(g.showdown, Some(1));
-        assert_eq!(g.staged, [Some(0), None]);
+        assert_eq!(g.staged, [Some(0), None, None]);
     }
 
     #[test]

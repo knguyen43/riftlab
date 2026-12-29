@@ -258,6 +258,14 @@ impl Game {
     pub(crate) fn exhaust_card(&mut self, id: usize) {
         if self.cards[id].zone.board() && !self.cards[id].exhausted {
             self.cards[id].exhausted = true;
+            if self.pair().is_some() && self.defn(id).unit {
+                let p = self.cards[id].owner;
+                for u in self.units(Some(p), None) {
+                    if u != id && self.name(u) == "Riven, Deserter" {
+                        self.add_trigger("riven_gain", p, Some(u), Data::default());
+                    }
+                }
+            }
             if self.name(id) == "Reckless Innovator" {
                 self.add_trigger("innovator", self.cards[id].owner, Some(id), Data::default());
             }

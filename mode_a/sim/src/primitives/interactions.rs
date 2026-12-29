@@ -207,7 +207,7 @@ fn stored_location_and_object_bindings_link_three_separate_menus() {
         assert_eq!(g.cards[t].zone, Base);
         assert_eq!(g.cards[81].zone, Base);
         assert_eq!(g.cards[t].attached_to, Some(81));
-        assert_eq!(g.staged, [None, None]);
+        assert_eq!(g.staged, [None, None, None]);
     }
 }
 #[test]
@@ -588,7 +588,7 @@ fn modifiers_align_legal_moves_targeting_and_expiration() {
     for p in 0..2 {
         let mut g = fresh(p);
         let id = g.spawn(p, BODY, Field(0), true).unwrap();
-        g.staged = [None; 2];
+        g.staged = [None; 3];
         g.controller[0] = Some(p);
         assert_eq!(g.destinations(id, true, None), [Base]);
         mark(&mut g, id, Modifier::FreeTravel, Duration::Turn);

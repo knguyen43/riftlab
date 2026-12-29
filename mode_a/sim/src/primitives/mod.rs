@@ -155,7 +155,7 @@ impl Game {
         dest: Zone,
         ready: bool,
     ) -> Result<usize, &'static str> {
-        if p > 1 || !LOCATIONS.contains(&dest) || token.spec.might.unsigned_abs() > 100 {
+        if p > 1 || !self.locations().any(|z| z == dest) || token.spec.might.unsigned_abs() > 100 {
             return Err("invalid piece or destination");
         }
         if token.supply.is_some() && (!token.spec.gear || token.spec.unit || token.spec.equipment) {

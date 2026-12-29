@@ -23,7 +23,15 @@ impl Game {
             },
             _ => 0,
         };
+        let barons = if c.zone.board() && self.field_count() == 3 {
+            self.owned(c.owner)
+                .filter(|&i| i != id && self.is_board(i) && self.name(i) == "Baron Nashor")
+                .count() as i16
+        } else {
+            0
+        };
         local
+            + 2 * barons
             + if self.name(id) == "Draven, Showboat" && c.zone.board() {
                 self.scores[c.owner] as i16
             } else {
@@ -85,6 +93,73 @@ impl Game {
                     .count();
                 self.events.push(Draw(p, count));
             }
+            "blitz_hold" => {
+                if let Some(u) = live {
+                    self.events.push(Return(u, Hand))
+                }
+            }
+            "blitz" => {
+                if let Some(u) = target.filter(|&u| self.cards[u].owner != p) {
+                    if let Some(z @ Field(_)) =
+                        live.map(|i| self.cards[i].zone).or(item.data.destination)
+                    {
+                        self.events.push(Move(vec![u], z, p));
+                    }
+                }
+            }
+            "mate" | "bubble" | "riven_ready" => {
+                if let Some(u) = target.filter(|&u| {
+                    item.name != "bubble" || (self.cards[u].owner == p && self.is_mech(u))
+                }) {
+                    self.events.push(Ready(u, p));
+                }
+            }
+            "rookie" => {
+                if let Some(u) = target.filter(|&u| self.cards[u].owner == p) {
+                    self.events.push(Buff(u));
+                }
+            }
+            "riven_gain" => {
+                if let Some(u) = live {
+                    self.events.push(Might(u, 1));
+                }
+            }
+            "forge" => {
+                if let (Some(gear), Some(u)) = (live, target) {
+                    if self.cards[u].owner == p && self.cards[gear].owner == p {
+                        self.events.push(Attach(gear, u));
+                    }
+                }
+            }
+            "Brittle Steel" => {
+                if let Some(g) = target {
+                    self.events.push(Kill(g));
+                }
+            }
+            "Onslaught" => {
+                if let Some(u) = target {
+                    self.events.push(Might(u, 6));
+                }
+            }
+            "Smoke Screen" | "Stupefy" | "watcher" => {
+                let ids = if item.name == "watcher" {
+                    self.units(Some(1 - p), None)
+                } else {
+                    target.into_iter().collect()
+                };
+                let amount = match item.name {
+                    "Smoke Screen" => 4,
+                    "Stupefy" => 1,
+                    _ => 3,
+                };
+                for u in ids {
+                    let delta = (self.might(u) - 1).clamp(0, amount);
+                    self.events.push(Might(u, -delta));
+                }
+                if item.name == "Stupefy" {
+                    self.events.push(Draw(p, 1));
+                }
+            }
             "dune_hold" => self.events.push(Draw(p, 2)),
             "drake" => {
                 if let Some(u) = live {
@@ -116,9 +191,10 @@ impl Game {
                 }
             }
             "seat" => {
-                if self.controller[1 - item.data.field] == Some(p) {
-                    self.events.push(Draw(p, 1));
-                }
+                let n = (0..self.field_count())
+                    .filter(|&f| f != item.data.field && self.controller[f] == Some(p))
+                    .count();
+                self.events.push(Draw(p, n));
             }
             "frozen" => {
                 for id in self.units(None, Some(Field(item.data.field))) {
@@ -132,11 +208,16 @@ impl Game {
                     self.events.push(Might(id, 5));
                 }
             }
-            "Falling Comet" | "Hextech Ray" => {
+            "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
                 if let Some(id) = target.filter(|&i| matches!(self.cards[i].zone, Field(_))) {
-                    if let Err(e) =
-                        self.damage_unit(id, if item.name == "Hextech Ray" { 3 } else { 6 })
-                    {
+                    if let Err(e) = self.damage_unit(
+                        id,
+                        match item.name {
+                            "Hextech Ray" => 3,
+                            "Sky Splitter" => 5,
+                            _ => 6,
+                        },
+                    ) {
                         self.fail(e);
                     }
                 }

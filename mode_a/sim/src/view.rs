@@ -229,7 +229,11 @@ impl Game {
                 hands[c.owner] += 1;
             }
             if let Hidden(f) = c.zone {
-                let slot = 5120 + 280 + f * 4;
+                let slot = if f == 2 {
+                    EFFECT_FEATURES - 116
+                } else {
+                    5120 + 280 + f * 4
+                };
                 row[slot..slot + 4].copy_from_slice(&[
                     1.,
                     bit(c.owner == v),
@@ -264,10 +268,12 @@ impl Game {
                 Hand => 1,
                 Champion => 2,
                 Base => 3,
+                Field(2) => 11,
                 Field(f) => 4 + f,
                 Trash => 6,
                 Banish => 7,
                 Chain => 8,
+                Hidden(2) => 11,
                 Hidden(f) => 9 + f,
             }] = 1.;
             b[42..51].copy_from_slice(&[
@@ -303,12 +309,22 @@ impl Game {
                 + i16::from(shield)
                 + self.pair_shield(i)
                 + bonus[i];
+            let might = if self.pair().is_some() && d.unit && c.zone.board() {
+                self.might(i)
+            } else {
+                might
+            };
+            b[62] = bit(c.zone == Hidden(2));
             b[54..62].copy_from_slice(&[
-                bit(matches!(c.id, IRELIA_ID | VEX_ID)),
+                bit(matches!(c.id, IRELIA_ID | VEX_ID)
+                    || (c.zone.board() && (d.name == "Pouty Poro" || self.fiora_keywords(i)))),
                 d.might as f32 / 12.,
                 bit(d.unit),
                 might as f32 / 12.,
-                bit(c.id == SHROUD_ID && c.zone == Trash),
+                bit(
+                    (c.id == SHROUD_ID || matches!(d.name, "Brittle Steel" | "Onslaught"))
+                        && c.zone == Trash,
+                ),
                 bit(c.zone.board()),
                 bit(c.blocked(v)),
                 bit(c.blocked(1 - v)),

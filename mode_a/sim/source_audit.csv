@@ -1,20 +1,14 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
-Stupefy,9,ogn-095-298,,True,False,True,True
 Decree of Strength,8,ven-085-166,,True,False,True,True
 Rampage,8,ven-083-166,,True,False,True,True
 Sabotage,8,ogn-156-298,,True,False,True,True
 Stalwart Goatherd,8,rad-083-167,,True,False,True,True
-Thousand-Tailed Watcher,8,ogn-116-298,,True,False,True,True
 Bellows Breath,7,sfd-080-221,,True,False,True,True
 "Rengar, Trophy Hunter",7,unl-120-219 unl-120a-219 ven-179-166,,True,False,True,True
 Salvage,7,ogn-224-298,,True,False,True,True
-Zaun Warrens,7,ogn-298-298,,True,False,True,True
 Decree of Insight,6,ven-061-166,,True,False,True,True
-First Mate,6,ogn-132-298,,True,False,True,True
 Temporal Breach,6,ven-066-166,,True,False,True,True
 The Empyrean,6,rad-060-167,,True,False,True,True
-Traveling Merchant,6,ogn-185-298,,True,False,True,True
-Baron Nashor,5,unl-147-219 unl-147a-219 unl-238-219,,True,False,True,True
 Falling Star,5,ogn-029-298,,True,False,True,True
 "Fizz, Trickster",5,sfd-140-221,,True,False,True,True
 Hidden Blade,5,ogn-213-298,,True,False,True,True
@@ -27,7 +21,6 @@ Irresistible Faefolk,4,unl-112-219,,True,False,True,True
 Long Sword,4,sfd-022-221,,True,False,True,True
 "Mordekaiser, Dominating",4,rad-137-167 rad-137a-167,,True,False,True,True
 Pickpocket,4,sfd-074-221,,True,False,True,True
-Pit Rookie,4,ogn-136-298,,True,False,True,True
 Portable Portal,4,rad-087-167,,True,False,True,True
 Singularity,4,ogn-105-298,,True,False,True,True
 Sprite Fountain,4,unl-078-219,,True,False,True,True
@@ -35,20 +28,16 @@ Time Warp,4,ogn-122-298,,True,False,True,True
 Trifarian Captain,4,rad-129-167,,True,False,True,True
 Against the Odds,3,sfd-001-221,,True,False,True,True
 Back Off,3,unl-042-219,,True,False,True,True
-Brittle Steel,3,ven-003-166,,True,False,True,True
 Brutalizer,3,sfd-042-221,,True,True,True,True
 Cloth Armor,3,sfd-064-221,,True,True,True,True
 Deathgrip,3,sfd-163-221,,True,False,True,True
 Decree of Unity,3,ven-131-166,,True,False,True,True
 "Ezreal, Prodigy",3,sfd-149-221 sfd-149a-221 ven-sp5-006,,True,False,True,True
-Forge of the Fluft,3,sfd-208-221,,True,False,True,True
 "Kennen, Keeper of Balance",3,ven-135-166 ven-135a-166,,True,False,True,True
-Life from Stone,3,rad-029-167,,True,False,True,True
 Patched Porobot,3,ven-058-166,,True,False,True,True
 Rift Herald,3,unl-179-219 unl-179a-219,,True,False,True,True
 Sacrifice,3,unl-173-219,,True,False,True,True
 Sigil of the Storm,3,ogn-287-298,,True,False,True,True
-Sky Splitter,3,ogn-014-298,,True,False,True,True
 Sprite Burst,3,unl-069-219,,True,False,True,True
 Tomb-Raider Barbara,3,ven-037-166,,True,False,True,True
 Wages of Pain,3,sfd-070-221,,True,False,True,True
@@ -75,7 +64,6 @@ Lonely Poro,2,sfd-036-221 unl-221-219,,True,False,True,True
 Mindsplitter,2,ogn-192-298,,True,False,True,True
 Monastery of Hirana,2,ogn-282-298,,True,False,True,True
 "Nidalee, Cat Form",2,unl-114-219,,True,False,True,True
-Onslaught,2,ven-081-166,,True,False,True,True
 Pack of Wonders,2,ogn-181-298,,True,False,True,True
 Pillaged Armory,2,rad-073-167,,True,False,True,True
 "Pyke, Dockside Butcher",2,unl-028-219 unl-028a-219,,True,False,True,True
@@ -103,11 +91,8 @@ Aspiring Engineer,1,sfd-061-221,,True,False,True,True
 B.F. Sword,1,sfd-161-221,,True,False,True,True
 Beast Below,1,sfd-132-221,,True,False,True,True
 Black Rose Dignitary,1,unl-152-219,,True,False,True,True
-Blade of the Exile,1,rad-150-167,,True,True,True,True
-"Blitzcrank, Impassive",1,ogn-067-298,,True,False,True,True
 Blood Rush,1,sfd-003-221,,True,False,True,True
 Breakneck Mech,1,sfd-071-221,,True,False,True,True
-Bubble Bot,1,sfd-062-221,,True,False,True,True
 Chakram Dancer,1,unl-071-219,,True,False,True,True
 Clocktower Guardian,1,rad-067-167,,True,False,True,True
 Clockwork Keeper,1,ogn-044-298,,True,False,True,True
@@ -191,7 +176,6 @@ Relentless Pursuit,1,sfd-184-221,,True,False,True,True
 Retreat,1,ogn-104-298,,True,False,True,True
 Riposte,1,sfd-206-221,,True,False,True,True
 Risen Altar,1,ven-163-166,,True,False,True,True
-"Riven, Deserter",1,rad-114-167 rad-114a-167,,True,False,True,True
 "Rumble, Hotheaded",1,sfd-026-221 sfd-026a-221,,True,False,True,True
 Seal of Discord,1,ogn-204-298 sfd-234-221,,True,False,True,True
 Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
@@ -207,7 +191,6 @@ Show of Strength,1,sfd-106-221,,True,False,True,True
 Showstopper,1,ogn-270-298,,True,False,True,True
 Skyfall of Areion,1,sfd-030-221,,True,True,True,True
 Smite,1,unl-007-219,,True,False,True,True
-Smoke Screen,1,ogn-093-298,,True,False,True,True
 Smoke and Mirrors,1,unl-083-219,,True,False,True,True
 Spinning Axe,1,sfd-186-221,,True,False,True,True
 Sprite Queen,1,unl-084-219,,True,False,True,True
