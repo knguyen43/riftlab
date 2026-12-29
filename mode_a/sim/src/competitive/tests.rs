@@ -1,4 +1,5 @@
 use super::*;
+mod bloom;
 mod cross_pool;
 mod exile;
 mod spells;
@@ -280,6 +281,9 @@ fn declaration_matrix_in_both_seats() {
                             | "Seat of Power"
                             | "Forbidding Waste"
                             | "Ornn's Forge"
+                            | "Dusk Rose Lab"
+                            | "Forge of the Fluft"
+                            | "Zaun Warrens"
                             | "Void Gate"
                     ))
                 {

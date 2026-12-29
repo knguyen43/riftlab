@@ -49,7 +49,7 @@ fn is_counter(name: &str) -> bool {
 
 fn target_count(name: &str) -> usize {
     match name {
-        "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
+        "Smoke and Mirrors" | "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
         "forge"
         | "riven_ready"
         | "Decree of Unity"
@@ -426,6 +426,7 @@ impl Game {
                 "Reckless Innovator"
                     | "Blazing Scorcher"
                     | "Legion Rearguard"
+                    | "Lillia, Fae Fawn"
                     | "Thousand-Tailed Watcher"
                     | "Kai'Sa, Survivor"
             ) && item.data.optional == Some(true),
@@ -519,7 +520,8 @@ impl Game {
                 .any(|target| self.counterable(def.name, p, target))
         } else if matches!(
             def.name,
-            "Back Off"
+            "Smoke and Mirrors"
+                | "Back Off"
                 | "Drag Under"
                 | "Hidden Blade"
                 | "Wages of Pain"
@@ -732,6 +734,13 @@ impl Game {
             }
         }
         if EXT && own_open && self.mode == "neutral" {
+            if !self.legends[p]
+                && self
+                    .legend_bill(p)
+                    .is_some_and(|(_, cost)| total.covers(cost))
+            {
+                actions.push(LEGEND_ACTION);
+            }
             for (i, c) in self.cards[80..].iter().enumerate() {
                 if c.owner == p
                     && c.zone.board()
@@ -806,6 +815,13 @@ impl Game {
         match action {
             END => self.ending = true,
             PASS => self.pass(p),
+            LEGEND_ACTION => {
+                let (name, cost) = self.legend_bill(p).unwrap();
+                self.legends[p] = true;
+                let mut item = self.item(name, p, None, "ability");
+                item.base_energy = if name == "flower" { 4 } else { 1 };
+                self.ask_payment(p, cost, Event::Finalize(item));
+            }
             FORGE.. => {
                 let (base, name) = if action >= RIVEN {
                     (RIVEN, "riven_ready")
@@ -948,7 +964,8 @@ impl Game {
                 self.pair_targets(p, item.name, total, bill)
             } else if matches!(
                 item.name,
-                "Back Off"
+                "Smoke and Mirrors"
+                    | "Back Off"
                     | "Drag Under"
                     | "Hidden Blade"
                     | "Wages of Pain"
@@ -1034,7 +1051,8 @@ impl Game {
             }
             let candidates = if matches!(
                 item.name,
-                "Back Off"
+                "Smoke and Mirrors"
+                    | "Back Off"
                     | "Drag Under"
                     | "Hidden Blade"
                     | "Wages of Pain"
@@ -1090,6 +1108,7 @@ impl Game {
                 | "Meditation"
                 | "Blazing Scorcher"
                 | "Legion Rearguard"
+                | "Lillia, Fae Fawn"
                 | "Thousand-Tailed Watcher"
                 | "Kai'Sa, Survivor"
         ) && item.data.optional.is_none()
@@ -1467,6 +1486,7 @@ mod tests {
                         | "Hold 'Em"
                         | "Hidden Blade"
                         | "Wages of Pain"
+                        | "Smoke and Mirrors"
                         | "Back Off"
                         | "Falling Comet"
                         | "Punch First"

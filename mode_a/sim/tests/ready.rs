@@ -19,7 +19,10 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
     for (rank, list) in riftlab_sim::pool::registrations() {
         std::fs::write(&path, list).unwrap();
         assert!(run("deck").status.success());
-        assert_eq!(run("ready").status.success(), matches!(rank, 7 | 9 | 18));
+        assert_eq!(
+            run("ready").status.success(),
+            matches!(rank, 7 | 9 | 18 | 24)
+        );
     }
     std::fs::remove_file(&path).unwrap();
     assert_eq!(run("ready").status.code(), Some(2));

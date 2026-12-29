@@ -59,6 +59,7 @@ pub const FLOW: usize = 160;
 pub const HIDDEN: usize = 220;
 pub const HIDE: usize = 280;
 pub const EQUIP: usize = 340;
+pub const LEGEND_ACTION: usize = 1880;
 pub const FORGE: usize = 1800;
 pub const RIVEN: usize = 1840;
 pub const MOVE: usize = 400;
@@ -224,6 +225,8 @@ enum Event {
     BatchKill(usize, u32),
     BladeDraw(usize, usize),
     PocketGold(usize, usize),
+    Mundo(usize, Vec<usize>),
+    LabDraw(usize, usize),
     Attach(usize, usize),
     Return(usize, Zone),
     ReadyLegend(usize),
@@ -248,6 +251,7 @@ enum Decision {
     ShowOff(Item),
     OptionCost(Item),
     ConfirmReturn(usize, u32),
+    RecycleTrash(Vec<usize>),
     RuneTarget(Item),
     Payment(Cost, Event, Vec<Pool>),
     Supply(usize, Option<(Cost, Event)>),

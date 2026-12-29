@@ -17,7 +17,7 @@ impl Game {
             *count = count.saturating_add(1);
         }
     }
-    pub(super) fn history(&self, p: usize, m: Metric) -> i32 {
+    pub(crate) fn history(&self, p: usize, m: Metric) -> i32 {
         self.extra
             .as_ref()
             .map_or(0, |x| x.history[p][history_key(m)])

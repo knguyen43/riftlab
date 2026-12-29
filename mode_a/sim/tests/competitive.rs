@@ -6,12 +6,20 @@ fn sweep(n: usize) {
     let a = pool::loadout(&lists[&7]).unwrap();
     let b = pool::loadout(&lists[&9]).unwrap();
     let r = pool::loadout(&lists[&18]).unwrap();
+    let l = pool::loadout(&lists[&24]).unwrap();
     let mut decisions = 0;
     let mut samples = 0;
     let mut row = vec![0.; EFFECT_FEATURES];
     let mut other = row.clone();
     for seed in 0..n {
-        let mut decks = match seed % 9 {
+        let mut decks = match seed % 16 {
+            9 => [l.clone(), l.clone()],
+            10 => [l.clone(), a.clone()],
+            11 => [l.clone(), b.clone()],
+            12 => [l.clone(), r.clone()],
+            13 => [a.clone(), l.clone()],
+            14 => [b.clone(), l.clone()],
+            15 => [r.clone(), l.clone()],
             4 => [r.clone(), r.clone()],
             5 => [r.clone(), a.clone()],
             6 => [r.clone(), b.clone()],
@@ -23,11 +31,11 @@ fn sweep(n: usize) {
             _ => [b.clone(), b.clone()],
         };
         for (p, d) in decks.iter_mut().enumerate() {
-            for k in 0..(seed / 9 + p) % 11 {
+            for k in 0..(seed / 16 + p) % 11 {
                 d.swap((seed * 7 + k) % 39, (seed / 3 + k) % 10).unwrap();
             }
         }
-        let mut g = Game::deal(3100 + seed as u64, (seed / 9) % 2, &decks).unwrap();
+        let mut g = Game::deal(3100 + seed as u64, (seed / 16) % 2, &decks).unwrap();
         assert_eq!(g.feature_count(), EFFECT_FEATURES);
         let mut x = seed as u64 + 41;
         let mut replay = g.clone();
@@ -89,7 +97,7 @@ fn sweep(n: usize) {
     println!("{n} competitive games, {decisions} decisions and {samples} sampled worlds");
 }
 #[test]
-fn three_lists_all_mirrors_cross_matches_and_sideboards() {
+fn four_lists_all_mirrors_cross_matches_and_sideboards() {
     sweep(48);
 }
 #[test]

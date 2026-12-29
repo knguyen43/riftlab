@@ -140,13 +140,24 @@ impl Game {
         let (za, zb) = (self.cards[a].zone, self.cards[b].zone);
         self.relocate(a, zb);
         self.relocate(b, za);
-        for cid in [a, b] {
-            self.after_move(cid);
+        for (cid, origin) in [(a, za), (b, zb)] {
+            self.after_move(cid, origin);
         }
         self.check_contest();
     }
-    fn after_move(&mut self, cid: usize) {
+    fn after_move(&mut self, cid: usize, origin: Zone) {
         let p = self.cards[cid].owner;
+        if self.name(cid) == "Lillia, Fae Fawn" {
+            self.add_trigger(
+                "fawn",
+                p,
+                Some(cid),
+                Data {
+                    destination: Some(origin),
+                    ..Default::default()
+                },
+            );
+        }
         if self.name(cid) == "Traveling Merchant" {
             self.add_trigger("merchant", p, Some(cid), Data::default());
         }
@@ -161,7 +172,7 @@ impl Game {
             }
         }
     }
-    fn check_contest(&mut self) {
+    pub(crate) fn check_contest(&mut self) {
         if let Some(f) = self.showdown {
             if self.combat.is_none() && self.both_present(f) {
                 self.start_combat(f, self.contest_player);
@@ -184,8 +195,9 @@ impl Game {
             {
                 continue;
             }
+            let origin = card.zone;
             self.relocate(cid, destination);
-            self.after_move(cid);
+            self.after_move(cid, origin);
         }
         self.check_contest();
     }
@@ -568,6 +580,13 @@ impl Game {
             let cid = self.deck[p].remove(0);
             self.cards[cid].zone = Hand;
             self.record(p, primitives::Metric::Drawn);
+            if self.pair().is_some() && self.history(p, primitives::Metric::Drawn) == 2 {
+                for gear in self.gear(Some(p), None) {
+                    if self.name(gear) == "Frigid Jewel" {
+                        self.add_trigger("jewel", p, Some(gear), Data::default());
+                    }
+                }
+            }
             self.cards[cid].known_to[p] = true;
             if self.inspected(1 - p, cid) {
                 self.cards[cid].known_to[1 - p] = true;
@@ -726,6 +745,7 @@ impl Game {
         if let Some(trigger) = match self.name(cid) {
             "Scuttle Crab" => Some("scuttle_death"),
             "Watchful Sentry" => Some("sentry"),
+            "Sprite Fountain" => Some("fountain"),
             "Honest Broker" => Some("broker"),
             "Ferrous Forerunner" => Some("forerunner"),
             "Black Rose Dignitary" | "Soaring Scout" => Some("scout"),

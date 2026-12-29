@@ -228,6 +228,10 @@ impl Game {
                     self.begin_turn(self.first_player)
                 }
             }
+            RecycleTrash(mut chosen) => {
+                chosen.push(target());
+                self.mundo(p, chosen);
+            }
             Window | Priority => self.window_action(p, a),
             CastTarget(mut item) => {
                 if a == YES {
@@ -420,6 +424,15 @@ impl Game {
                     self.exhaust_rune(p, i, false);
                 }
                 self.legends[p] = false;
+                if self.pair().is_some() {
+                    self.start_stage = 6;
+                }
+            }
+            6 => {
+                self.start_stage = 1;
+                if self.pair().is_some() {
+                    self.bloom_start(p);
+                }
                 for field in 0..2 {
                     if self.field_name(field) == "Frozen Fortress" {
                         self.add_trigger(
@@ -656,6 +669,12 @@ impl Game {
                 }
             }
             Event::Ready(id, p) => self.ready(id, p),
+            Event::Mundo(p, chosen) => self.mundo(p, chosen),
+            Event::LabDraw(id, p) => {
+                if self.cards[id].zone == Trash || (id >= 80 && self.cards[id].zone == Banish) {
+                    self.draw(p, 1);
+                }
+            }
             Event::Kill(id) => self.kill(id, None),
             Event::BatchKill(id, batch) => self.kill(id, Some(batch)),
             Event::BladeDraw(id, p) => {

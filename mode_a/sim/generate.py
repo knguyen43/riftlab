@@ -32,6 +32,7 @@ competitive += ['Riven, The Exile', 'Master Yi, Wuju Bladesman', 'Lux, Lady of L
 competitive += ['Zaun Warrens', 'Forge of the Fluft', 'Blade of the Exile', 'Life from Stone', 'Traveling Merchant', 'Riven, Deserter', 'Blitzcrank, Impassive', 'First Mate', 'Bubble Bot', 'Pit Rookie', 'Smoke Screen', 'Stupefy', 'Sky Splitter', 'Thousand-Tailed Watcher', 'Onslaught', 'Brittle Steel']
 competitive += ['Baron Nashor']
 competitive += ['Time Warp', 'Decree of Unity', 'Lilting Lullaby', 'Drag Under', 'Retreat', 'Up from the Deep', 'Show of Strength', 'Consult the Past', 'Against the Odds', "Hold 'Em", 'Eclipse', 'Hidden Blade', 'Decree of Insight', 'Wages of Pain', 'Back Off', 'Disarming Rake', 'Sett, Kingpin', 'Black Rose Dignitary', "Kai'Sa, Survivor", 'Stalwart Goatherd', 'Pickpocket', 'Teemo, Scout', 'Incorrigible Construct']
+competitive += ['Dusk Rose Lab', 'Frigid Jewel', 'Sprite Fountain', 'Lillia, Bashful Bloom', 'Sprite Burst', 'Smoke and Mirrors', 'Dr. Mundo, Expert', 'Tomb-Raider Barbara', 'Lillia, Fae Fawn', 'Viktor, Herald of the Arcane']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}

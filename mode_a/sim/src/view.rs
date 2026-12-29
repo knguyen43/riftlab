@@ -63,6 +63,7 @@ fn bit(b: bool) -> f32 {
 impl Decision {
     pub(super) fn kind(&self) -> usize {
         match self {
+            RecycleTrash(_) => 24,
             Battlefield => 0,
             Mulligan => 1,
             Window => 2,

@@ -31,6 +31,10 @@ impl Game {
             0
         };
         let extra = match self.name(id) {
+            "Dr. Mundo, Expert" if c.zone.board() => self
+                .owned(c.owner)
+                .filter(|&i| self.cards[i].zone == Trash)
+                .count() as i16,
             "Sett, Kingpin" if matches!(c.zone, Field(_)) => self
                 .units(Some(c.owner), Some(c.zone))
                 .into_iter()

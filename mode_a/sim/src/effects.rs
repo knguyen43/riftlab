@@ -42,13 +42,12 @@ impl Game {
                 };
                 self.pay_optional(p, cost, Event::Finalize(item));
             }
-            "rake" | "goatherd" | "pocket" | "hall" | "tideturner" | "evelynn_hidden"
-            | "edge_hidden" | "adaptatron" => {
+            "lab" | "barbara" | "rake" | "goatherd" | "pocket" | "hall" | "tideturner"
+            | "evelynn_hidden" | "edge_hidden" | "adaptatron" => {
                 self.prepare_targets(item);
             }
-            "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna" | "blind" => {
-                self.pair_trigger_targets(item)
-            }
+            "jewel" | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna"
+            | "blind" => self.pair_trigger_targets(item),
             "gloom" if !self.legends[p] => {
                 self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
             }
@@ -78,7 +77,7 @@ impl Game {
         let mut choices = self.recycle_actions();
         // Edge must choose a unit if able. The original field is remembered
         // even after unattached gear recalls to base during cleanup.
-        if item.name != "edge_hidden" {
+        if !matches!(item.name, "edge_hidden" | "barbara") {
             choices.push(SKIP);
         }
         let mut select = |cid: usize| {
@@ -98,7 +97,7 @@ impl Game {
             }
         };
         match item.name {
-            "hall" | "edge_hidden" => {
+            "lab" | "hall" | "edge_hidden" => {
                 for cid in self.owned(p) {
                     if self.cards[cid].zone == Field(item.data.field) && self.defn(cid).unit {
                         select(cid);
@@ -123,14 +122,18 @@ impl Game {
                     }
                 }
             }
-            "rake" | "goatherd" | "pocket" | "adaptatron" => {
+            "barbara" | "rake" | "goatherd" | "pocket" | "adaptatron" => {
                 let limit = match item.name {
                     "goatherd" => 4,
                     "pocket" => 1,
                     _ => u8::MAX,
                 };
                 for cid in 0..self.cards.len() {
-                    if self.is_board(cid) && self.defn(cid).gear && self.defn(cid).energy <= limit {
+                    if (item.name != "barbara" || self.cards[cid].owner != p)
+                        && self.is_board(cid)
+                        && self.defn(cid).gear
+                        && self.defn(cid).energy <= limit
+                    {
                         select(cid);
                     }
                 }
@@ -336,7 +339,7 @@ impl Game {
         }
     }
 
-    fn valid_target(&self, item: &Item, index: usize) -> Option<usize> {
+    pub(super) fn valid_target(&self, item: &Item, index: usize) -> Option<usize> {
         let cid = *item.targets.get(index)?;
         (self.can_target(item.controller, cid)
             && item
@@ -524,6 +527,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.bloom_resolution(item, source, target) => (),
             _ if self.shared_resolution(item, source, target) => (),
             _ if self.pair().is_some() => self.resolve_pair(item, target),
             _ => self.fail("Unimplemented effect"),

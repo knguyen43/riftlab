@@ -352,7 +352,7 @@ mod tests {
         let lists = registrations();
         assert_eq!(lists.len(), 29);
         for (rank, s) in lists {
-            if matches!(rank, 7 | 9 | 18) {
+            if matches!(rank, 7 | 9 | 18 | 24) {
                 assert!(loadout(&s).is_ok());
                 continue;
             }

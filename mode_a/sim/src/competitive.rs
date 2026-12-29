@@ -37,6 +37,8 @@ impl State {
         };
     }
 }
+pub(super) const SPRITE: &primitives::Token =
+    &primitives::Token::new(0x5350, primitives::Piece::Unit, 3, false);
 const GOLD: &primitives::Token = &primitives::Token::new(0x474f, primitives::Piece::Gear, 0, false)
     .with_supply(primitives::Supply::AnyPower);
 const ABILITIES: &[&str] = &[
@@ -88,6 +90,15 @@ const ABILITIES: &[&str] = &[
     "pocket",
     "teemo",
     "survivor",
+    "fawn",
+    "flower",
+    "recruit",
+    "temporary",
+    "lab",
+    "mundo",
+    "jewel",
+    "barbara",
+    "fountain",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -483,6 +494,8 @@ impl Game {
             "Stalwart Goatherd" => "goatherd",
             "Pickpocket" => "pocket",
             "Teemo, Scout" => "teemo",
+            "Sprite Fountain" => "fountain",
+            "Tomb-Raider Barbara" if self.runes[p].len() >= 7 => "barbara",
             "First Mate" => "mate",
             "Bubble Bot" => "bubble",
             "Pit Rookie" => "rookie",
@@ -532,6 +545,7 @@ impl Game {
             }
             let ok = match item.name {
                 "fort" => true,
+                "jewel" => c.owner == p,
                 "mate" | "rookie" | "bubble" => {
                     let same = item.source == Some(id) && c.incarnation == item.data.incarnation;
                     !same
@@ -670,6 +684,7 @@ impl Game {
     }
 }
 
+mod bloom;
 mod shared;
 #[cfg(test)]
 mod tests;

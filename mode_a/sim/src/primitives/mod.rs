@@ -185,7 +185,15 @@ impl Game {
             ..Card::default()
         };
         if dest != Base {
-            if token.spec.unit {
+            if token.code == competitive::SPRITE.code {
+                self.cards[id].zone = dest;
+                if let Field(f) = dest {
+                    if self.controller[f] != Some(p) && self.showdown != Some(f) {
+                        self.staged[f].get_or_insert(p);
+                    }
+                    self.check_contest();
+                }
+            } else if token.spec.unit {
                 self.move_cards(&[id], dest, p)
             } else {
                 self.cards[id].zone = dest;

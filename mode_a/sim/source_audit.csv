@@ -18,7 +18,6 @@ Long Sword,4,sfd-022-221,,True,False,True,True
 "Mordekaiser, Dominating",4,rad-137-167 rad-137a-167,,True,False,True,True
 Portable Portal,4,rad-087-167,,True,False,True,True
 Singularity,4,ogn-105-298,,True,False,True,True
-Sprite Fountain,4,unl-078-219,,True,False,True,True
 Trifarian Captain,4,rad-129-167,,True,False,True,True
 Brutalizer,3,sfd-042-221,,True,True,True,True
 Cloth Armor,3,sfd-064-221,,True,True,True,True
@@ -29,8 +28,6 @@ Patched Porobot,3,ven-058-166,,True,False,True,True
 Rift Herald,3,unl-179-219 unl-179a-219,,True,False,True,True
 Sacrifice,3,unl-173-219,,True,False,True,True
 Sigil of the Storm,3,ogn-287-298,,True,False,True,True
-Sprite Burst,3,unl-069-219,,True,False,True,True
-Tomb-Raider Barbara,3,ven-037-166,,True,False,True,True
 Amateur Recital,2,unl-207-219,,True,False,True,True
 Bewitching Spirit,2,unl-121-219,,True,False,True,True
 Blighted Battleaxe,2,unl-019-219,,True,True,True,True
@@ -39,7 +36,6 @@ Carrion Dredger,2,unl-153-219,,True,False,True,True
 Cleave,2,ogn-004-298,,True,False,True,True
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
-Dusk Rose Lab,2,unl-209-219,,True,False,True,True
 Elder Dragon,2,unl-118-219 unl-118a-219,,True,False,True,True
 Elnuk Herd,2,rad-081-167,,True,False,True,True
 Hunting Dog,2,rad-119-167,,True,False,True,True
@@ -89,7 +85,6 @@ Death from Below,1,unl-186-219,,True,False,True,True
 "Diana, Lunari",1,unl-079-219 unl-079a-219,,True,False,True,True
 "Diana, Scorn of the Moon",1,unl-197-219 unl-234-219 unl-234-star-219,,True,False,True,True
 Doran's Shield,1,sfd-033-221,,True,True,True,True
-"Dr. Mundo, Expert",1,ogn-109-298,,True,False,True,True
 Dragon Roost,1,ven-157-166,,True,False,True,True
 Dragonsoul Sage,1,unl-093-219,,True,False,True,True
 "Draven, Glorious Executioner",1,sfd-185-221 sfd-242-221,,True,False,True,True
@@ -104,7 +99,6 @@ Faithful Manufactor,1,ogn-211-298,,True,False,True,True
 "Fiora, Grand Duelist",1,sfd-205-221 sfd-251-221,,True,False,True,True
 Forecaster,1,sfd-065-221,,True,False,True,True
 Forgotten Monument,1,sfd-209-221,,True,False,True,True
-Frigid Jewel,1,unl-074-219,,True,False,True,True
 Garbage Grabber,1,ogn-099-298,,True,False,True,True
 Gem Jammer,1,sfd-007-221,,True,False,True,True
 Gentle Gemdragon,1,unl-104-219,,True,False,True,True
@@ -127,8 +121,6 @@ Icathian Rain,1,ogn-248-298,,True,False,True,True
 Kharox,1,ven-114-166,,True,False,True,True
 "LeBlanc, Deceiver",1,unl-199-219 unl-235-219 unl-235-star-219,,True,False,True,True
 "LeBlanc, Everywhere at Once",1,unl-090-219 unl-090a-219,,True,False,True,True
-"Lillia, Bashful Bloom",1,unl-189-219 unl-230-219 unl-230-star-219,,True,False,True,True
-"Lillia, Fae Fawn",1,unl-082-219 unl-082a-219,,True,False,True,True
 Lingering Animus,1,rad-005-167,,True,False,True,True
 Lost to the Sands,1,rad-013-167,,True,False,True,True
 "Lucian, Purifier",1,sfd-183-221 sfd-241-221,,True,False,True,True
@@ -169,7 +161,6 @@ Shepherd's Heirloom,1,unl-158-219,,True,False,True,True
 Showstopper,1,ogn-270-298,,True,False,True,True
 Skyfall of Areion,1,sfd-030-221,,True,True,True,True
 Smite,1,unl-007-219,,True,False,True,True
-Smoke and Mirrors,1,unl-083-219,,True,False,True,True
 Spinning Axe,1,sfd-186-221,,True,False,True,True
 Sprite Queen,1,unl-084-219,,True,False,True,True
 Startipped Peak,1,ogn-288-298,,True,False,True,True
@@ -186,7 +177,6 @@ Trinity Force,1,sfd-115-221,,True,True,True,True
 Undertitan,1,sfd-175-221,,True,False,True,True
 Valley of Idols,1,unl-218-219,,True,False,True,True
 Vanguard Armory,1,sfd-168-221,,True,False,True,True
-"Viktor, Herald of the Arcane",1,ogn-265-298 ogn-308-298 ogn-308-star-298,,True,False,True,True
 "Viktor, Leader",1,ogn-246-298 ogn-246a-298,,True,False,True,True
 Void Assault,1,unl-202-219,,True,False,True,True
 "Volibear, Furious",1,ogn-041-298 ogn-041a-298,,True,False,True,True

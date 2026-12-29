@@ -68,6 +68,15 @@ impl Game {
             let loc = self.cards[i].zone;
             let ok = match name {
                 "En Garde" => self.cards[i].owner == p,
+                "Smoke and Mirrors" => {
+                    self.cards[i].owner == p
+                        && if let Some(&a) = selected.first() {
+                            loc != self.cards[a].zone
+                        } else {
+                            hidden.is_none_or(|f| loc == Field(f))
+                                && self.extra_targets(p, name, &[i], total, next, hidden) != 0
+                        }
+                }
                 "Back Off" => hidden.is_none_or(|f| loc == Field(f)),
                 "Hidden Blade" | "Wages of Pain" | "Drag Under" => {
                     matches!(loc, Field(_)) && hidden.is_none_or(|f| loc == Field(f))
