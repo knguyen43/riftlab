@@ -98,8 +98,14 @@ def frontier(decks, caps=CAPS):
             together = mask | masks[j]
             if together.bit_count() <= limit:
                 a, b, c = decks[j].mass
-                search(j+1, together, places+(decks[j].place,), na+a, us+b, large+c)
-    search(0, 0, (), 0, 0, 0)
+                search(j+1, together, tuple(sorted(places+(decks[j].place,))) if fixed else places+(decks[j].place,), na+a, us+b, large+c)
+    # A free list with positive mass in every scenario strictly improves
+    # all four objectives. Include these once instead of branching on each.
+    fixed = [d for d in decks if not d.gaps and min(d.mass)>0]
+    if fixed:
+        decks = [d for d in decks if d not in fixed]
+        masks = [sum(flags[k] for k in d.gaps) for d in decks]
+    search(0, 0, tuple(d.place for d in fixed), *(sum(d.mass[c] for d in fixed) for c in range(3)))
     result = {}
     for scenario, line in zip((*COLUMNS, "worst_case"), exact):
         best = None

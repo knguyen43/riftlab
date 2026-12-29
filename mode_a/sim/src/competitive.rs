@@ -9,6 +9,8 @@ pub(super) struct State {
     pub(super) heron: [u8; 2],
     pub(super) circle: [[bool; 3]; 2],
     pub(super) pit: bool,
+    pub(super) extra_turns: Vec<usize>,
+    pub(super) spell_lock: [bool; 2],
     pub(super) combat_lethal: Option<u128>,
     pub(super) pyke: Vec<(usize, u32)>,
     pub(super) riven_used: Vec<(usize, u32)>,
@@ -29,6 +31,7 @@ impl State {
         *self = Self {
             fields: self.fields,
             pit: self.pit,
+            extra_turns: std::mem::take(&mut self.extra_turns),
             legend: self.legend,
             ..Self::default()
         };
@@ -80,6 +83,11 @@ const ABILITIES: &[&str] = &[
     "rookie",
     "watcher",
     "warrens",
+    "rake",
+    "goatherd",
+    "pocket",
+    "teemo",
+    "survivor",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -107,6 +115,10 @@ impl Game {
         for j in 0..2 {
             row[EXTENDED_FEATURES + 265 + j] = u8::from(s.gear_played[j ^ v]) as f32;
         }
+        for j in 0..2 {
+            row[EXTENDED_FEATURES + 267 + j] = u8::from(s.spell_lock[j ^ v]) as f32;
+        }
+        row[EXTENDED_FEATURES + 269] = s.extra_turns.len() as f32 / 8.;
         let m = EFFECT_FEATURES - 124;
         if s.pit {
             row[m] = 1.;
@@ -254,6 +266,11 @@ impl Game {
             let domain = self.defn(id).domain.expect("single-domain accelerate");
             c = c.with_power(domain, c.power(domain) + 1);
         }
+        if (self.name(id) == "Drag Under" && self.cards[id].zone != Hand)
+            || (self.name(id) == "Hold 'Em" && s.circle[p].iter().any(|&x| x))
+        {
+            c.energy = c.energy.saturating_sub(2);
+        }
         if self.name(id) == "Sky Splitter" {
             let best = self
                 .units(Some(p), None)
@@ -352,10 +369,22 @@ impl Game {
             let allowed = match name {
                 "Brittle Steel" | "An Offer You Can't Refuse" => self.defn(id).gear,
                 "Decree of Focus" => self.fury_threat(p, id),
+                "Decree of Unity" => {
+                    self.cards[id].owner != p
+                        && id < 80
+                        && data::CHAOS_CARDS.contains(&self.cards[id].id)
+                }
+                "Decree of Insight" => {
+                    self.cards[id].owner != p
+                        && self.defn(id).unit
+                        && self.defn(id).domain == Some(Domain::Body)
+                }
                 _ => false,
             };
             let mut c = bill;
-            c.rainbow = c.rainbow.saturating_add(self.deflect(p, id));
+            if name != "Decree of Insight" {
+                c.rainbow = c.rainbow.saturating_add(self.deflect(p, id));
+            }
             if allowed && total.covers(c) {
                 mask |= 1u128 << id;
             }
@@ -397,7 +426,12 @@ impl Game {
             }
             _ => 0,
         };
-        legend_bonus + 2 * (blinds as i16 + i16::from(self.name(id) == "Mutated Mouser"))
+        legend_bonus
+            + 2 * (blinds as i16
+                + i16::from(matches!(
+                    self.name(id),
+                    "Mutated Mouser" | "Stalwart Goatherd"
+                )))
     }
     pub(super) fn unit_death(&mut self, cid: usize, batch: Option<u32>) {
         let p = 1 - self.cards[cid].owner;
@@ -445,6 +479,10 @@ impl Game {
             "Kadregrin the Infernal" => "kadregrin",
             "Lecturing Yordle" => "lecture",
             "Blitzcrank, Impassive" if matches!(z, Field(_)) => "blitz",
+            "Disarming Rake" => "rake",
+            "Stalwart Goatherd" => "goatherd",
+            "Pickpocket" => "pocket",
+            "Teemo, Scout" => "teemo",
             "First Mate" => "mate",
             "Bubble Bot" => "bubble",
             "Pit Rookie" => "rookie",

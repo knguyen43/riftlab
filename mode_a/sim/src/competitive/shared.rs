@@ -30,7 +30,24 @@ impl Game {
         } else {
             0
         };
+        let extra = match self.name(id) {
+            "Sett, Kingpin" if matches!(c.zone, Field(_)) => self
+                .units(Some(c.owner), Some(c.zone))
+                .into_iter()
+                .filter(|&i| self.cards[i].buff)
+                .count() as i16,
+            "Black Rose Dignitary"
+                if self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|b| b.attacker == c.owner && c.zone == Field(b.field)) =>
+            {
+                1
+            }
+            _ => 0,
+        };
         local
+            + extra
             + 2 * barons
             + if self.name(id) == "Draven, Showboat" && c.zone.board() {
                 self.scores[c.owner] as i16
@@ -85,7 +102,7 @@ impl Game {
         let p = item.controller;
         match item.name {
             "lux" => self.events.push(Draw(p, 1)),
-            "kadregrin" => {
+            "Show of Strength" | "kadregrin" => {
                 let count = self
                     .units(Some(p), None)
                     .into_iter()
@@ -158,6 +175,111 @@ impl Game {
                 }
                 if item.name == "Stupefy" {
                     self.events.push(Draw(p, 1));
+                }
+            }
+            "Time Warp" => self.pair_mut().extra_turns.push(p),
+            "Lilting Lullaby" => {
+                if let Some(serial) = item.data.stack_target {
+                    if let Some(owner) = self
+                        .stack
+                        .iter()
+                        .find(|x| x.serial == serial && x.kind == "spell")
+                        .map(|x| x.controller)
+                    {
+                        self.counter(serial, false);
+                        self.pair_mut().spell_lock[owner] = true;
+                    }
+                }
+            }
+            "Decree of Unity" => {
+                if let Some(id) = target.filter(|&i| {
+                    self.cards[i].owner != p
+                        && i < 80
+                        && data::CHAOS_CARDS.contains(&self.cards[i].id)
+                }) {
+                    self.events.push(Kill(id));
+                }
+            }
+            "Decree of Insight" => {
+                if let Some(id) = target.filter(|&i| {
+                    self.cards[i].owner != p && self.defn(i).domain == Some(Domain::Body)
+                }) {
+                    self.events.push(Might(id, -5));
+                }
+            }
+            "Drag Under" | "Hidden Blade" | "Wages of Pain" => {
+                if let Some(id) = target.filter(|&i| matches!(self.cards[i].zone, Field(_))) {
+                    if item.name == "Wages of Pain" {
+                        if let Err(e) = self.damage_unit(id, 3) {
+                            self.fail(e);
+                        }
+                    } else {
+                        self.events.push(Kill(id));
+                        if item.name == "Hidden Blade" {
+                            self.events.push(BladeDraw(id, self.cards[id].owner));
+                        }
+                    }
+                }
+                if item.name == "Wages of Pain" {
+                    self.grant_gold(p);
+                }
+            }
+            "Back Off" => {
+                if let Some(id) = target {
+                    self.events.push(Stun(id, p));
+                }
+                if !item.data.hidden {
+                    self.events.push(Draw(p, 1));
+                }
+            }
+            "Retreat" => {
+                if let Some(id) = target.filter(|&i| self.cards[i].owner == p) {
+                    self.events.push(Return(id, Hand));
+                    self.events.push(Channel(p, 1, true));
+                }
+            }
+            "Up from the Deep" => {
+                const TENTACLE: &primitives::Token =
+                    &primitives::Token::new(0x5445, primitives::Piece::Unit, 1, false);
+                for _ in 0..2 {
+                    if let Err(e) = self.spawn(p, TENTACLE, Base, false) {
+                        self.fail(e);
+                        break;
+                    }
+                }
+            }
+            "Consult the Past" => self.events.push(Draw(p, 2)),
+            "Against the Odds" => {
+                if let Some(id) = target
+                    .filter(|&i| self.cards[i].owner == p && matches!(self.cards[i].zone, Field(_)))
+                {
+                    let n = self.units(Some(1 - p), Some(self.cards[id].zone)).len() as i16;
+                    self.events.push(Might(id, 2 * n));
+                }
+            }
+            "Hold 'Em" => {
+                if let Some(id) = target {
+                    self.events.push(Might(id, 3));
+                }
+            }
+            "Eclipse" => {
+                if let Some(id) = target {
+                    self.events.push(Might(id, -4));
+                }
+                self.events.push(Predict(p));
+            }
+            "teemo" => {
+                if let Some(id) = live {
+                    self.events.push(Might(id, 3));
+                }
+            }
+            "survivor" => self.events.push(Draw(p, 1)),
+            "rake" | "goatherd" | "pocket" => {
+                if let Some(id) = target.filter(|&i| self.defn(i).gear) {
+                    self.events.push(Kill(id));
+                    if item.name == "pocket" {
+                        self.events.push(PocketGold(id, p));
+                    }
                 }
             }
             "dune_hold" => self.events.push(Draw(p, 2)),

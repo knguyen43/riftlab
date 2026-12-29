@@ -1,6 +1,7 @@
 use super::*;
 mod cross_pool;
 mod exile;
+mod spells;
 const OFFER: &str = "An Offer You Can't Refuse";
 
 #[test]
@@ -306,7 +307,16 @@ fn declaration_matrix_in_both_seats() {
                             opposing,
                             "Thermo Beam" | "Hextech Ray" | "Sky Splitter" | "Brittle Steel"
                         ) {
-                            spell.targets.push(g.units(Some(p), None)[0]);
+                            spell.targets.push(
+                                g.units(
+                                    Some(if opposing == "Against the Odds" {
+                                        1 - p
+                                    } else {
+                                        p
+                                    }),
+                                    None,
+                                )[0],
+                            );
                             spell.refs.push(0);
                         }
                         g.pair_mut().spells[1 - p].push(spell.serial);

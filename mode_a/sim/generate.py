@@ -31,6 +31,7 @@ competitive += ['Minefield', 'Seat of Power', 'Heisho, Shell of the World', 'Fro
 competitive += ['Riven, The Exile', 'Master Yi, Wuju Bladesman', 'Lux, Lady of Luminosity', 'Rumble, Mechanized Menace', 'Blazing Scorcher', 'Legion Rearguard', 'Fiora, Victorious', 'Kadregrin the Infernal']
 competitive += ['Zaun Warrens', 'Forge of the Fluft', 'Blade of the Exile', 'Life from Stone', 'Traveling Merchant', 'Riven, Deserter', 'Blitzcrank, Impassive', 'First Mate', 'Bubble Bot', 'Pit Rookie', 'Smoke Screen', 'Stupefy', 'Sky Splitter', 'Thousand-Tailed Watcher', 'Onslaught', 'Brittle Steel']
 competitive += ['Baron Nashor']
+competitive += ['Time Warp', 'Decree of Unity', 'Lilting Lullaby', 'Drag Under', 'Retreat', 'Up from the Deep', 'Show of Strength', 'Consult the Past', 'Against the Odds', "Hold 'Em", 'Eclipse', 'Hidden Blade', 'Decree of Insight', 'Wages of Pain', 'Back Off', 'Disarming Rake', 'Sett, Kingpin', 'Black Rose Dignitary', "Kai'Sa, Survivor", 'Stalwart Goatherd', 'Pickpocket', 'Teemo, Scout', 'Incorrigible Construct']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -68,6 +69,8 @@ for card in cards:
 rows.append("];")
 for key, indices in [("LEGENDS",[str(i) for i,c in enumerate(cards) if records[c["name"]][2]=="legend"]),("MECHS",[str(i) for i,c in enumerate(cards) if "Mech" in records[c["name"]][5].split(",")])]:
     rows.append("#[rustfmt::skip]\npub(super) const "+key+": &[usize] = &["+", ".join(indices)+"];")
+chaos = [str(i) for i,c in enumerate(cards) if "chaos" in records[c["name"]][4].split(",")]
+rows.append("#[rustfmt::skip]\npub(super) const CHAOS_CARDS: &[usize] = &["+", ".join(chaos)+"];")
 dragons = [str(i) for i,c in enumerate(cards) if "Dragon" in records[c["name"]][5].split(",")]
 rows.append("#[rustfmt::skip]\npub(super) const DRAGONS: &[usize] = &["+", ".join(dragons)+"];")
 champions = [str(i) for i,c in enumerate(cards) if records[c["name"]][3]=="champion"]

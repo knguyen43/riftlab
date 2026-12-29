@@ -515,7 +515,12 @@ impl Game {
         {
             return;
         }
-        self.begin_turn(1 - p);
+        let next = if self.pair().is_some_and(|s| !s.extra_turns.is_empty()) {
+            self.pair_mut().extra_turns.pop().unwrap()
+        } else {
+            1 - p
+        };
+        self.begin_turn(next);
     }
 
     pub(super) fn advance(&mut self) {
@@ -653,6 +658,19 @@ impl Game {
             Event::Ready(id, p) => self.ready(id, p),
             Event::Kill(id) => self.kill(id, None),
             Event::BatchKill(id, batch) => self.kill(id, Some(batch)),
+            Event::BladeDraw(id, p) => {
+                if self.is_board(id)
+                    || self.cards[id].zone == Trash
+                    || (id >= 80 && self.cards[id].zone == Banish)
+                {
+                    self.draw(p, 2);
+                }
+            }
+            Event::PocketGold(id, p) => {
+                if self.cards[id].zone == Trash || (id >= 80 && self.cards[id].zone == Banish) {
+                    self.grant_gold(p);
+                }
+            }
             Event::Attach(g, u) => self.attach(g, u),
             Event::Return(id, z) => self.return_card(id, z),
             Event::ReadyLegend(p) => self.legends[p] = false,
@@ -715,7 +733,14 @@ impl Game {
                 }
                 if let Some(id) = item.source.filter(|_| !item.data.is_copy) {
                     if self.cards[id].zone == Chain {
-                        self.return_card(id, if item.flow { Banish } else { Trash })
+                        self.return_card(
+                            id,
+                            if item.flow || item.name == "Time Warp" {
+                                Banish
+                            } else {
+                                Trash
+                            },
+                        )
                     }
                 }
                 if item.kind == "spell" {

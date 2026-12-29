@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;130] = [
+pub(super) static DEFS: [Def;153] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -133,15 +133,40 @@ pub(super) static DEFS: [Def;130] = [
     Def { name:"Onslaught", domain:Some(Domain::Body), energy:4, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Brittle Steel", domain:Some(Domain::Fury), energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Baron Nashor", domain:Some(Domain::Chaos), energy:10, power:3, might:12, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Time Warp", domain:Some(Domain::Mind), energy:10, power:4, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Decree of Unity", domain:Some(Domain::Order), energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Lilting Lullaby", domain:None, energy:2, power:2, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Drag Under", domain:Some(Domain::Order), energy:5, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Retreat", domain:Some(Domain::Mind), energy:1, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Up from the Deep", domain:Some(Domain::Chaos), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Show of Strength", domain:Some(Domain::Body), energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Consult the Past", domain:Some(Domain::Mind), energy:4, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:true },
+    Def { name:"Against the Odds", domain:Some(Domain::Fury), energy:2, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Hold 'Em", domain:Some(Domain::Body), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Eclipse", domain:Some(Domain::Mind), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Hidden Blade", domain:Some(Domain::Order), energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:true },
+    Def { name:"Decree of Insight", domain:Some(Domain::Mind), energy:1, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Wages of Pain", domain:Some(Domain::Mind), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:true },
+    Def { name:"Back Off", domain:Some(Domain::Calm), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:true },
+    Def { name:"Disarming Rake", domain:Some(Domain::Calm), energy:3, power:1, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Sett, Kingpin", domain:Some(Domain::Order), energy:4, power:1, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Black Rose Dignitary", domain:Some(Domain::Order), energy:3, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Kai'Sa, Survivor", domain:Some(Domain::Fury), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Stalwart Goatherd", domain:Some(Domain::Body), energy:4, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Pickpocket", domain:Some(Domain::Mind), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Teemo, Scout", domain:Some(Domain::Chaos), energy:2, power:0, might:1, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:true },
+    Def { name:"Incorrigible Construct", domain:Some(Domain::Fury), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
 ];
 #[rustfmt::skip]
 pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108];
 #[rustfmt::skip]
-pub(super) const MECHS: &[usize] = &[4, 104, 119, 121];
+pub(super) const MECHS: &[usize] = &[4, 104, 119, 121, 152];
+#[rustfmt::skip]
+pub(super) const CHAOS_CARDS: &[usize] = &[6, 7, 8, 10, 14, 18, 19, 20, 21, 24, 25, 26, 27, 31, 32, 33, 34, 37, 41, 48, 49, 50, 51, 52, 76, 81, 105, 115, 117, 118, 129, 135, 151];
 #[rustfmt::skip]
 pub(super) const DRAGONS: &[usize] = &[99, 100, 109, 112];
 #[rustfmt::skip]
-pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111, 118, 119];
+pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111, 118, 119, 146, 148, 151];
 #[rustfmt::skip]
 pub(super) const MAIN: [usize; 39] = [11, 18, 18, 18, 1, 1, 21, 21, 21, 2, 2, 2, 5, 5, 5, 19, 19, 26, 3, 3, 3, 10, 16, 16, 16, 12, 12, 13, 7, 23, 23, 23, 14, 14, 8, 8, 29, 27, 27];
 #[rustfmt::skip]

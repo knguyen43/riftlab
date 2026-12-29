@@ -289,7 +289,10 @@ impl Game {
                         stats.order
                     } else {
                         match self.name(cid) {
-                            "Blitzcrank, Impassive" | "Mutated Mouser" | "Lecturing Yordle" => -1,
+                            "Sett, Kingpin"
+                            | "Blitzcrank, Impassive"
+                            | "Mutated Mouser"
+                            | "Lecturing Yordle" => -1,
                             "Pyke, Returned" | "Evelynn, Entrancing" => 1,
                             _ => 0,
                         }
@@ -725,7 +728,7 @@ impl Game {
             "Watchful Sentry" => Some("sentry"),
             "Honest Broker" => Some("broker"),
             "Ferrous Forerunner" => Some("forerunner"),
-            "Soaring Scout" => Some("scout"),
+            "Black Rose Dignitary" | "Soaring Scout" => Some("scout"),
             _ => None,
         } {
             if batch.is_none() {
@@ -820,6 +823,9 @@ impl Game {
                 _ => (),
             }
             for cid in units {
+                if self.name(cid) == "Kai'Sa, Survivor" {
+                    self.add_trigger("survivor", p, Some(cid), Data::default());
+                }
                 if self.name(cid) == "Plundering Poro" {
                     self.add_trigger("plunder", p, Some(cid), Data::default());
                 }

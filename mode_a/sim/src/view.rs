@@ -321,10 +321,9 @@ impl Game {
                 d.might as f32 / 12.,
                 bit(d.unit),
                 might as f32 / 12.,
-                bit(
-                    (c.id == SHROUD_ID || matches!(d.name, "Brittle Steel" | "Onslaught"))
-                        && c.zone == Trash,
-                ),
+                bit((c.id == SHROUD_ID
+                    || matches!(d.name, "Up from the Deep" | "Brittle Steel" | "Onslaught"))
+                    && c.zone == Trash),
                 bit(c.zone.board()),
                 bit(c.blocked(v)),
                 bit(c.blocked(1 - v)),

@@ -68,6 +68,10 @@ impl Game {
             let loc = self.cards[i].zone;
             let ok = match name {
                 "En Garde" => self.cards[i].owner == p,
+                "Back Off" => hidden.is_none_or(|f| loc == Field(f)),
+                "Hidden Blade" | "Wages of Pain" | "Drag Under" => {
+                    matches!(loc, Field(_)) && hidden.is_none_or(|f| loc == Field(f))
+                }
                 "Rebuke" => matches!(loc, Field(_)),
                 "Gust" => matches!(loc, Field(_)) && self.might(i) <= 3,
                 "Switcheroo" => {

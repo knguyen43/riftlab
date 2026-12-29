@@ -42,7 +42,8 @@ impl Game {
                 };
                 self.pay_optional(p, cost, Event::Finalize(item));
             }
-            "hall" | "tideturner" | "evelynn_hidden" | "edge_hidden" | "adaptatron" => {
+            "rake" | "goatherd" | "pocket" | "hall" | "tideturner" | "evelynn_hidden"
+            | "edge_hidden" | "adaptatron" => {
                 self.prepare_targets(item);
             }
             "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna" | "blind" => {
@@ -122,9 +123,14 @@ impl Game {
                     }
                 }
             }
-            "adaptatron" => {
+            "rake" | "goatherd" | "pocket" | "adaptatron" => {
+                let limit = match item.name {
+                    "goatherd" => 4,
+                    "pocket" => 1,
+                    _ => u8::MAX,
+                };
                 for cid in 0..self.cards.len() {
-                    if self.is_board(cid) && self.defn(cid).gear {
+                    if self.is_board(cid) && self.defn(cid).gear && self.defn(cid).energy <= limit {
                         select(cid);
                     }
                 }
@@ -257,7 +263,9 @@ impl Game {
         };
         let p = item.controller;
         let unit = self.defn(cid).unit;
-        let enter_ready = self.stats(cid).ready
+        let enter_ready = (self.name(cid) == "Incorrigible Construct"
+            && item.data.showoff == Some(true))
+            || self.stats(cid).ready
             || (unit
                 && DEFS[self.legend_id(p)].name == "Riven, The Exile"
                 && matches!(destination,Field(f) if self.controller[f]==Some(p)))

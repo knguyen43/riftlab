@@ -222,6 +222,8 @@ enum Event {
     Ready(usize, usize),
     Kill(usize),
     BatchKill(usize, u32),
+    BladeDraw(usize, usize),
+    PocketGold(usize, usize),
     Attach(usize, usize),
     Return(usize, Zone),
     ReadyLegend(usize),

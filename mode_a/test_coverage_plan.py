@@ -35,14 +35,14 @@ class CoverageTests(unittest.TestCase):
     def test_scenario_accounting_and_no_double_counting(self):
         decks = read()
         self.assertEqual(len(decks), 29)
-        self.assertEqual(len(set().union(*(d.gaps for d in decks))), 217)
+        self.assertEqual(len(set().union(*(d.gaps for d in decks))), 194)
         self.assertEqual(len(set().union(*(d.names for d in decks))), 347)
         self.assertEqual(len({d.legend for d in decks}), 28)
         self.assertEqual(sum(d.mass[0] for d in decks if d.legend == "Kennen"), int(.04854862*SCALE))
         self.assertTrue(all(sum(d.mass[i] for d in decks) < SCALE for i in range(3)))
-        plans = frontier(decks, (0, 11))
+        plans = frontier(decks, (0, 9))
         for objective in (*COLUMNS, "worst_case"):
-            for cap, places in [(0,(7,9,18)), (11,(6,7,9,18))]:
+            for cap, places in [(0,(7,9,18)), (9,(6,7,9,18))]:
                 self.assertEqual(plans[objective, cap].places, places)
                 self.assertEqual(plans[objective, cap].count, cap)
         self.assertEqual(plans["na", 0].mass, (29363060, 35384972, 26691524))
