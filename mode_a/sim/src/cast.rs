@@ -290,7 +290,7 @@ impl Game {
     #[inline]
     fn potential(&self, p: usize) -> Pool {
         let total = self.rune_potential(p);
-        if self.cards.len() > 80 {
+        if self.extra.is_some() {
             self.with_supplies(p, total, 0)
         } else {
             total
@@ -405,7 +405,8 @@ impl Game {
         let extra = match self.name(cid) {
             _ if self.yi_level(cid) => 1,
             "Jhin, Murderous Artist" | "Steel Paws" => 1,
-            "Nasus, Ascended" => 2,
+            "Jax, Unmatched" => 1,
+            "Volibear, Furious" | "Nasus, Ascended" => 2,
             "Kayle, Justified" if self.cards[cid].empowered == 3 => 3,
             _ => 0,
         };
@@ -435,6 +436,23 @@ impl Game {
         }
         if item.name == "Rampage" && item.data.optional == Some(true) {
             cost = cost.with_power(Domain::Body, cost.power(Domain::Body) + 1);
+        }
+        if item.kind == "spell" {
+            for f in 0..2 {
+                if self.field_name(f) == "Sandswept Tomb"
+                    && item.targets.iter().any(|&i| {
+                        self.cards[i].owner == p
+                            && self.cards[i].zone == Field(f)
+                            && self.defn(i).unit
+                    })
+                {
+                    if let Some(d) = Domain::ALL.into_iter().find(|&d| cost.power(d) > 0) {
+                        cost = cost.with_power(d, cost.power(d) - 1);
+                    } else {
+                        cost.rainbow = cost.rainbow.saturating_sub(1);
+                    }
+                }
+            }
         }
         if item.name == "Decree of Insight" || item.targets.iter().any(|&id| self.at_heisho(id)) {
             return cost;
@@ -573,6 +591,37 @@ impl Game {
     /// Declaration and payment feasibility must agree for a normal window,
     /// an alternate price, and an effect that grants immediate play permission.
     #[inline]
+    fn tomb_targets(
+        &self,
+        p: usize,
+        name: &str,
+        hidden: Option<usize>,
+        total: Pool,
+        cost: Cost,
+    ) -> u128 {
+        if target_count(name) != 1 || !(0..2).any(|f| self.field_name(f) == "Sandswept Tomb") {
+            return 0;
+        }
+        let mut pool = total;
+        pool.any_power = pool.any_power.saturating_add(1);
+        if !pool.covers(cost) {
+            return 0;
+        }
+        let local=self.units(Some(p),None).into_iter().filter(|&id|matches!(self.cards[id].zone,Field(f) if self.field_name(f)=="Sandswept Tomb")).fold(0,|m,id|m|(1u128<<id));
+        local
+            & match name {
+                "Decree of Insight"
+                | "Decree of Unity"
+                | "Brittle Steel"
+                | "An Offer You Can't Refuse"
+                | "Decree of Focus" => self.pair_targets(p, name, pool, cost),
+                "Temporal Breach" | "Back Off" | "Drag Under" | "Hidden Blade"
+                | "Wages of Pain" | "Gust" | "En Garde" | "Rebuke" => {
+                    self.extra_targets(p, name, &[], pool, cost, hidden)
+                }
+                _ => Units::for_actor(self, p).candidates(name, &[], pool, cost),
+            }
+    }
     fn can_declare(
         &self,
         p: usize,
@@ -598,7 +647,18 @@ impl Game {
         }
         let (cost, credit) = self.pair_bill(p, cid, cost, None, false);
         if !total.covers(cost) {
-            return false;
+            return def.spell
+                && self.tomb_targets(
+                    p,
+                    def.name,
+                    if let Hidden(f) = card.zone {
+                        Some(f)
+                    } else {
+                        None
+                    },
+                    total,
+                    cost,
+                ) != 0;
         }
         total.any_power = total.any_power.saturating_add(credit);
         if matches!(
@@ -761,7 +821,8 @@ impl Game {
                     Default::default()
                 };
                 if !rules.forbidden
-                    && (rules.fast
+                    && ((EXT && self.jax_quick(p, cid))
+                        || rules.fast
                         || (rules.open && self.mode == "showdown" && !priority)
                         || self.timing(def, p, priority, hidden))
                 {
@@ -861,6 +922,9 @@ impl Game {
             {
                 actions.push(LEGEND_ACTION);
             }
+            if !self.jax_menu(p).is_empty() {
+                actions.push(1940);
+            }
             for (i, c) in self.cards[80..].iter().enumerate() {
                 if c.owner == p
                     && c.zone.board()
@@ -942,6 +1006,10 @@ impl Game {
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
             }
+            1940 => {
+                let item = self.item("jax", p, None, "ability");
+                self.storm_targets(item);
+            }
             EMPOWER.. => {
                 let id = action - EMPOWER + 40 * p;
                 let (base, cost) = self.empower_price(id).unwrap();
@@ -1013,6 +1081,7 @@ impl Game {
                     item.data.hidden = true;
                     item.data.hidden_field = f;
                 }
+                item.data.quick = item.kind == "permanent" && self.jax_quick(p, cid);
                 item.flow = base == FLOW;
                 self.cast_targets(item);
             }
@@ -1060,6 +1129,9 @@ impl Game {
             return self.prompt(player, Decision::CastTarget(item), menu);
         }
 
+        if matches!(item.name, "weapon" | "jax" | "elder" | "furious") {
+            return self.storm_targets(item);
+        }
         if item.name == "beast" {
             return self.beast_targets(item);
         }
@@ -1126,7 +1198,16 @@ impl Game {
                 self.quote(&item)
             };
             total.any_power = total.any_power.saturating_add(credit);
-            let mut mask = if matches!(
+            let mut mask = if item.kind == "spell" && item.targets.is_empty() && !total.covers(bill)
+            {
+                self.tomb_targets(
+                    p,
+                    item.name,
+                    item.data.hidden.then_some(item.data.hidden_field),
+                    total,
+                    bill,
+                )
+            } else if matches!(
                 item.name,
                 "Decree of Insight"
                     | "Decree of Unity"
@@ -1364,7 +1445,7 @@ impl Game {
                 (1500..1500 + self.runes[p].len()).collect(),
             );
         }
-        let required = matches!(item.name, "peak_end" | "nasus")
+        let required = matches!(item.name, "gem" | "peak_end" | "nasus")
             || (item.name == "Battle Preparations" && item.data.showoff == Some(true));
         if required && !item.data.rune_targets_done && item.data.rune_targets.len() < 2 {
             let mut actions = self.recycle_actions();

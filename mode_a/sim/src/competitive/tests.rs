@@ -6,6 +6,7 @@ mod hunt;
 mod kaisa;
 mod sands;
 mod spells;
+mod storm;
 mod wild;
 const OFFER: &str = "An Offer You Can't Refuse";
 
@@ -288,6 +289,8 @@ fn declaration_matrix_in_both_seats() {
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
                             | "Zaun Warrens"
+                            | "Dragon Roost"
+                            | "Sandswept Tomb"
                             | "Amateur Recital"
                             | "Startipped Peak"
                             | "Sigil of the Storm"

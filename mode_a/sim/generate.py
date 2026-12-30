@@ -38,6 +38,7 @@ competitive += ["Kai'Sa, Daughter of the Void", 'Get Excited!', 'Perfect Executi
 competitive += ['Startipped Peak', "Evelynn, Agony's Embrace", 'Sabotage', 'Decree of Strength', 'Rampage', 'Mindsplitter', "K'Sante, Courageous", 'Rengar, Trophy Hunter', 'Elnuk Herd', 'Master Yi, Tempered']
 competitive += ['Alpha Strike']
 competitive += ['Long Sword', 'Rengar, Pridestalker', 'Thrill of the Hunt', 'Repulse', 'Irresistible Faefolk', 'Inferna', 'Nidalee, Cat Form', 'Grim Apothecary', 'Amateur Recital', 'Spinning Axe', 'Draven, Glorious Executioner', 'Cleave', 'Hard Bargain', 'Beast Below', "Kha'Zix, Mutating Horror", "Rek'Sai, Breacher", 'Jhin, Murderous Artist', 'Cloth Armor', "Sterak's Gage", 'Brutalizer', 'Counter Strike', 'Salvage', 'Maddened Marauder']
+competitive += ['Sandswept Tomb', 'Portable Portal', 'Jax, Grandmaster at Arms', 'Lucian, Merciless', 'Jax, Unmatched', 'Dragon Roost', 'Volibear, Relentless Storm', 'Gentle Gemdragon', 'Dragonsoul Sage', 'Elder Dragon', 'Volibear, Furious']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -68,6 +69,9 @@ for card in cards:
     domain = f'Some(Domain::{card["domains"][0]})' if len(card["domains"]) == 1 and card["domains"][0] in {"Calm","Chaos","Fury","Mind","Order","Body"} else "None"
     flags = dict(unit="Unit" in typ, gear=typ=="Gear", spell="Spell" in typ, equipment=card["equipment"],
                  action="[Action]" in text, reaction="[Reaction]" in text, hidden="[Hidden]" in text)
+    # Timing symbols inside granted or activated abilities do not change card speed.
+    if card["name"] in {"Jax, Unmatched","Dragonsoul Sage","Seal of Insight","Lux, Crownguard","Zed, Without a Sound"}:
+        flags.update(reaction=False,action=False)
     fields = [f'name:{json.dumps(card["name"])}', f'domain:{domain}']
     fields += [f"{k}:{card.get(k) or 0}" for k in ("energy","power","might")]
     fields += [f"{k}:{str(v).lower()}" for k,v in flags.items()]

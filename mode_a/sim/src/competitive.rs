@@ -18,6 +18,7 @@ pub(super) struct State {
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
+    pub(super) lucian: Vec<(usize, u32)>,
     pub(super) alpha: u128,
     pub(super) eve: [bool; 2],
     fallen: Vec<(u32, usize, usize, u32)>,
@@ -106,6 +107,14 @@ const ABILITIES: &[&str] = &[
     "sigil",
     "empyrean",
     "pride",
+    "storm",
+    "elder",
+    "gem",
+    "furious",
+    "portal",
+    "jax",
+    "weapon",
+    "lucian",
     "quick",
     "cat_win",
     "draven_win",
@@ -272,7 +281,7 @@ impl Game {
                 vec![Field(f)]
             };
         }
-        if matches!(name, "The Good Stuff" | "Hunting Blind") {
+        if matches!(name, "Portable Portal" | "The Good Stuff" | "Hunting Blind") {
             return (0..self.field_count()).map(Field).collect();
         }
         let ambush = matches!(
@@ -314,7 +323,10 @@ impl Game {
                     }
                     continue;
                 }
-                if self.controller[f] == Some(p)
+                if (id < 80
+                    && data::DRAGONS.contains(&self.cards[id].id)
+                    && self.field_name(f) == "Dragon Roost")
+                    || self.controller[f] == Some(p)
                     || (name == "Sneaky Deckhand"
                         && self.controller[f].is_none()
                         && self.units(None, Some(Field(f))).is_empty())
@@ -335,6 +347,12 @@ impl Game {
         accel: bool,
     ) -> (Cost, u8) {
         let Some(s) = self.pair() else { return (c, 0) };
+        if id < 80
+            && data::DRAGONS.contains(&self.cards[id].id)
+            && matches!(dest,Some(Field(f)) if self.field_name(f)=="Dragon Roost" && self.controller[f]!=Some(p))
+        {
+            c.rainbow += 2;
+        }
         let mut discount = s.heron[p] * 2;
         // Rule 356. Add Accelerate before applying the Dragon discount floor.
         if accel {
@@ -558,7 +576,9 @@ impl Game {
         let p = item.controller;
         let z = self.cards[id].zone;
         if let Field(f) = z {
-            if (self.name(id) == "Rengar, Trophy Hunter" || item.data.redeploy)
+            if (self.name(id) == "Rengar, Trophy Hunter"
+                || item.data.redeploy
+                || (self.defn(id).unit && self.field_name(f) == "Dragon Roost"))
                 && self.controller[f] != Some(p)
                 && self.showdown != Some(f)
             {
@@ -589,6 +609,10 @@ impl Game {
         }
         let name = match self.name(id) {
             "The Empyrean" if item.data.showoff == Some(true) => "empyrean",
+            _ if item.data.quick => "quick",
+            "Portable Portal" => "portal",
+            "Lucian, Merciless" => "weapon",
+            "Elder Dragon" => "elder",
             "Long Sword" | "Cloth Armor" | "Sterak's Gage" | "Spinning Axe" => "quick",
             "Beast Below" => "beast",
             "Grim Apothecary" => "grim",
@@ -642,7 +666,7 @@ impl Game {
         let mut options = vec![];
         if matches!(
             item.name,
-            "grim" | "recital" | "faefolk" | "blind" | "janna" | "blitz"
+            "portal" | "grim" | "recital" | "faefolk" | "blind" | "janna" | "blitz"
         ) {
             options.push(SKIP);
         }
@@ -652,6 +676,11 @@ impl Game {
                 || !self.can_pay(
                     p,
                     Cost {
+                        extra: if item.name == "portal" {
+                            [1, 0, 0, 0]
+                        } else {
+                            [0; 4]
+                        },
                         rainbow: self.deflect(p, id),
                         ..Cost::FREE
                     },
@@ -665,6 +694,7 @@ impl Game {
                         && (item.source != Some(id) || c.incarnation != item.data.incarnation)
                         && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
                 }
+                "portal" => Some(c.zone) == item.data.destination,
                 "quick" => c.owner == p,
                 "grim" => c.owner == p && matches!(c.zone, Field(_)),
                 "recital" | "marauder" => matches!(c.zone, Field(_)),
@@ -815,6 +845,7 @@ mod bloom;
 mod hunt;
 mod sands;
 mod shared;
+mod storm;
 #[cfg(test)]
 mod tests;
 mod wild;

@@ -48,13 +48,20 @@ impl Game {
     }
     pub(super) fn supply(&self, p: usize, id: usize) -> Option<Supply> {
         let c = self.cards.get(id)?;
-        if id < 80 || c.owner != p || !c.zone.board() || c.exhausted || c.attached_to.is_some() {
+        if c.owner != p || !c.zone.board() || c.exhausted || c.attached_to.is_some() {
             return None;
+        }
+        if id < 80 {
+            return match self.name(id) {
+                "Dragonsoul Sage" => Some(Supply::Energy),
+                "Seal of Insight" => Some(Supply::Power(Domain::Mind)),
+                _ => None,
+            };
         }
         self.extra.as_ref()?.tokens[id - 80].supply
     }
     pub(crate) fn with_supplies(&self, p: usize, mut total: Pool, skip: u128) -> Pool {
-        for id in 80..self.cards.len() {
+        for id in self.owned(p) {
             if skip & (1u128 << id) != 0 {
                 continue;
             }
@@ -109,14 +116,22 @@ impl Game {
         reserved: u128,
         actions: &mut Vec<usize>,
     ) {
-        for id in 80..self.cards.len() {
+        for id in self.owned(p) {
             if !self.outputs(p, id, cost, reserved).is_empty() {
-                actions.push(CONSUME + id - 80);
+                actions.push(if id < 80 {
+                    800 + id % 40
+                } else {
+                    CONSUME + id - 80
+                });
             }
         }
     }
     pub(crate) fn choose_supply(&mut self, p: usize, a: usize, then: Option<(Cost, Event)>) {
-        let id = 80 + a - CONSUME;
+        let id = if a >= 800 {
+            40 * p + a - 800
+        } else {
+            80 + a - CONSUME
+        };
         if self.gold(id) {
             self.exhaust_card(id);
             self.kill(id, None);
@@ -165,7 +180,11 @@ impl Game {
             return self.fail("resource capacity exceeded");
         };
         *balance = n;
-        self.return_card(id, Banish);
+        if id < 80 {
+            self.exhaust_card(id);
+        } else {
+            self.return_card(id, Banish);
+        }
         self.priority = p;
         self.priority_passes = 0;
         self.focus_passes = 0;

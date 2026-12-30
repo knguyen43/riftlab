@@ -47,10 +47,14 @@ impl Game {
                 self.prepare_targets(item);
             }
             "beast" => self.beast_targets(item),
-            "quick" | "pride" | "grim" | "recital" | "marauder" | "faefolk" | "herd" | "jewel"
-            | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna" | "blind" => {
-                self.pair_trigger_targets(item)
+            "weapon" | "elder" | "furious" => self.storm_targets(item),
+            "storm" if !self.legends[p] => {
+                self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
             }
+            "storm" => (),
+            "portal" | "quick" | "pride" | "grim" | "recital" | "marauder" | "faefolk" | "herd"
+            | "jewel" | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna"
+            | "blind" => self.pair_trigger_targets(item),
             "tracker" => self.cast_targets(item),
             "sigil" => self.cast_rune_targets(item),
             "nasus" | "gloom" if !self.legends[p] => {
@@ -72,7 +76,7 @@ impl Game {
                     self.finalize_item(item);
                 }
             }
-            "peak_end" => self.cast_rune_targets(item),
+            "gem" | "peak_end" => self.cast_rune_targets(item),
             _ => self.finalize_item(item),
         }
     }
@@ -394,7 +398,7 @@ impl Game {
                     self.peak[p] += 2;
                 }
             }
-            "nasus" | "peak_end" => self.events.push(ReadyChosenRunes(std::mem::take(
+            "gem" | "nasus" | "peak_end" => self.events.push(ReadyChosenRunes(std::mem::take(
                 &mut item.data.rune_targets,
             ))),
             "Life from Stone" | "Find Your Center" => {
@@ -538,6 +542,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.storm_resolution(item, source, target) => (),
             _ if self.wild_resolution(item, source, target) => (),
             _ if self.hunt_resolution(item, source, target) => (),
             _ if self.sands_resolution(item, source, target) => (),

@@ -1,6 +1,6 @@
 # Native research effects
 
-The 29 saved tournament registrations pass the structural screen. They use 347 distinct names. The native registry recognizes 214 of them. **10 registrations have complete inventories.** The other 19 lists require 133 more identities. Keep the readiness check in front of any matchup experiment. Never simulate a missing ability as a blank card.
+The 29 saved tournament registrations pass the structural screen. They use 347 distinct names. The native registry recognizes 225 of them. **12 registrations have complete inventories.** The other 17 lists require 122 more identities. Keep the readiness check in front of any matchup experiment. Never simulate a missing ability as a blank card.
 
 The [coverage plan](POOL.md) counts shared identities once. Placements 7 and 9 represent 12.08% of the pinned North American forecast using one list per legend. This measures coverage. It says nothing about win rate.
 

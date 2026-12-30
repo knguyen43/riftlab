@@ -12,6 +12,17 @@ impl Game {
     }
     pub(crate) fn combat_entry(&mut self, id: usize, _attack: bool) {
         let c = self.cards[id];
+        if _attack && self.name(id) == "Volibear, Furious" {
+            self.add_trigger(
+                "furious",
+                c.owner,
+                Some(id),
+                Data {
+                    destination: Some(c.zone),
+                    ..Default::default()
+                },
+            );
+        }
         if self.name(id) == "Kha'Zix, Mutating Horror"
             && self.units(Some(1 - c.owner), Some(c.zone)).len() == 1
         {

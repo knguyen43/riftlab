@@ -165,7 +165,7 @@ impl Game {
                 };
                 for i in 0..item.targets.len() {
                     if let Some(id) = self.valid_target(item, i) {
-                        if let Err(err) = self.damage_unit(id, amount) {
+                        if let Err(err) = self.deal_from(p, id, amount) {
                             self.fail(err);
                         }
                     }

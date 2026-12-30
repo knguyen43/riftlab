@@ -214,6 +214,11 @@ impl Game {
                 self.ask_payment(
                     p,
                     Cost {
+                        extra: if item.name == "portal" {
+                            [1, 0, 0, 0]
+                        } else {
+                            [0; 4]
+                        },
                         rainbow: self.deflect(p, cid),
                         ..Cost::default()
                     },

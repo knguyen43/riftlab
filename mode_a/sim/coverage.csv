@@ -6,7 +6,7 @@ placement,legend,distinct,missing_effects,missing_names
 5,"Kennen, Heart of the Tempest",30,11,"Ezreal, Prodigy | Fizz, Trickster | Kennen, Heart of the Tempest | Kennen, Storm of Shuriken | Kharox | Lightning Rush | Seal of Discord | Shadows of the Past | Tail-Cloaked Matriarch | Tornado Warrior | Trifarian Captain"
 6,"Nasus, Curator of the Sands",28,0,
 7,"Vex, Gloomist",32,0,
-8,"Fiora, Grand Duelist",30,14,"Akshan, Mischievous | Call to Glory | Elder Dragon | Fiora, Grand Duelist | Monastery of Hirana | Mordekaiser, Dominating | Pillaged Armory | Poppy, Paragon | Portable Portal | Rift Herald | Riposte | Sacrifice | Shepherd's Heirloom | Trifarian Captain"
+8,"Fiora, Grand Duelist",30,12,"Akshan, Mischievous | Call to Glory | Fiora, Grand Duelist | Monastery of Hirana | Mordekaiser, Dominating | Pillaged Armory | Poppy, Paragon | Rift Herald | Riposte | Sacrifice | Shepherd's Heirloom | Trifarian Captain"
 9,"Irelia, Blade Dancer",37,0,
 15,"Draven, Glorious Executioner",34,0,
 17,"Diana, Scorn of the Moon",27,9,"Diana, Lunari | Diana, Scorn of the Moon | Fizz, Trickster | Hwei, Brooding Painter | Mega-Mech | Moonfall | Ripper's Bay | Ruined Monastery | Soulgorger"
@@ -14,17 +14,17 @@ placement,legend,distinct,missing_effects,missing_names
 24,"Lillia, Bashful Bloom",31,0,
 29,"Master Yi, Wuju Bladesman",28,0,
 30,"Ornn, Fire Below the Mountain",28,9,"Aspiring Engineer | Clockwork Keeper | Mask of Foresight | Ornn, Blacksmith | Ornn, Fire Below the Mountain | Patched Porobot | Poro Snax | Seal of Focus | Veiled Temple"
-60,"Kha'Zix, Voidreaver",34,6,"Fizz, Trickster | Kha'Zix, Voidreaver | Sandswept Tomb | Tail-Cloaked Matriarch | Void Assault | Zed, Without a Sound"
+60,"Kha'Zix, Voidreaver",34,5,"Fizz, Trickster | Kha'Zix, Voidreaver | Tail-Cloaked Matriarch | Void Assault | Zed, Without a Sound"
 65,"Rengar, Pridestalker",28,0,
 69,"Kai'Sa, Daughter of the Void",31,0,
 135,"LeBlanc, Deceiver",29,14,"Clocktower Guardian | Deathgrip | Energy Conduit | Forgotten Monument | Karthus, Eternal | LeBlanc, Deceiver | LeBlanc, Everywhere at Once | Meticulous Restorationist | Mirror Image | Mordekaiser, Dominating | Rift Herald | Sacrifice | Shady Spectacles | Sprite Queen"
 145,"Evelynn, Agony's Embrace",28,0,
 194,"Ezreal, Prodigal Explorer",34,7,"Arcane Shift | Bewitching Spirit | Ezreal, Prodigal Explorer | Ezreal, Prodigy | Fizz, Trickster | Pack of Wonders | Treasure Hoard"
-201,"Lucian, Purifier",28,9,"Lucian, Merciless | Lucian, Purifier | Noxian Demolitionist | Pendulum Blade | Portable Portal | Relentless Pursuit | Skyfall of Areion | Trapping Grounds | Trinity Force"
+201,"Lucian, Purifier",28,7,"Lucian, Purifier | Noxian Demolitionist | Pendulum Blade | Relentless Pursuit | Skyfall of Areion | Trapping Grounds | Trinity Force"
 237,"Viktor, Herald of the Arcane",27,10,"Chakram Dancer | Deathgrip | Dune Devourer | Escaped Grayback | Mordekaiser, Dominating | Rift Herald | Sacrifice | Shady Spectacles | Threshold of the Gray | Viktor, Leader"
 261,"Seraphine, Starry-Eyed Songstress",28,12,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Kennen, Keeper of Balance | Patched Porobot | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory | Veiled Temple"
 265,"Pyke, Bloodharbor Ripper",28,11,"Amateur Demolitionist | Bewitching Spirit | Blighted Battleaxe | Death from Below | Fizz, Trickster | Lost to the Sands | Pack of Wonders | Pyke, Bloodharbor Ripper | Pyke, Dockside Butcher | Ripper's Bay | The List"
-270,"Volibear, Relentless Storm",29,7,"Dragon Roost | Dragonsoul Sage | Elder Dragon | Gentle Gemdragon | Portable Portal | Volibear, Furious | Volibear, Relentless Storm"
-302,"Jax, Grandmaster at Arms",28,5,"Jax, Grandmaster at Arms | Jax, Unmatched | Lucian, Merciless | Portable Portal | Sandswept Tomb"
+270,"Volibear, Relentless Storm",29,0,
+302,"Jax, Grandmaster at Arms",28,0,
 338,"Rumble, Mechanized Menace",29,8,"Angle Shot | Blighted Battleaxe | Breakneck Mech | Danger Zone | Forecaster | Gem Jammer | Patched Porobot | Rumble, Hotheaded"
 358,"Lux, Lady of Luminosity",32,6,"Garbage Grabber | Kennen, Keeper of Balance | Lux, Crownguard | Seal of Insight | Trifarian Captain | Zaun Punk"

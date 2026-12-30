@@ -119,6 +119,7 @@ impl Game {
             && !(card.empowered == 3 && self.name(cid) == "Kayle, Justified")
             && !self.stats(cid).travel
             && self.name(cid) != "Jhin, Murderous Artist"
+            && !self.portal_moves(cid)
             && !self.yi_level(cid)
             && !self.fiora_keywords(cid)
             && !self.owned(card.owner).any(|g| {
@@ -379,6 +380,9 @@ impl Game {
                     return self.fail("combat damage overflow");
                 };
                 self.cards[id].damage = total;
+                if n > 0 && self.has_elder(1 - self.cards[id].owner) {
+                    self.cards[id].elder_lethal = true;
+                }
                 if n > 0 {
                     self.notice(Moment::Damaged, self.cards[id].owner, Some(id), n.into());
                 }
@@ -494,7 +498,9 @@ impl Game {
         {
             let mut ids = 0u128;
             for u in self.units(None, None) {
-                if self.cards[u].damage > 0 && self.cards[u].damage >= self.might(u) {
+                if self.cards[u].damage > 0
+                    && (self.cards[u].elder_lethal || self.cards[u].damage >= self.might(u))
+                {
                     ids |= 1 << u;
                 }
             }
@@ -516,7 +522,7 @@ impl Game {
             if def.unit {
                 if card.damage > 0
                     && lethal.map_or_else(
-                        || card.damage >= self.might(cid),
+                        || card.elder_lethal || card.damage >= self.might(cid),
                         |mask| mask & (1 << cid) != 0,
                     )
                 {
@@ -536,7 +542,10 @@ impl Game {
             } else if def.gear
                 && matches!(card.zone, Field(_))
                 && card.attached_to.is_none()
-                && !matches!(def.name, "The Good Stuff" | "Hunting Blind")
+                && !matches!(
+                    def.name,
+                    "Portable Portal" | "The Good Stuff" | "Hunting Blind"
+                )
             {
                 loose_gear.push(cid);
             }
@@ -922,6 +931,13 @@ impl Game {
                 _ => (),
             }
             for cid in units {
+                if self.name(cid) == "Lucian, Merciless" {
+                    let key = (cid, self.cards[cid].incarnation);
+                    if !self.pair().unwrap().lucian.contains(&key) {
+                        self.pair_mut().lucian.push(key);
+                        self.add_trigger("lucian", p, Some(cid), Data::default());
+                    }
+                }
                 if self.name(cid) == "Kai'Sa, Survivor" {
                     self.add_trigger("survivor", p, Some(cid), Data::default());
                 }

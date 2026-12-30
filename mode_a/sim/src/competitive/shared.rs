@@ -113,6 +113,19 @@ impl Game {
         if self.defn(id).unit && DEFS[self.legend_id(p)].name == "Rengar, Pridestalker" {
             self.add_trigger("pride", p, None, Data::default());
         }
+        if self.defn(id).unit
+            && self.might(id) >= 5
+            && DEFS[self.legend_id(p)].name == "Volibear, Relentless Storm"
+        {
+            self.add_trigger("storm", p, None, Data::default());
+        }
+        if id < 80 && data::DRAGONS.contains(&self.cards[id].id) {
+            for u in self.units(Some(p), None) {
+                if self.name(u) == "Gentle Gemdragon" {
+                    self.add_trigger("gem", p, Some(u), Data::default());
+                }
+            }
+        }
         let gear = self.defn(id).gear;
         let spell = self.defn(id).spell;
         if spell
@@ -249,7 +262,7 @@ impl Game {
             "Drag Under" | "Hidden Blade" | "Wages of Pain" => {
                 if let Some(id) = target.filter(|&i| matches!(self.cards[i].zone, Field(_))) {
                     if item.name == "Wages of Pain" {
-                        if let Err(e) = self.damage_unit(id, 3) {
+                        if let Err(e) = self.deal_from(p, id, 3) {
                             self.fail(e);
                         }
                     } else {
@@ -359,7 +372,7 @@ impl Game {
             }
             "frozen" => {
                 for id in self.units(None, Some(Field(item.data.field))) {
-                    if let Err(e) = self.damage_unit(id, 1) {
+                    if let Err(e) = self.deal_from(p, id, 1) {
                         self.fail(e);
                     }
                 }
@@ -371,7 +384,8 @@ impl Game {
             }
             "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
                 if let Some(id) = target.filter(|&i| matches!(self.cards[i].zone, Field(_))) {
-                    if let Err(e) = self.damage_unit(
+                    if let Err(e) = self.deal_from(
+                        p,
                         id,
                         match item.name {
                             "Hextech Ray" => 3,
@@ -443,7 +457,8 @@ impl Game {
                 }
                 for u in self.units(None, None) {
                     if (self.cards[u].zone == Base) == bases {
-                        if let Err(e) = self.damage_unit(
+                        if let Err(e) = self.deal_from(
+                            p,
                             u,
                             if bases {
                                 3
@@ -460,7 +475,7 @@ impl Game {
             }
             "Supernova" => {
                 if let Some(u) = target {
-                    if let Err(e) = self.damage_unit(u, 10) {
+                    if let Err(e) = self.deal_from(p, u, 10) {
                         self.fail(e);
                     }
                 }

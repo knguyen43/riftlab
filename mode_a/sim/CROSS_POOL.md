@@ -1,6 +1,6 @@
 # Cross-pool validation
 
-The current Rust build implements 214 of the 347 names in the 29 registrations. The [list audit](coverage.csv) still blocks 19 registrations. Complete inventories include #6 Nasus, #7 Vex, #9 Irelia, #15 Draven, #18 Riven, #24 Lillia, #29 Master Yi, Wuju Bladesman, #65 Rengar, #69 Kai'Sa, #145 Evelynn. A research loadout can use individual implemented cards and legends without implying that the registration is legal.
+The current Rust build implements 225 of the 347 names in the 29 registrations. The [list audit](coverage.csv) still blocks 17 registrations. Complete inventories include #6 Nasus, #7 Vex, #9 Irelia, #15 Draven, #18 Riven, #24 Lillia, #29 Master Yi, Wuju Bladesman, #65 Rengar, #69 Kai'Sa, #145 Evelynn, #270 Volibear, #302 Jax. A research loadout can use individual implemented cards and legends without implying that the registration is legal.
 
 ## Latest interaction tests
 

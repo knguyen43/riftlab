@@ -1,7 +1,6 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
 "Fizz, Trickster",5,sfd-140-221,,True,False,True,True
 "Mordekaiser, Dominating",4,rad-137-167 rad-137a-167,,True,False,True,True
-Portable Portal,4,rad-087-167,,True,False,True,True
 Trifarian Captain,4,rad-129-167,,True,False,True,True
 Deathgrip,3,sfd-163-221,,True,False,True,True
 "Ezreal, Prodigy",3,sfd-149-221 sfd-149a-221 ven-sp5-006,,True,False,True,True
@@ -15,19 +14,16 @@ Call to Glory,2,ogn-207-298,,True,False,True,True
 Carrion Dredger,2,unl-153-219,,True,False,True,True
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
-Elder Dragon,2,unl-118-219 unl-118a-219,,True,False,True,True
 Hunting Dog,2,rad-119-167,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 "Kennen, Heart of the Tempest",2,ven-155-166 ven-197-166 ven-197-star-166,,True,False,True,True
 Lightning Rush,2,ven-156-166,,True,False,True,True
-"Lucian, Merciless",2,sfd-113-221 sfd-113a-221,,True,False,True,True
 Monastery of Hirana,2,ogn-282-298,,True,False,True,True
 Pack of Wonders,2,ogn-181-298,,True,False,True,True
 Pillaged Armory,2,rad-073-167,,True,False,True,True
 "Pyke, Dockside Butcher",2,unl-028-219 unl-028a-219,,True,False,True,True
 Ripper's Bay,2,unl-214-219,,True,False,True,True
 Ruined Monastery,2,rad-166-167,,True,False,True,True
-Sandswept Tomb,2,ven-164-166,,True,False,True,True
 Shady Spectacles,2,ven-137-166,,True,True,True,True
 Soulgorger,2,ogn-196-298,,True,False,True,True
 Tail-Cloaked Matriarch,2,ven-104-166,,True,False,True,True
@@ -53,8 +49,6 @@ Death from Below,1,unl-186-219,,True,False,True,True
 "Diana, Lunari",1,unl-079-219 unl-079a-219,,True,False,True,True
 "Diana, Scorn of the Moon",1,unl-197-219 unl-234-219 unl-234-star-219,,True,False,True,True
 Doran's Shield,1,sfd-033-221,,True,True,True,True
-Dragon Roost,1,ven-157-166,,True,False,True,True
-Dragonsoul Sage,1,unl-093-219,,True,False,True,True
 Dune Devourer,1,rad-125-167,,True,False,True,True
 Encore,1,rad-152-167,,True,False,True,True
 Energy Conduit,1,ogn-098-298,,True,False,True,True
@@ -67,13 +61,10 @@ Forecaster,1,sfd-065-221,,True,False,True,True
 Forgotten Monument,1,sfd-209-221,,True,False,True,True
 Garbage Grabber,1,ogn-099-298,,True,False,True,True
 Gem Jammer,1,sfd-007-221,,True,False,True,True
-Gentle Gemdragon,1,unl-104-219,,True,False,True,True
 Guards!,1,sfd-154-221,,True,False,True,True
 Hall of Legends,1,sfd-210-221,,True,False,True,True
 "Hwei, Brooding Painter",1,unl-080-219,,True,False,True,True
 "Illaoi, Prophet of the Great Kraken",1,ven-109-166 ven-182-166,,True,False,True,True
-"Jax, Grandmaster at Arms",1,sfd-193-221 sfd-245-221,,True,False,True,True
-"Jax, Unmatched",1,sfd-054-221 sfd-054a-221,,True,False,True,True
 "Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
 "Karthus, Eternal",1,ogn-236-298,,True,False,True,True
 "Kennen, Storm of Shuriken",1,ven-113-166 ven-113a-166,,True,False,True,True
@@ -128,7 +119,5 @@ Valley of Idols,1,unl-218-219,,True,False,True,True
 Vanguard Armory,1,sfd-168-221,,True,False,True,True
 "Viktor, Leader",1,ogn-246-298 ogn-246a-298,,True,False,True,True
 Void Assault,1,unl-202-219,,True,False,True,True
-"Volibear, Furious",1,ogn-041-298 ogn-041a-298,,True,False,True,True
-"Volibear, Relentless Storm",1,ogn-249-298 ogn-300-298 ogn-300-star-298,,True,False,True,True
 Zaun Punk,1,sfd-160-221,,True,False,True,True
 "Zed, Without a Sound",1,ven-112-166 ven-112a-166,,True,False,True,True

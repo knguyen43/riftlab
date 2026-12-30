@@ -83,7 +83,13 @@ impl Game {
     }
     // 355.14. Lock targets on declaration, divide current Might on resolution.
     // Assign a minimum of one per target, or select survivors if Might fell.
-    pub(crate) fn divide(&mut self, p: usize, mut hits: Vec<(usize, i16)>, mut left: i16) {
+    pub(crate) fn divide(
+        &mut self,
+        p: usize,
+        mut hits: Vec<(usize, i16)>,
+        mut left: i16,
+        xp: bool,
+    ) {
         if hits.is_empty() {
             return;
         }
@@ -106,17 +112,20 @@ impl Game {
                 .filter(|h| empty <= left || hits.iter().all(|t| t.1 > 0) || h.1 == 0)
                 .map(|h| self.card_action(h.0, p))
                 .collect();
-            return self.prompt(p, Decision::Divide(hits, left), menu);
+            return self.prompt(p, Decision::Divide(hits, left, xp), menu);
         }
         for (id, amount) in hits {
             if amount <= 0 {
                 continue;
             }
             let before = self.cards[id].damage;
-            if let Err(e) = self.damage_unit(id, amount.into()) {
+            if let Err(e) = self.deal_from(p, id, amount.into()) {
                 self.fail(e);
             }
-            if self.cards[id].damage > before && self.cards[id].damage >= self.might(id) {
+            if xp
+                && self.cards[id].damage > before
+                && (self.cards[id].elder_lethal || self.cards[id].damage >= self.might(id))
+            {
                 self.pair_mut().alpha |= 1 << id;
             }
         }
@@ -154,7 +163,11 @@ impl Game {
                     if let Some(b) = self.valid_target(item, 1) {
                         let (ma, mb) = (self.might(a).max(0), self.might(b).max(0));
                         for (id, n) in [(a, mb), (b, ma)] {
-                            if let Err(e) = self.damage_unit(id, n.into()) {
+                            if let Err(e) = self.deal_from(
+                                self.cards[if id == a { b } else { a }].owner,
+                                id,
+                                n.into(),
+                            ) {
                                 self.fail(e);
                             }
                         }
@@ -168,7 +181,7 @@ impl Game {
                         .filter(|&u| matches!(self.cards[u].zone, Field(_)))
                         .map(|u| (u, 0))
                         .collect();
-                    self.divide(p, hits, self.might(id).max(0));
+                    self.divide(p, hits, self.might(id).max(0), true);
                 }
             }
             _ => return false,

@@ -3,8 +3,8 @@
 use riftlab_sim::{pool, Game, EFFECT_FEATURES, END, HIDDEN, NUM_ACTIONS, PASS, PLAY};
 fn sweep(n: usize) {
     let lists = pool::registrations();
-    let ready =
-        [6, 7, 9, 15, 18, 24, 29, 65, 69, 145].map(|rank| pool::loadout(&lists[&rank]).unwrap());
+    let ready = [6, 7, 9, 15, 18, 24, 29, 65, 69, 145, 270, 302]
+        .map(|rank| pool::loadout(&lists[&rank]).unwrap());
     let width = ready.len();
     let pairs = width * width;
     let mut decisions = 0;
@@ -84,7 +84,7 @@ fn sweep(n: usize) {
 }
 #[test]
 fn ready_lists_all_mirrors_cross_matches_and_sideboards() {
-    sweep(200);
+    sweep(288);
 }
 #[test]
 #[ignore = "extended registration sweep"]

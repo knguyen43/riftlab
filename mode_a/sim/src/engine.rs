@@ -241,6 +241,12 @@ impl Game {
                 self.forecast(p, rest, kept, a == YES);
             }
             CastTarget(mut item) => {
+                if a == YES && matches!(item.name, "elder" | "furious") {
+                    return self.pay_card(item);
+                }
+                if a == YES && item.name == "weapon" {
+                    return;
+                }
                 if a == YES && item.name == "Alpha Strike" {
                     return self.pay_card(item);
                 }
@@ -287,6 +293,12 @@ impl Game {
             OptionCost(mut item) => {
                 item.data.optional = Some(a != SKIP);
                 match item.name {
+                    "storm" => {
+                        if a == YES {
+                            self.legends[p] = true;
+                            self.finalize_item(item);
+                        }
+                    }
                     "Hard Bargain" => self.cast_targets(item),
                     "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
@@ -373,10 +385,10 @@ impl Game {
                     self.recycle_one(id);
                 }
             }
-            Divide(mut hits, n) => {
+            Divide(mut hits, n, xp) => {
                 let id = target();
                 hits.iter_mut().find(|x| x.0 == id).unwrap().1 += 1;
-                self.divide(p, hits, n - 1);
+                self.divide(p, hits, n - 1, xp);
             }
             SpellPower(item) => {
                 let cost = self.cost(&item);
@@ -403,7 +415,7 @@ impl Game {
                 if let Some(u) =
                     unit.filter(|&i| self.is_board(i) && matches!(self.cards[i].zone, Field(_)))
                 {
-                    if let Err(e) = self.damage_unit(u, i32::from(amount)) {
+                    if let Err(e) = self.deal_from(p, u, i32::from(amount)) {
                         self.fail(e);
                     }
                 }
@@ -548,7 +560,8 @@ impl Game {
                     if self.controller[f] == Some(p) && self.score(p, f, false) {
                         for cid in self.gear(None, Some(Field(f))) {
                             if self.name(cid) == "The Good Stuff"
-                                || (self.name(cid) == "Hunting Blind" && self.cards[cid].owner != p)
+                                || (matches!(self.name(cid), "Hunting Blind" | "Portable Portal")
+                                    && self.cards[cid].owner != p)
                             {
                                 let owner = self.cards[cid].owner;
                                 self.add_trigger(
