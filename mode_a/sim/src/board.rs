@@ -118,6 +118,7 @@ impl Game {
             && matches!(card.zone, Field(f) if self.field_name(f)!="Windswept Hillock")
             && !(card.empowered == 3 && self.name(cid) == "Kayle, Justified")
             && !self.stats(cid).travel
+            && !self.yi_level(cid)
             && !self.fiora_keywords(cid)
             && !self.owned(card.owner).any(|g| {
                 self.cards[g].attached_to == Some(cid)
@@ -508,6 +509,9 @@ impl Game {
                 loose_gear.push(cid);
             }
         }
+        if self.pair().is_some_and(|s| s.alpha != 0) {
+            self.pair_mut().alpha = 0;
+        }
         self.lethal_batch = None;
         let mut changed = !loose_gear.is_empty();
         for cid in loose_gear {
@@ -774,6 +778,9 @@ impl Game {
             }
         }
         if self.pair().is_some() && self.defn(cid).unit {
+            if self.pair().unwrap().alpha & (1 << cid) != 0 {
+                self.xp[1 - p] += 1;
+            }
             self.unit_death(cid, batch);
         }
         self.record(p, primitives::Metric::Kills);
@@ -795,6 +802,20 @@ impl Game {
             return false;
         }
         self.scored[p][field] = true;
+        if self.pair().is_some() {
+            if !conquer && self.field_name(field) == "Startipped Peak" {
+                self.add_trigger("summit", p, None, Data::default());
+            }
+            for id in self.units(Some(p), Some(Field(field))) {
+                match self.name(id) {
+                    "Master Yi, Tempered" => self.add_trigger("hunt", p, Some(id), Data::default()),
+                    "K'Sante, Courageous" if !conquer => {
+                        self.add_trigger("ksante", p, Some(id), Data::default())
+                    }
+                    _ => (),
+                }
+            }
+        }
         if !conquer && self.pair().is_some() {
             for id in self.units(Some(p), Some(Field(field))) {
                 if self.name(id) == "Blitzcrank, Impassive" {

@@ -241,6 +241,9 @@ impl Game {
                 self.forecast(p, rest, kept, a == YES);
             }
             CastTarget(mut item) => {
+                if a == YES && item.name == "Alpha Strike" {
+                    return self.pay_card(item);
+                }
                 if a == YES && matches!(item.name, "Bellows Breath" | "Singularity" | "tracker") {
                     return self.volley(item, true);
                 }
@@ -276,6 +279,7 @@ impl Game {
             OptionCost(mut item) => {
                 item.data.optional = Some(a != SKIP);
                 match item.name {
+                    "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
                     "nasus" => {
                         if a == YES {
@@ -332,6 +336,24 @@ impl Game {
                         self.cast_rune_targets(item);
                     }
                 }
+            }
+            Peak => {
+                if a == YES {
+                    self.channel(p, 1, true);
+                }
+            }
+            Raid(discard) => {
+                let id = target();
+                if discard {
+                    self.return_card(id, Trash);
+                } else {
+                    self.recycle_one(id);
+                }
+            }
+            Divide(mut hits, n) => {
+                let id = target();
+                hits.iter_mut().find(|x| x.0 == id).unwrap().1 += 1;
+                self.divide(p, hits, n - 1);
             }
             SpellPower(item) => {
                 let cost = self.cost(&item);
@@ -757,6 +779,7 @@ impl Game {
                     }
                 }
             }
+            Event::Peak(p) => self.prompt(p, Decision::Peak, vec![SKIP, YES]),
             Event::Forecast(p, n) => {
                 self.inspect(p, n, false);
                 self.forecast(

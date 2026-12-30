@@ -1,8 +1,4 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
-Decree of Strength,8,ven-085-166,,True,False,True,True
-Rampage,8,ven-083-166,,True,False,True,True
-Sabotage,8,ogn-156-298,,True,False,True,True
-"Rengar, Trophy Hunter",7,unl-120-219 unl-120a-219 ven-179-166,,True,False,True,True
 Salvage,7,ogn-224-298,,True,False,True,True
 "Fizz, Trickster",5,sfd-140-221,,True,False,True,True
 Repulse,5,unl-106-219,,True,False,True,True
@@ -30,14 +26,12 @@ Cleave,2,ogn-004-298,,True,False,True,True
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
 Elder Dragon,2,unl-118-219 unl-118a-219,,True,False,True,True
-Elnuk Herd,2,rad-081-167,,True,False,True,True
 Hunting Dog,2,rad-119-167,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 Inferna,2,unl-002-219,,True,False,True,True
 "Kennen, Heart of the Tempest",2,ven-155-166 ven-197-166 ven-197-star-166,,True,False,True,True
 Lightning Rush,2,ven-156-166,,True,False,True,True
 "Lucian, Merciless",2,sfd-113-221 sfd-113a-221,,True,False,True,True
-Mindsplitter,2,ogn-192-298,,True,False,True,True
 Monastery of Hirana,2,ogn-282-298,,True,False,True,True
 "Nidalee, Cat Form",2,unl-114-219,,True,False,True,True
 Pack of Wonders,2,ogn-181-298,,True,False,True,True
@@ -54,7 +48,6 @@ Tail-Cloaked Matriarch,2,ven-104-166,,True,False,True,True
 Veiled Temple,2,sfd-221-221,,True,False,True,True
 "Vi, Peacekeeper",2,unl-176-219 unl-176a-219,,True,False,True,True
 "Akshan, Mischievous",1,sfd-109-221,,True,False,True,True
-Alpha Strike,1,unl-192-219,,True,False,True,True
 Amateur Demolitionist,1,rad-001-167,,True,False,True,True
 Angle Shot,1,sfd-011-221,,True,False,True,True
 Arcane Shift,1,sfd-200-221,,True,False,True,True
@@ -83,7 +76,6 @@ Dune Devourer,1,rad-125-167,,True,False,True,True
 Encore,1,rad-152-167,,True,False,True,True
 Energy Conduit,1,ogn-098-298,,True,False,True,True
 Escaped Grayback,1,ven-124-166,,True,False,True,True
-"Evelynn, Agony's Embrace",1,rad-153-167 rad-175-167,,True,False,True,True
 Eye of the Herald,1,sfd-153-221,,True,True,True,True
 "Ezreal, Prodigal Explorer",1,sfd-199-221 sfd-248-221,,True,False,True,True
 Faithful Manufactor,1,ogn-211-298,,True,False,True,True
@@ -102,7 +94,6 @@ Hall of Legends,1,sfd-210-221,,True,False,True,True
 "Jax, Unmatched",1,sfd-054-221 sfd-054a-221,,True,False,True,True
 "Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
 "Jhin, Murderous Artist",1,unl-022-219 unl-022a-219,,True,False,True,True
-"K'Sante, Courageous",1,rad-086-167 rad-086a-167 rad-178-167,,True,False,True,True
 "Karthus, Eternal",1,ogn-236-298,,True,False,True,True
 "Kennen, Storm of Shuriken",1,ven-113-166 ven-113a-166,,True,False,True,True
 "Kha'Zix, Voidreaver",1,unl-201-219 unl-236-219 unl-236-star-219,,True,False,True,True
@@ -115,7 +106,6 @@ Lost to the Sands,1,rad-013-167,,True,False,True,True
 "Lux, Crownguard",1,ogs-014-024 ven-sp6-006,,True,False,True,True
 Maddened Marauder,1,ogn-191-298,,True,False,True,True
 Mask of Foresight,1,ogn-060-298,,True,False,True,True
-"Master Yi, Tempered",1,unl-113-219 unl-113a-219,,True,False,True,True
 Mega-Mech,1,ogn-088-298,,False,False,True,True
 Meticulous Restorationist,1,rad-120-167,,True,False,True,True
 Mirror Image,1,unl-200-219,,True,False,True,True
@@ -147,7 +137,6 @@ Skyfall of Areion,1,sfd-030-221,,True,True,True,True
 Smite,1,unl-007-219,,True,False,True,True
 Spinning Axe,1,sfd-186-221,,True,False,True,True
 Sprite Queen,1,unl-084-219,,True,False,True,True
-Startipped Peak,1,ogn-288-298,,True,False,True,True
 The Candlelit Sanctum,1,ogn-291-298,,True,False,True,True
 The Harrowing,1,ogn-198-298,,True,False,True,True
 The List,1,unl-138-219,,True,False,True,True

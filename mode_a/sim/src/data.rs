@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;180] = [
+pub(super) static DEFS: [Def;191] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -183,17 +183,32 @@ pub(super) static DEFS: [Def;180] = [
     Def { name:"Kai'Sa, Daughter of the Void", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:true, hidden:false },
     Def { name:"Get Excited!", domain:Some(Domain::Fury), energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
     Def { name:"Perfect Execution", domain:Some(Domain::Fury), energy:3, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Startipped Peak", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Evelynn, Agony's Embrace", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Sabotage", domain:Some(Domain::Body), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Decree of Strength", domain:Some(Domain::Body), energy:1, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Rampage", domain:Some(Domain::Body), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Mindsplitter", domain:Some(Domain::Chaos), energy:7, power:2, might:7, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"K'Sante, Courageous", domain:Some(Domain::Body), energy:5, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Rengar, Trophy Hunter", domain:Some(Domain::Body), energy:5, power:1, might:6, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Elnuk Herd", domain:Some(Domain::Body), energy:6, power:0, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:true },
+    Def { name:"Master Yi, Tempered", domain:Some(Domain::Body), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Alpha Strike", domain:None, energy:3, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
 ];
 #[rustfmt::skip]
-pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108, 156, 162, 165, 177];
+pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108, 156, 162, 165, 177, 181];
 #[rustfmt::skip]
 pub(super) const MECHS: &[usize] = &[4, 104, 119, 121, 152];
 #[rustfmt::skip]
-pub(super) const CHAOS_CARDS: &[usize] = &[6, 7, 8, 10, 14, 18, 19, 20, 21, 24, 25, 26, 27, 31, 32, 33, 34, 37, 41, 48, 49, 50, 51, 52, 76, 81, 105, 115, 117, 118, 129, 135, 151];
+pub(super) const MIND_CARDS: &[usize] = &[64, 67, 72, 74, 78, 79, 80, 84, 92, 107, 108, 121, 123, 124, 126, 130, 132, 134, 137, 140, 142, 143, 150, 154, 155, 156, 157, 158, 159, 161, 162, 165, 166, 167, 172, 174, 175, 177];
 #[rustfmt::skip]
-pub(super) const DRAGONS: &[usize] = &[99, 100, 109, 112, 172];
+pub(super) const FURY_CARDS: &[usize] = &[63, 71, 75, 93, 98, 101, 103, 104, 108, 109, 110, 112, 125, 128, 138, 148, 152, 173, 175, 176, 177, 178, 179];
 #[rustfmt::skip]
-pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111, 118, 119, 146, 148, 151, 159, 161, 170, 171];
+pub(super) const CHAOS_CARDS: &[usize] = &[6, 7, 8, 10, 14, 18, 19, 20, 21, 24, 25, 26, 27, 31, 32, 33, 34, 37, 41, 48, 49, 50, 51, 52, 76, 81, 105, 115, 117, 118, 129, 135, 151, 181, 185];
+#[rustfmt::skip]
+pub(super) const DRAGONS: &[usize] = &[99, 100, 109, 112, 172, 185];
+#[rustfmt::skip]
+pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111, 118, 119, 146, 148, 151, 159, 161, 170, 171, 186, 187, 189];
 #[rustfmt::skip]
 pub(super) const MAIN: [usize; 39] = [11, 18, 18, 18, 1, 1, 21, 21, 21, 2, 2, 2, 5, 5, 5, 19, 19, 26, 3, 3, 3, 10, 16, 16, 16, 12, 12, 13, 7, 23, 23, 23, 14, 14, 8, 8, 29, 27, 27];
 #[rustfmt::skip]

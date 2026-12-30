@@ -89,6 +89,13 @@ impl Game {
             return;
         }
         let Some(id) = played else { return };
+        if hidden
+            && DEFS[self.legend_id(p)].name == "Evelynn, Agony's Embrace"
+            && !self.pair().unwrap().eve[p]
+        {
+            self.pair_mut().eve[p] = true;
+            self.add_trigger("agony", p, None, Data::default());
+        }
         let gear = self.defn(id).gear;
         let spell = self.defn(id).spell;
         if spell

@@ -2,6 +2,7 @@ use super::*;
 mod bloom;
 mod cross_pool;
 mod exile;
+mod hunt;
 mod kaisa;
 mod sands;
 mod spells;
@@ -286,6 +287,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
                             | "Zaun Warrens"
+                            | "Startipped Peak"
                             | "Sigil of the Storm"
                             | "Risen Altar"
                             | "Void Gate"
@@ -355,7 +357,10 @@ fn declaration_matrix_in_both_seats() {
                             g.legal().contains(&a),
                             matches!(
                                 opposing,
-                                "Falling Star" | "Perfect Execution" | "Get Excited!"
+                                "Icathian Rain"
+                                    | "Falling Star"
+                                    | "Perfect Execution"
+                                    | "Get Excited!"
                             ),
                             "vs {opposing}"
                         );

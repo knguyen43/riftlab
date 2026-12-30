@@ -18,6 +18,8 @@ pub(super) struct State {
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
+    pub(super) alpha: u128,
+    pub(super) eve: [bool; 2],
     fallen: Vec<(u32, usize, usize, u32)>,
 }
 impl State {
@@ -103,6 +105,12 @@ const ABILITIES: &[&str] = &[
     "ascended",
     "sigil",
     "empyrean",
+    "hunt",
+    "ksante",
+    "summit",
+    "agony",
+    "herd",
+    "splitter",
     "tracker",
     "lonely",
     "barbara",
@@ -138,6 +146,9 @@ impl Game {
             row[EXTENDED_FEATURES + 267 + j] = u8::from(s.spell_lock[j ^ v]) as f32;
         }
         row[EXTENDED_FEATURES + 269] = s.extra_turns.len() as f32 / 8.;
+        for p in 0..2 {
+            row[EXTENDED_FEATURES + 128 * (p ^ v) + 122] = u8::from(s.eve[p]) as f32;
+        }
         let m = EFFECT_FEATURES - 124;
         if s.pit {
             row[m] = 1.;
@@ -251,10 +262,27 @@ impl Game {
         if matches!(name, "The Good Stuff" | "Hunting Blind") {
             return (0..self.field_count()).map(Field).collect();
         }
-        let mut zones = vec![Base];
+        let ambush = name == "Rengar, Trophy Hunter";
+        let normal = self.mode == "neutral"
+            && self.current_turn_player == p
+            && self.stack.is_empty()
+            && !self.chain_active;
+        let mut zones = if ambush && !normal {
+            vec![]
+        } else {
+            vec![Base]
+        };
         if self.defn(id).unit {
             for f in 0..self.field_count() {
                 if self.field_name(f) == "Rockfall Path" {
+                    continue;
+                }
+                if ambush {
+                    if !self.units(None, Some(Field(f))).is_empty()
+                        || (normal && self.controller[f] == Some(p))
+                    {
+                        zones.push(Field(f));
+                    }
                     continue;
                 }
                 if self.controller[f] == Some(p)
@@ -367,12 +395,23 @@ impl Game {
                     && self
                         .units(Some(1 - p), Some(Field(b.field)))
                         .iter()
-                        .any(|&i| self.defn(i).domain == Some(Domain::Fury))
+                        .any(|&i| {
+                            if i < 80 {
+                                data::FURY_CARDS.contains(&self.cards[i].id)
+                            } else {
+                                self.defn(i).domain == Some(Domain::Fury)
+                            }
+                        })
             }) || self.stack.iter().any(|t| {
                 t.controller != p
                     && t.kind == "spell"
-                    && t.source
-                        .is_some_and(|i| self.defn(i).domain == Some(Domain::Fury))
+                    && t.source.is_some_and(|i| {
+                        if i < 80 {
+                            data::FURY_CARDS.contains(&self.cards[i].id)
+                        } else {
+                            self.defn(i).domain == Some(Domain::Fury)
+                        }
+                    })
                     && t.targets
                         .iter()
                         .zip(&t.refs)
@@ -449,7 +488,7 @@ impl Game {
             + 2 * (blinds as i16
                 + i16::from(matches!(
                     self.name(id),
-                    "Mutated Mouser" | "Stalwart Goatherd"
+                    "K'Sante, Courageous" | "Mutated Mouser" | "Stalwart Goatherd"
                 )))
     }
     pub(super) fn unit_death(&mut self, cid: usize, batch: Option<u32>) {
@@ -487,6 +526,12 @@ impl Game {
         let p = item.controller;
         let z = self.cards[id].zone;
         if let Field(f) = z {
+            if self.name(id) == "Rengar, Trophy Hunter"
+                && self.controller[f] != Some(p)
+                && self.showdown != Some(f)
+            {
+                self.staged[f].get_or_insert(p);
+            }
             if self.name(id) == "Sneaky Deckhand" && self.controller[f].is_none() {
                 self.staged[f].get_or_insert(p);
             }
@@ -511,6 +556,8 @@ impl Game {
         }
         let name = match self.name(id) {
             "The Empyrean" if item.data.showoff == Some(true) => "empyrean",
+            "Elnuk Herd" => "herd",
+            "Mindsplitter" => "splitter",
             "Bilgewater Tracker" => "tracker",
             "Gutter Guardian" if item.data.showoff == Some(true) => "gutter",
             "Demacian Diplomat" => "diplomat",
@@ -573,6 +620,11 @@ impl Game {
                 continue;
             }
             let ok = match item.name {
+                "herd" => {
+                    c.owner == p
+                        && (item.source != Some(id) || c.incarnation != item.data.incarnation)
+                        && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
+                }
                 "fort" => true,
                 "jewel" => c.owner == p,
                 "mate" | "rookie" | "bubble" => {
@@ -595,7 +647,9 @@ impl Game {
                 options.push(self.card_action(id, p));
             }
         }
-        if item.name == "janna" && options == [SKIP] {
+        if (item.name == "herd" && options.is_empty())
+            || (item.name == "janna" && options == [SKIP])
+        {
             self.finalize_item(item);
         } else if !options.is_empty() {
             self.interact(p, Input::Target(item), options);
@@ -714,6 +768,7 @@ impl Game {
 }
 
 mod bloom;
+mod hunt;
 mod sands;
 mod shared;
 #[cfg(test)]

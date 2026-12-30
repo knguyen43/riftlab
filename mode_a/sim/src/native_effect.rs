@@ -71,6 +71,14 @@ impl Setup {
         Self { program, table }
     }
 }
+pub const DRAW_DISCARD: Program = &[
+    Op::Apply(Action::Draw(1)),
+    Op::Choose {
+        query: Query::Hand(Seat::Acting),
+        optional: false,
+        body: &[Op::Apply(Action::Discard)],
+    },
+];
 pub const DISCARD_DRAW: Program = &[
     Op::Choose {
         query: Query::Hand(Seat::Acting),

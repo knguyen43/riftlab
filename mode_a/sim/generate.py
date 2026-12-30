@@ -35,6 +35,8 @@ competitive += ['Time Warp', 'Decree of Unity', 'Lilting Lullaby', 'Drag Under',
 competitive += ['Dusk Rose Lab', 'Frigid Jewel', 'Sprite Fountain', 'Lillia, Bashful Bloom', 'Sprite Burst', 'Smoke and Mirrors', 'Dr. Mundo, Expert', 'Tomb-Raider Barbara', 'Lillia, Fae Fawn', 'Viktor, Herald of the Arcane']
 competitive += ['Sigil of the Storm', 'Risen Altar', 'Nasus, Curator of the Sands', 'Temporal Breach', 'Bellows Breath', 'Lonely Poro', 'Steel Paws', 'Kayle, Justified', 'Nasus, Ascended', 'The Empyrean', 'Falling Star', 'Singularity', 'Icathian Rain', 'Bilgewater Tracker']
 competitive += ["Kai'Sa, Daughter of the Void", 'Get Excited!', 'Perfect Execution']
+competitive += ['Startipped Peak', "Evelynn, Agony's Embrace", 'Sabotage', 'Decree of Strength', 'Rampage', 'Mindsplitter', "K'Sante, Courageous", 'Rengar, Trophy Hunter', 'Elnuk Herd', 'Master Yi, Tempered']
+competitive += ['Alpha Strike']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -72,6 +74,9 @@ for card in cards:
 rows.append("];")
 for key, indices in [("LEGENDS",[str(i) for i,c in enumerate(cards) if records[c["name"]][2]=="legend"]),("MECHS",[str(i) for i,c in enumerate(cards) if "Mech" in records[c["name"]][5].split(",")])]:
     rows.append("#[rustfmt::skip]\npub(super) const "+key+": &[usize] = &["+", ".join(indices)+"];")
+for d in ["mind","fury"]:
+    domain_ids = [str(i) for i,c in enumerate(cards) if d in records[c["name"]][4].split(",")]
+    rows.append("#[rustfmt::skip]\npub(super) const "+d.upper()+"_CARDS: &[usize] = &["+", ".join(domain_ids)+"];")
 chaos = [str(i) for i,c in enumerate(cards) if "chaos" in records[c["name"]][4].split(",")]
 rows.append("#[rustfmt::skip]\npub(super) const CHAOS_CARDS: &[usize] = &["+", ".join(chaos)+"];")
 dragons = [str(i) for i,c in enumerate(cards) if "Dragon" in records[c["name"]][5].split(",")]

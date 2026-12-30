@@ -71,6 +71,8 @@ impl Decision {
             CastTarget(_) => 4,
             CastLocation(_) => 5,
             CastChain(_) => 6,
+            Peak => 9,
+            Raid(_) | Divide(..) => 24,
             SpellPower(_) => 8,
             Excited(_) => 17,
             ShowOff(_) => 7,

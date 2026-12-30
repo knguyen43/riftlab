@@ -49,7 +49,8 @@ fn is_counter(name: &str) -> bool {
 
 fn target_count(name: &str) -> usize {
     match name {
-        "Smoke and Mirrors" | "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
+        "Smoke and Mirrors" | "Defiant Dance" | "Rampage" | "Star-Crossed" | "Flash"
+        | "Switcheroo" => 2,
         "Get Excited!"
         | "Perfect Execution"
         | "forge"
@@ -186,14 +187,14 @@ impl Units {
         }
         // Heisho waives the entire bill's Deflect tax. An initially
         // unaffordable first target may become payable with the second.
-        if self.heisho != 0 && matches!(name, "Defiant Dance" | "Star-Crossed") {
+        if self.heisho != 0 && matches!(name, "Defiant Dance" | "Star-Crossed" | "Rampage") {
             if let Some(&first) = selected.first() {
                 if self.heisho & (1 << first) != 0 {
                     eligible = self.enemy;
                 }
             } else {
                 let local = (self.friendly | self.enemy) & self.heisho;
-                if name == "Star-Crossed" {
+                if matches!(name, "Star-Crossed" | "Rampage") {
                     return if eligible != 0 {
                         self.friendly
                     } else if self.enemy != 0 {
@@ -251,8 +252,8 @@ impl Units {
                 }
             }
             "Charm" => eligible,
-            "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
-            "Star-Crossed" if !selected.is_empty() => eligible,
+            "Rampage" | "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
+            "Rampage" | "Star-Crossed" if !selected.is_empty() => eligible,
             "Retreat" | "forge" | "equip" | "Flash" | "Hunker Down" | "Twilight Shroud"
             | "Ride the Wind" => self.friendly,
             _ => 0,
@@ -383,7 +384,7 @@ impl Game {
         self.focus_passes = 0;
     }
 
-    fn at_heisho(&self, id: usize) -> bool {
+    pub(super) fn at_heisho(&self, id: usize) -> bool {
         matches!(self.cards[id].zone, Field(f) if self.field_name(f)=="Heisho, Shell of the World")
     }
     pub(super) fn deflect(&self, p: usize, cid: usize) -> u8 {
@@ -391,6 +392,7 @@ impl Game {
             return 0;
         }
         let extra = match self.name(cid) {
+            _ if self.yi_level(cid) => 1,
             "Steel Paws" => 1,
             "Nasus, Ascended" => 2,
             "Kayle, Justified" if self.cards[cid].empowered == 3 => 3,
@@ -417,6 +419,9 @@ impl Game {
             );
             self.cost_layers(item.source.unwrap(), base)
         });
+        if item.name == "Rampage" && item.data.optional == Some(true) {
+            cost = cost.with_power(Domain::Body, cost.power(Domain::Body) + 1);
+        }
         if item.name == "Decree of Insight" || item.targets.iter().any(|&id| self.at_heisho(id)) {
             return cost;
         }
@@ -446,6 +451,7 @@ impl Game {
             matches!(
                 item.name,
                 "Reckless Innovator"
+                    | "K'Sante, Courageous"
                     | "Blazing Scorcher"
                     | "Legion Rearguard"
                     | "Lillia, Fae Fawn"
@@ -582,6 +588,9 @@ impl Game {
                 | "Decree of Focus"
         ) {
             return self.pair_targets(p, def.name, total, cost) != 0;
+        }
+        if def.name == "Alpha Strike" {
+            return self.alpha_choices(p, total, cost).next().is_some();
         }
         if matches!(def.name, "Falling Star" | "Icathian Rain") {
             return self.units(None, None).into_iter().any(|id| {
@@ -1000,6 +1009,11 @@ impl Game {
     }
 
     pub(super) fn cast_targets(&mut self, item: Item) {
+        if item.name == "Alpha Strike" {
+            let p = item.controller;
+            let budget = self.spell_budget(p, self.potential(p), true);
+            return self.alpha_prompt(item, budget);
+        }
         if matches!(
             item.name,
             "Bellows Breath" | "Falling Star" | "Singularity" | "Icathian Rain" | "tracker"
@@ -1182,7 +1196,14 @@ impl Game {
         }
         true
     }
-    pub(super) fn cast_after_targets(&mut self, item: Item) {
+    pub(super) fn cast_after_targets(&mut self, mut item: Item) {
+        if item.name == "Rampage" && item.data.optional.is_none() {
+            item.data.optional = Some(true);
+            if self.can_pay_card(&item) {
+                return self.prompt(item.controller, Decision::OptionCost(item), vec![SKIP, YES]);
+            }
+            item.data.optional = Some(false);
+        }
         let p = item.controller;
         if matches!(item.name, "Charm" | "Ride the Wind") && item.data.destination.is_none() {
             let actions = self
@@ -1208,6 +1229,7 @@ impl Game {
             item.name,
             "Reckless Innovator"
                 | "Meditation"
+                | "K'Sante, Courageous"
                 | "Blazing Scorcher"
                 | "Legion Rearguard"
                 | "Lillia, Fae Fawn"
@@ -1559,7 +1581,8 @@ mod tests {
             for d in DEFS.iter().filter(|d| d.unit || d.gear || d.spell) {
                 let reaction = matches!(
                     d.name,
-                    "En Garde"
+                    "Rengar, Trophy Hunter"
+                        | "En Garde"
                         | "Gust"
                         | "Abandon"
                         | "Battle Preparations"
@@ -1591,6 +1614,7 @@ mod tests {
                 let action = matches!(
                     d.name,
                     "Find Your Center"
+                        | "Alpha Strike"
                         | "Get Excited!"
                         | "Hextech Ray"
                         | "Sky Splitter"
