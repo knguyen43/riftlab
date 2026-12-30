@@ -46,8 +46,11 @@ impl Game {
             | "evelynn_hidden" | "edge_hidden" | "adaptatron" => {
                 self.prepare_targets(item);
             }
-            "herd" | "jewel" | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort"
-            | "janna" | "blind" => self.pair_trigger_targets(item),
+            "beast" => self.beast_targets(item),
+            "quick" | "pride" | "grim" | "recital" | "marauder" | "faefolk" | "herd" | "jewel"
+            | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna" | "blind" => {
+                self.pair_trigger_targets(item)
+            }
             "tracker" => self.cast_targets(item),
             "sigil" => self.cast_rune_targets(item),
             "nasus" | "gloom" if !self.legends[p] => {
@@ -535,6 +538,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.wild_resolution(item, source, target) => (),
             _ if self.hunt_resolution(item, source, target) => (),
             _ if self.sands_resolution(item, source, target) => (),
             _ if self.bloom_resolution(item, source, target) => (),

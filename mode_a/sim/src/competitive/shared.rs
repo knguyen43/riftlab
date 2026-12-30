@@ -59,6 +59,11 @@ impl Game {
                 .is_some_and(|b| b.attacker == c.owner && c.zone == Field(b.field))
             {
                 c.assault
+                    + match self.name(id) {
+                        "Inferna" => 2,
+                        "Rek'Sai, Breacher" => 1,
+                        _ => 0,
+                    }
             } else {
                 0
             }
@@ -74,6 +79,15 @@ impl Game {
         let c = &self.cards[id];
         self.defn(gear).might
             + match self.name(gear) {
+                "Brutalizer" if self.cards[gear].attached_turn == Some(self.turn) => 2,
+                "Cloth Armor"
+                    if self
+                        .combat
+                        .as_ref()
+                        .is_some_and(|b| b.defender == c.owner && c.zone == Field(b.field)) =>
+                {
+                    2
+                }
                 "Hand Hammer"
                     if matches!(c.zone, Field(_))
                         && self.units(Some(c.owner), Some(c.zone)).len() == 2 =>
@@ -95,6 +109,9 @@ impl Game {
         {
             self.pair_mut().eve[p] = true;
             self.add_trigger("agony", p, None, Data::default());
+        }
+        if self.defn(id).unit && DEFS[self.legend_id(p)].name == "Rengar, Pridestalker" {
+            self.add_trigger("pride", p, None, Data::default());
         }
         let gear = self.defn(id).gear;
         let spell = self.defn(id).spell;

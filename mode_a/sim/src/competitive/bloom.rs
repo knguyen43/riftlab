@@ -3,7 +3,7 @@ use super::*;
 impl Game {
     fn is_temporary(&self, id: usize) -> bool {
         if id < 80 {
-            self.name(id) == "Sprite Fountain"
+            matches!(self.name(id), "Spinning Axe" | "Sprite Fountain")
         } else {
             let token = self.extra.as_ref().unwrap().tokens[id - 80];
             token.code == SPRITE.code || token.temporary
@@ -102,7 +102,7 @@ impl Game {
         let p = item.controller;
         match item.name {
             "temporary" => {
-                if let Some(id) = source {
+                if let Some(id) = source.filter(|&id| self.cards[id].attached_to.is_none()) {
                     self.events.push(Kill(id));
                 }
             }

@@ -118,6 +118,7 @@ impl Game {
             && matches!(card.zone, Field(f) if self.field_name(f)!="Windswept Hillock")
             && !(card.empowered == 3 && self.name(cid) == "Kayle, Justified")
             && !self.stats(cid).travel
+            && self.name(cid) != "Jhin, Murderous Artist"
             && !self.yi_level(cid)
             && !self.fiora_keywords(cid)
             && !self.owned(card.owner).any(|g| {
@@ -159,6 +160,21 @@ impl Game {
                     ..Default::default()
                 },
             );
+        }
+        if self.name(cid) == "Irresistible Faefolk" && matches!(self.cards[cid].zone, Field(_)) {
+            self.add_trigger(
+                "faefolk",
+                p,
+                Some(cid),
+                Data {
+                    destination: Some(self.cards[cid].zone),
+                    ..Default::default()
+                },
+            );
+        }
+        if self.name(cid) == "Jhin, Murderous Artist" {
+            self.pools[p].energy = self.pools[p].energy.saturating_add(1);
+            self.pools[p].any_power = self.pools[p].any_power.saturating_add(1);
         }
         if self.name(cid) == "Traveling Merchant" {
             self.add_trigger("merchant", p, Some(cid), Data::default());
@@ -236,6 +252,7 @@ impl Game {
                 (1 - attacker, Moment::Defended),
             ] {
                 for id in self.units(Some(actor), Some(Field(field))) {
+                    self.combat_entry(id, actor == attacker);
                     if actor == attacker && self.name(id) == "Dune Drake" {
                         self.add_trigger("drake", actor, Some(id), Data::default());
                     }
@@ -304,6 +321,7 @@ impl Game {
                     } else {
                         match self.name(cid) {
                             "Sett, Kingpin"
+                            | "Maddened Marauder"
                             | "Blitzcrank, Impassive"
                             | "Mutated Mouser"
                             | "Lecturing Yordle" => -1,
@@ -380,6 +398,20 @@ impl Game {
         let combat = self.combat.as_mut().expect("damage completed");
         let (attacker, defender, field) = (combat.attacker, combat.defender, combat.field);
         combat.stage = "result_pending";
+        if self.pair().is_some() {
+            for p in 0..2 {
+                if self.present_at(p, field) && !self.present_at(1 - p, field) {
+                    if DEFS[self.legend_id(p)].name == "Draven, Glorious Executioner" {
+                        self.add_trigger("draven_win", p, None, Data::default());
+                    }
+                    for id in self.units(Some(p), Some(Field(field))) {
+                        if self.name(id) == "Nidalee, Cat Form" {
+                            self.add_trigger("cat_win", p, Some(id), Data::default());
+                        }
+                    }
+                }
+            }
+        }
         for card in &mut self.cards {
             if card.damage != 0 && card.zone.board() {
                 card.damage = 0;
@@ -724,6 +756,7 @@ impl Game {
             }
             self.detach(gear);
             self.cards[gear].attached_to = Some(unit);
+            self.cards[gear].attached_turn = Some(self.turn);
             self.cards[gear].zone = self.cards[unit].zone;
             self.notice(Moment::Attached, self.cards[gear].owner, Some(gear), 1);
         }
@@ -803,6 +836,9 @@ impl Game {
         }
         self.scored[p][field] = true;
         if self.pair().is_some() {
+            if !conquer && self.field_name(field) == "Amateur Recital" {
+                self.add_trigger("recital", p, None, Data::default());
+            }
             if !conquer && self.field_name(field) == "Startipped Peak" {
                 self.add_trigger("summit", p, None, Data::default());
             }

@@ -43,7 +43,13 @@ fn resource_actions(
 fn is_counter(name: &str) -> bool {
     matches!(
         name,
-        "Lilting Lullaby" | "Defy" | "Abandon" | "Not So Fast" | "Hush" | "Crumbling Sands"
+        "Hard Bargain"
+            | "Lilting Lullaby"
+            | "Defy"
+            | "Abandon"
+            | "Not So Fast"
+            | "Hush"
+            | "Crumbling Sands"
     )
 }
 
@@ -51,7 +57,10 @@ fn target_count(name: &str) -> usize {
     match name {
         "Smoke and Mirrors" | "Defiant Dance" | "Rampage" | "Star-Crossed" | "Flash"
         | "Switcheroo" => 2,
-        "Get Excited!"
+        "Thrill of the Hunt"
+        | "Counter Strike"
+        | "Cleave"
+        | "Get Excited!"
         | "Perfect Execution"
         | "forge"
         | "riven_ready"
@@ -215,7 +224,9 @@ impl Units {
             "Against the Odds" => self.friendly & self.battlefield,
             "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy" | "Onslaught"
             | "Perfect Execution" | "Punch First" => self.friendly | eligible,
-            "Supernova" | "Battle Preparations" | "Discipline" => self.friendly | eligible,
+            "Cleave" | "Counter Strike" | "Supernova" | "Battle Preparations" | "Discipline" => {
+                self.friendly | eligible
+            }
             "Defiant Dance" => {
                 let pool = self.friendly | eligible;
                 // Two distinct targets. When only one tax can be paid, at
@@ -254,8 +265,8 @@ impl Units {
             "Charm" => eligible,
             "Rampage" | "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
             "Rampage" | "Star-Crossed" if !selected.is_empty() => eligible,
-            "Retreat" | "forge" | "equip" | "Flash" | "Hunker Down" | "Twilight Shroud"
-            | "Ride the Wind" => self.friendly,
+            "Thrill of the Hunt" | "Retreat" | "forge" | "equip" | "Flash" | "Hunker Down"
+            | "Twilight Shroud" | "Ride the Wind" => self.friendly,
             _ => 0,
         };
         for &cid in selected {
@@ -393,7 +404,7 @@ impl Game {
         }
         let extra = match self.name(cid) {
             _ if self.yi_level(cid) => 1,
-            "Steel Paws" => 1,
+            "Jhin, Murderous Artist" | "Steel Paws" => 1,
             "Nasus, Ascended" => 2,
             "Kayle, Justified" if self.cards[cid].empowered == 3 => 3,
             _ => 0,
@@ -419,6 +430,9 @@ impl Game {
             );
             self.cost_layers(item.source.unwrap(), base)
         });
+        if item.name == "Hard Bargain" && item.data.optional == Some(true) {
+            cost.energy += 2;
+        }
         if item.name == "Rampage" && item.data.optional == Some(true) {
             cost = cost.with_power(Domain::Body, cost.power(Domain::Body) + 1);
         }
@@ -448,16 +462,19 @@ impl Game {
             item.source.unwrap(),
             bill,
             item.data.destination,
-            matches!(
-                item.name,
-                "Reckless Innovator"
-                    | "K'Sante, Courageous"
-                    | "Blazing Scorcher"
-                    | "Legion Rearguard"
-                    | "Lillia, Fae Fawn"
-                    | "Thousand-Tailed Watcher"
-                    | "Kai'Sa, Survivor"
-            ) && item.data.optional == Some(true),
+            (self.grants_accel(item)
+                || matches!(
+                    item.name,
+                    "Rek'Sai, Breacher"
+                        | "Reckless Innovator"
+                        | "K'Sante, Courageous"
+                        | "Blazing Scorcher"
+                        | "Legion Rearguard"
+                        | "Lillia, Fae Fawn"
+                        | "Thousand-Tailed Watcher"
+                        | "Kai'Sa, Survivor"
+                ))
+                && item.data.optional == Some(true),
         )
     }
     // Kai'Sa supplies one flexible Power exclusively inside a spell payment.
@@ -525,7 +542,7 @@ impl Game {
             "Hush" => target.kind == "spell" && target.base_power >= 2,
             "Crumbling Sands" => target.kind == "spell",
             "Defy" => target.kind == "spell" && target.base_energy <= 4 && target.base_power <= 1,
-            "Lilting Lullaby" | "Abandon" => target.kind == "spell",
+            "Hard Bargain" | "Lilting Lullaby" | "Abandon" => target.kind == "spell",
             "Not So Fast" => {
                 target.controller != p
                     && target
@@ -542,6 +559,11 @@ impl Game {
             .iter()
             .enumerate()
             .filter_map(|(i, target)| {
+                if item.name == "Repulse" {
+                    return self
+                        .repulses(item.controller, item.targets[0], target)
+                        .then_some(i);
+                }
                 self.counterable(item.name, item.controller, target)
                     .then_some(i)
             })
@@ -588,6 +610,9 @@ impl Game {
                 | "Decree of Focus"
         ) {
             return self.pair_targets(p, def.name, total, cost) != 0;
+        }
+        if def.name == "Repulse" {
+            return !self.repulse_choices(p).is_empty();
         }
         if def.name == "Alpha Strike" {
             return self.alpha_choices(p, total, cost).next().is_some();
@@ -1008,7 +1033,36 @@ impl Game {
         self.prompt(p, Decision::MoveGroup(destination, ids), actions);
     }
 
-    pub(super) fn cast_targets(&mut self, item: Item) {
+    pub(super) fn cast_targets(&mut self, mut item: Item) {
+        let player = item.controller;
+        if item.name == "Repulse" && item.targets.is_empty() {
+            let menu = self.repulse_choices(player);
+            return self.prompt(player, Decision::CastTarget(item), menu);
+        }
+        if item.name == "Hard Bargain" && item.data.optional.is_none() {
+            item.data.optional = Some(true);
+            if self.can_pay_card(&item) {
+                return self.prompt(player, Decision::OptionCost(item), vec![SKIP, YES]);
+            }
+            item.data.optional = Some(false);
+        }
+        if item.name == "Salvage" && item.targets.is_empty() {
+            let mut menu = vec![YES];
+            for id in self.gear(None, None) {
+                if self.can_target(player, id) {
+                    item.targets.push(id);
+                    if self.can_pay_card(&item) {
+                        menu.push(self.card_action(id, player));
+                    }
+                    item.targets.pop();
+                }
+            }
+            return self.prompt(player, Decision::CastTarget(item), menu);
+        }
+
+        if item.name == "beast" {
+            return self.beast_targets(item);
+        }
         if item.name == "Alpha Strike" {
             let p = item.controller;
             let budget = self.spell_budget(p, self.potential(p), true);
@@ -1049,7 +1103,12 @@ impl Game {
                 }
             }
             self.prompt(p, Decision::CastLocation(item), locations);
-        } else if is_counter(item.name) && item.data.stack_target.is_none() {
+        } else if (is_counter(item.name) || item.name == "Repulse")
+            && (item.data.stack_target.is_none()
+                || (item.name == "Hard Bargain"
+                    && item.data.optional == Some(true)
+                    && item.data.second_spell.is_none()))
+        {
             let count = self.counter_targets(&item).len();
             self.prompt(
                 p,
@@ -1225,17 +1284,20 @@ impl Game {
                 }
             }
             self.prompt(p, Decision::OptionCost(item), options);
-        } else if matches!(
-            item.name,
-            "Reckless Innovator"
-                | "Meditation"
-                | "K'Sante, Courageous"
-                | "Blazing Scorcher"
-                | "Legion Rearguard"
-                | "Lillia, Fae Fawn"
-                | "Thousand-Tailed Watcher"
-                | "Kai'Sa, Survivor"
-        ) && item.data.optional.is_none()
+        } else if (self.grants_accel(&item)
+            || matches!(
+                item.name,
+                "Rek'Sai, Breacher"
+                    | "Reckless Innovator"
+                    | "Meditation"
+                    | "K'Sante, Courageous"
+                    | "Blazing Scorcher"
+                    | "Legion Rearguard"
+                    | "Lillia, Fae Fawn"
+                    | "Thousand-Tailed Watcher"
+                    | "Kai'Sa, Survivor"
+            ))
+            && item.data.optional.is_none()
         {
             let mut options = vec![SKIP];
             if item.name == "Meditation" {
@@ -1581,7 +1643,19 @@ mod tests {
             for d in DEFS.iter().filter(|d| d.unit || d.gear || d.spell) {
                 let reaction = matches!(
                     d.name,
-                    "Rengar, Trophy Hunter"
+                    "Inferna"
+                        | "Nidalee, Cat Form"
+                        | "Grim Apothecary"
+                        | "Kha'Zix, Mutating Horror"
+                        | "Long Sword"
+                        | "Sterak's Gage"
+                        | "Cloth Armor"
+                        | "Spinning Axe"
+                        | "Counter Strike"
+                        | "Hard Bargain"
+                        | "Thrill of the Hunt"
+                        | "Repulse"
+                        | "Rengar, Trophy Hunter"
                         | "En Garde"
                         | "Gust"
                         | "Abandon"
@@ -1614,6 +1688,8 @@ mod tests {
                 let action = matches!(
                     d.name,
                     "Find Your Center"
+                        | "Cleave"
+                        | "Salvage"
                         | "Alpha Strike"
                         | "Get Excited!"
                         | "Hextech Ray"

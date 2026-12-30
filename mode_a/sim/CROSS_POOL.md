@@ -1,10 +1,10 @@
 # Cross-pool validation
 
-The current Rust build implements 191 of the 347 names in the 29 registrations. The [list audit](coverage.csv) still blocks 21 registrations. #6 Nasus, #7 Vex, #9 Irelia, #18 Riven, #24 Lillia, #29 Master Yi, #69 Kai'Sa and #145 Evelynn have complete native inventories. A research loadout can use individual implemented cards and legends without implying that the registration is legal.
+The current Rust build implements 214 of the 347 names in the 29 registrations. The [list audit](coverage.csv) still blocks 19 registrations. Complete inventories include #6 Nasus, #7 Vex, #9 Irelia, #15 Draven, #18 Riven, #24 Lillia, #29 Master Yi, Wuju Bladesman, #65 Rengar, #69 Kai'Sa, #145 Evelynn. A research loadout can use individual implemented cards and legends without implying that the registration is legal.
 
 ## Latest interaction tests
 
-The six batches after the first 113 identities add 78 more. The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf) and card-specific FAQ rulings where available. The FAQ takes priority.
+The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf) and card-specific FAQ rulings where available. The FAQ takes priority.
 
 * [Riven](src/competitive/tests/exile.rs) covers equipment, alternate costs, the [Baron Pit](https://www.riftboundfaq.com/rulings/cards/baron-nashor), scoring and simultaneous lethal.
 * [Spells](src/competitive/tests/spells.rs) covers [Hidden Blade](https://www.riftboundfaq.com/rulings/cards/hidden-blade), local targeting from Hidden, spell restrictions and extra turns.
@@ -13,7 +13,9 @@ The six batches after the first 113 identities add 78 more. The tests use the su
 * [Kai'Sa](src/competitive/tests/kaisa.rs) covers spell-only power for printed costs, Flow and Deflect, optional saving of the legend, discard timing and attacker-only Assault. Kai'Sa supplies a symbol during payment. The simulator does not offer pre-floating restricted power outside a spell payment.
 * [Evelynn and Master Yi](src/competitive/tests/hunt.rs) covers revealed-hand choices, multi-domain cards, the first Hidden play on either turn, K'Sante, Startipped Peak, the [Rengar Ambush erratum](https://www.riftboundfaq.com/rulings/card-text-updates), Hunt thresholds and Rampage. Alpha Strike uses rule 355.14 for split damage. Choose targets on declaration and allocate damage using current Might during resolution. A reduction in available damage may force dropping targets.
 
-The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 64 ordered pairings with sideboard changes, 1,267,303 decisions and 117,066 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
+* [Rengar and Draven](src/competitive/tests/wild.rs) covers mandatory Pridestalker choices, Thrill of the Hunt, Faefolk contest order, Kha'Zix checking isolation on designation, Quick-Draw, conditional counters and the observation regression at seed 1285.
+
+The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 100 ordered pairings with sideboard changes, 1,244,277 decisions and 114,999 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
 
 ## Earlier cross-pool additions
 
@@ -43,9 +45,9 @@ Use [Riftbound FAQ](https://www.riftboundfaq.com/rulings/card-text-updates) firs
 | Core 356 and 812 | Accelerate precedes the Dragon discount floor. Legion uses another finalized card, distinct from a generated token. |
 | Core 420.4 and 478.4 | Completed plays trigger listeners. A defending Fiora loses Shield, Ganking and Deflect together when her enabling buff goes away. |
 
-The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It skips pairs where both IDs predate the competitive extension. Its 58,204 contexts yielded 38,718 offers and 531,468 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
+The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It skips pairs where both IDs predate the competitive extension. Its 73,994 contexts yielded 50,824 offers and 620,518 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
 
-The research observation tail now encodes eleven legend identities, additional card and ability IDs, Empower levels and private Predict ordering. Its normalization changed. Treat previous research observations as a different schema. No training run or checkpoint was migrated.
+The research observation tail now encodes legend identities, additional card and ability IDs, Empower levels and private Predict ordering. Its normalization changed. Treat previous research observations as a different schema. No training run or checkpoint was migrated.
 
 ## Reproduce from mode_a/sim
 

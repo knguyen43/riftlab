@@ -1,30 +1,30 @@
 placement,legend,distinct,missing_effects,missing_names
-1,"Kennen, Heart of the Tempest",27,11,"Carrion Dredger | Ezreal, Prodigy | Hunting Dog | Illaoi, Prophet of the Great Kraken | Kennen, Heart of the Tempest | Kennen, Keeper of Balance | Kha'Zix, Mutating Horror | Lightning Rush | Ruined Monastery | Soulgorger | The Harrowing"
-2,"Sett, The Boss",27,13,"Amateur Recital | Call to Glory | Irresistible Faefolk | Monastery of Hirana | Mordekaiser, Dominating | Nidalee, Cat Form | Pillaged Armory | Repulse | Sett, The Boss | Showstopper | Trifarian Captain | Valley of Idols | Vi, Peacekeeper"
-3,"Rek'Sai, Void Burrower",29,19,"Blood Rush | Carrion Dredger | Cleave | Concert Poster | Cull the Weak | Faithful Manufactor | Hunting Dog | Imperial Decree | Inferna | Lingering Animus | Long Sword | Mischievous Marai | Pyke, Dockside Butcher | Rek'Sai, Breacher | Rek'Sai, Void Burrower | Salvage | Smite | The Candlelit Sanctum | Undertitan"
-4,"Azir, Emperor of the Sands",29,13,"Arise! | Ashe, Focused | Azir, Emperor of the Sands | Azir, Sovereign | B.F. Sword | Brutalizer | Deathgrip | Doran's Shield | Eye of the Herald | Guards! | Hall of Legends | Salvage | Vi, Peacekeeper"
+1,"Kennen, Heart of the Tempest",27,10,"Carrion Dredger | Ezreal, Prodigy | Hunting Dog | Illaoi, Prophet of the Great Kraken | Kennen, Heart of the Tempest | Kennen, Keeper of Balance | Lightning Rush | Ruined Monastery | Soulgorger | The Harrowing"
+2,"Sett, The Boss",27,9,"Call to Glory | Monastery of Hirana | Mordekaiser, Dominating | Pillaged Armory | Sett, The Boss | Showstopper | Trifarian Captain | Valley of Idols | Vi, Peacekeeper"
+3,"Rek'Sai, Void Burrower",29,14,"Blood Rush | Carrion Dredger | Concert Poster | Cull the Weak | Faithful Manufactor | Hunting Dog | Imperial Decree | Lingering Animus | Mischievous Marai | Pyke, Dockside Butcher | Rek'Sai, Void Burrower | Smite | The Candlelit Sanctum | Undertitan"
+4,"Azir, Emperor of the Sands",29,11,"Arise! | Ashe, Focused | Azir, Emperor of the Sands | Azir, Sovereign | B.F. Sword | Deathgrip | Doran's Shield | Eye of the Herald | Guards! | Hall of Legends | Vi, Peacekeeper"
 5,"Kennen, Heart of the Tempest",30,11,"Ezreal, Prodigy | Fizz, Trickster | Kennen, Heart of the Tempest | Kennen, Storm of Shuriken | Kharox | Lightning Rush | Seal of Discord | Shadows of the Past | Tail-Cloaked Matriarch | Tornado Warrior | Trifarian Captain"
 6,"Nasus, Curator of the Sands",28,0,
 7,"Vex, Gloomist",32,0,
-8,"Fiora, Grand Duelist",30,16,"Akshan, Mischievous | Call to Glory | Elder Dragon | Fiora, Grand Duelist | Monastery of Hirana | Mordekaiser, Dominating | Pillaged Armory | Poppy, Paragon | Portable Portal | Repulse | Rift Herald | Riposte | Sacrifice | Salvage | Shepherd's Heirloom | Trifarian Captain"
+8,"Fiora, Grand Duelist",30,14,"Akshan, Mischievous | Call to Glory | Elder Dragon | Fiora, Grand Duelist | Monastery of Hirana | Mordekaiser, Dominating | Pillaged Armory | Poppy, Paragon | Portable Portal | Rift Herald | Riposte | Sacrifice | Shepherd's Heirloom | Trifarian Captain"
 9,"Irelia, Blade Dancer",37,0,
-15,"Draven, Glorious Executioner",34,9,"Amateur Recital | Beast Below | Cleave | Draven, Glorious Executioner | Hard Bargain | Jhin, Murderous Artist | Kha'Zix, Mutating Horror | Rek'Sai, Breacher | Spinning Axe"
-17,"Diana, Scorn of the Moon",27,10,"Diana, Lunari | Diana, Scorn of the Moon | Fizz, Trickster | Hwei, Brooding Painter | Maddened Marauder | Mega-Mech | Moonfall | Ripper's Bay | Ruined Monastery | Soulgorger"
+15,"Draven, Glorious Executioner",34,0,
+17,"Diana, Scorn of the Moon",27,9,"Diana, Lunari | Diana, Scorn of the Moon | Fizz, Trickster | Hwei, Brooding Painter | Mega-Mech | Moonfall | Ripper's Bay | Ruined Monastery | Soulgorger"
 18,"Riven, The Exile",30,0,
 24,"Lillia, Bashful Bloom",31,0,
 29,"Master Yi, Wuju Bladesman",28,0,
-30,"Ornn, Fire Below the Mountain",28,12,"Aspiring Engineer | Brutalizer | Clockwork Keeper | Cloth Armor | Mask of Foresight | Ornn, Blacksmith | Ornn, Fire Below the Mountain | Patched Porobot | Poro Snax | Seal of Focus | Sterak's Gage | Veiled Temple"
-60,"Kha'Zix, Voidreaver",34,9,"Fizz, Trickster | Hard Bargain | Irresistible Faefolk | Kha'Zix, Mutating Horror | Kha'Zix, Voidreaver | Sandswept Tomb | Tail-Cloaked Matriarch | Void Assault | Zed, Without a Sound"
-65,"Rengar, Pridestalker",28,8,"Grim Apothecary | Inferna | Irresistible Faefolk | Long Sword | Nidalee, Cat Form | Rengar, Pridestalker | Repulse | Thrill of the Hunt"
+30,"Ornn, Fire Below the Mountain",28,9,"Aspiring Engineer | Clockwork Keeper | Mask of Foresight | Ornn, Blacksmith | Ornn, Fire Below the Mountain | Patched Porobot | Poro Snax | Seal of Focus | Veiled Temple"
+60,"Kha'Zix, Voidreaver",34,6,"Fizz, Trickster | Kha'Zix, Voidreaver | Sandswept Tomb | Tail-Cloaked Matriarch | Void Assault | Zed, Without a Sound"
+65,"Rengar, Pridestalker",28,0,
 69,"Kai'Sa, Daughter of the Void",31,0,
-135,"LeBlanc, Deceiver",29,15,"Clocktower Guardian | Deathgrip | Energy Conduit | Forgotten Monument | Karthus, Eternal | LeBlanc, Deceiver | LeBlanc, Everywhere at Once | Meticulous Restorationist | Mirror Image | Mordekaiser, Dominating | Rift Herald | Sacrifice | Salvage | Shady Spectacles | Sprite Queen"
+135,"LeBlanc, Deceiver",29,14,"Clocktower Guardian | Deathgrip | Energy Conduit | Forgotten Monument | Karthus, Eternal | LeBlanc, Deceiver | LeBlanc, Everywhere at Once | Meticulous Restorationist | Mirror Image | Mordekaiser, Dominating | Rift Herald | Sacrifice | Shady Spectacles | Sprite Queen"
 145,"Evelynn, Agony's Embrace",28,0,
-194,"Ezreal, Prodigal Explorer",34,9,"Arcane Shift | Bewitching Spirit | Ezreal, Prodigal Explorer | Ezreal, Prodigy | Fizz, Trickster | Hard Bargain | Kha'Zix, Mutating Horror | Pack of Wonders | Treasure Hoard"
-201,"Lucian, Purifier",28,12,"Irresistible Faefolk | Long Sword | Lucian, Merciless | Lucian, Purifier | Noxian Demolitionist | Pendulum Blade | Portable Portal | Relentless Pursuit | Repulse | Skyfall of Areion | Trapping Grounds | Trinity Force"
-237,"Viktor, Herald of the Arcane",27,11,"Chakram Dancer | Deathgrip | Dune Devourer | Escaped Grayback | Mordekaiser, Dominating | Rift Herald | Sacrifice | Salvage | Shady Spectacles | Threshold of the Gray | Viktor, Leader"
-261,"Seraphine, Starry-Eyed Songstress",28,13,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Kennen, Keeper of Balance | Patched Porobot | Salvage | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory | Veiled Temple"
-265,"Pyke, Bloodharbor Ripper",28,12,"Amateur Demolitionist | Bewitching Spirit | Blighted Battleaxe | Death from Below | Fizz, Trickster | Hard Bargain | Lost to the Sands | Pack of Wonders | Pyke, Bloodharbor Ripper | Pyke, Dockside Butcher | Ripper's Bay | The List"
-270,"Volibear, Relentless Storm",29,8,"Dragon Roost | Dragonsoul Sage | Elder Dragon | Gentle Gemdragon | Portable Portal | Repulse | Volibear, Furious | Volibear, Relentless Storm"
-302,"Jax, Grandmaster at Arms",28,8,"Brutalizer | Counter Strike | Jax, Grandmaster at Arms | Jax, Unmatched | Lucian, Merciless | Portable Portal | Sandswept Tomb | Sterak's Gage"
-338,"Rumble, Mechanized Menace",29,10,"Angle Shot | Blighted Battleaxe | Breakneck Mech | Cloth Armor | Danger Zone | Forecaster | Gem Jammer | Long Sword | Patched Porobot | Rumble, Hotheaded"
-358,"Lux, Lady of Luminosity",32,8,"Cloth Armor | Garbage Grabber | Kennen, Keeper of Balance | Lux, Crownguard | Salvage | Seal of Insight | Trifarian Captain | Zaun Punk"
+194,"Ezreal, Prodigal Explorer",34,7,"Arcane Shift | Bewitching Spirit | Ezreal, Prodigal Explorer | Ezreal, Prodigy | Fizz, Trickster | Pack of Wonders | Treasure Hoard"
+201,"Lucian, Purifier",28,9,"Lucian, Merciless | Lucian, Purifier | Noxian Demolitionist | Pendulum Blade | Portable Portal | Relentless Pursuit | Skyfall of Areion | Trapping Grounds | Trinity Force"
+237,"Viktor, Herald of the Arcane",27,10,"Chakram Dancer | Deathgrip | Dune Devourer | Escaped Grayback | Mordekaiser, Dominating | Rift Herald | Sacrifice | Shady Spectacles | Threshold of the Gray | Viktor, Leader"
+261,"Seraphine, Starry-Eyed Songstress",28,12,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Kennen, Keeper of Balance | Patched Porobot | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory | Veiled Temple"
+265,"Pyke, Bloodharbor Ripper",28,11,"Amateur Demolitionist | Bewitching Spirit | Blighted Battleaxe | Death from Below | Fizz, Trickster | Lost to the Sands | Pack of Wonders | Pyke, Bloodharbor Ripper | Pyke, Dockside Butcher | Ripper's Bay | The List"
+270,"Volibear, Relentless Storm",29,7,"Dragon Roost | Dragonsoul Sage | Elder Dragon | Gentle Gemdragon | Portable Portal | Volibear, Furious | Volibear, Relentless Storm"
+302,"Jax, Grandmaster at Arms",28,5,"Jax, Grandmaster at Arms | Jax, Unmatched | Lucian, Merciless | Portable Portal | Sandswept Tomb"
+338,"Rumble, Mechanized Menace",29,8,"Angle Shot | Blighted Battleaxe | Breakneck Mech | Danger Zone | Forecaster | Gem Jammer | Patched Porobot | Rumble, Hotheaded"
+358,"Lux, Lady of Luminosity",32,6,"Garbage Grabber | Kennen, Keeper of Balance | Lux, Crownguard | Seal of Insight | Trifarian Captain | Zaun Punk"

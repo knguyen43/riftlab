@@ -6,6 +6,7 @@ mod hunt;
 mod kaisa;
 mod sands;
 mod spells;
+mod wild;
 const OFFER: &str = "An Offer You Can't Refuse";
 
 #[test]
@@ -287,6 +288,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
                             | "Zaun Warrens"
+                            | "Amateur Recital"
                             | "Startipped Peak"
                             | "Sigil of the Storm"
                             | "Risen Altar"
@@ -319,11 +321,16 @@ fn declaration_matrix_in_both_seats() {
                         ) {
                             spell.targets.push(
                                 g.units(
-                                    Some(if opposing == "Against the Odds" {
-                                        1 - p
-                                    } else {
-                                        p
-                                    }),
+                                    Some(
+                                        if matches!(
+                                            opposing,
+                                            "Against the Odds" | "Thrill of the Hunt" | "Repulse"
+                                        ) {
+                                            1 - p
+                                        } else {
+                                            p
+                                        },
+                                    ),
                                     None,
                                 )[0],
                             );
@@ -357,7 +364,8 @@ fn declaration_matrix_in_both_seats() {
                             g.legal().contains(&a),
                             matches!(
                                 opposing,
-                                "Icathian Rain"
+                                "Cleave"
+                                    | "Icathian Rain"
                                     | "Falling Star"
                                     | "Perfect Execution"
                                     | "Get Excited!"

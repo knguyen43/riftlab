@@ -62,12 +62,12 @@ fn every_slot_and_missing_set_reconcile() {
         );
         assert_eq!(
             missing.is_empty(),
-            matches!(rank, 6 | 7 | 9 | 18 | 24 | 29 | 69 | 145)
+            matches!(rank, 6 | 7 | 9 | 15 | 18 | 24 | 29 | 65 | 69 | 145)
         );
     }
     assert_eq!(missing_effects(9).unwrap().len(), 0);
     assert!(missing_effects(0).is_err());
     let pool: BTreeSet<_> = grouped.values().flatten().copied().collect();
     assert_eq!(pool.len(), 347);
-    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 191);
+    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 214);
 }

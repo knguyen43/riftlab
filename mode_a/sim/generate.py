@@ -37,6 +37,7 @@ competitive += ['Sigil of the Storm', 'Risen Altar', 'Nasus, Curator of the Sand
 competitive += ["Kai'Sa, Daughter of the Void", 'Get Excited!', 'Perfect Execution']
 competitive += ['Startipped Peak', "Evelynn, Agony's Embrace", 'Sabotage', 'Decree of Strength', 'Rampage', 'Mindsplitter', "K'Sante, Courageous", 'Rengar, Trophy Hunter', 'Elnuk Herd', 'Master Yi, Tempered']
 competitive += ['Alpha Strike']
+competitive += ['Long Sword', 'Rengar, Pridestalker', 'Thrill of the Hunt', 'Repulse', 'Irresistible Faefolk', 'Inferna', 'Nidalee, Cat Form', 'Grim Apothecary', 'Amateur Recital', 'Spinning Axe', 'Draven, Glorious Executioner', 'Cleave', 'Hard Bargain', 'Beast Below', "Kha'Zix, Mutating Horror", "Rek'Sai, Breacher", 'Jhin, Murderous Artist', 'Cloth Armor', "Sterak's Gage", 'Brutalizer', 'Counter Strike', 'Salvage', 'Maddened Marauder']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}

@@ -260,7 +260,15 @@ impl Game {
             }
             CastChain(mut item) => {
                 let i = self.counter_targets(&item)[a - CHAIN];
-                item.data.stack_target = Some(self.stack[i].serial);
+                if item.name == "Hard Bargain" && item.data.optional == Some(true) {
+                    if item.data.stack_target.is_none() {
+                        item.data.stack_target = Some(self.stack[i].serial);
+                        return self.cast_targets(item);
+                    }
+                    item.data.second_spell = Some(self.stack[i].serial);
+                } else {
+                    item.data.stack_target = Some(self.stack[i].serial);
+                }
                 self.cast_after_targets(item)
             }
             HideLocation(id) => self.ask_payment(
@@ -279,6 +287,7 @@ impl Game {
             OptionCost(mut item) => {
                 item.data.optional = Some(a != SKIP);
                 match item.name {
+                    "Hard Bargain" => self.cast_targets(item),
                     "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
                     "nasus" => {
@@ -335,6 +344,20 @@ impl Game {
                         }
                         self.cast_rune_targets(item);
                     }
+                }
+            }
+            Resist(serial) => {
+                if a == YES {
+                    self.ask_payment(
+                        p,
+                        Cost {
+                            energy: 2,
+                            ..Cost::FREE
+                        },
+                        Event::Draw(p, 0),
+                    );
+                } else {
+                    self.counter(serial, false);
                 }
             }
             Peak => {
@@ -586,6 +609,7 @@ impl Game {
             c.damage = 0;
             c.temp = 0;
             c.assault = 0;
+            c.shield_hit = false;
             c.stun = false;
             c.immobile = false;
             c.move_blocked_by = [false; 2];
@@ -776,6 +800,22 @@ impl Game {
                 for (p, id) in targets {
                     if let Some(i) = self.runes[p].iter().position(|r| r.id == id) {
                         self.exhaust_rune(p, i, false);
+                    }
+                }
+            }
+            Event::Bargain(serial) => {
+                if let Some(top) = self.stack.iter().find(|t| t.serial == serial) {
+                    let player = top.controller;
+                    if self.can_pay(
+                        player,
+                        Cost {
+                            energy: 2,
+                            ..Cost::FREE
+                        },
+                    ) {
+                        self.prompt(player, Decision::Resist(serial), vec![SKIP, YES]);
+                    } else {
+                        self.counter(serial, false);
                     }
                 }
             }

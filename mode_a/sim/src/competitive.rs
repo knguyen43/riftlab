@@ -105,6 +105,16 @@ const ABILITIES: &[&str] = &[
     "ascended",
     "sigil",
     "empyrean",
+    "pride",
+    "quick",
+    "cat_win",
+    "draven_win",
+    "isolated",
+    "faefolk",
+    "grim",
+    "recital",
+    "beast",
+    "marauder",
     "hunt",
     "ksante",
     "summit",
@@ -190,9 +200,12 @@ impl Game {
         {
             out[94 + k] = ability_code(item.name).map_or_else(
                 || {
-                    item.source.filter(|&i| i < 80).map_or(0., |i| {
-                        (self.cards[i].id + 1) as f32 / (DEFS.len() + ABILITIES.len()) as f32
-                    })
+                    // A trigger can outlive the original source, even after it is hidden again.
+                    item.source
+                        .filter(|&i| i < 80 && self.visible(i, v))
+                        .map_or(0., |i| {
+                            (self.cards[i].id + 1) as f32 / (DEFS.len() + ABILITIES.len()) as f32
+                        })
                 },
                 |i| (i + DEFS.len() + 1) as f32 / (DEFS.len() + ABILITIES.len()) as f32,
             );
@@ -262,7 +275,14 @@ impl Game {
         if matches!(name, "The Good Stuff" | "Hunting Blind") {
             return (0..self.field_count()).map(Field).collect();
         }
-        let ambush = name == "Rengar, Trophy Hunter";
+        let ambush = matches!(
+            name,
+            "Rengar, Trophy Hunter"
+                | "Inferna"
+                | "Grim Apothecary"
+                | "Nidalee, Cat Form"
+                | "Kha'Zix, Mutating Horror"
+        );
         let normal = self.mode == "neutral"
             && self.current_turn_player == p
             && self.stack.is_empty()
@@ -278,7 +298,16 @@ impl Game {
                     continue;
                 }
                 if ambush {
-                    if !self.units(None, Some(Field(f))).is_empty()
+                    if !self
+                        .units(
+                            if name == "Rengar, Trophy Hunter" {
+                                None
+                            } else {
+                                Some(p)
+                            },
+                            Some(Field(f)),
+                        )
+                        .is_empty()
                         || (normal && self.controller[f] == Some(p))
                     {
                         zones.push(Field(f));
@@ -310,8 +339,11 @@ impl Game {
         // Rule 356. Add Accelerate before applying the Dragon discount floor.
         if accel {
             c.energy += 1;
-            let domain = self.defn(id).domain.expect("single-domain accelerate");
-            c = c.with_power(domain, c.power(domain) + 1);
+            if let Some(domain) = self.defn(id).domain {
+                c = c.with_power(domain, c.power(domain) + 1);
+            } else {
+                c.rainbow += 1;
+            }
         }
         if (self.name(id) == "Drag Under" && self.cards[id].zone != Hand)
             || (self.name(id) == "Hold 'Em" && s.circle[p].iter().any(|&x| x))
@@ -526,7 +558,7 @@ impl Game {
         let p = item.controller;
         let z = self.cards[id].zone;
         if let Field(f) = z {
-            if self.name(id) == "Rengar, Trophy Hunter"
+            if (self.name(id) == "Rengar, Trophy Hunter" || item.data.redeploy)
                 && self.controller[f] != Some(p)
                 && self.showdown != Some(f)
             {
@@ -539,6 +571,7 @@ impl Game {
         if self.defn(id).unit {
             if let Some(c) = self.combat.as_ref().filter(|c| z == Field(c.field)) {
                 let attack = c.attacker == p;
+                self.combat_entry(id, attack);
                 if attack && self.name(id) == "Dune Drake" {
                     self.add_trigger("drake", p, Some(id), Data::default());
                 }
@@ -556,6 +589,10 @@ impl Game {
         }
         let name = match self.name(id) {
             "The Empyrean" if item.data.showoff == Some(true) => "empyrean",
+            "Long Sword" | "Cloth Armor" | "Sterak's Gage" | "Spinning Axe" => "quick",
+            "Beast Below" => "beast",
+            "Grim Apothecary" => "grim",
+            "Maddened Marauder" => "marauder",
             "Elnuk Herd" => "herd",
             "Mindsplitter" => "splitter",
             "Bilgewater Tracker" => "tracker",
@@ -603,7 +640,10 @@ impl Game {
             return;
         }
         let mut options = vec![];
-        if matches!(item.name, "blind" | "janna" | "blitz") {
+        if matches!(
+            item.name,
+            "grim" | "recital" | "faefolk" | "blind" | "janna" | "blitz"
+        ) {
             options.push(SKIP);
         }
         for id in self.units(None, None) {
@@ -625,7 +665,11 @@ impl Game {
                         && (item.source != Some(id) || c.incarnation != item.data.incarnation)
                         && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
                 }
-                "fort" => true,
+                "quick" => c.owner == p,
+                "grim" => c.owner == p && matches!(c.zone, Field(_)),
+                "recital" | "marauder" => matches!(c.zone, Field(_)),
+                "faefolk" => c.owner != p && Some(c.zone) != item.data.destination,
+                "pride" | "fort" => true,
                 "jewel" => c.owner == p,
                 "mate" | "rookie" | "bubble" => {
                     let same = item.source == Some(id) && c.incarnation == item.data.incarnation;
@@ -773,3 +817,4 @@ mod sands;
 mod shared;
 #[cfg(test)]
 mod tests;
+mod wild;

@@ -293,6 +293,10 @@ impl Game {
         if n <= 0 {
             return 0;
         }
+        if self.cards[id].shield_hit {
+            self.cards[id].shield_hit = false;
+            return 0;
+        }
         let Some(state) = self.extra.as_ref() else {
             return n;
         };
