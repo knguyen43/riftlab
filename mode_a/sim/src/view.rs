@@ -98,6 +98,7 @@ impl Decision {
             Combat(_) => 20,
             StagedOrder => 21,
             HideLocation(_) => 22,
+            Forecast(..) => 24,
             RuneTarget(_) => 23,
         }
     }

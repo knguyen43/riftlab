@@ -135,7 +135,11 @@ impl Game {
             "mundo" => self.events.push(Mundo(p, vec![])),
             "barbara" => {
                 if let Some(g) = target.filter(|&i| self.cards[i].owner != p && self.defn(i).gear) {
-                    self.events.push(Kill(g));
+                    if self.cards[g].empowered > 0 {
+                        self.cards[g].empowered -= 1;
+                    } else {
+                        self.events.push(Kill(g));
+                    }
                 }
             }
             "Smoke and Mirrors" => {

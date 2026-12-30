@@ -2,6 +2,7 @@ use super::*;
 mod bloom;
 mod cross_pool;
 mod exile;
+mod sands;
 mod spells;
 const OFFER: &str = "An Offer You Can't Refuse";
 
@@ -284,6 +285,8 @@ fn declaration_matrix_in_both_seats() {
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
                             | "Zaun Warrens"
+                            | "Sigil of the Storm"
+                            | "Risen Altar"
                             | "Void Gate"
                     ))
                 {
@@ -347,7 +350,11 @@ fn declaration_matrix_in_both_seats() {
                         assert_eq!(g.legal().contains(&a), other.spell);
                     }
                     if card.name == "Decree of Focus" {
-                        assert!(!g.legal().contains(&a));
+                        assert_eq!(
+                            g.legal().contains(&a),
+                            opposing == "Falling Star",
+                            "vs {opposing}"
+                        );
                     }
                     if !g.legal().contains(&a) {
                         continue;

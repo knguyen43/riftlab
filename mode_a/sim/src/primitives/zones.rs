@@ -62,7 +62,7 @@ impl Game {
         }
         self.known_top[p] = Some(id);
     }
-    pub(super) fn inspect(&mut self, p: usize, n: usize, public: bool) {
+    pub(crate) fn inspect(&mut self, p: usize, n: usize, public: bool) {
         let n = n.min(self.deck[p].len());
         let k = n.max(self.known_prefix(p));
         let ids = self.deck[p][..k].to_vec();

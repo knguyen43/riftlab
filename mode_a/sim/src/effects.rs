@@ -48,10 +48,12 @@ impl Game {
             }
             "jewel" | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna"
             | "blind" => self.pair_trigger_targets(item),
-            "gloom" if !self.legends[p] => {
+            "tracker" => self.cast_targets(item),
+            "sigil" => self.cast_rune_targets(item),
+            "nasus" | "gloom" if !self.legends[p] => {
                 self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
             }
-            "gloom" => {}
+            "gloom" | "nasus" => {}
             "innovator" => {
                 if self.can_pay(
                     p,
@@ -181,6 +183,12 @@ impl Game {
             // 420.4.b counts finalizations even if later countered.
             self.record(p, primitives::Metric::Plays);
             self.finalized_card(&item);
+        }
+        if matches!(item.kind, "permanent" | "ability")
+            && item.base_energy >= 7
+            && DEFS[self.legend_id(p)].name == "Nasus, Curator of the Sands"
+        {
+            self.add_trigger("nasus", p, None, Data::default());
         }
         if item.kind == "permanent" {
             let source = item.source;
@@ -383,7 +391,7 @@ impl Game {
                     self.peak[p] += 2;
                 }
             }
-            "peak_end" => self.events.push(ReadyChosenRunes(std::mem::take(
+            "nasus" | "peak_end" => self.events.push(ReadyChosenRunes(std::mem::take(
                 &mut item.data.rune_targets,
             ))),
             "Life from Stone" | "Find Your Center" => {
@@ -527,6 +535,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.sands_resolution(item, source, target) => (),
             _ if self.bloom_resolution(item, source, target) => (),
             _ if self.shared_resolution(item, source, target) => (),
             _ if self.pair().is_some() => self.resolve_pair(item, target),

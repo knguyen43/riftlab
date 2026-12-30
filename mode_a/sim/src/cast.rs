@@ -61,6 +61,7 @@ fn target_count(name: &str) -> usize {
         | "Eclipse"
         | "Hidden Blade"
         | "Wages of Pain"
+        | "Temporal Breach"
         | "Back Off"
         | "Smoke Screen"
         | "Stupefy"
@@ -383,10 +384,18 @@ impl Game {
         if self.cards[cid].owner == p || self.at_heisho(cid) {
             return 0;
         }
-        u8::from(matches!(
-            self.name(cid),
-            "Irelia, Fervent" | "Vex, Apathetic" | "Pouty Poro"
-        )) + self.stats(cid).tax
+        let extra = match self.name(cid) {
+            "Steel Paws" => 1,
+            "Nasus, Ascended" => 2,
+            "Kayle, Justified" if self.cards[cid].empowered == 3 => 3,
+            _ => 0,
+        };
+        extra
+            + u8::from(matches!(
+                self.name(cid),
+                "Irelia, Fervent" | "Vex, Apathetic" | "Pouty Poro"
+            ))
+            + self.stats(cid).tax
             + u8::from(self.fiora_keywords(cid))
     }
 
@@ -405,7 +414,14 @@ impl Game {
         if item.name == "Decree of Insight" || item.targets.iter().any(|&id| self.at_heisho(id)) {
             return cost;
         }
-        for &cid in &item.targets {
+        if item.name == "Bellows Breath" && item.data.optional == Some(true) {
+            cost.energy += 1;
+            cost.extra[2] += 1;
+        }
+        for (i, &cid) in item.targets.iter().enumerate() {
+            if item.targets[..i].contains(&cid) {
+                continue;
+            }
             cost.rainbow += self.deflect(p, cid);
         }
         cost
@@ -432,7 +448,7 @@ impl Game {
             ) && item.data.optional == Some(true),
         )
     }
-    fn cost(&self, item: &Item) -> Cost {
+    pub(super) fn cost(&self, item: &Item) -> Cost {
         self.quote(item).0
     }
     fn timing(&self, def: &Def, p: usize, priority: bool, hidden: bool) -> bool {
@@ -514,6 +530,15 @@ impl Game {
         ) {
             return self.pair_targets(p, def.name, total, cost) != 0;
         }
+        if matches!(def.name, "Falling Star" | "Icathian Rain") {
+            return self.units(None, None).into_iter().any(|id| {
+                self.can_target(p, id)
+                    && total.covers(Cost {
+                        rainbow: cost.rainbow + self.deflect(p, id),
+                        ..cost
+                    })
+            });
+        }
         if is_counter(def.name) {
             self.stack
                 .iter()
@@ -521,6 +546,7 @@ impl Game {
         } else if matches!(
             def.name,
             "Smoke and Mirrors"
+                | "Temporal Breach"
                 | "Back Off"
                 | "Drag Under"
                 | "Hidden Blade"
@@ -681,6 +707,13 @@ impl Game {
             } else if own_open && self.mode == "neutral" && card.zone.board() {
                 let def = &DEFS[card.id];
                 if EXT
+                    && self
+                        .empower_price(cid)
+                        .is_some_and(|(_, cost)| total.covers(cost))
+                {
+                    actions.push(EMPOWER + slot);
+                }
+                if EXT
                     && def.name == "Riven, Deserter"
                     && self.has_ready_unit(p)
                     && self
@@ -822,6 +855,14 @@ impl Game {
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
             }
+            EMPOWER.. => {
+                let id = action - EMPOWER + 40 * p;
+                let (base, cost) = self.empower_price(id).unwrap();
+                let mut item = self.item("empower", p, Some(id), "ability");
+                item.data.incarnation = self.cards[id].incarnation;
+                item.base_energy = base;
+                self.ask_payment(p, cost, Event::Finalize(item));
+            }
             FORGE.. => {
                 let (base, name) = if action >= RIVEN {
                     (RIVEN, "riven_ready")
@@ -906,6 +947,12 @@ impl Game {
     }
 
     pub(super) fn cast_targets(&mut self, item: Item) {
+        if matches!(
+            item.name,
+            "Bellows Breath" | "Falling Star" | "Singularity" | "Icathian Rain" | "tracker"
+        ) {
+            return self.volley(item, false);
+        }
         if item.data.activation.is_some() {
             return self.pay_ability(item);
         }
@@ -965,6 +1012,7 @@ impl Game {
             } else if matches!(
                 item.name,
                 "Smoke and Mirrors"
+                    | "Temporal Breach"
                     | "Back Off"
                     | "Drag Under"
                     | "Hidden Blade"
@@ -1052,6 +1100,7 @@ impl Game {
             let candidates = if matches!(
                 item.name,
                 "Smoke and Mirrors"
+                    | "Temporal Breach"
                     | "Back Off"
                     | "Drag Under"
                     | "Hidden Blade"
@@ -1141,7 +1190,7 @@ impl Game {
             }
         } else if matches!(
             item.name,
-            "Incorrigible Construct" | "Battle Preparations" | "Gutter Guardian"
+            "The Empyrean" | "Incorrigible Construct" | "Battle Preparations" | "Gutter Guardian"
         ) && item.data.showoff.is_none()
         {
             let mut actions = self.recycle_actions();
@@ -1150,7 +1199,9 @@ impl Game {
                 let zone = self.cards[cid].zone;
                 if (zone == Hand || zone.board())
                     && item.source != Some(cid)
-                    && if item.name == "Incorrigible Construct" {
+                    && if item.name == "The Empyrean" {
+                        cid < 80
+                    } else if item.name == "Incorrigible Construct" {
                         self.is_mech(cid)
                     } else if item.name == "Gutter Guardian" {
                         self.defn(cid).hidden
@@ -1169,7 +1220,14 @@ impl Game {
 
     pub(super) fn cast_rune_targets(&mut self, item: Item) {
         let p = item.controller;
-        let required = item.name == "peak_end"
+        if item.name == "sigil" && item.data.rune_targets.is_empty() && !self.runes[p].is_empty() {
+            return self.prompt(
+                p,
+                Decision::RuneTarget(item),
+                (1500..1500 + self.runes[p].len()).collect(),
+            );
+        }
+        let required = matches!(item.name, "peak_end" | "nasus")
             || (item.name == "Battle Preparations" && item.data.showoff == Some(true));
         if required && !item.data.rune_targets_done && item.data.rune_targets.len() < 2 {
             let mut actions = self.recycle_actions();
@@ -1487,6 +1545,7 @@ mod tests {
                         | "Hidden Blade"
                         | "Wages of Pain"
                         | "Smoke and Mirrors"
+                        | "Bellows Breath"
                         | "Back Off"
                         | "Falling Comet"
                         | "Punch First"

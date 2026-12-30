@@ -116,6 +116,7 @@ impl Game {
         let lair = matches!(card.zone,Field(f) if self.field_name(f)=="Vilemaw's Lair");
         if standard
             && matches!(card.zone, Field(f) if self.field_name(f)!="Windswept Hillock")
+            && !(card.empowered == 3 && self.name(cid) == "Kayle, Justified")
             && !self.stats(cid).travel
             && !self.fiora_keywords(cid)
             && !self.owned(card.owner).any(|g| {
@@ -742,7 +743,20 @@ impl Game {
                 return self.prompt(p, Decision::Guardian(cid), actions);
             }
         }
+        let zone = self.cards[cid].zone;
+        let alone = self.name(cid) == "Lonely Poro"
+            && self.units(Some(p), Some(zone)).len() == 1
+            && !batch.is_some_and(|b| {
+                self.pair()
+                    .is_some_and(|s| s.last_deaths.contains(&(b, p, zone)))
+            });
+        if let Some(b) = batch.filter(|_| self.pair().is_some() && self.defn(cid).unit) {
+            let deaths = &mut self.pair_mut().last_deaths;
+            deaths.retain(|x| x.0 == b);
+            deaths.push((b, p, zone));
+        }
         if let Some(trigger) = match self.name(cid) {
+            "Lonely Poro" if alone => Some("lonely"),
             "Scuttle Crab" => Some("scuttle_death"),
             "Watchful Sentry" => Some("sentry"),
             "Sprite Fountain" => Some("fountain"),
@@ -820,6 +834,14 @@ impl Game {
         );
         if conquer {
             self.batch += 1;
+            if self.field_name(field) == "Sigil of the Storm" {
+                self.add_trigger("sigil", p, None, Data::default());
+            }
+            for id in self.units(Some(p), Some(Field(field))) {
+                if self.name(id) == "Nasus, Ascended" && self.cards[id].empowered > 0 {
+                    self.add_trigger("ascended", p, Some(id), Data::default());
+                }
+            }
             if self.legend_id(p) == DANCER {
                 self.add_trigger("legend_conquer", p, None, Data::default());
             }

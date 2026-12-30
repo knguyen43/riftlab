@@ -233,7 +233,17 @@ impl Game {
                 self.mundo(p, chosen);
             }
             Window | Priority => self.window_action(p, a),
+            Forecast(mut rest, mut kept) => {
+                if a != YES {
+                    rest.retain(|&id| id != target());
+                    kept.push(target());
+                }
+                self.forecast(p, rest, kept, a == YES);
+            }
             CastTarget(mut item) => {
+                if a == YES && matches!(item.name, "Bellows Breath" | "Singularity" | "tracker") {
+                    return self.volley(item, true);
+                }
                 if a == YES {
                     self.cast_after_targets(item)
                 } else {
@@ -266,6 +276,13 @@ impl Game {
             OptionCost(mut item) => {
                 item.data.optional = Some(a != SKIP);
                 match item.name {
+                    "Bellows Breath" => self.cast_targets(item),
+                    "nasus" => {
+                        if a == YES {
+                            self.legends[p] = true;
+                            self.cast_rune_targets(item);
+                        }
+                    }
                     "gloom" => {
                         if a == YES {
                             self.legends[p] = true;
@@ -319,6 +336,9 @@ impl Game {
             ShowOff(mut item) => {
                 item.data.showoff = Some(a != SKIP);
                 if a != SKIP {
+                    if item.name == "The Empyrean" {
+                        item.data.unit = self.defn(target()).power as usize;
+                    }
                     self.cards[target()].known_to = [true; 2];
                 }
                 self.cast_rune_targets(item)
@@ -705,6 +725,15 @@ impl Game {
                         self.exhaust_rune(p, i, false);
                     }
                 }
+            }
+            Event::Forecast(p, n) => {
+                self.inspect(p, n, false);
+                self.forecast(
+                    p,
+                    self.deck[p][..n.min(self.deck[p].len())].to_vec(),
+                    vec![],
+                    false,
+                );
             }
             Event::Predict(p) => {
                 if let Some(&id) = self.deck[p].first() {

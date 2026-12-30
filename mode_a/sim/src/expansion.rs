@@ -77,7 +77,7 @@ impl Game {
                                 && self.extra_targets(p, name, &[i], total, next, hidden) != 0
                         }
                 }
-                "Back Off" => hidden.is_none_or(|f| loc == Field(f)),
+                "Temporal Breach" | "Back Off" => hidden.is_none_or(|f| loc == Field(f)),
                 "Hidden Blade" | "Wages of Pain" | "Drag Under" => {
                     matches!(loc, Field(_)) && hidden.is_none_or(|f| loc == Field(f))
                 }

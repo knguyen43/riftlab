@@ -17,6 +17,7 @@ pub(super) struct State {
     finalized: [u128; 2],
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
+    pub(super) last_deaths: Vec<(u32, usize, Zone)>,
     fallen: Vec<(u32, usize, usize, u32)>,
 }
 impl State {
@@ -97,6 +98,13 @@ const ABILITIES: &[&str] = &[
     "lab",
     "mundo",
     "jewel",
+    "empower",
+    "nasus",
+    "ascended",
+    "sigil",
+    "empyrean",
+    "tracker",
+    "lonely",
     "barbara",
     "fountain",
 ];
@@ -483,7 +491,27 @@ impl Game {
                 self.staged[f].get_or_insert(p);
             }
         }
+        if self.defn(id).unit {
+            if let Some(c) = self.combat.as_ref().filter(|c| z == Field(c.field)) {
+                let attack = c.attacker == p;
+                if attack && self.name(id) == "Dune Drake" {
+                    self.add_trigger("drake", p, Some(id), Data::default());
+                }
+                self.notice(
+                    if attack {
+                        Moment::Attacked
+                    } else {
+                        Moment::Defended
+                    },
+                    p,
+                    Some(id),
+                    1,
+                );
+            }
+        }
         let name = match self.name(id) {
+            "The Empyrean" if item.data.showoff == Some(true) => "empyrean",
+            "Bilgewater Tracker" => "tracker",
             "Gutter Guardian" if item.data.showoff == Some(true) => "gutter",
             "Demacian Diplomat" => "diplomat",
             "Kinkou Initiate" => "kinkou",
@@ -511,6 +539,7 @@ impl Game {
             Some(id),
             Data {
                 destination: Some(z),
+                unit: item.data.unit,
                 hidden: item.data.hidden,
                 hidden_field: item.data.hidden_field,
                 ..Data::default()
@@ -685,6 +714,7 @@ impl Game {
 }
 
 mod bloom;
+mod sands;
 mod shared;
 #[cfg(test)]
 mod tests;

@@ -9,12 +9,24 @@ impl Game {
             for d in Domain::ALL {
                 b[d as usize] = self.pools[p].power(d) as f32 / 12.;
             }
+            // Two physical slots per float. Each Empower count occupies two bits.
+            for slot in 0..40 {
+                let count = self.cards[40 * p + slot].empowered;
+                b[102 + slot / 2] += f32::from(count << (2 * (slot % 2))) / 15.;
+            }
             for (i, r) in self.runes[p].iter().enumerate() {
                 b[6 + i * 7 + r.domain as usize] = 1.;
                 b[6 + i * 7 + 6] = u8::from(r.exhausted) as f32;
             }
             for (i, d) in self.known_rune_bottom[p].iter().enumerate() {
                 b[90 + i] = (*d as u8 + 1) as f32 / 6.;
+            }
+        }
+        if let Some(Decision::Forecast(_, kept)) = &self.decision {
+            if self.actor == v {
+                for (rank, &id) in kept.iter().enumerate() {
+                    x[280 + id % 40] = (rank + 1) as f32 / 40.;
+                }
             }
         }
         let cost = match &self.decision {

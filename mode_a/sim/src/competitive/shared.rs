@@ -31,6 +31,8 @@ impl Game {
             0
         };
         let extra = match self.name(id) {
+            "Steel Paws" if c.empowered > 0 => 7,
+            "Kayle, Justified" => 2 * i16::from(c.empowered),
             "Dr. Mundo, Expert" if c.zone.board() => self
                 .owned(c.owner)
                 .filter(|&i| self.cards[i].zone == Trash)

@@ -2,22 +2,16 @@ name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,h
 Decree of Strength,8,ven-085-166,,True,False,True,True
 Rampage,8,ven-083-166,,True,False,True,True
 Sabotage,8,ogn-156-298,,True,False,True,True
-Bellows Breath,7,sfd-080-221,,True,False,True,True
 "Rengar, Trophy Hunter",7,unl-120-219 unl-120a-219 ven-179-166,,True,False,True,True
 Salvage,7,ogn-224-298,,True,False,True,True
-Temporal Breach,6,ven-066-166,,True,False,True,True
-The Empyrean,6,rad-060-167,,True,False,True,True
-Falling Star,5,ogn-029-298,,True,False,True,True
 "Fizz, Trickster",5,sfd-140-221,,True,False,True,True
 Repulse,5,unl-106-219,,True,False,True,True
-Bilgewater Tracker,4,rad-003-167,,True,False,True,True
 Hard Bargain,4,sfd-136-221,,True,False,True,True
 Irresistible Faefolk,4,unl-112-219,,True,False,True,True
 "Kha'Zix, Mutating Horror",4,unl-143-219 unl-143a-219,,True,False,True,True
 Long Sword,4,sfd-022-221,,True,False,True,True
 "Mordekaiser, Dominating",4,rad-137-167 rad-137a-167,,True,False,True,True
 Portable Portal,4,rad-087-167,,True,False,True,True
-Singularity,4,ogn-105-298,,True,False,True,True
 Trifarian Captain,4,rad-129-167,,True,False,True,True
 Brutalizer,3,sfd-042-221,,True,True,True,True
 Cloth Armor,3,sfd-064-221,,True,True,True,True
@@ -27,7 +21,6 @@ Deathgrip,3,sfd-163-221,,True,False,True,True
 Patched Porobot,3,ven-058-166,,True,False,True,True
 Rift Herald,3,unl-179-219 unl-179a-219,,True,False,True,True
 Sacrifice,3,unl-173-219,,True,False,True,True
-Sigil of the Storm,3,ogn-287-298,,True,False,True,True
 Amateur Recital,2,unl-207-219,,True,False,True,True
 Bewitching Spirit,2,unl-121-219,,True,False,True,True
 Blighted Battleaxe,2,unl-019-219,,True,True,True,True
@@ -41,10 +34,8 @@ Elnuk Herd,2,rad-081-167,,True,False,True,True
 Hunting Dog,2,rad-119-167,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 Inferna,2,unl-002-219,,True,False,True,True
-"Kayle, Justified",2,ven-134-166 ven-185-166,,True,False,True,True
 "Kennen, Heart of the Tempest",2,ven-155-166 ven-197-166 ven-197-star-166,,True,False,True,True
 Lightning Rush,2,ven-156-166,,True,False,True,True
-Lonely Poro,2,sfd-036-221 unl-221-219,,True,False,True,True
 "Lucian, Merciless",2,sfd-113-221 sfd-113a-221,,True,False,True,True
 Mindsplitter,2,ogn-192-298,,True,False,True,True
 Monastery of Hirana,2,ogn-282-298,,True,False,True,True
@@ -107,7 +98,6 @@ Grim Apothecary,1,unl-021-219,,True,False,True,True
 Guards!,1,sfd-154-221,,True,False,True,True
 Hall of Legends,1,sfd-210-221,,True,False,True,True
 "Hwei, Brooding Painter",1,unl-080-219,,True,False,True,True
-Icathian Rain,1,ogn-248-298,,True,False,True,True
 "Illaoi, Prophet of the Great Kraken",1,ven-109-166 ven-182-166,,True,False,True,True
 "Jax, Grandmaster at Arms",1,sfd-193-221 sfd-245-221,,True,False,True,True
 "Jax, Unmatched",1,sfd-054-221 sfd-054a-221,,True,False,True,True
@@ -133,8 +123,6 @@ Meticulous Restorationist,1,rad-120-167,,True,False,True,True
 Mirror Image,1,unl-200-219,,True,False,True,True
 Mischievous Marai,1,unl-003-219,,True,False,True,True
 Moonfall,1,unl-198-219,,True,False,True,True
-"Nasus, Ascended",1,ven-046-166 ven-046a-166,,True,False,True,True
-"Nasus, Curator of the Sands",1,ven-145-166 ven-192-166 ven-192-star-166,,True,False,True,True
 Noxian Demolitionist,1,ven-080-166,,True,False,True,True
 "Ornn, Blacksmith",1,sfd-058-221 sfd-058a-221,,True,False,True,True
 "Ornn, Fire Below the Mountain",1,sfd-189-221 sfd-244-221,,True,False,True,True
@@ -147,7 +135,6 @@ Poro Snax,1,sfd-046-221,,True,False,True,True
 Relentless Pursuit,1,sfd-184-221,,True,False,True,True
 "Rengar, Pridestalker",1,unl-183-219 unl-227-219 unl-227-star-219,,True,False,True,True
 Riposte,1,sfd-206-221,,True,False,True,True
-Risen Altar,1,ven-163-166,,True,False,True,True
 "Rumble, Hotheaded",1,sfd-026-221 sfd-026a-221,,True,False,True,True
 Seal of Discord,1,ogn-204-298 sfd-234-221,,True,False,True,True
 Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
@@ -164,7 +151,6 @@ Smite,1,unl-007-219,,True,False,True,True
 Spinning Axe,1,sfd-186-221,,True,False,True,True
 Sprite Queen,1,unl-084-219,,True,False,True,True
 Startipped Peak,1,ogn-288-298,,True,False,True,True
-Steel Paws,1,ven-043-166,,True,False,True,True
 The Candlelit Sanctum,1,ogn-291-298,,True,False,True,True
 The Harrowing,1,ogn-198-298,,True,False,True,True
 The List,1,unl-138-219,,True,False,True,True
