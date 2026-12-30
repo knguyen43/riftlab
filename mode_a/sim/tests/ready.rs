@@ -21,7 +21,7 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
         assert!(run("deck").status.success());
         assert_eq!(
             run("ready").status.success(),
-            matches!(rank, 6 | 7 | 9 | 18 | 24)
+            matches!(rank, 6 | 7 | 9 | 18 | 24 | 69)
         );
     }
     std::fs::remove_file(&path).unwrap();

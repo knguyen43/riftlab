@@ -53,6 +53,15 @@ impl Game {
             _ => 0,
         };
         local
+            + if self
+                .combat
+                .as_ref()
+                .is_some_and(|b| b.attacker == c.owner && c.zone == Field(b.field))
+            {
+                c.assault
+            } else {
+                0
+            }
             + extra
             + 2 * barons
             + if self.name(id) == "Draven, Showboat" && c.zone.board() {

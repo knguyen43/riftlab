@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;177] = [
+pub(super) static DEFS: [Def;180] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -180,9 +180,12 @@ pub(super) static DEFS: [Def;177] = [
     Def { name:"Singularity", domain:Some(Domain::Mind), energy:6, power:2, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Icathian Rain", domain:None, energy:7, power:3, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Bilgewater Tracker", domain:Some(Domain::Fury), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Kai'Sa, Daughter of the Void", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Get Excited!", domain:Some(Domain::Fury), energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Perfect Execution", domain:Some(Domain::Fury), energy:3, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
 ];
 #[rustfmt::skip]
-pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108, 156, 162, 165];
+pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108, 156, 162, 165, 177];
 #[rustfmt::skip]
 pub(super) const MECHS: &[usize] = &[4, 104, 119, 121, 152];
 #[rustfmt::skip]

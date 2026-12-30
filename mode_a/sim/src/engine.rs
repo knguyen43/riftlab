@@ -333,6 +333,36 @@ impl Game {
                     }
                 }
             }
+            SpellPower(item) => {
+                let cost = self.cost(&item);
+                let due = if a == SKIP {
+                    cost
+                } else {
+                    self.legends[p] = true;
+                    if a == PAYMENT + 6 {
+                        Cost {
+                            rainbow: cost.rainbow - 1,
+                            ..cost
+                        }
+                    } else {
+                        let d = Domain::ALL[a - PAYMENT];
+                        cost.with_power(d, cost.power(d) - 1)
+                    }
+                };
+                self.ask_payment(p, due, Event::Finalize(item));
+            }
+            Excited(unit) => {
+                let id = target();
+                let amount = self.defn(id).energy;
+                self.return_card(id, Trash);
+                if let Some(u) =
+                    unit.filter(|&i| self.is_board(i) && matches!(self.cards[i].zone, Field(_)))
+                {
+                    if let Err(e) = self.damage_unit(u, i32::from(amount)) {
+                        self.fail(e);
+                    }
+                }
+            }
             ShowOff(mut item) => {
                 item.data.showoff = Some(a != SKIP);
                 if a != SKIP {
@@ -533,6 +563,7 @@ impl Game {
             let c = &mut self.cards[cid];
             c.damage = 0;
             c.temp = 0;
+            c.assault = 0;
             c.stun = false;
             c.immobile = false;
             c.move_blocked_by = [false; 2];

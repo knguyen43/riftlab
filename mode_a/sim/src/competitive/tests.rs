@@ -2,6 +2,7 @@ use super::*;
 mod bloom;
 mod cross_pool;
 mod exile;
+mod kaisa;
 mod sands;
 mod spells;
 const OFFER: &str = "An Offer You Can't Refuse";
@@ -352,7 +353,10 @@ fn declaration_matrix_in_both_seats() {
                     if card.name == "Decree of Focus" {
                         assert_eq!(
                             g.legal().contains(&a),
-                            opposing == "Falling Star",
+                            matches!(
+                                opposing,
+                                "Falling Star" | "Perfect Execution" | "Get Excited!"
+                            ),
                             "vs {opposing}"
                         );
                     }

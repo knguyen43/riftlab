@@ -50,7 +50,9 @@ fn is_counter(name: &str) -> bool {
 fn target_count(name: &str) -> usize {
     match name {
         "Smoke and Mirrors" | "Defiant Dance" | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
-        "forge"
+        "Get Excited!"
+        | "Perfect Execution"
+        | "forge"
         | "riven_ready"
         | "Decree of Unity"
         | "Decree of Insight"
@@ -95,6 +97,10 @@ fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: u
             "Up from the Deep" => c.energy = 3,
             "Brittle Steel" => {
                 c.energy = 4;
+                c = c.with_power(Domain::Fury, 1);
+            }
+            "Perfect Execution" => {
+                c.energy = 3;
                 c = c.with_power(Domain::Fury, 1);
             }
             "Onslaught" => c.energy = 4,
@@ -202,12 +208,12 @@ impl Units {
             }
         }
         let mut choices = match name {
-            "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
+            "Get Excited!" | "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
                 (self.friendly | eligible) & self.battlefield
             }
             "Against the Odds" => self.friendly & self.battlefield,
             "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy" | "Onslaught"
-            | "Punch First" => self.friendly | eligible,
+            | "Perfect Execution" | "Punch First" => self.friendly | eligible,
             "Supernova" | "Battle Preparations" | "Discipline" => self.friendly | eligible,
             "Defiant Dance" => {
                 let pool = self.friendly | eligible;
@@ -448,6 +454,53 @@ impl Game {
             ) && item.data.optional == Some(true),
         )
     }
+    // Kai'Sa supplies one flexible Power exclusively inside a spell payment.
+    // Bind it to a symbol before ordinary payment so no unused Power leaks.
+    fn kaisa_ready(&self, p: usize) -> bool {
+        !self.legends[p] && DEFS[self.legend_id(p)].name == "Kai'Sa, Daughter of the Void"
+    }
+    fn spell_budget(&self, p: usize, mut total: Pool, spell: bool) -> Pool {
+        if spell && self.kaisa_ready(p) {
+            total.any_power = total.any_power.saturating_add(1);
+        }
+        total
+    }
+    pub(super) fn can_pay_card(&self, item: &Item) -> bool {
+        let p = item.controller;
+        self.spell_budget(p, self.potential(p), item.kind == "spell")
+            .covers(self.cost(item))
+    }
+    pub(super) fn pay_card(&mut self, item: Item) {
+        let p = item.controller;
+        let cost = self.cost(&item);
+        if item.kind == "spell" && self.kaisa_ready(p) {
+            let mut opts = vec![];
+            for d in Domain::ALL {
+                let n = cost.power(d);
+                if n > 0 && self.can_pay(p, cost.with_power(d, n - 1)) {
+                    opts.push(PAYMENT + d as usize);
+                }
+            }
+            if cost.rainbow > 0
+                && self.can_pay(
+                    p,
+                    Cost {
+                        rainbow: cost.rainbow - 1,
+                        ..cost
+                    },
+                )
+            {
+                opts.push(PAYMENT + 6);
+            }
+            if !opts.is_empty() {
+                if self.can_pay(p, cost) {
+                    opts.push(SKIP);
+                }
+                return self.prompt(p, Decision::SpellPower(item), opts);
+            }
+        }
+        self.ask_payment(p, cost, Event::Finalize(item));
+    }
     pub(super) fn cost(&self, item: &Item) -> Cost {
         self.quote(item).0
     }
@@ -508,7 +561,7 @@ impl Game {
         if def.name == "Life from Stone" && !self.has_ready_unit(p) {
             return false;
         }
-        let mut total = total;
+        let mut total = self.spell_budget(p, total, def.spell);
         if self.pair().is_some() && (def.unit || def.gear) {
             return self
                 .pair_locations(p, cid)
@@ -664,7 +717,7 @@ impl Game {
                 && (card.id == SHROUD_ID
                     || matches!(
                         DEFS[card.id].name,
-                        "Up from the Deep" | "Brittle Steel" | "Onslaught"
+                        "Up from the Deep" | "Brittle Steel" | "Onslaught" | "Perfect Execution"
                     ));
             if in_hand || hidden || flow {
                 let def = &DEFS[card.id];
@@ -990,7 +1043,7 @@ impl Game {
                 (CHAIN..CHAIN + count).collect(),
             );
         } else if item.targets.len() < target_count(item.name) {
-            let mut total = self.potential(p);
+            let mut total = self.spell_budget(p, self.potential(p), item.kind == "spell");
             let (bill, credit) = if item.name == "equip"
                 && self.name(item.source.unwrap()) == "Blade of the Exile"
                 && self.has_ready_unit(p)
@@ -1040,7 +1093,7 @@ impl Game {
                     let mut bare = item.clone();
                     bare.targets.clear();
                     let (base, credit) = self.quote(&bare);
-                    let mut pool = self.potential(p);
+                    let mut pool = self.spell_budget(p, self.potential(p), item.kind == "spell");
                     pool.any_power = pool.any_power.saturating_add(credit);
                     let local =
                         units.candidates(item.name, &item.targets, pool, base) & units.heisho;
@@ -1241,7 +1294,7 @@ impl Game {
             }
             self.prompt(p, Decision::RuneTarget(item), actions);
         } else if matches!(item.kind, "spell" | "permanent") || item.name == "equip" {
-            self.ask_payment(p, self.cost(&item), Event::Finalize(item));
+            self.pay_card(item);
         } else {
             if item.name == "forge" {
                 self.legends[p] = true;
@@ -1538,6 +1591,7 @@ mod tests {
                 let action = matches!(
                     d.name,
                     "Find Your Center"
+                        | "Get Excited!"
                         | "Hextech Ray"
                         | "Sky Splitter"
                         | "Drag Under"

@@ -71,6 +71,8 @@ impl Decision {
             CastTarget(_) => 4,
             CastLocation(_) => 5,
             CastChain(_) => 6,
+            SpellPower(_) => 8,
+            Excited(_) => 17,
             ShowOff(_) => 7,
             OptionCost(_) | ConfirmReturn(..) => 9,
             Payment(..) => 8,
@@ -108,6 +110,7 @@ impl Decision {
             | CastChain(t)
             | CastLocation(t)
             | OptionCost(t)
+            | SpellPower(t)
             | ShowOff(t)
             | RuneTarget(t)
             | Payment(_, Event::Finalize(t), _)
@@ -171,6 +174,14 @@ impl Game {
         ]);
         for (k, &id) in t.targets.iter().take(2).enumerate() {
             out[56 + k] = (self.rel(id, viewer) + 1) as f32 / 80.
+        }
+        if matches!(t.name, "Icathian Rain" | "Bellows Breath") {
+            for (k, &id) in t.targets.iter().enumerate() {
+                out[56 + k] = (self.rel(id, viewer) + 1) as f32 / 128.;
+            }
+            out[62] = t.data.split.map_or(0., |i| (i + 1) as f32 / 4.);
+            out[63] = bit(t.data.optional == Some(true));
+            return;
         }
         out[58] = t
             .data
@@ -317,14 +328,21 @@ impl Game {
                 might
             };
             b[62] = bit(c.zone == Hidden(2));
+            b[63] = c.assault as f32 / 12.;
             b[54..62].copy_from_slice(&[
                 bit(matches!(c.id, IRELIA_ID | VEX_ID)
-                    || (c.zone.board() && (d.name == "Pouty Poro" || self.fiora_keywords(i)))),
+                    || (c.zone.board()
+                        && (matches!(d.name, "Pouty Poro" | "Steel Paws" | "Nasus, Ascended")
+                            || c.empowered == 3
+                            || self.fiora_keywords(i)))),
                 d.might as f32 / 12.,
                 bit(d.unit),
                 might as f32 / 12.,
                 bit((c.id == SHROUD_ID
-                    || matches!(d.name, "Up from the Deep" | "Brittle Steel" | "Onslaught"))
+                    || matches!(
+                        d.name,
+                        "Up from the Deep" | "Brittle Steel" | "Onslaught" | "Perfect Execution"
+                    ))
                     && c.zone == Trash),
                 bit(c.zone.board()),
                 bit(c.blocked(v)),

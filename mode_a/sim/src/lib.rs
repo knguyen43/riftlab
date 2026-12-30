@@ -140,6 +140,7 @@ struct Rune {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Card {
     empowered: u8,
+    assault: i16,
     id: usize,
     owner: usize,
     zone: Zone,
@@ -252,6 +253,8 @@ enum Decision {
     CastLocation(Item),
     CastChain(Item),
     HideLocation(usize),
+    SpellPower(Item),
+    Excited(Option<usize>),
     ShowOff(Item),
     OptionCost(Item),
     ConfirmReturn(usize, u32),

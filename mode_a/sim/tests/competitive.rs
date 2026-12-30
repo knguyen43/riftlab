@@ -3,49 +3,24 @@
 use riftlab_sim::{pool, Game, EFFECT_FEATURES, END, HIDDEN, NUM_ACTIONS, PASS, PLAY};
 fn sweep(n: usize) {
     let lists = pool::registrations();
-    let a = pool::loadout(&lists[&7]).unwrap();
-    let b = pool::loadout(&lists[&9]).unwrap();
-    let r = pool::loadout(&lists[&18]).unwrap();
-    let l = pool::loadout(&lists[&24]).unwrap();
-    let nasus = pool::loadout(&lists[&6]).unwrap();
+    let ready = [6, 7, 9, 18, 24, 69].map(|rank| pool::loadout(&lists[&rank]).unwrap());
+    let width = ready.len();
+    let pairs = width * width;
     let mut decisions = 0;
     let mut samples = 0;
     let mut row = vec![0.; EFFECT_FEATURES];
     let mut other = row.clone();
     for seed in 0..n {
-        let mut decks = match seed % 25 {
-            16 => [nasus.clone(), nasus.clone()],
-            17 => [nasus.clone(), a.clone()],
-            18 => [nasus.clone(), b.clone()],
-            19 => [nasus.clone(), r.clone()],
-            20 => [nasus.clone(), l.clone()],
-            21 => [a.clone(), nasus.clone()],
-            22 => [b.clone(), nasus.clone()],
-            23 => [r.clone(), nasus.clone()],
-            24 => [l.clone(), nasus.clone()],
-            9 => [l.clone(), l.clone()],
-            10 => [l.clone(), a.clone()],
-            11 => [l.clone(), b.clone()],
-            12 => [l.clone(), r.clone()],
-            13 => [a.clone(), l.clone()],
-            14 => [b.clone(), l.clone()],
-            15 => [r.clone(), l.clone()],
-            4 => [r.clone(), r.clone()],
-            5 => [r.clone(), a.clone()],
-            6 => [r.clone(), b.clone()],
-            7 => [a.clone(), r.clone()],
-            8 => [b.clone(), r.clone()],
-            0 => [a.clone(), b.clone()],
-            1 => [b.clone(), a.clone()],
-            2 => [a.clone(), a.clone()],
-            _ => [b.clone(), b.clone()],
-        };
+        let mut decks = [
+            ready[seed % width].clone(),
+            ready[seed / width % width].clone(),
+        ];
         for (p, d) in decks.iter_mut().enumerate() {
-            for k in 0..(seed / 25 + p) % 11 {
+            for k in 0..(seed / pairs + p) % 11 {
                 d.swap((seed * 7 + k) % 39, (seed / 3 + k) % 10).unwrap();
             }
         }
-        let mut g = Game::deal(3100 + seed as u64, (seed / 25) % 2, &decks).unwrap();
+        let mut g = Game::deal(3100 + seed as u64, (seed / pairs) % 2, &decks).unwrap();
         assert_eq!(g.feature_count(), EFFECT_FEATURES);
         let mut x = seed as u64 + 41;
         let mut replay = g.clone();
@@ -107,8 +82,8 @@ fn sweep(n: usize) {
     println!("{n} competitive games, {decisions} decisions and {samples} sampled worlds");
 }
 #[test]
-fn five_lists_all_mirrors_cross_matches_and_sideboards() {
-    sweep(48);
+fn six_lists_all_mirrors_cross_matches_and_sideboards() {
+    sweep(72);
 }
 #[test]
 #[ignore = "extended registration sweep"]

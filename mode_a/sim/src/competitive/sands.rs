@@ -31,7 +31,7 @@ impl Game {
         }
         if item.name == "Bellows Breath" && item.data.optional.is_none() {
             item.data.optional = Some(true);
-            if self.can_pay(p, self.cost(&item)) {
+            if self.can_pay_card(&item) {
                 return self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]);
             }
             item.data.optional = Some(false);
@@ -54,7 +54,7 @@ impl Game {
                     continue;
                 }
                 item.targets.push(id);
-                if self.can_pay(p, self.cost(&item)) {
+                if self.can_pay_card(&item) {
                     menu.push(self.card_action(id, p));
                 }
                 item.targets.pop();
@@ -68,7 +68,7 @@ impl Game {
             item.data.split = Some(item.targets.len());
             return self.volley(item, false);
         }
-        self.ask_payment(p, self.cost(&item), Event::Finalize(item));
+        self.pay_card(item);
     }
     pub(crate) fn forecast(
         &mut self,
@@ -104,6 +104,22 @@ impl Game {
     ) -> bool {
         let p = item.controller;
         match item.name {
+            "Perfect Execution" => {
+                if let Some(id) = target {
+                    self.cards[id].assault += 3;
+                    self.events.push(Event::Ready(id, p));
+                }
+            }
+            "Get Excited!" => {
+                let menu: Vec<_> = self
+                    .hand(p)
+                    .into_iter()
+                    .map(|id| self.card_action(id, p))
+                    .collect();
+                if !menu.is_empty() {
+                    self.prompt(p, Decision::Excited(target), menu);
+                }
+            }
             "empower" => {
                 if let Some(id) = source.filter(|&i| self.empower_price(i).is_some()) {
                     self.cards[id].empowered += 1;

@@ -34,6 +34,7 @@ competitive += ['Baron Nashor']
 competitive += ['Time Warp', 'Decree of Unity', 'Lilting Lullaby', 'Drag Under', 'Retreat', 'Up from the Deep', 'Show of Strength', 'Consult the Past', 'Against the Odds', "Hold 'Em", 'Eclipse', 'Hidden Blade', 'Decree of Insight', 'Wages of Pain', 'Back Off', 'Disarming Rake', 'Sett, Kingpin', 'Black Rose Dignitary', "Kai'Sa, Survivor", 'Stalwart Goatherd', 'Pickpocket', 'Teemo, Scout', 'Incorrigible Construct']
 competitive += ['Dusk Rose Lab', 'Frigid Jewel', 'Sprite Fountain', 'Lillia, Bashful Bloom', 'Sprite Burst', 'Smoke and Mirrors', 'Dr. Mundo, Expert', 'Tomb-Raider Barbara', 'Lillia, Fae Fawn', 'Viktor, Herald of the Arcane']
 competitive += ['Sigil of the Storm', 'Risen Altar', 'Nasus, Curator of the Sands', 'Temporal Breach', 'Bellows Breath', 'Lonely Poro', 'Steel Paws', 'Kayle, Justified', 'Nasus, Ascended', 'The Empyrean', 'Falling Star', 'Singularity', 'Icathian Rain', 'Bilgewater Tracker']
+competitive += ["Kai'Sa, Daughter of the Void", 'Get Excited!', 'Perfect Execution']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
