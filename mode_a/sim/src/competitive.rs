@@ -18,6 +18,7 @@ pub(super) struct State {
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
+    pub(super) enemy_choices: [u8; 2],
     pub(super) lux: [u8; 2],
     pub(super) lucian: Vec<(usize, u32)>,
     pub(super) alpha: u128,
@@ -108,6 +109,23 @@ const ABILITIES: &[&str] = &[
     "sigil",
     "empyrean",
     "pride",
+    "void_win",
+    "void_buff",
+    "void_move",
+    "shadow",
+    "clone_attack",
+    "zed_swap",
+    "matriarch",
+    "fizz",
+    "soulgorger",
+    "herald",
+    "herald_play",
+    "bird",
+    "hoard",
+    "pack",
+    "explorer",
+    "bewitch",
+    "prodigy",
     "boss",
     "grab",
     "punk",
@@ -177,6 +195,7 @@ impl Game {
         }
         row[EXTENDED_FEATURES + 269] = s.extra_turns.len() as f32 / 8.;
         for p in 0..2 {
+            row[EXTENDED_FEATURES + 128 * (p ^ v) + 123] = s.enemy_choices[p].min(2) as f32 / 2.;
             row[EXTENDED_FEATURES + 128 * (p ^ v) + 122] = u8::from(s.eve[p]) as f32;
         }
         let m = EFFECT_FEATURES - 124;
@@ -628,6 +647,10 @@ impl Game {
         let name = match self.name(id) {
             "Kennen, Keeper of Balance" => "balance",
             "Mordekaiser, Dominating" => "dominating",
+            "Fizz, Trickster" => "fizz",
+            "Soulgorger" => "soulgorger",
+            "Ezreal, Prodigy" => "prodigy",
+            "Bewitching Spirit" => "bewitch",
             "Trifarian Captain" => "captain",
             "Pillaged Armory" => "armory",
             "Zaun Punk" if item.data.optional == Some(true) => "punk",
@@ -874,4 +897,5 @@ mod shared;
 mod storm;
 #[cfg(test)]
 mod tests;
+mod void;
 mod wild;

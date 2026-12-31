@@ -2,7 +2,7 @@
 // Effect metadata sha256 1a4e70559fa25aeef3232907bde9e0379d8548620a0fd87a38eca0aaec2e1623
 use super::*;
 #[rustfmt::skip]
-pub(super) static DEFS: [Def;239] = [
+pub(super) static DEFS: [Def;254] = [
     Def { name:"Calm Rune", domain:Some(Domain::Calm), energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Charm", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Defy", domain:Some(Domain::Calm), energy:1, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
@@ -242,21 +242,36 @@ pub(super) static DEFS: [Def;239] = [
     Def { name:"Call to Glory", domain:Some(Domain::Order), energy:3, power:0, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:true, hidden:false },
     Def { name:"Mordekaiser, Dominating", domain:Some(Domain::Order), energy:9, power:2, might:8, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
     Def { name:"Vi, Peacekeeper", domain:Some(Domain::Order), energy:5, power:1, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Kha'Zix, Voidreaver", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Void Assault", domain:None, energy:2, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Fizz, Trickster", domain:Some(Domain::Chaos), energy:3, power:1, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Zed, Without a Sound", domain:Some(Domain::Chaos), energy:5, power:0, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Tail-Cloaked Matriarch", domain:Some(Domain::Chaos), energy:4, power:0, might:4, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Treasure Hoard", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Pack of Wonders", domain:Some(Domain::Chaos), energy:2, power:0, might:0, unit:false, gear:true, spell:false, equipment:false, action:false, reaction:false, hidden:true },
+    Def { name:"Ezreal, Prodigal Explorer", domain:None, energy:0, power:0, might:0, unit:false, gear:false, spell:false, equipment:false, action:false, reaction:true, hidden:false },
+    Def { name:"Arcane Shift", domain:None, energy:3, power:1, might:0, unit:false, gear:false, spell:true, equipment:false, action:true, reaction:false, hidden:false },
+    Def { name:"Bewitching Spirit", domain:Some(Domain::Chaos), energy:3, power:0, might:2, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Ezreal, Prodigy", domain:Some(Domain::Chaos), energy:3, power:1, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Soulgorger", domain:Some(Domain::Chaos), energy:8, power:2, might:5, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Rift Herald", domain:Some(Domain::Order), energy:8, power:1, might:7, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Carrion Dredger", domain:Some(Domain::Order), energy:2, power:0, might:1, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
+    Def { name:"Hunting Dog", domain:Some(Domain::Order), energy:3, power:0, might:3, unit:true, gear:false, spell:false, equipment:false, action:false, reaction:false, hidden:false },
 ];
 #[rustfmt::skip]
-pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108, 156, 162, 165, 177, 181, 192, 201, 216, 220, 234];
+pub(super) const LEGENDS: &[usize] = &[20, 52, 105, 106, 107, 108, 156, 162, 165, 177, 181, 192, 201, 216, 220, 234, 239, 246];
 #[rustfmt::skip]
-pub(super) const MECHS: &[usize] = &[4, 104, 119, 121, 152];
+pub(super) const MECHS: &[usize] = &[4, 104, 119, 121, 152, 252];
 #[rustfmt::skip]
-pub(super) const MIND_CARDS: &[usize] = &[64, 67, 72, 74, 78, 79, 80, 84, 92, 107, 108, 121, 123, 124, 126, 130, 132, 134, 137, 140, 142, 143, 150, 154, 155, 156, 157, 158, 159, 161, 162, 165, 166, 167, 172, 174, 175, 177, 208, 225, 226];
+pub(super) const MIND_CARDS: &[usize] = &[64, 67, 72, 74, 78, 79, 80, 84, 92, 107, 108, 121, 123, 124, 126, 130, 132, 134, 137, 140, 142, 143, 150, 154, 155, 156, 157, 158, 159, 161, 162, 165, 166, 167, 172, 174, 175, 177, 208, 225, 226, 246, 247];
 #[rustfmt::skip]
 pub(super) const FURY_CARDS: &[usize] = &[63, 71, 75, 93, 98, 101, 103, 104, 108, 109, 110, 112, 125, 128, 138, 148, 152, 173, 175, 176, 177, 178, 179, 191, 192, 193, 196, 198, 200, 201, 202, 206, 207, 220, 224];
 #[rustfmt::skip]
-pub(super) const CHAOS_CARDS: &[usize] = &[6, 7, 8, 10, 14, 18, 19, 20, 21, 24, 25, 26, 27, 31, 32, 33, 34, 37, 41, 48, 49, 50, 51, 52, 76, 81, 105, 115, 117, 118, 129, 135, 151, 181, 185, 200, 201, 203, 204, 205, 213];
+pub(super) const CHAOS_CARDS: &[usize] = &[6, 7, 8, 10, 14, 18, 19, 20, 21, 24, 25, 26, 27, 31, 32, 33, 34, 37, 41, 48, 49, 50, 51, 52, 76, 81, 105, 115, 117, 118, 129, 135, 151, 181, 185, 200, 201, 203, 204, 205, 213, 239, 240, 241, 242, 243, 245, 246, 247, 248, 249, 250];
 #[rustfmt::skip]
 pub(super) const DRAGONS: &[usize] = &[99, 100, 109, 112, 172, 185, 221, 223];
 #[rustfmt::skip]
-pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111, 118, 119, 146, 148, 151, 159, 161, 170, 171, 186, 187, 189, 197, 205, 206, 207, 217, 218, 224, 227, 230, 237, 238];
+pub(super) const CHAMPIONS: &[usize] = &[13, 17, 26, 27, 45, 48, 51, 75, 111, 118, 119, 146, 148, 151, 159, 161, 170, 171, 186, 187, 189, 197, 205, 206, 207, 217, 218, 224, 227, 230, 237, 238, 241, 242, 249];
 #[rustfmt::skip]
 pub(super) const MAIN: [usize; 39] = [11, 18, 18, 18, 1, 1, 21, 21, 21, 2, 2, 2, 5, 5, 5, 19, 19, 26, 3, 3, 3, 10, 16, 16, 16, 12, 12, 13, 7, 23, 23, 23, 14, 14, 8, 8, 29, 27, 27];
 #[rustfmt::skip]

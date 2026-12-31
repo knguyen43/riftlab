@@ -74,6 +74,9 @@ impl Decision {
             Sett(..) => 9,
             Grabber(..) | InspectPick(_) | SpendBuff => 24,
             DiscardKill(_) => 17,
+            Discover(_) => 24,
+            ChoosePlayer => 9,
+            LocationPair(_) => 5,
             LuxPay(_) => 8,
             Resist(_) | Peak => 9,
             Raid(_) | Divide(..) => 24,
@@ -116,6 +119,8 @@ impl Decision {
             | CastChain(t)
             | CastLocation(t)
             | OptionCost(t)
+            | Discover(t)
+            | LocationPair(t)
             | LuxPay(t)
             | DiscardKill(t)
             | SpellPower(t)

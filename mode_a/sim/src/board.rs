@@ -177,6 +177,9 @@ impl Game {
             self.pools[p].energy = self.pools[p].energy.saturating_add(1);
             self.pools[p].any_power = self.pools[p].any_power.saturating_add(1);
         }
+        if self.name(cid) == "Rift Herald" && matches!(self.cards[cid].zone, Field(_)) {
+            self.add_trigger("herald", p, Some(cid), Data::default());
+        }
         if self.name(cid) == "Traveling Merchant" {
             self.add_trigger("merchant", p, Some(cid), Data::default());
         }
@@ -405,6 +408,9 @@ impl Game {
         if self.pair().is_some() {
             for p in 0..2 {
                 if self.present_at(p, field) && !self.present_at(1 - p, field) {
+                    if DEFS[self.legend_id(p)].name == "Kha'Zix, Voidreaver" {
+                        self.add_trigger("void_win", p, None, Data::default());
+                    }
                     if DEFS[self.legend_id(p)].name == "Draven, Glorious Executioner" {
                         self.add_trigger("draven_win", p, None, Data::default());
                     }
@@ -820,6 +826,8 @@ impl Game {
         }
         if let Some(trigger) = match self.name(cid) {
             "Lonely Poro" if alone => Some("lonely"),
+            "Hunting Dog" | "Carrion Dredger" => Some("bird"),
+            "Rift Herald" => Some("herald_play"),
             "Scuttle Crab" => Some("scuttle_death"),
             "Watchful Sentry" => Some("sentry"),
             "Sprite Fountain" => Some("fountain"),
@@ -944,6 +952,7 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "Treasure Hoard" => self.add_trigger("hoard", p, None, Data::default()),
                 "Zaun Warrens" => self.add_trigger("warrens", p, None, Data::default()),
                 "Minefield" => self.add_trigger("mine", p, None, Data::default()),
                 "Seat of Power" => self.add_trigger(
@@ -965,6 +974,9 @@ impl Game {
                         self.pair_mut().lucian.push(key);
                         self.add_trigger("lucian", p, Some(cid), Data::default());
                     }
+                }
+                if self.name(cid) == "Zed, Without a Sound" {
+                    self.add_trigger("shadow", p, Some(cid), Data::default());
                 }
                 if self.name(cid) == "Kai'Sa, Survivor" {
                     self.add_trigger("survivor", p, Some(cid), Data::default());

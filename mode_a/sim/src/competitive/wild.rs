@@ -16,6 +16,7 @@ impl Game {
             let name = match self.name(id) {
                 "Kennen, Keeper of Balance" => Some("balance"),
                 "Mordekaiser, Dominating" => Some("dominating"),
+                _ if self.is_shadow(id) => Some("clone_attack"),
                 "Vi, Peacekeeper" => Some("vi"),
                 _ => None,
             };

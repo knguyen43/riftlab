@@ -5,6 +5,7 @@ impl Game {
         let c = self.cards[id];
         let (base, max) = match self.name(id) {
             "Kayle, Justified" => (3, 3),
+            "Tail-Cloaked Matriarch" => (2, 1),
             "Nasus, Ascended" => (8, 1),
             "Steel Paws" => (7, 1),
             _ => return None,
@@ -13,6 +14,7 @@ impl Game {
         (c.empowered < max).then_some((
             base,
             Cost {
+                chaos: u8::from(self.name(id) == "Tail-Cloaked Matriarch"),
                 energy: base - u8::from(altar),
                 ..Cost::FREE
             },
@@ -31,8 +33,19 @@ impl Game {
         }
         if item.name == "Bellows Breath" && item.data.optional.is_none() {
             item.data.optional = Some(true);
+            let mut opts = vec![SKIP];
             if self.can_pay_card(&item) {
-                return self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]);
+                opts.push(YES);
+            }
+            if self.prodigies(p) == 1 {
+                item.data.discount_power = true;
+                if self.can_pay_card(&item) {
+                    opts.push(4);
+                }
+                item.data.discount_power = false;
+            }
+            if opts.len() > 1 {
+                return self.prompt(p, Decision::OptionCost(item), opts);
             }
             item.data.optional = Some(false);
         }
@@ -123,6 +136,9 @@ impl Game {
             "empower" => {
                 if let Some(id) = source.filter(|&i| self.empower_price(i).is_some()) {
                     self.cards[id].empowered += 1;
+                    if self.name(id) == "Tail-Cloaked Matriarch" {
+                        self.add_trigger("matriarch", p, Some(id), Data::default());
+                    }
                 }
             }
             "ascended" => {

@@ -8,6 +8,7 @@ mod light;
 mod sands;
 mod spells;
 mod storm;
+mod void;
 mod wild;
 const OFFER: &str = "An Offer You Can't Refuse";
 
@@ -289,6 +290,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Ornn's Forge"
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
+                            | "Treasure Hoard"
                             | "Zaun Warrens"
                             | "Monastery of Hirana"
                             | "Valley of Idols"

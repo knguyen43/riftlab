@@ -49,6 +49,15 @@ impl Game {
             "beast" => self.beast_targets(item),
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
+            "matriarch" => self.discover_menu(item),
+            "hoard" => self.pay_optional(
+                p,
+                Cost {
+                    energy: 1,
+                    ..Cost::FREE
+                },
+                Event::Finalize(item),
+            ),
             "weapon" | "elder" | "furious" => self.storm_targets(item),
             "storm" if !self.legends[p] => {
                 self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
@@ -171,6 +180,18 @@ impl Game {
             .iter()
             .map(|&cid| self.cards[cid].incarnation)
             .collect();
+        if self.pair().is_some()
+            && DEFS[self.legend_id(p)].name == "Ezreal, Prodigal Explorer"
+            && (item.kind == "spell" || item.source.is_some_and(|i| self.defn(i).unit))
+        {
+            let count = item
+                .targets
+                .iter()
+                .filter(|&&id| self.cards[id].owner != p && self.is_board(id))
+                .count();
+            self.pair_mut().enemy_choices[p] =
+                self.pair().unwrap().enemy_choices[p].saturating_add(count as u8);
+        }
         // Even a permanent resolving immediately breaks consecutive passes.
         self.chain_active = true;
         self.priority_passes = 0;
@@ -544,6 +565,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.void_resolution(item, source, target) => (),
             _ if self.light_resolution(item, source, target) => (),
             _ if self.storm_resolution(item, source, target) => (),
             _ if self.wild_resolution(item, source, target) => (),

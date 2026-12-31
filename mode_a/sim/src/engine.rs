@@ -292,6 +292,7 @@ impl Game {
             }
             OptionCost(mut item) => {
                 item.data.optional = Some(a != SKIP);
+                item.data.discount_power = a == 4;
                 match item.name {
                     "storm" => {
                         if a == YES {
@@ -409,6 +410,25 @@ impl Game {
                     },
                     Event::Finalize(item),
                 );
+            }
+            Discover(item) => {
+                if a != SKIP {
+                    self.discover_choice(item, target());
+                }
+            }
+            ChoosePlayer => {
+                let q = if a == YES { p } else { 1 - p };
+                self.events
+                    .push(Self::script_event(q, native_effect::DISCARD_ONE, &[]));
+            }
+            LocationPair(mut item) => {
+                let z = ALL_ZONES[a - LOCATION];
+                if item.data.destination.is_none() {
+                    item.data.destination = Some(z);
+                } else {
+                    item.data.next_zone = Some(z);
+                }
+                self.cast_after_targets(item);
             }
             LuxPay(mut item) => {
                 if a == SKIP {
@@ -885,6 +905,16 @@ impl Game {
                     }
                 }
             }
+            Event::ArcHit(p, id, k) => {
+                if self.can_target(p, id)
+                    && self.cards[id].incarnation == k
+                    && matches!(self.cards[id].zone, Field(_))
+                {
+                    if let Err(e) = self.deal_from(p, id, 3) {
+                        self.fail(e);
+                    }
+                }
+            }
             Event::Rescue(id) => {
                 self.cards[id].damage = 0;
                 self.cards[id].elder_lethal = false;
@@ -962,10 +992,15 @@ impl Game {
                     }
                 }
                 if let Some(id) = item.source.filter(|_| !item.data.is_copy) {
-                    if self.cards[id].zone == Chain {
+                    if self.cards[id].zone == Chain
+                        && item.data.fizz
+                        && !matches!(item.name, "Arcane Shift" | "Time Warp")
+                    {
+                        self.recycle_one(id);
+                    } else if self.cards[id].zone == Chain {
                         self.return_card(
                             id,
-                            if item.flow || item.name == "Time Warp" {
+                            if item.flow || matches!(item.name, "Time Warp" | "Arcane Shift") {
                                 Banish
                             } else {
                                 Trash

@@ -1,31 +1,21 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
-"Fizz, Trickster",5,sfd-140-221,,True,False,True,True
 Deathgrip,3,sfd-163-221,,True,False,True,True
-"Ezreal, Prodigy",3,sfd-149-221 sfd-149a-221 ven-sp5-006,,True,False,True,True
 Patched Porobot,3,ven-058-166,,True,False,True,True
-Rift Herald,3,unl-179-219 unl-179a-219,,True,False,True,True
 Sacrifice,3,unl-173-219,,True,False,True,True
-Bewitching Spirit,2,unl-121-219,,True,False,True,True
 Blighted Battleaxe,2,unl-019-219,,True,True,True,True
-Carrion Dredger,2,unl-153-219,,True,False,True,True
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
-Hunting Dog,2,rad-119-167,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 "Kennen, Heart of the Tempest",2,ven-155-166 ven-197-166 ven-197-star-166,,True,False,True,True
 Lightning Rush,2,ven-156-166,,True,False,True,True
-Pack of Wonders,2,ogn-181-298,,True,False,True,True
 "Pyke, Dockside Butcher",2,unl-028-219 unl-028a-219,,True,False,True,True
 Ripper's Bay,2,unl-214-219,,True,False,True,True
 Ruined Monastery,2,rad-166-167,,True,False,True,True
 Shady Spectacles,2,ven-137-166,,True,True,True,True
-Soulgorger,2,ogn-196-298,,True,False,True,True
-Tail-Cloaked Matriarch,2,ven-104-166,,True,False,True,True
 Veiled Temple,2,sfd-221-221,,True,False,True,True
 "Akshan, Mischievous",1,sfd-109-221,,True,False,True,True
 Amateur Demolitionist,1,rad-001-167,,True,False,True,True
 Angle Shot,1,sfd-011-221,,True,False,True,True
-Arcane Shift,1,sfd-200-221,,True,False,True,True
 Arise!,1,sfd-198-221,,True,False,True,True
 "Ashe, Focused",1,unl-169-219,,True,False,True,True
 Aspiring Engineer,1,sfd-061-221,,True,False,True,True
@@ -47,7 +37,6 @@ Encore,1,rad-152-167,,True,False,True,True
 Energy Conduit,1,ogn-098-298,,True,False,True,True
 Escaped Grayback,1,ven-124-166,,True,False,True,True
 Eye of the Herald,1,sfd-153-221,,True,True,True,True
-"Ezreal, Prodigal Explorer",1,sfd-199-221 sfd-248-221,,True,False,True,True
 Faithful Manufactor,1,ogn-211-298,,True,False,True,True
 "Fiora, Grand Duelist",1,sfd-205-221 sfd-251-221,,True,False,True,True
 Forecaster,1,sfd-065-221,,True,False,True,True
@@ -60,7 +49,6 @@ Hall of Legends,1,sfd-210-221,,True,False,True,True
 "Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
 "Karthus, Eternal",1,ogn-236-298,,True,False,True,True
 "Kennen, Storm of Shuriken",1,ven-113-166 ven-113a-166,,True,False,True,True
-"Kha'Zix, Voidreaver",1,unl-201-219 unl-236-219 unl-236-star-219,,True,False,True,True
 Kharox,1,ven-114-166,,True,False,True,True
 "LeBlanc, Deceiver",1,unl-199-219 unl-235-219 unl-235-star-219,,True,False,True,True
 "LeBlanc, Everywhere at Once",1,unl-090-219 unl-090a-219,,True,False,True,True
@@ -100,10 +88,7 @@ The List,1,unl-138-219,,True,False,True,True
 Threshold of the Gray,1,ven-166-166,,True,False,True,True
 Tornado Warrior,1,ven-099-166,,True,False,True,True
 Trapping Grounds,1,unl-217-219,,True,False,True,True
-Treasure Hoard,1,sfd-220-221,,True,False,True,True
 Trinity Force,1,sfd-115-221,,True,True,True,True
 Undertitan,1,sfd-175-221,,True,False,True,True
 Vanguard Armory,1,sfd-168-221,,True,False,True,True
 "Viktor, Leader",1,ogn-246-298 ogn-246a-298,,True,False,True,True
-Void Assault,1,unl-202-219,,True,False,True,True
-"Zed, Without a Sound",1,ven-112-166 ven-112a-166,,True,False,True,True

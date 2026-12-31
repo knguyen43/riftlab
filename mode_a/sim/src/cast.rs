@@ -55,8 +55,8 @@ fn is_counter(name: &str) -> bool {
 
 fn target_count(name: &str) -> usize {
     match name {
-        "Smoke and Mirrors" | "Defiant Dance" | "Rampage" | "Star-Crossed" | "Flash"
-        | "Switcheroo" => 2,
+        "Arcane Shift" | "Void Assault" | "Smoke and Mirrors" | "Defiant Dance" | "Rampage"
+        | "Star-Crossed" | "Flash" | "Switcheroo" => 2,
         "Call to Glory"
         | "Thrill of the Hunt"
         | "Counter Strike"
@@ -222,6 +222,15 @@ impl Units {
             "Get Excited!" | "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
                 (self.friendly | eligible) & self.battlefield
             }
+            "Arcane Shift" => {
+                if !selected.is_empty() {
+                    eligible & self.battlefield
+                } else if eligible & self.battlefield != 0 {
+                    self.friendly
+                } else {
+                    0
+                }
+            }
             "Against the Odds" => self.friendly & self.battlefield,
             "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy" | "Onslaught"
             | "Perfect Execution" | "Punch First" => self.friendly | eligible,
@@ -267,8 +276,10 @@ impl Units {
                 }
             }
             "Charm" => eligible,
-            "Rampage" | "Star-Crossed" if selected.is_empty() && eligible != 0 => self.friendly,
-            "Rampage" | "Star-Crossed" if !selected.is_empty() => eligible,
+            "Void Assault" | "Rampage" | "Star-Crossed" if selected.is_empty() && eligible != 0 => {
+                self.friendly
+            }
+            "Void Assault" | "Rampage" | "Star-Crossed" if !selected.is_empty() => eligible,
             "Thrill of the Hunt" | "Retreat" | "forge" | "equip" | "Flash" | "Hunker Down"
             | "Twilight Shroud" | "Ride the Wind" => self.friendly,
             _ => 0,
@@ -408,6 +419,7 @@ impl Game {
         }
         let extra = match self.name(cid) {
             _ if self.yi_level(cid) => 1,
+            _ if self.is_bird(cid) => 1,
             "Jhin, Murderous Artist" | "Steel Paws" => 1,
             "Jax, Unmatched" => 1,
             "Volibear, Furious" | "Nasus, Ascended" => 2,
@@ -436,9 +448,9 @@ impl Game {
             self.cost_layers(item.source.unwrap(), base)
         });
         if item.name == "Hard Bargain" && item.data.optional == Some(true) {
-            cost.energy += 2;
+            cost.energy += 2u8.saturating_sub(self.prodigies(p));
         }
-        if item.name == "Rampage" && item.data.optional == Some(true) {
+        if item.name == "Rampage" && item.data.optional == Some(true) && self.prodigies(p) == 0 {
             cost = cost.with_power(Domain::Body, cost.power(Domain::Body) + 1);
         }
         if item.kind == "spell" {
@@ -462,8 +474,9 @@ impl Game {
             return cost;
         }
         if item.name == "Bellows Breath" && item.data.optional == Some(true) {
-            cost.energy += 1;
-            cost.extra[2] += 1;
+            let k = self.prodigies(p);
+            cost.energy += u8::from(k == 0 || (k == 1 && item.data.discount_power));
+            cost.extra[2] += u8::from(k == 0 || (k == 1 && !item.data.discount_power));
         }
         for (i, &cid) in item.targets.iter().enumerate() {
             if item.targets[..i].contains(&cid) {
@@ -478,6 +491,38 @@ impl Game {
         let bill = self.raw_cost(item);
         if item.kind == "ability" {
             return (bill, 0);
+        }
+        let accelerated = (self.grants_accel(item)
+            || matches!(
+                item.name,
+                "Rek'Sai, Breacher"
+                    | "Reckless Innovator"
+                    | "K'Sante, Courageous"
+                    | "Blazing Scorcher"
+                    | "Legion Rearguard"
+                    | "Lillia, Fae Fawn"
+                    | "Thousand-Tailed Watcher"
+                    | "Kai'Sa, Survivor"
+            ))
+            && item.data.optional == Some(true);
+        if accelerated && self.prodigies(item.controller) > 0 {
+            let mut c = bill;
+            if self.prodigies(item.controller) == 1 {
+                if item.data.discount_power {
+                    c.energy += 1;
+                } else if let Some(d) = self.defn(item.source.unwrap()).domain {
+                    c = c.with_power(d, c.power(d) + 1);
+                } else {
+                    c.rainbow += 1;
+                }
+            }
+            return self.pair_bill(
+                item.controller,
+                item.source.unwrap(),
+                c,
+                item.data.destination,
+                false,
+            );
         }
         self.pair_bill(
             item.controller,
@@ -964,6 +1009,9 @@ impl Game {
                 }
             }
         }
+        if EXT {
+            self.void_actions(p, own_open, priority, &mut actions);
+        }
         if EXT && own_open && self.mode == "neutral" {
             if !self.legends[p]
                 && self
@@ -1056,6 +1104,7 @@ impl Game {
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
             }
+            1981..=2024 => self.void_action(p, action),
             1941..=1980 => self.grabber(p, 40 * p + action - 1941, vec![]),
             1940 => {
                 let item = self.item("jax", p, None, "ability");
@@ -1154,6 +1203,9 @@ impl Game {
     }
 
     pub(super) fn cast_targets(&mut self, mut item: Item) {
+        if matches!(item.name, "void_buff" | "void_move" | "zed_swap" | "pack") {
+            return self.void_finalize(item);
+        }
         let player = item.controller;
         if item.name == "Call to Glory" && item.data.optional.is_none() {
             let mut menu: Vec<_> = self
@@ -1414,6 +1466,16 @@ impl Game {
         true
     }
     pub(super) fn cast_after_targets(&mut self, mut item: Item) {
+        if item.name == "Void Assault" && item.data.next_zone.is_none() {
+            let p = item.controller;
+            let id = item.targets[usize::from(item.data.destination.is_some())];
+            let choices = self
+                .locations()
+                .filter(|&z| z != self.cards[id].zone)
+                .map(|z| LOCATION + z.index())
+                .collect();
+            return self.prompt(p, Decision::LocationPair(item), choices);
+        }
         if item.name == "Zaun Punk" && item.data.optional.is_none() {
             let p = item.controller;
             let mut menu = vec![SKIP];
@@ -1475,18 +1537,18 @@ impl Game {
                     }
                 }
             } else {
-                let bill = self
-                    .pair_bill(
-                        p,
-                        item.source.unwrap(),
-                        self.raw_cost(&item),
-                        item.data.destination,
-                        true,
-                    )
-                    .0;
-                if self.can_pay(p, bill) {
+                item.data.optional = Some(true);
+                if self.can_pay_card(&item) {
                     options.push(YES);
                 }
+                if self.prodigies(p) == 1 {
+                    item.data.discount_power = true;
+                    if self.can_pay_card(&item) {
+                        options.push(4);
+                    }
+                    item.data.discount_power = false;
+                }
+                item.data.optional = None;
             }
             if options.len() == 1 {
                 self.cast_rune_targets(item);
@@ -1860,6 +1922,7 @@ mod tests {
                     "Find Your Center"
                         | "Cleave"
                         | "Salvage"
+                        | "Arcane Shift"
                         | "Alpha Strike"
                         | "Get Excited!"
                         | "Hextech Ray"

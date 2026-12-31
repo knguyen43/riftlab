@@ -64,7 +64,7 @@ fn every_slot_and_missing_set_reconcile() {
             missing.is_empty(),
             matches!(
                 rank,
-                2 | 6 | 7 | 9 | 15 | 18 | 24 | 29 | 65 | 69 | 145 | 270 | 302 | 358
+                2 | 6 | 7 | 9 | 15 | 18 | 24 | 29 | 60 | 65 | 69 | 145 | 194 | 270 | 302 | 358
             )
         );
     }
@@ -72,5 +72,5 @@ fn every_slot_and_missing_set_reconcile() {
     assert!(missing_effects(0).is_err());
     let pool: BTreeSet<_> = grouped.values().flatten().copied().collect();
     assert_eq!(pool.len(), 347);
-    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 239);
+    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 254);
 }
