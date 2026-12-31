@@ -1,5 +1,6 @@
 //! Small rules oracles independent of the engine's damage and targeting helpers.
 //! Reproduce a reported case with RIFTLAB_CHAIN_SEED=<decimal> and the normal test.
+//! Set RIFTLAB_CHAIN_CASES to run consecutive seeds beginning at that seed.
 //! These synthetic positions vary cards independently of deck registration.
 //! Replacement and simultaneous-death references
 //! <https://www.riftboundfaq.com/rulings/cards/smite>
@@ -138,6 +139,14 @@ fn responses(r: &mut Dice) {
             step(&mut g, CARD + u % 40 + 40 * (link.caster ^ defender));
         }
         assert_eq!(g.stack.len(), i + 1, "{chain:?}");
+        let item = &g.stack[i];
+        assert_eq!(item.controller, link.caster);
+        if let Some(target) = link.counter {
+            // Match the physical spell now. Later counters may remove it
+            // before this Defy resolves, so final zones alone cannot tell.
+            let target_index = chain[..i].iter().position(|x| x.id == target).unwrap();
+            assert_eq!(item.data.stack_target, Some(g.stack[target_index].serial));
+        }
     }
 
     let mut hands = [g.hand(0).len(), g.hand(1).len()];
@@ -242,6 +251,8 @@ fn responses(r: &mut Dice) {
             );
         }
         assert_eq!(g.runes[defender].len(), channels);
+        assert!(g.runes[defender].iter().all(|r| r.exhausted));
+        assert!(g.runes[1 - defender].is_empty());
         assert_eq!([g.hand(0).len(), g.hand(1).len()], hands);
         assert_eq!(
             g.stack
@@ -437,25 +448,52 @@ fn wave(r: &mut Dice) {
     actual.sort_unstable();
     triggers.sort_unstable();
     assert_eq!(actual, triggers);
+    // Each Karthus copy is an independent item. A Sentry draw after an
+    // opposing Crab reveal must still be private until another reveal.
     for _ in triggers {
+        let trigger = g.stack.last().unwrap();
+        let p = trigger.controller;
+        let crab = trigger.name == "scuttle_death";
+        let top = g.deck[p][0];
+        let before = g.xp;
+        assert_eq!(g.actor, p);
         pass(&mut g);
+        assert_eq!(g.xp[p], before[p] + usize::from(crab));
+        assert_eq!(g.xp[1 - p], before[1 - p]);
+        if crab {
+            assert!(g.hand(1 - p).iter().all(|&id| g.visible(id, p)));
+            assert_eq!(g.deck[p][0], top);
+        } else {
+            assert_eq!(g.cards[top].zone, Hand);
+            assert!(!g.visible(top, 1 - p));
+        }
     }
     assert_eq!(g.xp, experience);
     assert_eq!([g.hand(0).len(), g.hand(1).len()], hands);
     assert_eq!(g.prompt_name(), "window");
 }
 
-fn sweep(count: u64) {
-    let replay = std::env::var("RIFTLAB_CHAIN_SEED")
+fn sweep(default_count: u64) {
+    let start = std::env::var("RIFTLAB_CHAIN_SEED")
         .ok()
         .map(|s| s.parse::<u64>().expect("decimal RIFTLAB_CHAIN_SEED"));
-    for i in 0..if replay.is_some() { 1 } else { count } {
-        let seed = replay.unwrap_or(0xC4A1_0000 + i);
+    let count = std::env::var("RIFTLAB_CHAIN_CASES")
+        .ok()
+        .map(|s| s.parse::<u64>().expect("decimal RIFTLAB_CHAIN_CASES"))
+        .unwrap_or(if start.is_some() { 1 } else { default_count });
+    assert!(count > 0, "RIFTLAB_CHAIN_CASES must be positive");
+    let start = start.unwrap_or(0xC4A1_0000);
+    eprintln!("chain oracle start={start} seeds={count} scenarios_per_seed=2");
+    for i in 0..count {
+        let seed = start.wrapping_add(i);
         let result = std::panic::catch_unwind(|| {
             responses(&mut Dice(seed));
             wave(&mut Dice(seed ^ 0x5735_7E77));
         });
-        assert!(result.is_ok(), "replay with RIFTLAB_CHAIN_SEED={seed}");
+        assert!(
+            result.is_ok(),
+            "replay with RIFTLAB_CHAIN_SEED={seed} RIFTLAB_CHAIN_CASES=1"
+        );
     }
 }
 

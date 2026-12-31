@@ -458,3 +458,279 @@ fn sage_cannot_fund_a_spell_and_exhaust_for_seraphine() {
         }
     }
 }
+
+// Post-sideboard games against registration 21. Its Vex, Cheerless is
+// attacking while the defending player has priority in the showdown.
+fn vex_showdown(p: usize, defending_legend: &str) -> (Game, usize) {
+    let mut g = game(p);
+    g.pair_mut().legend[p] = def(defending_legend);
+    g.pair_mut().legend[1 - p] = def("Ezreal, Prodigal Explorer");
+    g.fields[1] = Some(def(if defending_legend == SINGER {
+        "Veiled Temple"
+    } else {
+        "Void Gate"
+    }));
+    g.current_turn_player = 1 - p;
+    let vex = place(&mut g, 1 - p, "Vex, Cheerless", Field(0));
+    g.controller[0] = Some(p);
+    g.mode = "showdown";
+    g.showdown = Some(0);
+    g.combat = Some(Combat::new(0, 1 - p));
+    g.focus = p;
+    (g, vex)
+}
+
+// Registration 16 vs 21. CR 356.2â€“4 and Vex FAQ: Hidden ignores the
+// printed cost only, then the Tomb can offset Vex's added power.
+#[test]
+fn tomb_discounts_the_combat_surcharge_on_hidden_switcheroo() {
+    for p in 0..2 {
+        for tomb in [true, false] {
+            for energy in 0..=1 {
+                for power in 0..=2 {
+                    let (mut g, vex) = vex_showdown(p, "Kha'Zix, Voidreaver");
+                    g.fields[0] = Some(def(if tomb {
+                        "Sandswept Tomb"
+                    } else {
+                        "Zaun Warrens"
+                    }));
+                    let friend = place(&mut g, p, "Traveling Merchant", Field(0));
+                    let taxed = place(&mut g, 1 - p, "Vex, Apathetic", Field(0));
+                    let spell = place(&mut g, p, "Switcheroo", Hidden(0));
+                    g.pools[p] = Pool {
+                        energy,
+                        chaos: power,
+                        ..Default::default()
+                    };
+                    g.ask_window(p, false);
+                    let action = HIDDEN + spell % 40;
+                    let base = u8::from(!tomb);
+                    let legal = energy == 1 && power >= base;
+                    assert_eq!(
+                        g.legal().contains(&action),
+                        legal,
+                        "Tomb {tomb} energy {energy} power {power}"
+                    );
+                    if !legal {
+                        continue;
+                    }
+                    step(&mut g, action);
+                    for (enemy, fee) in [(vex, base), (taxed, base + 1)] {
+                        let opponent = g.card_action(enemy, p);
+                        assert_eq!(g.legal().contains(&opponent), power >= fee);
+                        if power < fee {
+                            continue;
+                        }
+                        for pair in [[friend, enemy], [enemy, friend]] {
+                            let mut h = g.clone();
+                            for id in pair {
+                                let target = h.card_action(id, p);
+                                step(&mut h, target);
+                            }
+                            assert_eq!(h.cards[spell].zone, Chain);
+                            assert_eq!(h.pools[p].energy, 0);
+                            assert_eq!(h.pools[p].chaos, power - fee);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn tomb_gust_target_and_payment_agree_against_an_opposing_vex() {
+    for p in 0..2 {
+        for power in 0..=1 {
+            let (mut g, _) = vex_showdown(p, "Kha'Zix, Voidreaver");
+            g.fields[0] = Some(def("Sandswept Tomb"));
+            let friend = place(&mut g, p, "Traveling Merchant", Field(0));
+            let enemy = place(&mut g, 1 - p, "Ravenbloom Student", Field(0));
+            let spell = place(&mut g, p, "Gust", Hand);
+            g.pools[p] = Pool {
+                energy: 2,
+                chaos: power,
+                ..Default::default()
+            };
+            start(&mut g, p, spell);
+            assert_eq!(g.legal().contains(&g.card_action(enemy, p)), power > 0);
+            for target in [friend, enemy] {
+                if target == enemy && power == 0 {
+                    continue;
+                }
+                let mut h = g.clone();
+                step(&mut h, g.card_action(target, p));
+                assert_eq!(h.cards[spell].zone, Chain);
+                assert_eq!(h.pools[p].chaos, power - u8::from(target == enemy));
+                assert_eq!(h.pools[p].energy, 0);
+            }
+        }
+    }
+}
+
+// Registration 24 vs 21. Repeat and enemy Vex both increase the bill
+// before Seraphine's cost reduction. Deflect still applies per choice.
+#[test]
+fn bellows_payment_prefixes_only_offer_affordable_repeats_and_deflects() {
+    for p in 0..2 {
+        for heisho in [false, true] {
+            for ready in [false, true] {
+                let (mut root, _) = vex_showdown(p, SINGER);
+                root.fields[0] = Some(def(if heisho {
+                    "Heisho, Shell of the World"
+                } else {
+                    "Treasure Hoard"
+                }));
+                let taxed = place(&mut root, 1 - p, "Vex, Apathetic", Field(0));
+                let target = root.card_action(taxed, p);
+                let singers =
+                    [Field(0), Base, Base].map(|z| place(&mut root, p, "Patched Porobot", z));
+                root.cards[singers[0]].exhausted = !ready;
+                let spell = place(&mut root, p, "Bellows Breath", Hand);
+                let play = PLAY + spell % 40;
+                for energy in 0..=3 {
+                    for power in 0..=5 {
+                        let mut g = root.clone();
+                        g.pools[p] = Pool {
+                            energy,
+                            ..Default::default()
+                        };
+                        *g.pools[p].index_mut(Mind) = power;
+                        g.ask_window(p, false);
+                        let capacity = energy + 2 * u8::from(ready);
+                        let base = capacity >= 2 && power >= 2;
+                        assert_eq!(g.legal().contains(&play), base);
+                        if !base {
+                            continue;
+                        }
+                        step(&mut g, play);
+                        let repeat = capacity >= 3 && power >= 3;
+                        assert_eq!(matches!(g.decision, Some(Decision::OptionCost(_))), repeat);
+                        for hits in 1..=1 + u8::from(repeat) {
+                            let mut h = g.clone();
+                            if repeat {
+                                step(&mut h, if hits == 1 { SKIP } else { YES });
+                            }
+                            for n in 1..=hits {
+                                let affordable = heisho || power >= hits + 1 + n;
+                                assert_eq!(h.legal().contains(&target), affordable);
+                                if !affordable {
+                                    break;
+                                }
+                                step(&mut h, target);
+                                assert!(!h.legal().contains(&target));
+                                step(&mut h, YES);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn bellows_costs_account_for_repeat_vex_and_singing_in_that_order() {
+    for p in 0..2 {
+        for repeat in [false, true] {
+            for heisho in [false, true] {
+                let (mut g, _) = vex_showdown(p, SINGER);
+                g.fields[0] = Some(def(if heisho {
+                    "Heisho, Shell of the World"
+                } else {
+                    "Treasure Hoard"
+                }));
+                let taxed = place(&mut g, 1 - p, "Vex, Apathetic", Field(0));
+                let singers =
+                    [Field(0), Base, Base].map(|z| place(&mut g, p, "Patched Porobot", z));
+                let spell = place(&mut g, p, "Bellows Breath", Hand);
+                let hits = 1 + u8::from(repeat);
+                g.pools[p] = Pool {
+                    energy: hits - 1,
+                    ..Default::default()
+                };
+                *g.pools[p].index_mut(Mind) = hits;
+                *g.pools[p].index_mut(Order) = 1 + if heisho { 0 } else { hits };
+                start(&mut g, p, spell);
+                assert_eq!(matches!(g.decision, Some(Decision::OptionCost(_))), repeat);
+                if repeat {
+                    step(&mut g, YES);
+                }
+                for _ in 0..hits {
+                    let target = g.card_action(taxed, p);
+                    step(&mut g, target);
+                    step(&mut g, YES);
+                }
+                for u in singers {
+                    step(&mut g, CARD + u % 40);
+                }
+                assert_eq!(g.cards[spell].zone, Chain);
+                assert_eq!(g.pools[p], Pool::default());
+                assert!(g.legends[p]);
+                pass(&mut g);
+                assert_eq!(g.cards[taxed].damage, i16::from(hits));
+            }
+        }
+    }
+}
+
+// Seed 1798753087154, #194 vs #2. "Ignore" removes only the base cost
+// (CR 356.1.b.3). Even spending a buff must leave a payable choice.
+#[test]
+fn call_to_glory_only_offers_payable_paths_in_vex_combat() {
+    for p in 0..2 {
+        for tomb in [false, true] {
+            for buff in [false, true] {
+                for energy in [0, 1, 3, 4] {
+                    for power in 0..=1 {
+                        let (mut g, vex) = vex_showdown(p, "Sett, The Boss");
+                        if tomb {
+                            g.fields[0] = Some(def("Sandswept Tomb"));
+                        }
+                        let ally = place(&mut g, p, "Irresistible Faefolk", Field(0));
+                        g.cards[ally].buff = buff;
+                        let spell = place(&mut g, p, "Call to Glory", Hand);
+                        g.pools[p] = Pool {
+                            energy,
+                            chaos: power,
+                            ..Default::default()
+                        };
+                        g.ask_window(p, false);
+                        let play = PLAY + spell % 40;
+                        let normal = energy >= 4 && (power > 0 || tomb);
+                        let spend = buff && energy >= 1 && (power > 0 || tomb);
+                        assert_eq!(
+                            g.legal().contains(&play),
+                            normal || spend,
+                            "tomb {tomb} buff {buff} energy {energy} power {power}"
+                        );
+                        if !(normal || spend) {
+                            continue;
+                        }
+                        step(&mut g, play);
+                        let friendly = g.card_action(ally, p);
+                        let enemy = g.card_action(vex, p);
+                        assert_eq!(g.legal().contains(&SKIP), normal);
+                        assert_eq!(g.legal().contains(&friendly), spend);
+                        for (action, allowed) in [(SKIP, normal), (friendly, spend)] {
+                            if !allowed {
+                                continue;
+                            }
+                            let mut h = g.clone();
+                            step(&mut h, action);
+                            assert_eq!(h.legal().contains(&enemy), power > 0);
+                            step(&mut h, friendly);
+                            assert_eq!(h.cards[spell].zone, Chain);
+                            assert_eq!(h.cards[ally].buff, buff && action == SKIP);
+                            assert_eq!(
+                                h.pools[p].energy,
+                                energy - if action == SKIP { 4 } else { 1 }
+                            );
+                            assert_eq!(h.pools[p].chaos, power - u8::from(!tomb));
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

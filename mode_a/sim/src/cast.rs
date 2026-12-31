@@ -106,6 +106,17 @@ fn target_count(name: &str) -> usize {
     }
 }
 
+// A generic Power discount can remove a domain-specific symbol.
+// Remove the most restrictive requirement first.
+fn one_less_power(mut cost: Cost) -> Cost {
+    if let Some(d) = Domain::ALL.into_iter().find(|&d| cost.power(d) > 0) {
+        cost = cost.with_power(d, cost.power(d) - 1);
+    } else {
+        cost.rainbow = cost.rainbow.saturating_sub(1);
+    }
+    cost
+}
+
 fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: usize) -> Cost {
     let mut c = Cost::default();
     if equip && def.name == "Shepherd's Heirloom" {
@@ -525,23 +536,6 @@ impl Game {
                 cost.rainbow = cost.rainbow.saturating_add(self.deflect(p, cid));
             }
         }
-        if item.kind == "spell" {
-            for f in 0..2 {
-                if self.field_name(f) == "Sandswept Tomb"
-                    && item.targets.iter().any(|&i| {
-                        self.cards[i].owner == p
-                            && self.cards[i].zone == Field(f)
-                            && self.defn(i).unit
-                    })
-                {
-                    if let Some(d) = Domain::ALL.into_iter().find(|&d| cost.power(d) > 0) {
-                        cost = cost.with_power(d, cost.power(d) - 1);
-                    } else {
-                        cost.rainbow = cost.rainbow.saturating_sub(1);
-                    }
-                }
-            }
-        }
         cost
     }
 
@@ -559,9 +553,6 @@ impl Game {
                 bill.rainbow += self.roost_cost(item.controller);
             }
             destination = None;
-        }
-        if item.data.sung {
-            bill.energy = bill.energy.saturating_sub(2);
         }
         if item.kind == "ability" {
             return (bill, 0);
@@ -593,26 +584,33 @@ impl Game {
             }
             return self.pair_bill(item.controller, item.source.unwrap(), c, destination, false);
         }
-        self.pair_bill(
+        let (mut cost, credit) = self.pair_bill(
             item.controller,
             item.source.unwrap(),
             bill,
             destination,
-            (self.grants_accel(item)
-                || matches!(
-                    item.name,
-                    "Rek'Sai, Breacher"
-                        | "Reckless Innovator"
-                        | "K'Sante, Courageous"
-                        | "Blazing Scorcher"
-                        | "Legion Rearguard"
-                        | "Lillia, Fae Fawn"
-                        | "Thousand-Tailed Watcher"
-                        | "Azir, Sovereign"
-                        | "Kai'Sa, Survivor"
-                ))
-                && item.data.optional == Some(true),
-        )
+            accelerated,
+        );
+        // CR 356.2–4 and Vex, Cheerless FAQ. Vex's increase applies even
+        // to a zero base cost. These total-cost discounts can absorb that
+        // increase or reduce the cost further after a friendly Vex's floor.
+        if item.kind == "spell" {
+            if item.data.sung {
+                cost.energy = cost.energy.saturating_sub(2);
+            }
+            for f in 0..self.field_count() {
+                if self.field_name(f) == "Sandswept Tomb"
+                    && item.targets.iter().any(|&i| {
+                        self.cards[i].owner == item.controller
+                            && self.cards[i].zone == Field(f)
+                            && self.defn(i).unit
+                    })
+                {
+                    cost = one_less_power(cost);
+                }
+            }
+        }
+        (cost, credit)
     }
     // Kai'Sa supplies one flexible Power exclusively inside a spell payment.
     // Bind it to a symbol before ordinary payment so no unused Power leaks.
@@ -938,14 +936,18 @@ impl Game {
             return false;
         }
         let mut total = self.spell_budget(p, self.smith_budget(p, total, def.gear), def.spell);
-        if def.name == "Call to Glory"
+        // CR 356.1.b.3: spending a buff waives only the base cost.
+        // The cheapest route must still pass the normal Vex and target checks.
+        let cost = if def.name == "Call to Glory"
             && self
                 .units(Some(p), None)
                 .into_iter()
                 .any(|u| self.cards[u].buff)
         {
-            return true;
-        }
+            Cost::FREE
+        } else {
+            cost
+        };
         if def.name == "Showstopper" && self.units(Some(p), Some(Base)).is_empty() {
             return false;
         }
@@ -1214,6 +1216,36 @@ impl Game {
             self.build_window::<true>(p, priority)
         }
     }
+    // CR 821.1.c.2-6. Price Equip during resolution. This does not
+    // activate Equip or detach anything if the remaining cost cannot be paid.
+    pub(super) fn resolve_weaponmaster(&mut self, item: &Item, gear: usize, unit: usize) {
+        let p = item.controller;
+        let def = self.defn(gear);
+        if !def.equipment || self.cards[gear].owner != p || self.cards[unit].owner != p {
+            return;
+        }
+        let xp = usize::from(def.name == "Shepherd's Heirloom");
+        let base = base_cost(def, true, false, false, self.scores[1 - p]);
+        let cost = one_less_power(self.cost_layers(gear, base));
+        let payable = self.xp[p] >= xp && self.can_pay(p, cost);
+        if def.name == "Blade of the Exile" && self.has_ready_unit(p) {
+            let mut options = Vec::new();
+            if payable {
+                options.push(SKIP);
+            }
+            for u in self.units(Some(p), None) {
+                if !self.cards[u].exhausted {
+                    options.push(self.card_action(u, p));
+                }
+            }
+            return self.prompt(p, Decision::OptionCost(item.clone()), options);
+        }
+        if payable {
+            self.xp[p] -= xp;
+            self.ask_payment(p, cost, Event::Attach(gear, unit));
+        }
+    }
+
     fn equipment_actions<const EXT: bool>(
         &self,
         p: usize,
@@ -1743,7 +1775,11 @@ impl Game {
                 .filter(|&u| self.cards[u].buff)
                 .map(|u| self.card_action(u, player))
                 .collect();
-            if self.can_pay_card(&item) {
+            // Declining the buff can also be legal only for a future
+            // friendly target at Sandswept Tomb.
+            let total = self.spell_budget(player, self.potential(player), true);
+            let cost = self.cost(&item);
+            if total.covers(cost) || self.tomb_targets(player, item.name, None, total, cost) != 0 {
                 menu.push(SKIP);
             }
             return self.prompt(player, Decision::OptionCost(item), menu);

@@ -117,3 +117,44 @@ fn eye_plays_recruit_at_destination_and_hall_readies_legend() {
         assert!(!g.legends[p]);
     }
 }
+
+// CR 355.13, 388.2. "Up to" permits zero targets. The trigger
+// still finalizes and the opponent can respond (FAQ Elder Dragon).
+#[test]
+fn arise_with_zero_targets_still_opens_a_response_window() {
+    for p in 0..2 {
+        for equipment in 0..=2 {
+            let mut g = game(p);
+            g.pools[p].chaos = 0;
+            for _ in 0..equipment {
+                place(&mut g, p, "B.F. Sword", Base);
+            }
+            g.pair_mut().legend[1 - p] = def("Sett, The Boss");
+            let friend = place(&mut g, 1 - p, "Dune Drake", Base);
+            let reply = place(&mut g, 1 - p, "Discipline", Hand);
+            let spell = place(&mut g, p, "Arise!", Hand);
+            start(&mut g, p, spell);
+            pass(&mut g);
+            for _ in 0..equipment {
+                step(&mut g, LOCATION);
+            }
+            if equipment > 0 {
+                step(&mut g, SKIP);
+            }
+            assert_eq!(g.prompt_name(), "priority", "equipment {equipment}");
+            assert_eq!(g.stack.len(), 1);
+            assert_eq!(g.stack[0].name, "arise_ready");
+            assert!(g.stack[0].targets.is_empty());
+            if g.actor == p {
+                step(&mut g, PASS);
+            }
+            step(&mut g, PLAY + reply % 40);
+            pick(&mut g, 1 - p, friend);
+            pass(&mut g);
+            assert_eq!(g.cards[friend].temp, 2);
+            pass(&mut g);
+            assert!(g.stack.is_empty());
+            assert!(g.cards[80..80 + equipment].iter().all(|u| u.exhausted));
+        }
+    }
+}

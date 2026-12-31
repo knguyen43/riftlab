@@ -307,6 +307,14 @@ impl Game {
                             self.finalize_item(item);
                         }
                     }
+                    "weapon" => {
+                        // Blade of the Exile can exhaust a unit instead of
+                        // using its discounted Power cost.
+                        if a != SKIP {
+                            self.exhaust_card(target());
+                        }
+                        self.attach(item.targets[0], item.source.unwrap());
+                    }
                     "Call to Glory" => {
                         if a != SKIP {
                             self.cards[target()].buff = false;
@@ -1089,7 +1097,7 @@ impl Game {
                             // FAQ Abandoned Hall. An older pending unit can enter
                             // here before the trigger chooses its target.
                             && (!self.units(Some(item.controller), Some(Field(f))).is_empty()
-                                || self.pending.iter().any(|t| t.kind == "permanent" && t.controller == item.controller))
+                                || self.pending.iter().any(|t| t.controller == item.controller && (t.kind == "permanent" || t.name == "deploy_soldier")))
                         {
                             self.add_trigger(
                                 "hall",

@@ -102,6 +102,36 @@ fn malformed_cases_and_options_are_rejected() {
 }
 
 #[test]
+fn taking_equipped_porobot_preserves_attachment_invariants() {
+    let db = catalog();
+    let case = Case::parse(include_str!("fixtures/akshan-porobot.trace"), &db).unwrap();
+    Checks::new().replay(&case, &db, false).unwrap();
+}
+
+#[test]
+fn glory_under_vex_cannot_start_an_unpayable_cast() {
+    let db = catalog();
+    let case = Case::parse(include_str!("fixtures/glory-vex.trace"), &db).unwrap();
+    let (mut g, lists) = check::setup(&case, &db).unwrap();
+    let mut checks = Checks::new();
+    for step in &case.steps {
+        checks.apply(&mut g, &lists, step).unwrap();
+    }
+    assert_eq!((g.turn(), g.to_move(), g.prompt_name()), (18, 1, "window"));
+    let spell = riftlab_sim::PLAY + 22;
+    assert_eq!(g.fuzz_action_card(spell), "Call to Glory");
+    assert!(!g.legal().contains(&spell));
+    assert!(g.step(spell).is_err());
+    for &action in g.legal() {
+        let step = Step {
+            action,
+            probe: Some(case.seed),
+        };
+        checks.apply(&mut g.clone(), &lists, &step).unwrap();
+    }
+}
+
+#[test]
 fn deterministic_legal_mutation_smoke() {
     let db = catalog();
     let ranks = db.keys().copied().collect::<Vec<_>>();

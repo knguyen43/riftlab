@@ -47,6 +47,9 @@ impl Game {
         if item.kind == "permanent" {
             return self.finalize_replay(item);
         }
+        if item.kind == "token" {
+            return self.finalize_token_group(item);
+        }
         if self.missing_hidden_source(&item) {
             return;
         }

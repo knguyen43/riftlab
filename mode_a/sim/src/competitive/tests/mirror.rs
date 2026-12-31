@@ -173,3 +173,108 @@ fn clocktower_predict_then_free_energy_only_and_conduit() {
         assert!(!g.cards[80].exhausted);
     }
 }
+
+// Deceiver FAQ, CR 337.1.b, 354.3 and 389.1. The reflexive link
+// waits behind the pending token, ahead of reactions to that token's play.
+#[test]
+fn deceiver_orders_the_copy_before_vex_even_on_the_opponents_turn() {
+    for p in 0..2 {
+        for turn in [p, 1 - p] {
+            let mut g = game(p);
+            g.current_turn_player = turn;
+            g.fields[0] = None;
+            g.pair_mut().legend[p] = def("LeBlanc, Deceiver");
+            let chosen = place(&mut g, p, "Dune Drake", Field(0));
+            place(&mut g, 1 - p, "Vex, Apathetic", Field(1));
+            g.controller = [Some(p), Some(1 - p), None];
+            let cost = place(&mut g, p, UNIT, Hand);
+            g.score(p, 0, true);
+            settle(&mut g);
+            pick(&mut g, p, cost);
+            pass(&mut g);
+            pick(&mut g, p, chosen);
+            assert_eq!(
+                g.stack.iter().map(|i| i.name).collect::<Vec<_>>(),
+                ["reflect", "vex_play"]
+            );
+            pass(&mut g);
+            assert!(g.cards[80].stun);
+            assert!(!g.cards[80].temporary_copy);
+            pass(&mut g);
+            assert!(g.cards[80].stun && g.cards[80].temporary_copy);
+            assert_eq!(g.name(80), "Dune Drake");
+        }
+    }
+}
+
+#[test]
+fn mirror_image_then_hall_then_vex_finalize_in_chronological_order() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.pools[p].chaos = 0;
+        g.fields[0] = Some(def("Abandoned Hall"));
+        let chosen = place(&mut g, p, "Dune Drake", Field(0));
+        place(&mut g, 1 - p, "Vex, Apathetic", Field(1));
+        g.controller = [Some(p), Some(1 - p), None];
+        let s = place(&mut g, p, "Mirror Image", Hand);
+        start(&mut g, p, s);
+        pick(&mut g, p, chosen);
+        pass(&mut g);
+        pick(&mut g, p, chosen);
+        assert_eq!(
+            g.stack.iter().map(|i| i.name).collect::<Vec<_>>(),
+            ["image", "hall", "vex_play"]
+        );
+        pass(&mut g);
+        assert!(g.cards[80].stun);
+        pass(&mut g);
+        pass(&mut g);
+        assert_eq!(g.name(80), "Dune Drake");
+        assert_eq!(g.cards[chosen].temp, 1);
+        assert_eq!(g.cards[80].temp, 0);
+    }
+}
+
+#[test]
+fn sand_soldier_location_and_ready_wait_for_spell_completion() {
+    for p in 0..2 {
+        for name in ["Guards!", "Arise!"] {
+            let mut g = game(p);
+            g.fields[0] = Some(def("Abandoned Hall"));
+            g.pools[p].chaos = 0;
+            *g.pools[p].index_mut(Domain::Order) = 2;
+            let buddy = place(&mut g, p, UNIT, Field(0));
+            place(&mut g, p, "B.F. Sword", Base);
+            place(&mut g, 1 - p, "Vex, Apathetic", Field(1));
+            g.controller = [Some(p), Some(1 - p), None];
+            let s = place(&mut g, p, name, Hand);
+            start(&mut g, p, s);
+            while matches!(g.decision, Some(Decision::Payment(..))) {
+                let a = g.legal()[0];
+                step(&mut g, a);
+            }
+            pass(&mut g);
+            assert_eq!(g.cards[s].zone, Trash);
+            step(&mut g, LOCATION + 1);
+            let ready = if name == "Guards!" {
+                step(&mut g, YES);
+                "guard_ready"
+            } else {
+                pick(&mut g, p, 80);
+                "arise_ready"
+            };
+            pick(&mut g, p, 80);
+            assert_eq!(
+                g.stack.iter().map(|i| i.name).collect::<Vec<_>>(),
+                [ready, "hall", "vex_play"]
+            );
+            for _ in 0..3 {
+                pass(&mut g);
+            }
+            assert_eq!(g.cards[buddy].temp, 0);
+            assert_eq!(g.cards[80].temp, 1);
+            assert!(g.cards[80].stun);
+            assert!(!g.cards[80].exhausted);
+        }
+    }
+}

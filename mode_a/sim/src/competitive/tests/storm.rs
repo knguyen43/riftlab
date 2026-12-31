@@ -154,3 +154,78 @@ fn furious_damage_split_gives_no_alpha_strike_experience() {
         assert_eq!(g.xp[p], 0);
     }
 }
+
+// CR 821.1.c.2-6. Choosing an Equipment is legal before the
+// cost is known. Recheck payment on resolution, preserving old attachments.
+fn weaponmaster(p: usize, who: &'static str, gear: &str) -> (Game, usize, usize, usize) {
+    let mut g = game(p);
+    g.pools[p] = Pool::default();
+    let old = place(&mut g, p, "Dune Drake", Base);
+    let gear = place(&mut g, p, gear, Base);
+    g.attach(gear, old);
+    let unit = place(&mut g, p, who, Base);
+    let item = g.item(who, p, Some(unit), "permanent");
+    g.pair_enter(unit, &item);
+    settle(&mut g);
+    pick(&mut g, p, gear);
+    assert_eq!(g.stack.last().unwrap().name, "weapon");
+    (g, unit, gear, old)
+}
+
+#[test]
+fn weaponmaster_discount_leaves_energy_and_xp_for_both_seats() {
+    for p in 0..2 {
+        for (who, name, energy, xp) in [
+            ("Lucian, Merciless", "Skyfall of Areion", 1, 0),
+            ("Lucian, Merciless", "Blighted Battleaxe", 1, 0),
+            ("Akshan, Mischievous", "Shepherd's Heirloom", 0, 1),
+            ("Akshan, Mischievous", "B.F. Sword", 0, 0),
+            ("Akshan, Mischievous", "Blade of the Exile", 0, 0),
+        ] {
+            for available in 0..=1 {
+                let (mut g, unit, gear, old) = weaponmaster(p, who, name);
+                g.pools[p].energy = available;
+                g.xp[p] = available.into();
+                pass(&mut g);
+                if name == "Blade of the Exile" {
+                    let mut alt = g.clone();
+                    pick(&mut alt, p, old);
+                    assert!(alt.cards[old].exhausted);
+                    assert_eq!(alt.cards[gear].attached_to, Some(unit));
+                    step(&mut g, SKIP);
+                    assert!(!g.cards[old].exhausted);
+                }
+                let paid = available > 0 || (energy == 0 && xp == 0);
+                assert_eq!(
+                    g.cards[gear].attached_to,
+                    Some(if paid { unit } else { old }),
+                    "{name} {available}"
+                );
+                assert_eq!(g.pools[p].energy, available - if paid { energy } else { 0 });
+                assert_eq!(g.xp[p], usize::from(available) - if paid { xp } else { 0 });
+                assert!(g.stack.is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn weaponmaster_can_pay_with_a_rune_and_never_pays_for_a_lost_unit() {
+    for p in 0..2 {
+        let (mut g, unit, gear, old) = weaponmaster(p, "Lucian, Merciless", "Skyfall of Areion");
+        g.channel(p, 1, false);
+        let mut gone = g.clone();
+        gone.return_card(unit, Hand);
+        pass(&mut gone);
+        assert!(!gone.runes[p][0].exhausted);
+        assert_eq!(gone.cards[gear].attached_to, Some(old));
+        pass(&mut g);
+        assert_eq!(g.prompt_name(), "payment");
+        assert_eq!(g.cards[gear].attached_to, Some(old));
+        step(&mut g, EXHAUST_RUNE);
+        assert!(g.runes[p][0].exhausted);
+        assert_eq!(g.cards[gear].attached_to, Some(unit));
+        assert_eq!(g.pools[p].energy, 0);
+        assert!(g.stack.is_empty());
+    }
+}

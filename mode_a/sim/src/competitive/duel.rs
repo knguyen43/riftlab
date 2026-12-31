@@ -121,8 +121,12 @@ impl Game {
                 if let (Some(u), Some(g)) = (source, target) {
                     let c = self.cards[g];
                     if c.owner != p && self.defn(g).gear {
-                        self.detach(g);
-                        self.cards[g].zone = Base;
+                        // CR 448.1, 718.5.c-g. Patched Porobot moves
+                        // together with its attachments. Attached gear cannot
+                        // move independently, but can be reattached below.
+                        if c.attached_to.is_none() {
+                            self.move_cards(&[g], Base, p);
+                        }
                         self.cards[g].owner = p;
                         let original = self
                             .pair()

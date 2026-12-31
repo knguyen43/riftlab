@@ -28,17 +28,39 @@ See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large decla
 
 ## Stateful rules fuzzing
 
-The [fuzzing guide](FUZZING.md) includes commands for fresh runs and replay. Each campaign uses independent deals and full legal menus. The runner mutates alternate decisions from reachable positions. It checks [state consistency](src/fuzz_checks.rs) after each transition and periodically compares a determinized world and an exact replay. Every campaign below finished with no detected failures. The statistics cover main games and forks, excluding duplicate transitions in diagnostic clones.
+The [fuzzing guide](FUZZING.md) includes commands for fresh runs and replay. Each campaign uses independent deals and full legal menus. The runner mutates alternate decisions from reachable positions. It checks [state consistency](src/fuzz_checks.rs) after each transition and periodically compares a determinized world and an exact replay. The table records completed runs. Failed attempts and repeated runs on intermediate versions are excluded. The deeper campaigns uncovered two failures before the fixes below. The statistics cover main games and forks, excluding duplicate transitions in diagnostic clones.
 
 | First seed | Forks per game | Fork depth | Games | Forks | Decisions | Probes | Responses | Hidden plays | Deepest stack |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 93,000,000 | 6 | 48 | 1,682 | 10,092 | 942,402 | 136,218 | 16,819 | 4,690 | 7 |
 | 91,000,032 | 8 | 64 | 6,728 | 53,824 | 5,056,476 | 784,352 | 93,087 | 26,433 | 10 |
 | 110,010,335 | 20 | 112 | 1,682 | 33,640 | 3,483,946 | 600,848 | 62,111 | 18,935 | 8 |
+| 1,798,753,078,463 | 12 | 96 | 10,000 | 120,000 | 12,496,873 | 2,063,999 | 227,698 | 67,430 | 11 |
+| 1,798,753,478,463 | 16 | 128 | 1,682 | 26,912 | 3,156,240 | 539,227 | 57,582 | 17,191 | 10 |
+
+The last two rows use disjoint seeds on the corrected engine. They cover every ordered matchup with both starting seats, including mirrors. Across 11,682 games and 146,912 forks the engine took 15,653,113 decisions and ran 2,603,226 probes. The choices included 103,752 trigger-order prompts, 443 staged-showdown prompts and 155 Guardian or death-replacement prompts. Branches can end at their depth limit. Repeated positions and choices in related branches are correlated.
 
 The [payment oracle](src/competitive/tests/pay_fuzz.rs) found a Seraphine resource error at seed 277. A ready Dragonsoul Sage counted once for energy and again toward the three exhausts. The revised budget accounts for energy lost to the selected group. The direct regression checks both the unavailable and affordable cases. All 100,000 seeds starting at zero passed after the fix. These tests deliberately combine resource sources across lists.
 
 The [chain oracle](src/competitive/tests/chain_fuzz.rs) checked 8,192 spell stacks and 8,192 simultaneous death scenarios with independent expected results. These synthetic checks include old counter targets, prevention, Guardian Angel, Smite, Sett and Karthus. They do not exhaust combinations or certify tournament legality.
+
+Separate fresh synthetic sweeps passed 250,000 payment cases starting at 1,798,753,088,463 and 75,000 chain seeds starting at 1,798,753,378,463. Each chain seed generated a stack of two to nine spells and a separate simultaneous-death scenario. These checks compare outcomes against independent expectations, including counter identity, exhausted runes, XP and card visibility. The 400,000 constructed scenarios are excluded from game and fork counts.
+
+### Findings from deeper runs
+
+The first failure was a dead end on turn 18 in registration 194 against 2, seed 1,798,753,087,154. The simulator offered Call to Glory with a friendly buff but no way to pay Vex's combat increase. The [177-step prefix](src/fuzz/fixtures/glory-vex.trace) ends before that illegal declaration. The [test](src/fuzz/tests.rs) rejects the cast and plays each remaining option on a separate copy. The original failure needed 181 steps.
+
+A later run reached another failing position at seed 1,798,753,081,609, registration 30 against 8. Akshan moved Patched Porobot to base without moving its attached Equipment. The [reduced replay](src/fuzz/fixtures/akshan-porobot.trace) checks all 160 decisions. The original 166-step replay also passed after the fix. The simulator now moves the bearer and its attachments together, keeping each attachment's controller. The [two-seat test](src/competitive/tests/gear_qa.rs) also checks a blocked move, control reverting and a subsequent move. This follows the [Akshan FAQ](https://www.riftboundfaq.com/rulings/cards/akshan-mischievous) for control and CR 448.1 and 718.5.c–g for movement and attachments.
+
+The following checks use constructed positions to test rules outcomes directly. The FAQ controls where it addresses the interaction. Analogous cases are identified below.
+
+| Interaction | Expected result and tests |
+|---|---|
+| [Vex, Cheerless](https://www.riftboundfaq.com/rulings/cards/vex-cheerless), CR 356.1.b.3 and 356.2–4 | The [cost tests](src/competitive/tests/pay_fuzz.rs) apply Vex's increase after ignoring the base price and before reductions from Sandswept Tomb and Seraphine. Both Call to Glory payment routes must lead to a legal target. Tests cover hidden Switcheroo, Gust, and repeated Bellows Breath with Deflect and [Heisho](https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world). |
+| [Deceiver](https://www.riftboundfaq.com/rulings/cards/deceiver), CR 337.1.b, 354.3 and 389.1 | The [Reflection and Sand Soldier tests](src/competitive/tests/mirror.rs) check the order of pending plays, reflexive triggers and later listeners. On either turn, Vex's stun resolves before the Reflection copies a unit. Mirror Image, Guards! and Arise! also exercise [Abandoned Hall](https://www.riftboundfaq.com/rulings/cards/abandoned-hall) with newly played tokens. |
+| [Updated Arise! text](https://www.riftboundfaq.com/rulings/card-text-updates), CR 355.13 and 388.2 | As in the [Elder Dragon FAQ](https://www.riftboundfaq.com/rulings/cards/elder-dragon), selecting zero targets still creates a response window. The [test](src/competitive/tests/soldier.rs) plays a Reaction in that window with zero, one or two Equipment. |
+| Vilemaw's Lair, CR 359.3.e.6 and 359.3.e.14.b | The [movement tests](src/competitive/tests/movement.rs) allow a spell to choose base even where movement will fail. Independent ready and attach instructions still work. They also check mixed [Flash](https://www.riftboundfaq.com/rulings/cards/flash) targets in both orders and hidden Smoke and Mirrors. |
+| Weaponmaster, CR 821.1.c.2–6 | The [Equipment tests](src/competitive/tests/storm.rs) check remaining energy or XP at resolution, paying with a rune, loss of the source, and Blade of the Exile's alternate exhaust cost. An unpaid cost leaves the existing attachment intact. |
 
 ## Pending plays, damage and combat results
 
@@ -55,7 +77,7 @@ These checks use both seats. They combine full chains with fixtures for states s
 | [Text corrections](https://www.riftboundfaq.com/rulings/card-text-updates), CR 388–389 | Each actual Alpha Strike kill grants a separate XP trigger. Guardian Angel saves give none. The Death from Below replay decision precedes the response window. Leaving and returning to the trash prevents the original replay. |
 | [The Empyrean](https://www.riftboundfaq.com/rulings/cards/the-empyrean), CR 417, 432, 437 and 441.4 | [Deck tests](src/competitive/tests/deck_qa.rs) separate short looks from mandatory transfers for Kennen, Kharox, Minefield and Clocktower Guardian. Burn Out refills the deck and continues the transfer. Repeated Burn Out can end the game before Hwei's discard. Private reordering and random group recycling clear stale information about future draws. |
 
-The [near-empty deck sweep](src/competitive/tests/exhaustion.rs) uses 1,682 separate fixtures starting at seed 67,000,000. It leaves seven to nine cards in each main deck before setup, with zero to four in trash and the rest of the removed cards banished. Of those fixtures, 1,673 reached an empty deck. It checked deck membership and uniqueness through 191,293 decisions and repeated 142,151 actions after resampling hidden information. These are synthetic starts and are excluded from full-deck game totals.
+The [near-empty deck sweep](src/competitive/tests/exhaustion.rs) uses 1,682 separate fixtures starting at seed 67,000,000. It leaves seven to nine cards in each main deck before setup, with zero to four in trash and the rest of the removed cards banished. Of those fixtures, 1,673 reached an empty deck. It checked deck membership and uniqueness through 190,840 decisions and repeated 141,792 actions after resampling hidden information. These are synthetic starts and are excluded from full-deck game totals.
 
 The generic partial-heal operation cannot distinguish the remaining contributor after partially healing damage from both players. The registered cards use full healing. The new Alpha Strike ability changes normalization of the research observation tail. Keep older research samples separate. The training process and checkpoints were untouched.
 
@@ -79,11 +101,11 @@ Each range covers all 841 ordered pairings in both starting seats. The [seed off
 
 | Seed offset | Choice forks | Ordering branches | Response forks |
 | ---: | ---: | ---: | ---: |
-| 0 | 773,644 | 33,696 | 249,979 |
+| 0 | 769,855 | 32,492 | 250,258 |
 | 24,000,000 | 771,626 | 34,130 | 254,003 |
 | 42,000,000 | 772,750 | 32,776 | 248,708 |
 
-The two fresh ranges covered 58,652 distinct seeds after the fixes. The default range is a separate regression run. The rest of this audit reports the default seeds. To replay the new ranges from `mode_a/sim` in PowerShell, use the following commands.
+The two earlier nonzero ranges covered 58,652 distinct seeds. The default range was rerun after the deeper fuzzing fixes. The rest of this audit reports the default seeds. To replay the new ranges from `mode_a/sim` in PowerShell, use the following commands.
 
 ```powershell
 $previous = $env:RIFTLAB_QA_SEED_OFFSET
@@ -112,7 +134,7 @@ The following cases use the FAQ first, then the supplied card text and core rule
 | Blood Rush, Deflect and [Heisho](https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world) | Repeat and the first target must leave a payable complete declaration. Repeated choices pay Deflect twice unless waived. A later local target can waive a remote tax. |
 | Skyfall of Areion, Nasus, Trinity Force and Illaoi, CR 470-473 | [Scoring tests](src/competitive/tests/scoring.rs) check that empowered Nasus can trigger on a hold with Skyfall. Two Skyfalls do not double that trigger. Players can order granted and native triggers together. Illaoi still scores when the final conquest point becomes a draw. |
 
-The [ordering sweep](tests/choices.rs) used 3,364 games starting at seed 3,300,000. It covered all 841 ordered matchups twice per starting seat with sideboard variation. It encountered 7,818 trigger orders, 50 staged showdowns and 16 prompts in the guardian and death-replacement category. For every first choice it followed one line passing priority and one taking available responses until the next open window or game end. Across 33,696 branches it took 3,730 reactions, reached 10,220 further ordering prompts and checked 237,215 decisions against resampled hidden information. It compares the acting player's observations, legal choices and training menus and tests each selected action in both worlds. Later choices are sampled. These checks cannot establish that every resulting card effect is correct.
+The [ordering sweep](tests/choices.rs) used 3,364 games starting at seed 3,300,000. It covered all 841 ordered matchups twice per starting seat with sideboard variation. It encountered 7,535 trigger orders, 50 staged showdowns and 17 prompts in the guardian and death-replacement category. For every first choice it followed one line passing priority and one taking available responses until the next open window or game end. Across 32,492 branches it took 3,614 reactions, reached 9,732 further ordering prompts and checked 228,559 decisions against resampled hidden information. It compares the acting player's observations, legal choices and training menus and tests each selected action in both worlds. Later choices are sampled. These checks cannot establish that every resulting card effect is correct.
 
 ## Overlapping effects and target costs
 
@@ -130,7 +152,7 @@ The [control and copy tests](src/competitive/tests/succession.rs) exercise both 
 
 The [interactive-choice sweep](tests/choices.rs) visits every ordered matchup with each starting seat. For every reached menu outside main and priority windows it tries every offered action, including individual rune payments, on the actual and a resampled state. It follows forced choices and checks that exploring forks preserves the parent replay. These are execution and information checks. The focused tests above assert the intended rules outcomes.
 
-The run covered 1,682 games, 254,764 menus of 22 kinds, 773,644 choices tested in both worlds and 306,894 forced continuations.
+The run covered 1,682 games, 253,873 menus of 22 kinds, 769,855 choices tested in both worlds and 305,899 forced continuations.
 
 ## Combat, replay and control changes
 
@@ -146,7 +168,7 @@ The run covered 1,682 games, 254,764 menus of 22 kinds, 773,644 choices tested i
 
 The second response sweep uses eight new seeds per ordered matchup, four per starting seat. It chooses a non-resource response whenever available in each fork. At every branch step it compares observations and legal actions with a resampled world, then steps both with the selected action. Only the original fork continues. A fork must reach game end or a main window within 192 steps. A fork can include several chains, so reaction counts do not measure stack depth.
 
-The forced-response sweep completed 6,728 games. It covered 66,730 priority windows and 83,876 response forks, including 12,258 face-down responses. It took 39,083 further responses, with at least two in 7,979 branches and a maximum of 7. All 693,969 branch steps and 693,969 hidden-world checks completed.
+The forced-response sweep completed 6,728 games. It covered 66,832 priority windows and 84,070 response forks, including 12,271 face-down responses. It took 39,218 further responses, with at least two in 8,000 branches and a maximum of 7. All 695,865 branch steps and 695,865 hidden-world checks completed.
 
 ## Simultaneous deaths and nested chains
 
@@ -173,7 +195,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 132,357 priority windows and 166,103 forks, including 24,590 face-down responses and 44,654 further responses. All 1,327,197 branch steps and 335,323 hidden-world checks completed. The full suite passed 539 Rust tests, 13 Mode A Python tests and two native comparison tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 132,381 priority windows and 166,188 forks, including 24,612 face-down responses and 44,764 further responses. All 1,327,574 branch steps and 335,437 hidden-world checks completed. The full suite passed 556 Rust tests, 13 Mode A Python tests and two native comparison tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 

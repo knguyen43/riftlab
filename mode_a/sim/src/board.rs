@@ -135,7 +135,10 @@ impl Game {
         {
             return vec![];
         }
-        let lair = matches!(card.zone,Field(f) if self.field_name(f)=="Vilemaw's Lair");
+        // CR 359.3.e.6: a spell may choose base even though the Lair
+        // prevents the move. Standard moves and swaps check execution here.
+        let lair = (standard || actor.is_some())
+            && matches!(card.zone,Field(f) if self.field_name(f)=="Vilemaw's Lair");
         if standard
             && matches!(card.zone, Field(f) if self.field_name(f)!="Windswept Hillock")
             && !(card.empowered == 3 && self.name(cid) == "Kayle, Justified")

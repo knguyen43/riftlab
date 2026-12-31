@@ -146,3 +146,47 @@ fn borrowed_gear_in_same_slot_as_own_equipment_has_distinct_actions() {
         assert!(g.legal().contains(&(EQUIP + own % 40)));
     }
 }
+
+// Fuzz seed 1798753081609, #30 vs #8. CR 448.1 and 718.5.c-g.
+// Taking the unit-gear does not also take control of what it carries.
+#[test]
+fn akshan_moves_an_equipped_porobot_as_one_permanent() {
+    for p in 0..2 {
+        for lair in [false, true] {
+            let mut g = game(p);
+            let q = 1 - p;
+            if lair {
+                g.fields[0] = Some(def("Vilemaw's Lair"));
+            }
+            let u = place(&mut g, q, "Patched Porobot", Field(0));
+            let gear = ["Brutalizer", "Sterak's Gage"].map(|name| place(&mut g, q, name, Base));
+            for id in gear {
+                g.attach(id, u);
+            }
+            g.controller[0] = Some(q);
+            let a = place(&mut g, p, "Akshan, Mischievous", Base);
+            g.add_trigger("akshan", p, Some(a), Data::default());
+            settle(&mut g);
+            let pick = g.card_action(u, p);
+            step(&mut g, pick);
+            pass(&mut g);
+            let position = if lair { Field(0) } else { Base };
+            assert_eq!(g.cards[u].owner, p);
+            assert_eq!(g.cards[u].zone, position);
+            assert_eq!(g.cards[u].attached_to, None);
+            for id in gear {
+                assert_eq!(g.cards[id].zone, position);
+                assert_eq!(g.cards[id].owner, q);
+                assert_eq!(g.cards[id].attached_to, Some(u));
+            }
+            g.return_card(a, Hand);
+            assert_eq!(g.cards[u].owner, q);
+            g.move_cards(&[u], Field(1), q);
+            for id in gear {
+                assert_eq!(g.cards[id].zone, Field(1));
+                assert_eq!(g.cards[id].owner, q);
+                assert_eq!(g.cards[id].attached_to, Some(u));
+            }
+        }
+    }
+}

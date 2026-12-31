@@ -51,6 +51,47 @@ impl Game {
         }
         Some(id)
     }
+    // CR 337.1.b, 354.3 and 389.1, FAQ Deceiver. These instructions
+    // queue token plays followed by a reflexive trigger. Neither chooses
+    // during spell resolution. Reserve their position before later triggers
+    // from the spell finishing or from units entering play.
+    pub(crate) fn queue_token_group(&mut self, mut group: Item) {
+        self.batch += 1;
+        // Even with no Equipment, Arise! still has an unconditional
+        // reflexive trigger (CR 388.2). No token placement is pending.
+        if group.name == "deploy_soldier" && group.data.unit == 0 {
+            group.name = "arise_ready";
+        } else {
+            group.kind = "token";
+        }
+        group.batch = self.batch;
+        self.pending.push(group);
+        self.batch += 1;
+    }
+
+    pub(crate) fn finalize_token_group(&mut self, mut group: Item) {
+        group.kind = "ability";
+        if group.name == "deploy_soldier" {
+            if let Some(z) = group.data.destination {
+                self.soldier_pick(group, LOCATION + z.index());
+            } else {
+                self.token_menu(group);
+            }
+            return;
+        }
+        let z = if group.name == "reflect" {
+            Field(group.data.field)
+        } else {
+            Base
+        };
+        self.batch += 1;
+        if let Some(id) = self.play_token(group.controller, mirror::REFLECTION, z, true) {
+            group.source = Some(id);
+            group.data.incarnation = self.cards[id].incarnation;
+            self.pending.push(group);
+        }
+    }
+
     pub(crate) fn token_menu(&mut self, item: Item) {
         let p = item.controller;
         let mut menu = vec![];
@@ -71,7 +112,7 @@ impl Game {
                     menu.push(self.card_action(u, p));
                 }
                 if menu.len() == 1 || item.targets.len() == 2 && item.name == "arise_ready" {
-                    if !item.targets.is_empty() {
+                    if item.name == "arise_ready" || !item.targets.is_empty() {
                         self.finalize_item(item);
                     }
                     return;
@@ -93,7 +134,7 @@ impl Game {
         match item.name {
             "arise_ready" | "sovereign" => {
                 if a == SKIP {
-                    if !item.targets.is_empty() {
+                    if item.name == "arise_ready" || !item.targets.is_empty() {
                         self.finalize_item(item);
                     }
                 } else {
@@ -107,6 +148,7 @@ impl Game {
                 self.add_ashe_return(id);
             }
             "deploy_soldier" => {
+                self.batch += 1;
                 if let Some(u) = self.play_token(p, SOLDIER, ALL_ZONES[a - LOCATION], false) {
                     item.data.created.push((u, self.cards[u].incarnation));
                 }
@@ -114,9 +156,13 @@ impl Game {
                 if item.data.unit > 0 {
                     self.token_menu(item);
                 } else if item.data.player == 1 {
-                    self.add_trigger("arise_ready", p, None, item.data);
-                } else if let Some(&(id, _)) = item.data.created.first() {
-                    self.add_trigger("guard_ready", p, Some(id), Data::default());
+                    item.name = "arise_ready";
+                    self.pending.push(item);
+                } else if let Some(&(id, k)) = item.data.created.first() {
+                    item.name = "guard_ready";
+                    item.source = Some(id);
+                    item.data.incarnation = k;
+                    self.pending.push(item);
                 }
             }
             _ => unreachable!(),
@@ -193,13 +239,8 @@ impl Game {
                 } else {
                     1
                 };
-                if t.data.unit > 0 {
-                    if item.data.hidden {
-                        self.soldier_pick(t, LOCATION + 1 + item.data.hidden_field);
-                    } else {
-                        self.token_menu(t);
-                    }
-                }
+                t.data.destination = item.data.hidden.then_some(Field(item.data.hidden_field));
+                self.queue_token_group(t);
             }
             "guard_ready" => {
                 if let Some(u) = source {

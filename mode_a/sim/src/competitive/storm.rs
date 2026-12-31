@@ -125,7 +125,7 @@ impl Game {
             }
             "weapon" => {
                 if let (Some(g), Some(u)) = (target, source) {
-                    self.attach(g, u);
+                    self.resolve_weaponmaster(item, g, u);
                 }
             }
             "lucian" => {

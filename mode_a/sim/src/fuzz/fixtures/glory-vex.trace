@@ -1,0 +1,181 @@
+# Legal prefix of the reduced trace. Playing 122 then spending buff 614 used to stall.
+riftlab-fuzz-v1 1798753087154 194 2 0 4000
+swap 0 17 2
+swap 0 29 3
+step 42
+step 40
+step 24
+step 22 10250459310790667324
+step 481
+step 1
+step 1
+step 1
+step 119
+step 700
+step 481
+step 462
+step 460
+step 482
+step 481
+step 461
+step 1
+step 113
+step 700
+step 464
+step 484
+step 461
+step 463
+step 460
+step 480
+step 480
+step 460
+step 1
+step 123
+step 619
+step 653
+step 3
+step 461 7799444998359953736
+step 482
+step 481
+step 460
+step 461
+step 0
+step 0
+step 1
+step 1
+step 1
+step 482
+step 135
+step 700
+step 481
+step 462
+step 460
+step 482
+step 461
+step 480
+step 480
+step 460
+step 413
+step 702
+step 2
+step 0 30926470179631775
+step 108
+step 3
+step 675
+step 481
+step 462
+step 461
+step 482
+step 481
+step 460
+step 900
+step 0
+step 0
+step 0
+step 0
+step 0
+step 480
+step 0
+step 0
+step 3 2257709562268427076
+step 1
+step 101
+step 701
+step 480
+step 460
+step 1
+step 125
+step 613 4788068324218657728
+step 460
+step 462
+step 480
+step 481
+step 460 1313142332932538872
+step 0
+step 0
+step 1
+step 460
+step 128
+step 700
+step 461 15048407580329240614
+step 462
+step 482
+step 1
+step 110
+step 635
+step 668
+step 461
+step 500 13164433107254356572
+step 481
+step 460 17336655373365044880
+step 461
+step 0 6405948288155636383
+step 0
+step 1
+step 107
+step 3
+step 653
+step 481
+step 460
+step 462
+step 461
+step 0
+step 481
+step 0
+step 0
+step 1
+step 102
+step 2
+step 613
+step 2
+step 613
+step 2
+step 481
+step 461
+step 460
+step 480
+step 0
+step 482 9978536926558881478
+step 0
+step 0
+step 1
+step 135
+step 700 12364234083627461099
+step 463
+step 481
+step 482
+step 461
+step 460
+step 0
+step 0
+step 1
+step 308
+step 702 5033491526221501162
+step 482
+step 115
+step 702 5802158350067058455
+step 460
+step 480
+step 460 1747130639703325234
+step 1
+step 114
+step 700
+step 462
+step 461
+step 138
+step 614
+step 702
+step 482
+step 462
+step 0
+step 248
+step 613
+step 0
+step 480
+step 0
+step 0
+step 0 17617151688872146379
+step 0
+step 0 11373624875259791879
+step 0
+step 3 17091692422737100287

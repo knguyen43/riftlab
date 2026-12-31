@@ -117,35 +117,18 @@ impl Game {
                     }
                 }
             }
-            "deceiver" => {
-                if let Some(id) = self.play_token(p, REFLECTION, Field(item.data.field), true) {
-                    self.add_trigger(
-                        "reflect",
-                        p,
-                        Some(id),
-                        Data {
-                            field: item.data.field,
-                            ..Default::default()
-                        },
-                    );
+            "deceiver" | "Mirror Image" => {
+                let reflecting = item.name == "deceiver";
+                let name = if reflecting { "reflect" } else { "image" };
+                let mut group = self.item(name, p, None, "ability");
+                group.data.field = item.data.field;
+                if !reflecting {
+                    // The spell already selected a unit. Never retarget it.
+                    if let Some(id) = target {
+                        group.data.created.push((id, self.cards[id].incarnation));
+                    }
                 }
-            }
-            "Mirror Image" => {
-                if let Some(id) = self.play_token(p, REFLECTION, Base, true) {
-                    // "that unit" is bound by the spell, not chosen again.
-                    self.add_trigger(
-                        "image",
-                        p,
-                        Some(id),
-                        Data {
-                            created: target
-                                .map(|i| (i, self.cards[i].incarnation))
-                                .into_iter()
-                                .collect(),
-                            ..Default::default()
-                        },
-                    );
-                }
+                self.queue_token_group(group);
             }
             "reflect" | "image" => {
                 if let Some(id) = source {

@@ -65,7 +65,7 @@ The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io
 
 The regular sweep plays both starting seats for every ordered matchup (1,682 games). It checks that each game produces a winner within 4,000 decisions, that legal actions replay, and that sampled hidden worlds preserve the acting player's observation.
 
-The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,250,556 decisions and 115,563 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
+The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,250,529 decisions and 115,559 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
 
 ## Earlier cross-pool additions
 
@@ -95,7 +95,7 @@ Use [Riftbound FAQ](https://www.riftboundfaq.com/rulings/card-text-updates) firs
 | Core 356 and 812 | Accelerate precedes the Dragon discount floor. Legion uses another finalized card, distinct from a generated token. |
 | Core 420.4 and 478.4 | Completed plays trigger listeners. A defending Fiora loses Shield, Ganking and Deflect together when her enabling buff goes away. |
 
-The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It includes the original card set and derives battlefield coverage from the catalog. Its 201,872 contexts yielded 145,538 offers and 1,593,148 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
+The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It includes the original card set and derives battlefield coverage from the catalog. Its 201,872 contexts yielded 145,538 offers and 1,593,146 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
 
 For generated units, a negative identity feature records the copied printed definition as -(index + 1) / 347. The Temporary flag includes Sprites and Reflections that gained the ability. Generated copies of other generated objects can still share a feature value. The research observation tail also encodes legend identities, additional card and ability IDs, Empower levels and private Predict ordering. Its normalization changed. Treat previous research observations as a different schema. No training run or checkpoint was migrated.
 
