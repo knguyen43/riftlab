@@ -423,6 +423,7 @@ impl Game {
                     Event::Finalize(item),
                 );
             }
+            Sing(item) => self.singer_pick(item, a),
             Tempest(item) => self.tempest_pick(item, a),
             Discover(item) => {
                 if a != SKIP {
@@ -908,6 +909,21 @@ impl Game {
             Event::Cull(p) => {
                 let t = self.item("cull", p, None, "ability");
                 self.burrow_menu(t);
+            }
+            Event::Recruits(p, n) => {
+                let mut t = self.item("recruits", p, None, "ability");
+                t.data.unit = n;
+                self.token_menu(t);
+            }
+            Event::EncoreDraw(p) => {
+                let t = self.item("encore_draw", p, None, "ability");
+                self.song_menu(t);
+            }
+            Event::Jayce(p, id, k) => {
+                if self.cards[id].incarnation != k && matches!(self.cards[id].zone, Trash | Banish)
+                {
+                    self.pair_mut().jayce[p] += 1;
+                }
             }
             Event::LunarReveal(p) => self.lunar_reveal(p),
             Event::OpeningReady(p) => self.notice(Moment::TurnStart, p, None, 1),

@@ -15,6 +15,7 @@ mod pursuit;
 mod sands;
 mod smith;
 mod soldier;
+mod song;
 mod spells;
 mod storm;
 mod tempest;

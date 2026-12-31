@@ -36,6 +36,11 @@ impl Game {
                 .filter(|&id| id >= 80 && self.is_board(id) && self.defn(id).unit)
                 .count() as i16,
             "Escaped Grayback" if c.empowered > 0 => 2,
+            "Seraphine, Not Alone" => self
+                .units(Some(c.owner), None)
+                .into_iter()
+                .filter(|&u| u != id && self.cards[u].exhausted)
+                .count() as i16,
             "Steel Paws" if c.empowered > 0 => 7,
             "Kennen, Keeper of Balance"
                 if self

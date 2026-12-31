@@ -267,6 +267,9 @@ impl Game {
                     }
                 }
             }
+            if self.name(id) == "Seraphine, Not Alone" {
+                self.add_trigger("recruit", self.cards[id].owner, Some(id), Data::default());
+            }
             if self.name(id) == "Reckless Innovator" {
                 self.add_trigger("innovator", self.cards[id].owner, Some(id), Data::default());
             }

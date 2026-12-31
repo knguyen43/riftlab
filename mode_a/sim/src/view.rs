@@ -74,7 +74,7 @@ impl Decision {
             Sett(..) => 9,
             Grabber(..) | InspectPick(_) | SpendBuff => 24,
             DiscardKill(_) => 17,
-            Tempest(_) | Discover(_) => 24,
+            Sing(_) | Tempest(_) | Discover(_) => 24,
             ChoosePlayer => 9,
             LocationPair(_) => 5,
             LuxPay(_) => 8,
@@ -119,6 +119,7 @@ impl Decision {
             | CastChain(t)
             | CastLocation(t)
             | OptionCost(t)
+            | Sing(t)
             | Tempest(t)
             | Discover(t)
             | LocationPair(t)

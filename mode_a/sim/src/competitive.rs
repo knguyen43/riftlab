@@ -25,6 +25,7 @@ pub(super) struct State {
     pub(super) ganking: Vec<(usize, u32)>,
     pub(super) equipped_play: [bool; 2],
     pub(super) ashe: Vec<(usize, u32)>,
+    pub(super) jayce: [usize; 2],
     pub(super) named: Vec<(usize, u32, usize)>,
     pub(super) leaders: Vec<(u32, usize, usize)>,
     pub(super) decree: [usize; 2],
@@ -195,6 +196,11 @@ const ABILITIES: &[&str] = &[
     "sanctum",
     "cull",
     "burrow",
+    "vanguard",
+    "recruits",
+    "jayce",
+    "jayce_play",
+    "encore_draw",
     "void_win",
     "void_buff",
     "void_move",
@@ -773,6 +779,8 @@ impl Game {
             "Mischievous Marai" if matches!(z, Field(_)) => "marai",
             "Undertitan" => "undertitan",
             "Concert Poster" => "post",
+            "Seraphine, Not Alone" => "recruit",
+            "Jayce, Man of Progress" => "jayce",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -1029,6 +1037,7 @@ mod sands;
 mod shared;
 mod smith;
 pub(crate) mod soldier;
+mod song;
 mod storm;
 mod tempest;
 #[cfg(test)]

@@ -44,6 +44,7 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
                     | 194
                     | 201
                     | 237
+                    | 261
                     | 265
                     | 270
                     | 302

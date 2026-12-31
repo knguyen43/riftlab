@@ -56,6 +56,7 @@ impl Game {
             "demolish" => self.demolish_menu(item),
             "pursuit" => self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]),
             "akshan" => self.akshan_menu(item),
+            "jayce" => self.song_menu(item),
             "marai" => self.burrow_menu(item),
             "burrow" | "duelist" => {
                 if !self.legends[p] {
@@ -610,6 +611,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.song_resolution(item, target) => (),
             _ if self.burrow_resolution(item, source, target) => (),
             _ if self.soldier_resolution(item, source) => (),
             _ if self.smith_resolution(item, source, target) => (),

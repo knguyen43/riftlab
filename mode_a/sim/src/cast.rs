@@ -541,7 +541,10 @@ impl Game {
     }
 
     fn quote(&self, item: &Item) -> (Cost, u8) {
-        let bill = self.raw_cost(item);
+        let mut bill = self.raw_cost(item);
+        if item.data.sung {
+            bill.energy = bill.energy.saturating_sub(2);
+        }
         if item.kind == "ability" {
             return (bill, 0);
         }
@@ -610,6 +613,9 @@ impl Game {
                 .energy
                 .saturating_add(self.pair().unwrap().lux[p] + 2 * self.lux_units(p).count() as u8);
         }
+        if spell && self.singer(p) {
+            total.energy = total.energy.saturating_add(2);
+        }
         if spell && self.kaisa_ready(p) {
             total.any_power = total.any_power.saturating_add(1);
         }
@@ -631,6 +637,9 @@ impl Game {
     pub(super) fn pay_card(&mut self, item: Item) {
         let p = item.controller;
         let mut cost = self.cost(&item);
+        if item.kind == "spell" && !item.data.singer_done && self.singer(p) && cost.energy > 0 {
+            return self.singer_menu(item);
+        }
         if item.kind == "spell" && self.pair().is_some() {
             let used = cost.energy.min(self.pair().unwrap().lux[p]);
             cost.energy -= used;
@@ -1159,6 +1168,7 @@ impl Game {
             {
                 actions.push(LEGEND_ACTION);
             }
+            self.song_actions(p, &mut actions);
             self.snax_actions(p, &mut actions);
             self.harbor_actions(p, &mut actions);
             if !self.jax_menu(p).is_empty() {
@@ -1244,6 +1254,19 @@ impl Game {
                 let mut item = self.item(name, p, None, "ability");
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
+            }
+            2031 | 2032 => {
+                let item = self.item(
+                    if action == 2031 {
+                        "vanguard"
+                    } else {
+                        "jayce_play"
+                    },
+                    p,
+                    None,
+                    "ability",
+                );
+                self.song_menu(item);
             }
             2030 => {
                 let item = self.item("snax", p, None, "ability");
@@ -1425,6 +1448,9 @@ impl Game {
                 opts.push(YES);
             }
             return self.prompt(player, Decision::OptionCost(item), opts);
+        }
+        if item.name == "Encore" {
+            return self.encore_menu(item);
         }
         if item.name == "Angle Shot" {
             return self.mech_menu(item);

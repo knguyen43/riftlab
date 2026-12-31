@@ -448,7 +448,7 @@ impl Game {
     }
 
     pub(super) fn combat_cleanup(&mut self) {
-        if self.field_count() == 3 {
+        if self.pair().is_some() {
             self.pair_mut().combat_lethal = None;
         }
         let combat = self.combat.as_mut().expect("damage completed");
@@ -545,7 +545,7 @@ impl Game {
         }
         // FAQ Baron Nashor / 323.4. Snapshot combat lethals once. Death
         // replacements can suspend this pass, without recalculating Might.
-        if self.field_count() == 3
+        if self.pair().is_some()
             && self
                 .combat
                 .as_ref()

@@ -1,16 +1,10 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
 Clocktower Guardian,1,rad-067-167,,True,False,True,True
-Encore,1,rad-152-167,,True,False,True,True
 Energy Conduit,1,ogn-098-298,,True,False,True,True
 Forgotten Monument,1,sfd-209-221,,True,False,True,True
-"Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
 "Karthus, Eternal",1,ogn-236-298,,True,False,True,True
 "LeBlanc, Deceiver",1,unl-199-219 unl-235-219 unl-235-star-219,,True,False,True,True
 "LeBlanc, Everywhere at Once",1,unl-090-219 unl-090a-219,,True,False,True,True
 Meticulous Restorationist,1,rad-120-167,,True,False,True,True
 Mirror Image,1,unl-200-219,,True,False,True,True
-Seal of Unity,1,ogn-245-298 sfd-238-221,,True,False,True,True
-"Seraphine, Not Alone",1,rad-138-167 rad-138a-167 rad-sp5-005,,True,False,True,True
-"Seraphine, Starry-Eyed Songstress",1,rad-151-167 rad-174-167,,True,False,True,True
 Sprite Queen,1,unl-084-219,,True,False,True,True
-Vanguard Armory,1,sfd-168-221,,True,False,True,True

@@ -189,6 +189,9 @@ struct Def {
 }
 #[derive(Debug, Clone, Default)]
 struct Data {
+    modes: u8,
+    sung: bool,
+    singer_done: bool,
     split: Option<usize>,
     field: usize,
     hidden: bool,
@@ -236,6 +239,9 @@ enum Event {
     Script(Box<native_effect::Script>),
     GrayFinish(Item, i16),
     Cull(usize),
+    Recruits(usize, usize),
+    EncoreDraw(usize),
+    Jayce(usize, usize, u32),
     LunarReveal(usize),
     PayAfterKill(Item),
     Finalize(Item),
@@ -282,6 +288,7 @@ enum Decision {
     InspectPick(usize),
     SpendBuff,
     DiscardKill(Item),
+    Sing(Item),
     Tempest(Item),
     Discover(Item),
     ChoosePlayer,
