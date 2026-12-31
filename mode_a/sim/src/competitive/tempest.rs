@@ -149,6 +149,12 @@ impl Game {
     }
     pub(crate) fn tempest_pick(&mut self, mut item: Item, a: usize) {
         let p = item.controller;
+        if matches!(
+            item.name,
+            "Deathgrip" | "Dune Devourer" | "grayback" | "spectacles"
+        ) {
+            return self.gray_pick(item, a);
+        }
         if matches!(item.name, "hot" | "salvaged" | "Angle Shot") {
             return self.mech_pick(item, a);
         }

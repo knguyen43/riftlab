@@ -735,6 +735,7 @@ impl Game {
             c.damage = 0;
             c.temp = 0;
             c.assault = 0;
+            c.shield = 0;
             c.shield_hit = false;
             c.stun = false;
             c.immobile = false;
@@ -886,6 +887,7 @@ impl Game {
     }
     pub(super) fn event(&mut self, e: Event) {
         match e {
+            Event::GrayFinish(item, n) => self.gray_finish(item, n),
             Event::LunarReveal(p) => self.lunar_reveal(p),
             Event::OpeningReady(p) => self.notice(Moment::TurnStart, p, None, 1),
             Event::Script(script) => self.drive(*script, None),

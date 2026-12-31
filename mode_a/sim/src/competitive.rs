@@ -24,6 +24,7 @@ pub(super) struct State {
     pub(super) conquered: Vec<(usize, u32)>,
     pub(super) ganking: Vec<(usize, u32)>,
     pub(super) named: Vec<(usize, u32, usize)>,
+    pub(super) leaders: Vec<(u32, usize, usize)>,
     pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
@@ -161,6 +162,10 @@ const ABILITIES: &[&str] = &[
     "butcher",
     "below",
     "sands_mode",
+    "threshold",
+    "grayback",
+    "chakram",
+    "spectacles",
     "void_win",
     "void_buff",
     "void_move",
@@ -377,6 +382,7 @@ impl Game {
                 | "Rengar, Trophy Hunter"
                 | "Inferna"
                 | "Grim Apothecary"
+                | "Chakram Dancer"
                 | "Nidalee, Cat Form"
                 | "Kha'Zix, Mutating Horror"
         );
@@ -591,6 +597,9 @@ impl Game {
 
 impl Game {
     pub(super) fn is_mech(&self, id: usize) -> bool {
+        if self.cards[id].copied.is_some() {
+            return self.cards[id].copied_mech;
+        }
         if id < 80 {
             data::MECHS.contains(&self.cards[id].id)
         } else {
@@ -613,16 +622,11 @@ impl Game {
             .count();
         let legend_bonus = match DEFS[self.legend_id(c.owner)].name {
             "Master Yi, Wuju Bladesman" if self.units(Some(c.owner), Some(c.zone)).len() == 1 => 2,
-            "Rumble, Mechanized Menace"
-                if (id < 80 && data::MECHS.contains(&c.id))
-                    || (id >= 80
-                        && self.extra.as_ref().unwrap().tokens[id - 80].code == 0x4d45) =>
-            {
-                1
-            }
+            "Rumble, Mechanized Menace" if self.is_mech(id) => 1,
             _ => 0,
         };
         legend_bonus
+            + c.shield
             + 2 * (blinds as i16
                 + i16::from(matches!(
                     self.name(id),
@@ -630,6 +634,7 @@ impl Game {
                 )))
     }
     pub(super) fn unit_death(&mut self, cid: usize, batch: Option<u32>) {
+        self.gray_death(cid, batch);
         let p = 1 - self.cards[cid].owner;
         let mut watchers: Vec<_> = self
             .units(Some(p), None)
@@ -722,6 +727,7 @@ impl Game {
             "Gem Jammer" => "jammer",
             "Pyke, Dockside Butcher" if item.data.optional == Some(true) => "butcher",
             "Amateur Demolitionist" => "bomb_play",
+            "Chakram Dancer" => "chakram",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -966,6 +972,7 @@ impl Game {
 
 mod bloom;
 mod duel;
+mod gray;
 pub(crate) mod harbor;
 mod hunt;
 mod light;

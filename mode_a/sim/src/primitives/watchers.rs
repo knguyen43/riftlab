@@ -313,7 +313,11 @@ impl Game {
         self.prune_watches();
     }
     pub(crate) fn detach(&mut self, id: usize) {
-        if self.cards[id].attached_to.is_some() {
+        if let Some(u) = self.cards[id].attached_to {
+            if self.cards[u].copy_gear == Some(id) {
+                self.cards[u].copied = None;
+                self.cards[u].copy_gear = None;
+            }
             self.notice(Moment::Detached, self.cards[id].owner, Some(id), 1);
             self.cards[id].attached_to = None;
             self.prune_layers();

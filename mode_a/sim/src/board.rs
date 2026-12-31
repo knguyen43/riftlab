@@ -260,6 +260,9 @@ impl Game {
 
     fn start_combat(&mut self, field: usize, attacker: usize) {
         self.combat = Some(Combat::new(field, attacker));
+        if self.field_name(field) == "Threshold of the Gray" {
+            self.add_trigger("threshold", attacker, None, Data::default());
+        }
         if self.field_name(field) == "Fortified Position" {
             self.add_trigger(
                 "fort",
@@ -811,6 +814,9 @@ impl Game {
             self.cards[gear].attached_turn = Some(self.turn);
             self.cards[gear].zone = self.cards[unit].zone;
             self.notice(Moment::Attached, self.cards[gear].owner, Some(gear), 1);
+            if self.name(gear) == "Shady Spectacles" {
+                self.spectacles(gear, unit);
+            }
         }
     }
 

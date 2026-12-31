@@ -35,6 +35,7 @@ impl Game {
                 .owned(c.owner)
                 .filter(|&id| id >= 80 && self.is_board(id) && self.defn(id).unit)
                 .count() as i16,
+            "Escaped Grayback" if c.empowered > 0 => 2,
             "Steel Paws" if c.empowered > 0 => 7,
             "Kennen, Keeper of Balance"
                 if self

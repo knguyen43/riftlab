@@ -139,6 +139,10 @@ struct Rune {
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Card {
+    copied: Option<&'static Def>,
+    copy_gear: Option<usize>,
+    copied_mech: bool,
+    shield: i16,
     empowered: u8,
     assault: i16,
     elder_lethal: bool,
@@ -228,6 +232,7 @@ struct Item {
 enum Event {
     OpeningReady(usize),
     Script(Box<native_effect::Script>),
+    GrayFinish(Item, i16),
     LunarReveal(usize),
     PayAfterKill(Item),
     Finalize(Item),
@@ -384,6 +389,9 @@ impl Game {
         self.decision = None;
     }
     fn defn(&self, cid: usize) -> &'static Def {
+        if let Some(d) = self.cards[cid].copied {
+            return d;
+        }
         if cid < 80 {
             &DEFS[self.cards[cid].id]
         } else {

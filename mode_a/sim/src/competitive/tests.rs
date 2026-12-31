@@ -3,6 +3,7 @@ mod bloom;
 mod cross_pool;
 mod duel;
 mod exile;
+mod gray;
 mod harbor;
 mod hunt;
 mod kaisa;
@@ -298,6 +299,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Forge of the Fluft"
                             | "Ripper's Bay"
                             | "Trapping Grounds"
+                            | "Threshold of the Gray"
                             | "Ruined Monastery"
                             | "Treasure Hoard"
                             | "Zaun Warrens"

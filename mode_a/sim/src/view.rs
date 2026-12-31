@@ -286,7 +286,7 @@ impl Game {
                 row[NUM_FEATURES + self.rel(i, v) * 4 + c.id - 30] = 1.;
             }
             let b = &mut row[self.rel(i, v) * 64..][..64];
-            let d = &DEFS[c.id];
+            let d = c.copied.unwrap_or(&DEFS[c.id]);
             if c.id < 30 {
                 b[c.id] = 1.;
             }

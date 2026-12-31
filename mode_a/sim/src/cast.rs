@@ -128,7 +128,10 @@ fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: u
         }
     } else if !hidden {
         let power = if equip {
-            if matches!(def.name, "Skyfall of Areion" | "Blighted Battleaxe") {
+            if matches!(
+                def.name,
+                "Shady Spectacles" | "Skyfall of Areion" | "Blighted Battleaxe"
+            ) {
                 c.energy = 1;
             }
             1
@@ -442,7 +445,7 @@ impl Game {
             _ if self.yi_level(cid) => 1,
             _ if self.is_bird(cid) => 1,
             "Jhin, Murderous Artist" | "Steel Paws" => 1,
-            "Poppy, Paragon" | "Jax, Unmatched" => 1,
+            "Dune Devourer" | "Poppy, Paragon" | "Jax, Unmatched" => 1,
             "Volibear, Furious" | "Nasus, Ascended" => 2,
             "Kayle, Justified" if self.cards[cid].empowered == 3 => 3,
             _ => 0,
@@ -474,6 +477,9 @@ impl Game {
             && self.prodigies(p) == 0
         {
             cost.extra[1] += 1;
+        }
+        if item.name == "Dune Devourer" && item.data.optional == Some(true) {
+            cost.energy = cost.energy.saturating_sub(2);
         }
         if item.name == "Danger Zone" && item.data.optional == Some(true) {
             let k = self.prodigies(p);
@@ -752,6 +758,9 @@ impl Game {
         {
             return false;
         }
+        if def.name == "Deathgrip" && self.units(Some(p), None).len() < 2 {
+            return false;
+        }
         if def.name == "Moonfall"
             && !self
                 .units(Some(p), None)
@@ -801,6 +810,11 @@ impl Game {
             return false;
         }
         if self.pair().is_some() && (def.unit || def.gear) {
+            let cost = if def.name == "Dune Devourer" && !self.units(Some(p), None).is_empty() {
+                cost.energy_delta(-2, 0)
+            } else {
+                cost
+            };
             return self
                 .pair_locations(p, cid)
                 .into_iter()
@@ -989,7 +1003,7 @@ impl Game {
                             | "Perfect Execution"
                     ));
             if in_hand || hidden || flow {
-                let def = &DEFS[card.id];
+                let def = self.defn(cid);
                 let rules = if EXT {
                     self.stats(cid)
                 } else {
@@ -1028,7 +1042,10 @@ impl Game {
                     actions.push(HIDE + slot);
                 }
             } else if own_open && self.mode == "neutral" && card.zone.board() {
-                let def = &DEFS[card.id];
+                let def = self.defn(cid);
+                if EXT && self.name(cid) == "Escaped Grayback" && card.empowered == 0 {
+                    actions.push(EMPOWER + slot);
+                }
                 if EXT
                     && self
                         .empower_price(cid)
@@ -1243,6 +1260,16 @@ impl Game {
             }
             EMPOWER.. => {
                 let id = action - EMPOWER + 40 * p;
+                if self.name(id) == "Escaped Grayback" {
+                    let mut item = self.item("grayback", p, Some(id), "ability");
+                    item.data.incarnation = self.cards[id].incarnation;
+                    let menu = self
+                        .units(Some(p), None)
+                        .into_iter()
+                        .map(|u| self.card_action(u, p))
+                        .collect();
+                    return self.prompt(p, Decision::Tempest(item), menu);
+                }
                 let (base, cost) = self.empower_price(id).unwrap();
                 let mut item = self.item("empower", p, Some(id), "ability");
                 item.data.incarnation = self.cards[id].incarnation;
@@ -1347,6 +1374,15 @@ impl Game {
             || (item.name == "The List" && item.data.destination.is_some())
         {
             return self.harbor_targets(item);
+        }
+        if item.name == "Deathgrip" && item.targets.len() < 2 {
+            let opts = self
+                .units(Some(player), None)
+                .into_iter()
+                .filter(|i| !item.targets.contains(i))
+                .map(|i| self.card_action(i, player))
+                .collect();
+            return self.prompt(player, Decision::Tempest(item), opts);
         }
         if item.name == "Angle Shot" {
             return self.mech_menu(item);
@@ -1456,7 +1492,10 @@ impl Game {
             let mut locations = self.recycle_actions();
             if self.pair().is_some() {
                 let id = item.source.unwrap();
-                let raw = self.raw_cost(&item);
+                let mut raw = self.raw_cost(&item);
+                if item.name == "Dune Devourer" && !self.units(Some(p), None).is_empty() {
+                    raw.energy = raw.energy.saturating_sub(2);
+                }
                 for z in self.pair_locations(p, id) {
                     if self.can_pay(p, self.pair_bill(p, id, raw, Some(z), false).0) {
                         locations.push(LOCATION + z.index());
@@ -1651,6 +1690,18 @@ impl Game {
         }
         if item.name == "equip" && self.name(item.source.unwrap()) == "Shepherd's Heirloom" {
             self.xp[item.controller] -= 1;
+        }
+        if item.name == "Dune Devourer" && item.data.optional.is_none() {
+            let p = item.controller;
+            let mut menu: Vec<_> = self
+                .units(Some(p), None)
+                .into_iter()
+                .map(|id| self.card_action(id, p))
+                .collect();
+            if self.can_pay_card(&item) {
+                menu.push(SKIP);
+            }
+            return self.prompt(p, Decision::Tempest(item), menu);
         }
         if item.name == "Sacrifice" {
             let p = item.controller;
@@ -2078,6 +2129,8 @@ mod tests {
                     "Call to Glory"
                         | "Vi, Peacekeeper"
                         | "Inferna"
+                        | "Deathgrip"
+                        | "Chakram Dancer"
                         | "Nidalee, Cat Form"
                         | "Grim Apothecary"
                         | "Kha'Zix, Mutating Horror"

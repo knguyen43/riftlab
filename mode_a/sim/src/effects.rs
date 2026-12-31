@@ -342,7 +342,16 @@ impl Game {
         };
         let card = &mut self.cards[cid];
         card.zone = destination;
-        card.exhausted = unit && !enter_ready && item.data.optional != Some(true);
+        card.exhausted = unit
+            && !enter_ready
+            && (item.data.optional != Some(true)
+                || matches!(
+                    item.name,
+                    "Akshan, Mischievous"
+                        | "Dune Devourer"
+                        | "Pyke, Dockside Butcher"
+                        | "Clockwork Keeper"
+                ));
         card.incarnation += 1;
         let incarnation = card.incarnation;
         self.batch += 1;
@@ -586,6 +595,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.gray_resolution(item, source, target) => (),
             _ if self.harbor_resolution(item, source, target) => (),
             _ if self.mech_resolution(item, source, target) => (),
             _ if self.pursuit_resolution(item, source, target) => (),
