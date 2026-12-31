@@ -90,6 +90,14 @@ impl Game {
     pub(crate) fn gear_bonus(&self, id: usize, gear: usize) -> i16 {
         let c = &self.cards[id];
         self.defn(gear).might
+            + i16::from(
+                DEFS[self.legend_id(c.owner)].name == "Lucian, Purifier"
+                    && self.defn(gear).equipment
+                    && self
+                        .combat
+                        .as_ref()
+                        .is_some_and(|b| b.attacker == c.owner && c.zone == Field(b.field)),
+            )
             + match self.name(gear) {
                 "Brutalizer" if self.cards[gear].attached_turn == Some(self.turn) => 2,
                 "Cloth Armor"

@@ -294,6 +294,11 @@ impl Game {
                 item.data.optional = Some(a != SKIP);
                 item.data.discount_power = a == 4;
                 match item.name {
+                    "pursuit" => {
+                        if a == YES {
+                            self.finalize_item(item);
+                        }
+                    }
                     "duelist" | "storm" => {
                         if a == YES {
                             self.legends[p] = true;

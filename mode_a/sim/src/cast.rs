@@ -94,6 +94,7 @@ fn target_count(name: &str) -> usize {
         | "Charm"
         | "Hunker Down"
         | "Twilight Shroud"
+        | "Relentless Pursuit"
         | "Ride the Wind"
         | "En Garde"
         | "Gust"
@@ -127,6 +128,9 @@ fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: u
         }
     } else if !hidden {
         let power = if equip {
+            if matches!(def.name, "Skyfall of Areion" | "Blighted Battleaxe") {
+                c.energy = 1;
+            }
             1
         } else {
             c.energy = if def.name == "Find Your Center" && opposing_score >= 5 {
@@ -289,7 +293,7 @@ impl Units {
             }
             "Void Assault" | "Rampage" | "Star-Crossed" if !selected.is_empty() => eligible,
             "Thrill of the Hunt" | "Retreat" | "forge" | "equip" | "Flash" | "Hunker Down"
-            | "Twilight Shroud" | "Ride the Wind" => self.friendly,
+            | "Twilight Shroud" | "Relentless Pursuit" | "Ride the Wind" => self.friendly,
             _ => 0,
         };
         for &cid in selected {
@@ -1602,7 +1606,19 @@ impl Game {
             item.data.optional = Some(false);
         }
         let p = item.controller;
-        if matches!(item.name, "Charm" | "Ride the Wind") && item.data.destination.is_none() {
+        if item.name == "Relentless Pursuit" && item.data.destination.is_some() {
+            let mut menu = vec![SKIP];
+            menu.extend(
+                self.gear(Some(p), None)
+                    .into_iter()
+                    .filter(|&i| self.defn(i).equipment)
+                    .map(|i| self.card_action(i, p)),
+            );
+            return self.prompt(p, Decision::Tempest(item), menu);
+        }
+        if matches!(item.name, "Relentless Pursuit" | "Charm" | "Ride the Wind")
+            && item.data.destination.is_none()
+        {
             let actions = self
                 .destinations(item.targets[0], false, None)
                 .into_iter()
@@ -2032,6 +2048,7 @@ mod tests {
                     "Find Your Center"
                         | "Cleave"
                         | "Salvage"
+                        | "Relentless Pursuit"
                         | "Moonfall"
                         | "Arcane Shift"
                         | "Alpha Strike"

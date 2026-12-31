@@ -44,6 +44,7 @@ competitive += ["Kha'Zix, Voidreaver", 'Void Assault', 'Fizz, Trickster', 'Zed, 
 competitive += ['Ruined Monastery', 'Kennen, Heart of the Tempest', 'The Harrowing', 'Lightning Rush', 'Illaoi, Prophet of the Great Kraken', 'Seal of Discord', 'Shadows of the Past', 'Tornado Warrior', 'Kennen, Storm of Shuriken', 'Kharox']
 competitive += ["Shepherd's Heirloom", 'Fiora, Grand Duelist', 'Riposte', 'Sacrifice', 'Poppy, Paragon', 'Akshan, Mischievous']
 competitive += ["Ripper's Bay", 'Diana, Scorn of the Moon', 'Moonfall', 'Mega-Mech', 'Hwei, Brooding Painter', 'Diana, Lunari']
+competitive += ['Trapping Grounds', 'Pendulum Blade', 'Trinity Force', 'Skyfall of Areion', 'Lucian, Purifier', 'Relentless Pursuit', 'Noxian Demolitionist']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}

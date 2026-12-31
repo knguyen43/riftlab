@@ -20,6 +20,8 @@ pub(super) struct State {
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
     pub(super) mighty: [Vec<(usize, u32, bool)>; 2],
     pub(super) taken: Vec<(usize, usize, u32, usize)>,
+    pub(super) pursuit: Vec<(usize, u32)>,
+    pub(super) conquered: Vec<(usize, u32)>,
     pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
@@ -137,6 +139,11 @@ const ABILITIES: &[&str] = &[
     "bay",
     "hwei",
     "paint",
+    "trinity",
+    "pendulum",
+    "trapping",
+    "pursuit",
+    "demolish",
     "void_win",
     "void_buff",
     "void_move",
@@ -935,6 +942,7 @@ mod duel;
 mod hunt;
 mod light;
 mod moon;
+mod pursuit;
 mod sands;
 mod shared;
 mod storm;

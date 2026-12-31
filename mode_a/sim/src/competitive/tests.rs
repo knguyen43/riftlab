@@ -7,6 +7,7 @@ mod hunt;
 mod kaisa;
 mod light;
 mod moon;
+mod pursuit;
 mod sands;
 mod spells;
 mod storm;
@@ -294,6 +295,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
                             | "Ripper's Bay"
+                            | "Trapping Grounds"
                             | "Ruined Monastery"
                             | "Treasure Hoard"
                             | "Zaun Warrens"
@@ -337,7 +339,10 @@ fn declaration_matrix_in_both_seats() {
                                     Some(
                                         if matches!(
                                             opposing,
-                                            "Against the Odds" | "Thrill of the Hunt" | "Repulse"
+                                            "Relentless Pursuit"
+                                                | "Against the Odds"
+                                                | "Thrill of the Hunt"
+                                                | "Repulse"
                                         ) {
                                             1 - p
                                         } else {

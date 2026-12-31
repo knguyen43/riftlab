@@ -50,6 +50,8 @@ impl Game {
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
             "grant_flow" | "tornado" => self.tempest_menu(item),
+            "demolish" => self.demolish_menu(item),
+            "pursuit" => self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]),
             "akshan" => self.akshan_menu(item),
             "duelist" => {
                 if !self.legends[p] {
@@ -578,6 +580,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.pursuit_resolution(item, source, target) => (),
             _ if self.moon_resolution(item, target) => (),
             _ if self.duel_resolution(item, source, target) => (),
             _ if self.tempest_resolution(item, target) => (),

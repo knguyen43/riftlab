@@ -73,7 +73,7 @@ impl Game {
         let mut menu = Vec::new();
         match item.name {
             "ruins" => menu.extend([SKIP, YES]),
-            "tentacle" => {
+            "trapping" | "tentacle" => {
                 menu.push(LOCATION);
                 for f in 0..self.field_count() {
                     if self.controller[f] == Some(p) && self.field_name(f) != "Rockfall Path" {
@@ -152,6 +152,12 @@ impl Game {
         if matches!(item.name, "Moonfall" | "hwei" | "paint") {
             return self.moon_pick(item, a);
         }
+        if item.name == "Relentless Pursuit" {
+            if a != SKIP {
+                item.targets.push(Self::action_card(a, p));
+            }
+            return self.pay_card(item);
+        }
         let pick = || Self::action_card(a, p);
         match item.name {
             "ruins" => {
@@ -163,8 +169,17 @@ impl Game {
                     }
                 }
             }
-            "tentacle" => {
-                if let Err(e) = self.spawn(p, TENTACLE, ALL_ZONES[a - LOCATION], false) {
+            "trapping" | "tentacle" => {
+                if let Err(e) = self.spawn(
+                    p,
+                    if item.name == "trapping" {
+                        super::void::BIRD
+                    } else {
+                        TENTACLE
+                    },
+                    ALL_ZONES[a - LOCATION],
+                    false,
+                ) {
                     self.fail(e);
                 }
             }
@@ -192,7 +207,7 @@ impl Game {
                 self.cast_after_targets(item);
             }
             _ if a == SKIP => (),
-            "akshan" | "heart" | "tornado" | "grant_flow" => {
+            "demolish" | "akshan" | "heart" | "tornado" | "grant_flow" => {
                 if item.name == "heart" {
                     self.pair_mut().tempest[p] = false;
                     self.legends[p] = true;

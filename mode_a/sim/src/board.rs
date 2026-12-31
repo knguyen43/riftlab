@@ -25,6 +25,12 @@ pub(super) struct Combat {
 }
 
 impl Combat {
+    pub(crate) fn excess(&self, p: usize) -> i16 {
+        self.targets[p]
+            .iter()
+            .map(|t| (t.assigned - t.lethal).max(0))
+            .sum()
+    }
     pub(super) fn assignments(&self) -> impl Iterator<Item = (usize, i16)> + '_ {
         self.targets
             .iter()
@@ -176,6 +182,13 @@ impl Game {
         if self.name(cid) == "Jhin, Murderous Artist" {
             self.pools[p].energy = self.pools[p].energy.saturating_add(1);
             self.pools[p].any_power = self.pools[p].any_power.saturating_add(1);
+        }
+        if matches!(self.cards[cid].zone, Field(_)) {
+            for g in self.attachments(cid) {
+                if self.name(g) == "Pendulum Blade" {
+                    self.add_trigger("pendulum", p, Some(cid), Data::default());
+                }
+            }
         }
         if self.name(cid) == "Hwei, Brooding Painter" {
             self.add_trigger("hwei", p, Some(cid), Data::default());
@@ -882,11 +895,36 @@ impl Game {
         self.return_card(cid, Trash);
     }
 
+    pub(crate) fn unit_conquer(&mut self, p: usize, cid: usize) {
+        if self.name(cid) == "Lucian, Merciless" {
+            let key = (cid, self.cards[cid].incarnation);
+            if !self.pair().unwrap().lucian.contains(&key) {
+                self.pair_mut().lucian.push(key);
+                self.add_trigger("lucian", p, Some(cid), Data::default());
+            }
+        }
+        if self.name(cid) == "Kennen, Storm of Shuriken" {
+            self.add_trigger("grant_flow", p, Some(cid), Data::default());
+        }
+        if self.name(cid) == "Zed, Without a Sound" {
+            self.add_trigger("shadow", p, Some(cid), Data::default());
+        }
+        if self.name(cid) == "Kai'Sa, Survivor" {
+            self.add_trigger("survivor", p, Some(cid), Data::default());
+        }
+        if self.name(cid) == "Plundering Poro" {
+            self.add_trigger("plunder", p, Some(cid), Data::default());
+        }
+        if self.name(cid) == "Adaptatron" {
+            self.add_trigger("adaptatron", p, Some(cid), Data::default());
+        }
+    }
     pub(super) fn score(&mut self, p: usize, field: usize, conquer: bool) -> bool {
         if self.scored[p][field] {
             return false;
         }
         self.scored[p][field] = true;
+        self.equipment_score(p, field, conquer);
         if self.pair().is_some() {
             if !conquer && self.field_name(field) == "Amateur Recital" {
                 self.add_trigger("recital", p, None, Data::default());
@@ -992,28 +1030,7 @@ impl Game {
                 _ => (),
             }
             for cid in units {
-                if self.name(cid) == "Lucian, Merciless" {
-                    let key = (cid, self.cards[cid].incarnation);
-                    if !self.pair().unwrap().lucian.contains(&key) {
-                        self.pair_mut().lucian.push(key);
-                        self.add_trigger("lucian", p, Some(cid), Data::default());
-                    }
-                }
-                if self.name(cid) == "Kennen, Storm of Shuriken" {
-                    self.add_trigger("grant_flow", p, Some(cid), Data::default());
-                }
-                if self.name(cid) == "Zed, Without a Sound" {
-                    self.add_trigger("shadow", p, Some(cid), Data::default());
-                }
-                if self.name(cid) == "Kai'Sa, Survivor" {
-                    self.add_trigger("survivor", p, Some(cid), Data::default());
-                }
-                if self.name(cid) == "Plundering Poro" {
-                    self.add_trigger("plunder", p, Some(cid), Data::default());
-                }
-                if self.name(cid) == "Adaptatron" {
-                    self.add_trigger("adaptatron", p, Some(cid), Data::default());
-                }
+                self.unit_conquer(p, cid);
             }
         }
         true

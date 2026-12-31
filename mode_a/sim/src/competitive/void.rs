@@ -2,7 +2,8 @@
 use super::*;
 const SHADOW: &primitives::Token =
     &primitives::Token::new(0x5348, primitives::Piece::Unit, 0, false);
-const BIRD: &primitives::Token = &primitives::Token::new(0x4249, primitives::Piece::Unit, 1, false);
+pub(super) const BIRD: &primitives::Token =
+    &primitives::Token::new(0x4249, primitives::Piece::Unit, 1, false);
 const SWAP: Cost = Cost {
     energy: 1,
     chaos: 1,
