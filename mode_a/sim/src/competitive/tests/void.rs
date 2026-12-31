@@ -141,8 +141,8 @@ fn zed_conquer_swap_and_attack_banishing_a_unit() {
         assert_eq!(g.cards[z].zone, Base);
         g.combat_entry(80, true);
         settle(&mut g);
-        pass(&mut g);
         pick(&mut g, p, dead);
+        pass(&mut g);
         assert_eq!(g.cards[dead].zone, Banish);
         assert_eq!(g.cards[80].assault, 4);
     }
@@ -165,9 +165,9 @@ fn fizz_recycles_spell_soulgorger_replays_unit() {
             );
             start(&mut g, p, u);
             step(&mut g, LOCATION);
-            pass(&mut g);
             let before = g.pools[p].energy;
             pick(&mut g, p, id);
+            pass(&mut g);
             if fizz {
                 pick(&mut g, p, u);
                 pass(&mut g);

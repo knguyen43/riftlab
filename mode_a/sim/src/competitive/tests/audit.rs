@@ -316,7 +316,7 @@ fn combat_win_and_mighty_legend_triggers() {
         g.pair_mut().legend[p] = def("Volibear, Relentless Storm");
         g.fields[0] = Some(def("Dragon Roost"));
         let d = place(&mut g, p, "Gentle Gemdragon", Hand);
-        assert!(g.pair_locations(p, d).contains(&Field(0)));
+        assert!(g.pair_locations(p, d, false).contains(&Field(0)));
         assert_eq!(
             g.pair_bill(p, d, Cost::FREE, Some(Field(0)), false)
                 .0

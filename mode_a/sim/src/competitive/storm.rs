@@ -87,7 +87,7 @@ impl Game {
                             || if elder {
                                 item.targets.iter().any(|&u| self.cards[u].zone == zone)
                             } else {
-                                Some(zone) != item.data.destination
+                                !self.at_source(&item, id)
                             }
                         {
                             continue;
@@ -134,9 +134,7 @@ impl Game {
                 }
             }
             "portal" => {
-                if let Some(id) =
-                    target.filter(|&i| Some(self.cards[i].zone) == item.data.destination)
-                {
+                if let Some(id) = target {
                     self.events.push(Event::Ready(id, p));
                 }
             }
@@ -153,7 +151,6 @@ impl Game {
             "furious" => {
                 let hits = (0..item.targets.len())
                     .filter_map(|i| self.valid_target(item, i))
-                    .filter(|&id| Some(self.cards[id].zone) == item.data.destination)
                     .map(|id| (id, 0))
                     .collect();
                 self.divide(p, hits, 5, false);

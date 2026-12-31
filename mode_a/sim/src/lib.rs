@@ -59,6 +59,11 @@ pub const FLOW: usize = 160;
 pub const HIDDEN: usize = 220;
 pub const HIDE: usize = 280;
 pub const EQUIP: usize = 340;
+// Window-only actions for physical slots in the opponent's deck. Extending
+// EQUIP/FORGE to 80 slots would overlap MOVE and RIVEN respectively.
+pub const BORROWED_EQUIP: usize = 1400;
+pub const BORROWED_FORGE: usize = BORROWED_EQUIP + 40;
+const BORROWED_END: usize = BORROWED_FORGE + 40;
 pub const LEGEND_ACTION: usize = 1880;
 pub const FORGE: usize = 1800;
 pub const EMPOWER: usize = 1900;
@@ -230,6 +235,7 @@ struct Data {
     quick: bool,
     redeploy: bool,
     prescribed_location: Option<Zone>,
+    from_effect: bool,
     showoff: Option<bool>,
     rune_targets: Vec<(usize, u32)>,
     created: Vec<(usize, u32)>,
@@ -529,10 +535,11 @@ impl Game {
             })
             .collect()
     }
+    fn attached_ids(&self, cid: usize) -> impl Iterator<Item = usize> + '_ {
+        (0..self.cards.len()).filter(move |&i| self.cards[i].attached_to == Some(cid))
+    }
     fn attachments(&self, cid: usize) -> Vec<usize> {
-        self.owned(self.cards[cid].owner)
-            .filter(|&i| self.cards[i].attached_to == Some(cid))
-            .collect()
+        self.attached_ids(cid).collect()
     }
     fn might(&self, cid: usize) -> i16 {
         let base = self.before_fiora_shield(cid);
@@ -564,8 +571,7 @@ impl Game {
             + self.pair_shield(cid)
             + self.continuous_bonus(cid)
             + self
-                .owned(c.owner)
-                .filter(|&id| self.cards[id].attached_to == Some(cid))
+                .attached_ids(cid)
                 .map(|i| self.gear_bonus(cid, i))
                 .sum::<i16>()
     }

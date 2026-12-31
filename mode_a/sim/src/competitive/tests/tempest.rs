@@ -151,8 +151,8 @@ fn harrowing_requires_power_and_ignores_energy() {
         let unit = place(&mut g, p, "Irelia, Fervent", Trash);
         let s = place(&mut g, p, "The Harrowing", Hand);
         start(&mut g, p, s);
-        pass(&mut g);
         pick(&mut g, p, unit);
+        pass(&mut g);
         step(&mut g, LOCATION);
         assert_eq!(g.cards[unit].zone, Base);
         assert_eq!(g.pools[p].energy, 24);
@@ -175,9 +175,13 @@ fn tornado_temporary_empower_cannot_follow_replayed_object() {
         replay.return_card(u, Hand);
         replay.cards[u].zone = Base;
         replay.empower_piece(u);
-        replay.expire_tornado();
+        step(&mut replay, END);
+        pass(&mut replay);
         assert_eq!(replay.cards[u].empowered, 1);
-        g.expire_tornado();
+        step(&mut g, END);
+        assert_eq!(g.stack.last().unwrap().name, "tornado_end");
+        assert_eq!(g.cards[u].empowered, 1);
+        pass(&mut g);
         assert_eq!(g.cards[u].empowered, 0);
     }
 }

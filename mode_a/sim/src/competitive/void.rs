@@ -1,5 +1,9 @@
 //! Voidreaver and Prodigal Explorer decks.
 use super::*;
+const IGNORE_ENERGY: primitives::PlayPrice = primitives::PlayPrice::AdjustEnergy {
+    delta: -100,
+    floor: 0,
+};
 const SHADOW: &primitives::Token =
     &primitives::Token::new(0x5348, primitives::Piece::Unit, 0, false);
 pub(super) const BIRD: &primitives::Token =
@@ -143,44 +147,34 @@ impl Game {
         item.base_energy = cost.energy;
         self.ask_payment(p, cost, Event::Finalize(item));
     }
-    fn discover_cost(&self, p: usize, name: &str, id: usize) -> Option<Cost> {
-        if id >= 80 || self.cards[id].zone != if name == "herald_play" { Hand } else { Trash } {
-            return None;
+    fn discover_eligible(&self, p: usize, name: &str, id: usize) -> bool {
+        if id >= 80 || self.cards[id].owner != p {
+            return false;
         }
         let d = self.defn(id);
-        match name {
-            "clone_attack" if d.unit => return Some(Cost::FREE),
-            "matriarch" if d.unit && d.energy <= 3 && d.power <= 1 => {
-                return self.base_play_quote(p, id, primitives::PlayPrice::Alternate(Cost::FREE))
-            }
-            "fizz" if d.spell && d.energy <= 3 => (),
-            "herald_play" if d.unit => {
-                return self.base_play_quote(
-                    p,
-                    id,
-                    primitives::PlayPrice::AdjustEnergy {
-                        delta: -100,
-                        floor: 0,
-                    },
-                )
-            }
-            "soulgorger" if d.unit => (),
-            _ => return None,
+        if name == "herald_play" {
+            return self.cards[id].zone == Hand
+                && d.unit
+                && self.base_play_quote(p, id, IGNORE_ENERGY).is_some();
         }
-        self.effect_quote(
-            p,
-            id,
-            primitives::PlayPrice::AdjustEnergy {
-                delta: -100,
-                floor: 0,
-            },
-        )
+        if self.cards[id].zone != Trash {
+            return false;
+        }
+        match name {
+            "clone_attack" | "soulgorger" => d.unit,
+            "fizz" => d.spell && d.energy <= 3,
+            "matriarch" => d.unit && d.energy <= 3 && d.power <= 1,
+            _ => false,
+        }
     }
     pub(crate) fn discover_menu(&mut self, item: Item) {
         let p = item.controller;
+        // CR 355.10.a, 383.3.a and 403. Public trash targets are chosen
+        // on finalization. Price and legality of the resulting play are
+        // checked later. Rift Herald instead searches a private hand.
         let mut menu: Vec<_> = self
             .owned(p)
-            .filter(|&id| self.discover_cost(p, item.name, id).is_some())
+            .filter(|&id| self.discover_eligible(p, item.name, id))
             .map(|id| self.card_action(id, p))
             .collect();
         if menu.is_empty() {
@@ -192,6 +186,10 @@ impl Game {
     }
     pub(crate) fn discover_choice(&mut self, mut item: Item, id: usize) {
         let p = item.controller;
+        if item.name != "herald_play" && item.targets.is_empty() {
+            item.targets.push(id);
+            return self.finalize_item(item);
+        }
         if item.name == "clone_attack" {
             self.return_card(id, Banish);
             if let Some(u) = item
@@ -202,13 +200,18 @@ impl Game {
             }
             return;
         }
-        if item.name == "matriarch" && item.targets.is_empty() {
-            item.targets.push(id);
-            return self.finalize_item(item);
+        if item.name == "soulgorger" {
+            return self.play_from_effect(p, id, IGNORE_ENERGY);
         }
-        let Some(cost) = self.discover_cost(p, item.name, id) else {
-            return;
+        let quote = match item.name {
+            "matriarch" => {
+                self.base_play_quote(p, id, primitives::PlayPrice::Alternate(Cost::FREE))
+            }
+            "fizz" => self.effect_quote(p, id, IGNORE_ENERGY),
+            "herald_play" => self.base_play_quote(p, id, IGNORE_ENERGY),
+            _ => return,
         };
+        let Some(cost) = quote else { return };
         let mut play = self.item(
             self.name(id),
             p,
@@ -271,15 +274,12 @@ impl Game {
                     }
                 }
             }
-            "fizz" | "soulgorger" | "herald_play" | "clone_attack" => {
-                self.discover_menu(item.clone())
-            }
-            "matriarch" => {
-                if let Some(&id) = item
-                    .targets
-                    .first()
-                    .filter(|&&id| item.refs.first() == Some(&self.cards[id].incarnation))
-                {
+            "herald_play" => self.discover_menu(item.clone()),
+            "matriarch" | "fizz" | "soulgorger" | "clone_attack" => {
+                if let Some(&id) = item.targets.first().filter(|&&id| {
+                    self.discover_eligible(p, item.name, id)
+                        && item.refs.first() == Some(&self.cards[id].incarnation)
+                }) {
                     self.discover_choice(item.clone(), id);
                 }
             }

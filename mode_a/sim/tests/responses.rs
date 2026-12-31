@@ -1,4 +1,5 @@
 //! Exercise actual priority responses that the pass-only declaration sweep skips.
+mod support;
 use riftlab_sim::{
     pool, Game, EFFECT_FEATURES, END, EXHAUST_RUNE, HIDDEN, HIDE, PASS, PLAY, RECYCLE_RUNE,
 };
@@ -40,6 +41,7 @@ fn nested_response_forks() {
 }
 
 fn sweep(first: u64, rounds: usize, force: bool) {
+    let first = first + support::seed_offset();
     let decks: Vec<_> = pool::registrations()
         .values()
         .map(|s| pool::loadout(s).unwrap())

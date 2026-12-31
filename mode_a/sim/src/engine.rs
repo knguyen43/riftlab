@@ -727,26 +727,24 @@ impl Game {
     }
     fn finish_turn(&mut self) {
         let p = self.current_turn_player;
-        let first = !self.end_event_fired;
-        self.end_event_fired = true;
-        if first {
+        if !self.end_event_fired {
+            // CR 317.1.a. Delayed and native ending triggers share a single
+            // timing point, before expiration and any repeated cleanups.
+            self.end_event_fired = true;
+            self.batch += 1;
             self.notice(Moment::TurnEnd, p, None, 1);
             self.axe_end(p);
-        }
-        if self.peak != [0; 2] {
-            self.batch += 1;
+            self.tornado_end();
             for i in [p, 1 - p] {
                 let n = std::mem::take(&mut self.peak[i]);
                 for _ in 0..n / 2 {
                     self.add_trigger("peak_end", i, None, Data::default())
                 }
             }
-            return;
         }
         if !self.pending.is_empty() {
             return;
         }
-        self.expire_tornado();
         self.expire_generated();
         for cid in self.units(None, None) {
             let c = &mut self.cards[cid];
@@ -777,8 +775,8 @@ impl Game {
         {
             return;
         }
-        let next = if self.pair().is_some_and(|s| !s.extra_turns.is_empty()) {
-            self.pair_mut().extra_turns.pop().unwrap()
+        let next = if self.pair().is_some() {
+            self.pair_mut().next_turn(p)
         } else {
             1 - p
         };
@@ -1112,6 +1110,9 @@ impl Game {
                             )
                         }
                     }
+                }
+                if item.name == "The Harrowing" {
+                    self.finish_harrowing(&item);
                 }
             }
             Event::Buff(id) => {

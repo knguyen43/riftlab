@@ -851,10 +851,14 @@ impl Game {
         total: Pool,
         cost: Cost,
         units: &mut Option<Units>,
+        from_effect: bool,
     ) -> bool {
         let def = self.defn(cid);
         let card = &self.cards[cid];
         if def.spell && self.pair().is_some_and(|s| s.spell_lock[p]) {
+            return false;
+        }
+        if def.name == "The Harrowing" && self.harrowing_targets(p).next().is_none() {
             return false;
         }
         if (def.name == "Sacrifice"
@@ -952,7 +956,7 @@ impl Game {
                 cost
             };
             return self
-                .pair_locations(p, cid)
+                .pair_locations(p, cid, from_effect)
                 .into_iter()
                 .any(|z| total.covers(self.pair_bill(p, cid, cost, Some(z), false).0));
         }
@@ -1110,7 +1114,7 @@ impl Game {
         price: primitives::PlayPrice,
     ) -> Option<Cost> {
         let cost = self.effect_price(p, cid, price)?;
-        self.can_declare(p, cid, self.potential(p), cost, &mut None)
+        self.can_declare(p, cid, self.potential(p), cost, &mut None, true)
             .then_some(cost)
     }
     pub(crate) fn play_from_effect(&mut self, p: usize, cid: usize, price: primitives::PlayPrice) {
@@ -1129,6 +1133,7 @@ impl Game {
             item.data.hidden_field = f;
         }
         item.data.quoted_cost = Some(cost);
+        item.data.from_effect = true;
         self.cast_targets(item);
     }
     fn has_ready_unit(&self, p: usize) -> bool {
@@ -1144,6 +1149,51 @@ impl Game {
             self.build_window::<false>(p, priority)
         } else {
             self.build_window::<true>(p, priority)
+        }
+    }
+    fn equipment_actions<const EXT: bool>(
+        &self,
+        p: usize,
+        cid: usize,
+        total: Pool,
+        units: &mut Option<Units>,
+        actions: &mut Vec<usize>,
+    ) {
+        let def = self.defn(cid);
+        let (equip, forge) = if cid / 40 == p {
+            (EQUIP, FORGE)
+        } else {
+            (BORROWED_EQUIP, BORROWED_FORGE)
+        };
+        if EXT
+            && !self.legends[p]
+            && (0..2).any(|f| {
+                self.controller[f] == Some(p) && self.field_name(f) == "Forge of the Fluft"
+            })
+            && units
+                .get_or_insert_with(|| Units::for_actor(self, p))
+                .friendly
+                != 0
+        {
+            actions.push(forge + cid % 40);
+        }
+        if (def.name != "Shepherd's Heirloom" || self.xp[p] > 0)
+            && self.cards[cid].attached_to.is_none()
+            && ((def.name == "Blade of the Exile" && self.has_ready_unit(p))
+                || covers(self.smith_budget(p, total, true), {
+                    let bill = base_cost(def, true, false, false, self.scores[1 - p]);
+                    if EXT {
+                        self.cost_layers(cid, bill)
+                    } else {
+                        bill
+                    }
+                }))
+            && units
+                .get_or_insert_with(|| Units::for_actor(self, p))
+                .friendly
+                != 0
+        {
+            actions.push(equip + cid % 40);
         }
     }
     fn build_window<const EXT: bool>(&mut self, p: usize, priority: bool) {
@@ -1204,7 +1254,7 @@ impl Game {
                     } else {
                         cost
                     };
-                    let can_start = self.can_declare(p, cid, total, cost, &mut units);
+                    let can_start = self.can_declare(p, cid, total, cost, &mut units, false);
                     if can_start {
                         let base = if hidden {
                             HIDDEN
@@ -1257,37 +1307,8 @@ impl Game {
                 {
                     actions.push(RIVEN + slot);
                 }
-                if EXT
-                    && def.equipment
-                    && !self.legends[p]
-                    && (0..2).any(|f| {
-                        self.controller[f] == Some(p) && self.field_name(f) == "Forge of the Fluft"
-                    })
-                    && units
-                        .get_or_insert_with(|| Units::for_actor(self, p))
-                        .friendly
-                        != 0
-                {
-                    actions.push(FORGE + slot);
-                }
-                if def.equipment
-                    && (def.name != "Shepherd's Heirloom" || self.xp[p] > 0)
-                    && card.attached_to.is_none()
-                    && ((def.name == "Blade of the Exile" && self.has_ready_unit(p))
-                        || covers(self.smith_budget(p, total, true), {
-                            let bill = base_cost(def, true, false, false, self.scores[1 - p]);
-                            if EXT {
-                                self.cost_layers(cid, bill)
-                            } else {
-                                bill
-                            }
-                        }))
-                    && units
-                        .get_or_insert_with(|| Units::for_actor(self, p))
-                        .friendly
-                        != 0
-                {
-                    actions.push(EQUIP + slot);
+                if def.equipment {
+                    self.equipment_actions::<EXT>(p, cid, total, &mut units, &mut actions);
                 }
                 // A ready unit in base can reach either field. From any field
                 // it can at least move to base unless movement is prohibited.
@@ -1310,6 +1331,17 @@ impl Game {
             self.void_actions(p, own_open, priority, &mut actions);
         }
         if EXT && own_open && self.mode == "neutral" {
+            if self.has_taken_gear() {
+                // Scan each foreign physical slot once, even with multiple
+                // overlapping Akshan effects on the same equipment.
+                let start = 40 * (1 - p);
+                for cid in start..start + 40 {
+                    if self.cards[cid].owner == p && self.is_board(cid) && self.defn(cid).equipment
+                    {
+                        self.equipment_actions::<EXT>(p, cid, total, &mut units, &mut actions);
+                    }
+                }
+            }
             if !self.legends[p]
                 && self
                     .legend_bill(p)
@@ -1478,13 +1510,13 @@ impl Game {
                 item.base_energy = base;
                 self.ask_payment(p, cost, Event::Finalize(item));
             }
-            FORGE.. => {
-                let (base, name) = if action >= RIVEN {
-                    (RIVEN, "riven_ready")
-                } else {
-                    (FORGE, "forge")
+            BORROWED_FORGE..BORROWED_END | FORGE.. => {
+                let (base, name, owner) = match action {
+                    RIVEN.. => (RIVEN, "riven_ready", p),
+                    FORGE.. => (FORGE, "forge", p),
+                    _ => (BORROWED_FORGE, "forge", 1 - p),
                 };
-                let id = action - base + 40 * p;
+                let id = action - base + 40 * owner;
                 let mut item = self.item(name, p, Some(id), "ability");
                 item.data.incarnation = self.cards[id].incarnation;
                 item.data.quoted_cost = Some(Cost::FREE);
@@ -1499,6 +1531,11 @@ impl Game {
                     .map(|z| LOCATION + z.index())
                     .collect();
                 self.prompt(p, Decision::MoveDestination(id), choices);
+            }
+            BORROWED_EQUIP..BORROWED_FORGE => {
+                let id = action - BORROWED_EQUIP + 40 * (1 - p);
+                let item = self.item("equip", p, Some(id), "ability");
+                self.cast_targets(item);
             }
             primitives::CONSUME.. => self.choose_supply(p, action, None),
             EXHAUST_RUNE.. => self.spend_rune(p, action),
@@ -1629,6 +1666,13 @@ impl Game {
         if item.name == "Shadows of the Past" && item.targets.len() < 2 {
             return self.tempest_menu(item);
         }
+        if item.name == "The Harrowing" && item.targets.is_empty() {
+            let menu = self
+                .harrowing_targets(player)
+                .map(|id| self.card_action(id, player))
+                .collect();
+            return self.prompt(player, Decision::CastTarget(item), menu);
+        }
         if item.name == "Call to Glory" && item.data.optional.is_none() {
             let mut menu: Vec<_> = self
                 .units(Some(player), None)
@@ -1709,7 +1753,7 @@ impl Game {
                 if item.name == "Dune Devourer" && !self.units(Some(p), None).is_empty() {
                     raw.energy = raw.energy.saturating_sub(2);
                 }
-                for z in self.pair_locations(p, id) {
+                for z in self.pair_locations(p, id, item.data.from_effect) {
                     if self
                         .smith_budget(p, self.potential(p), self.defn(id).gear)
                         .covers(self.pair_bill(p, id, raw, Some(z), false).0)

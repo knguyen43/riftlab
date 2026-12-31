@@ -19,6 +19,7 @@ pub(super) struct State {
     pub(super) circle: [[bool; 3]; 2],
     pub(super) pit: bool,
     pub(super) extra_turns: Vec<usize>,
+    regular_turn_after_extras: Option<usize>,
     pub(super) spell_lock: [bool; 2],
     pub(super) combat_lethal: Option<u128>,
     pub(super) pyke: Vec<(usize, u32)>,
@@ -43,7 +44,7 @@ pub(super) struct State {
     pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
-    pub(super) tornado: Vec<(usize, u32)>,
+    pub(super) tornado: Vec<(usize, usize, u32)>,
     pub(super) enemy_choices: [u8; 2],
     pub(super) lux: [u8; 2],
     pub(super) lucian: Vec<(usize, u32)>,
@@ -59,6 +60,16 @@ impl State {
             ..Self::default()
         }
     }
+    // CR 737–738. A new extra turn goes ahead of all queued turns, even
+    // when the controller differs from the player whose turn it is.
+    pub(super) fn next_turn(&mut self, current: usize) -> usize {
+        if let Some(extra) = self.extra_turns.pop() {
+            self.regular_turn_after_extras.get_or_insert(1 - current);
+            extra
+        } else {
+            self.regular_turn_after_extras.take().unwrap_or(1 - current)
+        }
+    }
     pub(super) fn reset_turn(&mut self) {
         *self = Self {
             mighty: std::mem::take(&mut self.mighty),
@@ -69,6 +80,7 @@ impl State {
             fields: self.fields,
             pit: self.pit,
             extra_turns: std::mem::take(&mut self.extra_turns),
+            regular_turn_after_extras: self.regular_turn_after_extras,
             legend: self.legend,
             ..Self::default()
         };
@@ -165,7 +177,7 @@ const ABILITIES: &[&str] = &[
     "pursuit",
     "demolish",
     "hot",
-    "salvaged",
+    "tornado_end", // Reuse the former menu-only salvaged slot to keep chain codes stable.
     "jammer",
     "battleaxe",
     "vision",
@@ -416,7 +428,7 @@ impl Game {
             }
         }
     }
-    pub(super) fn pair_locations(&self, p: usize, id: usize) -> Vec<Zone> {
+    pub(super) fn pair_locations(&self, p: usize, id: usize, from_effect: bool) -> Vec<Zone> {
         let name = self.name(id);
         if let Hidden(f) = self.cards[id].zone {
             return if self.defn(id).unit && self.field_name(f) == "Rockfall Path" {
@@ -445,10 +457,14 @@ impl Game {
                 | "Nidalee, Cat Form"
                 | "Kha'Zix, Mutating Horror"
         );
-        let normal = self.mode == "neutral"
-            && self.current_turn_player == p
-            && self.stack.is_empty()
-            && !self.chain_active;
+        // CR 420.3 and 822.1. Only plays relying on Ambush for
+        // Reaction timing require its battlefield permission. An effect
+        // instructing a play separately permits the normal locations.
+        let normal = from_effect
+            || (self.mode == "neutral"
+                && self.current_turn_player == p
+                && self.stack.is_empty()
+                && !self.chain_active);
         let mut zones = if ambush && !normal {
             vec![]
         } else {
@@ -824,11 +840,7 @@ impl Game {
     }
     pub(super) fn pair_trigger_targets(&mut self, item: Item) {
         let p = item.controller;
-        if item.data.hidden
-            && item.source.is_none_or(|id| {
-                !self.is_board(id) || self.cards[id].incarnation != item.data.incarnation
-            })
-        {
+        if item.data.hidden && self.live_source(&item).is_none() {
             return;
         }
         let mut options = vec![];
@@ -863,8 +875,8 @@ impl Game {
                     c.owner == p && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
                 }
                 "armory" => c.owner == p,
-                "vi" => c.owner != p && Some(c.zone) == item.data.destination,
-                "portal" => Some(c.zone) == item.data.destination,
+                "vi" | "janna" => c.owner != p && self.at_source(&item, id),
+                "portal" => self.at_source(&item, id),
                 "quick" => c.owner == p,
                 "grim" => c.owner == p && matches!(c.zone, Field(_)),
                 "recital" | "marauder" => matches!(c.zone, Field(_)),
@@ -878,7 +890,6 @@ impl Game {
                             || (c.owner == p && (item.name != "bubble" || self.is_mech(id))))
                 }
                 "blitz" => c.owner != p,
-                "janna" => c.owner != p && Some(c.zone) == item.data.destination,
                 "blind" => c.owner != p && Some(c.zone) != item.data.destination,
                 "stranger" => {
                     c.owner != p
@@ -899,9 +910,7 @@ impl Game {
     }
     pub(super) fn resolve_pair(&mut self, item: &Item, target: Option<usize>) {
         let p = item.controller;
-        let live = item
-            .source
-            .filter(|&id| self.is_board(id) && self.cards[id].incarnation == item.data.incarnation);
+        let live = self.live_source(item);
         match item.name {
             "An Offer You Can't Refuse" => {
                 if let Some(id) = target.filter(|&i| self.defn(i).gear) {

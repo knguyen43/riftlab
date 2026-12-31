@@ -24,15 +24,23 @@ impl Game {
         };
         self.add_trigger(n, self.cards[id].owner, Some(id), Data::default());
     }
-    pub(crate) fn expire_tornado(&mut self) {
+    pub(crate) fn tornado_end(&mut self) {
         if self.pair().is_none() {
             return;
         }
-        for (id, k) in std::mem::take(&mut self.pair_mut().tornado) {
-            let c = &mut self.cards[id];
-            if c.incarnation == k {
-                c.empowered = c.empowered.saturating_sub(1);
-            }
+        // CR 391.2 and 393. The delayed trigger remembers the affected
+        // object independently of Tornado Warrior's current location.
+        for (p, unit, incarnation) in std::mem::take(&mut self.pair_mut().tornado) {
+            self.add_trigger(
+                "tornado_end",
+                p,
+                None,
+                Data {
+                    unit,
+                    incarnation,
+                    ..Data::default()
+                },
+            );
         }
     }
     fn borrowed_move(&self, p: usize, id: usize) -> bool {
@@ -68,6 +76,28 @@ impl Game {
             a.push(2026);
         }
     }
+    // FAQ The Harrowing. The spell targets a card in a public zone (CR
+    // 355.10.a). The unit's own play costs are checked only after resolution.
+    pub(crate) fn harrowing_targets(&self, p: usize) -> impl Iterator<Item = usize> + '_ {
+        (40 * p..40 * p + 40).filter(move |&id| self.cards[id].zone == Trash && self.defn(id).unit)
+    }
+    pub(crate) fn finish_harrowing(&mut self, item: &Item) {
+        let p = item.controller;
+        if let Some(&id) = item.targets.first() {
+            if item.refs.first() == Some(&self.cards[id].incarnation)
+                && self.harrowing_targets(p).any(|u| u == id)
+            {
+                self.play_from_effect(
+                    p,
+                    id,
+                    primitives::PlayPrice::AdjustEnergy {
+                        delta: -100,
+                        floor: 0,
+                    },
+                );
+            }
+        }
+    }
     pub(crate) fn tempest_menu(&mut self, item: Item) {
         let p = item.controller;
         let mut menu = Vec::new();
@@ -96,7 +126,8 @@ impl Game {
                                 && if item.name == "heart" {
                                     d.unit
                                 } else {
-                                    item.data.destination == Some(c.zone)
+                                    self.at_source(&item, id)
+                                        && c.zone == Field(item.data.hidden_field)
                                 }
                                 && self.can_pay(
                                     p,
@@ -109,21 +140,6 @@ impl Game {
                         "grant_flow" => c.zone == Trash && c.owner == p && d.spell,
                         "Shadows of the Past" => {
                             c.zone == Trash && d.unit && !item.targets.contains(&id)
-                        }
-                        "The Harrowing" => {
-                            c.zone == Trash
-                                && d.unit
-                                && c.owner == p
-                                && self
-                                    .effect_quote(
-                                        p,
-                                        id,
-                                        primitives::PlayPrice::AdjustEnergy {
-                                            delta: -100,
-                                            floor: 0,
-                                        },
-                                    )
-                                    .is_some()
                         }
                         "kharox" => {
                             c.zone == Trash && c.owner != p && d.unit && !self.stats(id).forbidden
@@ -161,7 +177,7 @@ impl Game {
         ) {
             return self.gray_pick(item, a);
         }
-        if matches!(item.name, "hot" | "salvaged" | "Angle Shot") {
+        if matches!(item.name, "hot" | "Angle Shot") {
             return self.mech_pick(item, a);
         }
         if matches!(item.name, "Moonfall" | "hwei" | "paint") {
@@ -277,14 +293,6 @@ impl Game {
                     .collect();
                 self.prompt(p, Decision::MoveDestination(id), choices);
             }
-            "The Harrowing" => self.play_from_effect(
-                p,
-                pick(),
-                primitives::PlayPrice::AdjustEnergy {
-                    delta: -100,
-                    floor: 0,
-                },
-            ),
             "kharox" => {
                 item.name = "theft";
                 item.targets.push(pick());
@@ -303,12 +311,19 @@ impl Game {
                 }
             }
             "tornado" => {
-                if let Some(id) =
-                    target.filter(|&id| Some(self.cards[id].zone) == item.data.destination)
-                {
+                if let Some(id) = target {
                     self.empower_piece(id);
-                    let k = self.cards[id].incarnation;
-                    self.pair_mut().tornado.push((id, k));
+                    if !self.end_event_fired {
+                        let k = self.cards[id].incarnation;
+                        self.pair_mut().tornado.push((p, id, k));
+                    }
+                }
+            }
+            "tornado_end" => {
+                let id = item.data.unit;
+                if self.is_board(id) && self.cards[id].incarnation == item.data.incarnation {
+                    let c = &mut self.cards[id];
+                    c.empowered = c.empowered.saturating_sub(1);
                 }
             }
             "Shadows of the Past" | "grant_flow" | "theft" => {
@@ -348,9 +363,8 @@ impl Game {
                     self.tempest_menu(item.clone());
                 }
             }
-            "Lightning Rush" | "ruins" | "tentacle" | "The Harrowing" => {
-                self.tempest_menu(item.clone())
-            }
+            "The Harrowing" => (), // The unit finalizes in FinishSpell (CR 354.3).
+            "Lightning Rush" | "ruins" | "tentacle" => self.tempest_menu(item.clone()),
             _ => return false,
         }
         true

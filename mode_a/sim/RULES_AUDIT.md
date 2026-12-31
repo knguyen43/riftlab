@@ -26,6 +26,40 @@ The Python comparison uses a test-only subclass in [verify.py](verify.py) to def
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
 
+## Local targets, trash plays and turn order
+
+These regressions cover both seats. Some tests use a full response chain and others change a single property of a constructed position to separate movement, removal, control changes and replay. Four current FAQ links below supplement the older offline index. They cover The Harrowing, Time Warp, Fiora and Illaoi.
+
+| Evidence | Tested result |
+| --- | --- |
+| [Azir](https://www.riftboundfaq.com/rulings/cards/azir-sovereign), [Irresistible Faefolk](https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk), [Star-Crossed](https://www.riftboundfaq.com/rulings/cards/star-crossed), CR 359.3.f and 811.1.d.3 | [Locality cases](src/competitive/tests/locality.rs) distinguish the battlefield Faefolk moved to from the current location of Vi, Volibear, Blitzcrank, Portable Portal and Chakram Dancer. Star-Crossed removes Volibear during combat. His trigger resolves without dealing local damage. Replaying the source does not restore it to the old ability. Tornado Warrior also requires its original hidden field. Janna cannot choose an enemy in the other player's base. |
+| [The Harrowing](https://www.riftboundfaq.com/rulings/cards/the-harrowing), [Meticulous Restorationist](https://www.riftboundfaq.com/rulings/cards/meticulous-restorationist), CR 355.10, 383.3 and 403 | [Trash and Deathknell cases](src/competitive/tests/death_qa.rs) bind a public trash target before priority. The Harrowing finishes before the chosen unit's power payment. Removing that card and returning it to the trash breaks the reference. Initial optional triggers can be declined before responses. Fizz, Soulgorger, Shadow Clone and Matriarch check the chosen object again at resolution. Bomb Deathknells doubled by Karthus can target enemy units at the last location, never gear. |
+| [Rift Herald](https://www.riftboundfaq.com/rulings/cards/rift-herald), CR 420.3 and 822.1 | When an effect independently instructs a play without fixing a location, Ambush adds locations. The Harrowing can play Grim Apothecary to base with no friendly units on a battlefield. Rengar using Ambush for Reaction timing still needs a qualifying battlefield. |
+| CR 185.2.e, 186.1, 403-405 and 417 | [Rumble](src/competitive/tests/mech.rs) chooses the Mech before paying the recycle cost. The cost remains paid when countered or when the target leaves the trash. A recycled Sprite supplies its Might and disappears without adding a card to the deck. |
+| [Akshan](https://www.riftboundfaq.com/rulings/cards/akshan-mischievous), [Relentless Pursuit](https://www.riftboundfaq.com/rulings/cards/relentless-pursuit), CR 718.3 and 718.5.e-g | [Equipment tests](src/competitive/tests/gear_qa.rs) return control of gear without removing it from a different bearer. They verify movement, Ganking, Guardian Angel, Battleaxe, and separate Equip and Forge actions when both decks use the same physical slot. |
+| [Time Warp](https://www.riftboundfaq.com/rulings/cards/time-warp), CR 317.1.a, 391-393 and 735-738 | [Turn tests](src/competitive/tests/turn_qa.rs) distinguish independent copies from the FAQ's Repeat case. Extra turns preserve the regular turn that was due next. Peak and Battleaxe trigger together. Tornado Warrior creates a delayed disempower trigger bound to the original object. Creating it after the ending trigger point misses that point. |
+| [Fiora](https://www.riftboundfaq.com/rulings/cards/fiora-victorious) and [Illaoi](https://www.riftboundfaq.com/rulings/cards/illaoi-prophet-of-the-great-kraken) | [Layer and damage cases](src/competitive/tests/locality.rs) check Shield, Deflect and Ganking through Stupefy and Forbidding Waste changes. They compare the two-Tentacle lethal wave during combat with the same damage outside combat. |
+
+### Two seed ranges across all 29 registrations
+
+Each range covers all 841 ordered pairings in both starting seats. The [seed offset](tests/support/mod.rs) changes deals and action sampling while keeping the sideboard and seating schedule fixed. Each range executed 31,008 games. The first 1,682 games in the extended registration sweep repeat its shorter test, leaving 29,326 distinct game seeds per range. The counts exclude fixtures and synthetic ability tests. The outcome assertions above check specific rulings. Branch counts below measure sampled execution coverage.
+
+| Seed offset | Choice forks | Ordering branches | Response forks |
+| ---: | ---: | ---: | ---: |
+| 0 | 776,659 | 33,846 | 250,739 |
+| 8,000,000 | 770,065 | 33,980 | 250,934 |
+
+The rest of this audit reports the default seeds. To replay the second set, run these commands from `mode_a/sim` in PowerShell.
+
+```powershell
+$env:RIFTLAB_QA_SEED_OFFSET = "8000000"
+try {
+    cargo test --offline --locked --release --test choices --test competitive --test responses -- --include-ignored --nocapture
+} finally {
+    Remove-Item Env:RIFTLAB_QA_SEED_OFFSET
+}
+```
+
 ## Combat entry, scoring and trigger order
 
 The following cases use the FAQ first, then the supplied card text and core rules where the FAQ has no specific ruling. The [combat tests](src/competitive/tests/designation.rs) include a legal Ride the Wind play and isolated fixtures for changes of control and repeated movement. All focused cases exercise both seats.
@@ -39,7 +73,7 @@ The following cases use the FAQ first, then the supplied card text and core rule
 | Blood Rush, Deflect and [Heisho](https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world) | Repeat and the first target must leave a payable complete declaration. Repeated choices pay Deflect twice unless waived. A later local target can waive a remote tax. |
 | Skyfall of Areion, Nasus, Trinity Force and Illaoi, CR 470-473 | [Scoring tests](src/competitive/tests/scoring.rs) check that empowered Nasus can trigger on a hold with Skyfall. Two Skyfalls do not double that trigger. Players can order granted and native triggers together. Illaoi still scores when the final conquest point becomes a draw. |
 
-The [ordering sweep](tests/choices.rs) used 3,364 fresh games starting at seed 3,300,000. It covered all 841 ordered matchups twice per starting seat with sideboard variation. It encountered 7,890 trigger orders, 52 staged showdowns and 17 prompts in the guardian and death-replacement category. For every first choice it followed one line passing priority and one taking available responses until the next open window or game end. Across 34,024 branches it took 3,768 reactions, reached 10,100 further ordering prompts and checked 236,976 decisions against resampled hidden information. It compares the acting player's observations, legal choices and training menus and tests each selected action in both worlds. Later choices are sampled. These checks cannot establish that every resulting card effect is correct.
+The [ordering sweep](tests/choices.rs) used 3,364 games starting at seed 3,300,000. It covered all 841 ordered matchups twice per starting seat with sideboard variation. It encountered 7,850 trigger orders, 49 staged showdowns and 17 prompts in the guardian and death-replacement category. For every first choice it followed one line passing priority and one taking available responses until the next open window or game end. Across 33,846 branches it took 3,719 reactions, reached 9,998 further ordering prompts and checked 235,936 decisions against resampled hidden information. It compares the acting player's observations, legal choices and training menus and tests each selected action in both worlds. Later choices are sampled. These checks cannot establish that every resulting card effect is correct.
 
 ## Overlapping effects and target costs
 
@@ -57,7 +91,7 @@ The [control and copy tests](src/competitive/tests/succession.rs) exercise both 
 
 The [interactive-choice sweep](tests/choices.rs) visits every ordered matchup with each starting seat. For every reached menu outside main and priority windows it tries every offered action, including individual rune payments, on the actual and a resampled state. It follows forced choices and checks that exploring forks preserves the parent replay. These are execution and information checks. The focused tests above assert the intended rules outcomes.
 
-The run covered 1,682 games, 255,404 menus of 22 kinds, 780,096 choices tested in both worlds and 307,055 forced continuations.
+The run covered 1,682 games, 254,974 menus of 22 kinds, 776,659 choices tested in both worlds and 305,293 forced continuations.
 
 ## Combat, replay and control changes
 
@@ -73,7 +107,7 @@ The run covered 1,682 games, 255,404 menus of 22 kinds, 780,096 choices tested i
 
 The second response sweep uses eight new seeds per ordered matchup, four per starting seat. It chooses a non-resource response whenever available in each fork. At every branch step it compares observations and legal actions with a resampled world, then steps both with the selected action. Only the original fork continues. A fork must reach game end or a main window within 192 steps. A fork can include several chains, so reaction counts do not measure stack depth.
 
-The forced-response sweep completed 6,728 games. It covered 66,883 priority windows and 84,144 response forks, including 12,184 face-down responses. It took 39,425 further responses, with at least two in 8,072 branches and a maximum of 7. All 697,139 branch steps and 697,139 hidden-world checks completed.
+The forced-response sweep completed 6,728 games. It covered 66,729 priority windows and 83,844 response forks, including 12,231 face-down responses. It took 38,994 further responses, with at least two in 7,982 branches and a maximum of 7. All 694,488 branch steps and 694,488 hidden-world checks completed.
 
 ## Simultaneous deaths and nested chains
 
@@ -100,7 +134,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 133,306 priority windows and 166,983 forks, including 24,706 face-down responses and 44,550 further responses. All 1,332,172 branch steps and 336,690 hidden-world checks completed. The full suite passed 465 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 133,065 priority windows and 166,895 forks, including 24,600 face-down responses and 45,151 further responses. All 1,336,026 branch steps and 337,418 hidden-world checks completed. The full suite passed 493 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 

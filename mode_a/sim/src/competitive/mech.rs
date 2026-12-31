@@ -18,11 +18,16 @@ impl Game {
         if self.pair().is_none() {
             return;
         }
-        for g in self.gear(Some(p), None) {
+        // The effect text belongs to the bearer (CR 718.3), even when
+        // Akshan's expired control effect leaves an opponent's axe on it.
+        for g in self.gear(None, None) {
             if self.name(g) != "Blighted Battleaxe" {
                 continue;
             }
-            if let Some(id) = self.cards[g].attached_to {
+            if let Some(id) = self.cards[g]
+                .attached_to
+                .filter(|&u| self.cards[u].owner == p)
+            {
                 let k = self.cards[id].incarnation;
                 if !self.pair().unwrap().conquered.contains(&(id, k)) {
                     self.add_trigger(
@@ -91,30 +96,24 @@ impl Game {
                     .collect()
             }
             "hot" => {
-                choices = self
+                // CR 403-405. Choose the public trash target, then pay
+                // the recycle cost. Tokens also have a recycle destination
+                // (CR 185.2.e), but cease to exist off the board.
+                let payment: Vec<_> = self
                     .units(Some(p), None)
                     .into_iter()
-                    .filter(|&u| Some(u) != item.source && u < 80)
-                    .collect()
-            }
-            "salvaged" => {
-                for id in self.owned(p) {
-                    if self.cards[id].zone == Trash
-                        && self.is_mech(id)
-                        && self
-                            .effect_quote(
-                                p,
-                                id,
-                                primitives::PlayPrice::AdjustEnergy {
-                                    delta: -i16::from(item.base_energy),
-                                    floor: 0,
-                                },
-                            )
-                            .is_some()
-                    {
-                        choices.push(id);
-                    }
+                    .filter(|&u| Some(u) != self.live_source(&item))
+                    .collect();
+                if payment.is_empty() {
+                    return;
                 }
+                choices = if item.targets.is_empty() {
+                    self.owned(p)
+                        .filter(|&id| self.cards[id].zone == Trash && self.is_mech(id))
+                        .collect()
+                } else {
+                    payment
+                };
             }
             _ => unreachable!(),
         }
@@ -143,20 +142,16 @@ impl Game {
                 }
             }
             "hot" if a != SKIP => {
-                let u = Self::action_card(a, p);
-                item.base_energy = self.might(u).clamp(0, 255) as u8;
-                self.recycle_one(u);
-                item.name = "salvaged";
-                self.mech_menu(item);
+                let id = Self::action_card(a, p);
+                if item.targets.is_empty() {
+                    item.targets.push(id);
+                    self.mech_menu(item);
+                } else {
+                    item.base_energy = self.might(id).clamp(0, 255) as u8;
+                    self.recycle_one(id);
+                    self.finalize_item(item);
+                }
             }
-            "salvaged" => self.play_from_effect(
-                p,
-                Self::action_card(a, p),
-                primitives::PlayPrice::AdjustEnergy {
-                    delta: -i16::from(item.base_energy),
-                    floor: 0,
-                },
-            ),
             _ => (),
         }
     }
@@ -197,7 +192,23 @@ impl Game {
                     self.pair_mut().ganking.push((u, k));
                 }
             }
-            "hot" => self.mech_menu(item.clone()),
+            "hot" => {
+                if let Some(&id) = item.targets.first().filter(|&&id| {
+                    self.cards[id].zone == Trash
+                        && self.cards[id].owner == p
+                        && self.is_mech(id)
+                        && item.refs.first() == Some(&self.cards[id].incarnation)
+                }) {
+                    self.play_from_effect(
+                        p,
+                        id,
+                        primitives::PlayPrice::AdjustEnergy {
+                            delta: -i16::from(item.base_energy),
+                            floor: 0,
+                        },
+                    );
+                }
+            }
             "battleaxe" => {
                 if let Some(id) = source {
                     let g = item.data.unit;

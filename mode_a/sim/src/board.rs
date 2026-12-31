@@ -109,7 +109,7 @@ impl Game {
         }
     }
 
-    // Equipment and its bearer always share an owner in the supplied list.
+    // Equipment shares its bearer's location even across controllers.
     fn attached_mut(&mut self, cid: usize) -> impl Iterator<Item = &mut Card> {
         self.cards
             .iter_mut()
@@ -145,10 +145,9 @@ impl Game {
             && !self.portal_moves(cid)
             && !self.yi_level(cid)
             && !self.fiora_keywords(cid)
-            && !self.owned(card.owner).any(|g| {
-                self.cards[g].attached_to == Some(cid)
-                    && matches!(self.name(g), "Boots of Swiftness" | "Blade of the Exile")
-            })
+            && !self
+                .attached_ids(cid)
+                .any(|g| matches!(self.name(g), "Boots of Swiftness" | "Blade of the Exile"))
         {
             let mut dest = if lair { vec![] } else { vec![Base] };
             if self.field_count() == 3 && card.zone != Field(2) {

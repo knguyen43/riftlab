@@ -116,7 +116,8 @@ fn invariant(g: &Game, lists: &[Loadout; 2]) {
         if let Some(b) = c.attached_to {
             assert!(g.is_board(id) && g.is_board(b));
             assert_eq!(c.zone, g.cards[b].zone);
-            assert_eq!(c.owner, g.cards[b].owner);
+            // CR 718.5.e: attachment is independent of controller.
+            assert!(g.defn(id).gear && g.defn(b).unit);
         }
     }
     assert_eq!(g.legal().is_empty(), g.over());

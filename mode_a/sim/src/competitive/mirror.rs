@@ -59,7 +59,7 @@ impl Game {
         }
         let p = item.controller;
         match item.name {
-            "restore" => self.play_from_effect(p, item.source.unwrap(), RESTORE),
+            "restore" => self.finalize_item(item),
             "clock_death" => self.play_from_effect(p, item.data.unit, CLOCK),
             "deceiver" => {
                 self.return_card(Self::action_card(a, p), Trash);
@@ -112,9 +112,8 @@ impl Game {
                 if let Some(i) = item.source {
                     if self.cards[i].zone == Trash
                         && self.cards[i].incarnation == item.data.incarnation
-                        && self.effect_quote(p, i, RESTORE).is_some()
                     {
-                        self.prompt(p, Decision::Tempest(item.clone()), vec![SKIP, YES]);
+                        self.play_from_effect(p, i, RESTORE);
                     }
                 }
             }

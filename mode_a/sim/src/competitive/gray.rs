@@ -98,9 +98,11 @@ impl Game {
                 }
             }
             "chakram" => {
-                for id in self.units(Some(p), item.data.destination) {
-                    if Some(id) != source {
-                        self.cards[id].shield += 1;
+                if let Some(src) = source {
+                    for id in self.units(Some(p), Some(self.cards[src].zone)) {
+                        if id != src && self.at_source(item, id) {
+                            self.cards[id].shield += 1;
+                        }
                     }
                 }
             }

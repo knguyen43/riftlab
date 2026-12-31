@@ -123,11 +123,12 @@ fn rumble_recycles_another_unit_for_discounted_mech() {
         g.controller[0] = Some(p);
         g.score(p, 0, true);
         settle(&mut g);
-        pass(&mut g);
-        pick(&mut g, p, u);
         pick(&mut g, p, mech);
-        step(&mut g, LOCATION);
+        pick(&mut g, p, u);
         assert_eq!(g.cards[u].zone, Deck);
+        assert_eq!(g.stack.last().unwrap().targets, [mech]);
+        pass(&mut g);
+        step(&mut g, LOCATION);
         assert_eq!(g.cards[mech].zone, Base);
         assert_eq!(g.pools[p].energy, 28);
     }
@@ -147,5 +148,70 @@ fn jammer_grants_temporary_ganking_to_a_non_mech() {
         assert!(g.destinations(id, true, None).contains(&Field(1)));
         g.pair_mut().reset_turn();
         assert!(!g.destinations(id, true, None).contains(&Field(1)));
+    }
+}
+
+#[test]
+fn rumble_locks_the_mech_and_pays_before_counter_or_target_loss() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.fields[0] = None;
+        let src = place(&mut g, p, "Rumble, Hotheaded", Field(0));
+        let u = place(&mut g, p, "Dune Drake", Base);
+        let other = place(&mut g, p, "Mega-Mech", Trash);
+        let mech = place(&mut g, p, "Mega-Mech", Trash);
+        g.controller[0] = Some(p);
+        g.score(p, 0, true);
+        settle(&mut g);
+        let mut skip = g.clone();
+        step(&mut skip, SKIP);
+        assert_eq!(skip.cards[u].zone, Base);
+        assert!(skip.stack.is_empty());
+        pick(&mut g, p, mech);
+        assert!(!g.legal().contains(&g.card_action(src, p)));
+        pick(&mut g, p, u);
+        let serial = g.stack.last().unwrap().serial;
+        assert_eq!(g.deck[p].last(), Some(&u));
+        let mut countered = g.clone();
+        countered.counter(serial, false);
+        settle(&mut countered);
+        assert_eq!(countered.cards[u].zone, Deck);
+        assert_eq!(countered.cards[mech].zone, Trash);
+        g.return_card(mech, Banish);
+        g.return_card(mech, Trash);
+        pass(&mut g);
+        assert!(g.legal().contains(&END));
+        assert_eq!(g.cards[mech].zone, Trash);
+        assert_eq!(g.cards[other].zone, Trash);
+        assert_eq!(g.cards[u].zone, Deck);
+    }
+}
+
+#[test]
+fn rumble_can_recycle_a_token_without_inserting_it_in_the_deck() {
+    for p in 0..2 {
+        let mut g = game(p);
+        g.fields[0] = None;
+        place(&mut g, p, "Rumble, Hotheaded", Field(0));
+        let token = g.spawn(p, SPRITE, Base, false).unwrap();
+        g.controller[0] = Some(p);
+        let mut empty = g.clone();
+        empty.score(p, 0, true);
+        settle(&mut empty);
+        assert!(empty.stack.is_empty() && empty.legal().contains(&END));
+        let mech = place(&mut g, p, "Mega-Mech", Trash);
+        let deck = g.deck[p].clone();
+        let energy = g.pools[p].energy;
+        let bill = g.defn(mech).energy.saturating_sub(g.might(token) as u8);
+        g.score(p, 0, true);
+        settle(&mut g);
+        pick(&mut g, p, mech);
+        pick(&mut g, p, token);
+        assert_eq!(g.cards[token].zone, Banish);
+        assert_eq!(g.deck[p], deck);
+        pass(&mut g);
+        step(&mut g, LOCATION);
+        assert_eq!(g.pools[p].energy, energy - bill);
+        assert_eq!(g.cards[mech].zone, Base);
     }
 }

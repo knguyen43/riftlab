@@ -108,9 +108,7 @@ impl Game {
                 }
             }
             "vi" => {
-                if let Some(id) =
-                    target.filter(|&i| Some(self.cards[i].zone) == item.data.destination)
-                {
+                if let Some(id) = target {
                     self.events.push(Event::Stun(id));
                 }
             }

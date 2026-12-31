@@ -1,5 +1,6 @@
 //! End-to-end registration tests. Random traces are liveness and
 //! information checks, separate from the targeted rules tests.
+mod support;
 use riftlab_sim::{pool, Game, EFFECT_FEATURES, END, HIDDEN, NUM_ACTIONS, PASS, PLAY};
 fn sweep(n: usize) {
     let lists = pool::registrations();
@@ -13,6 +14,7 @@ fn sweep(n: usize) {
     let mut samples = 0;
     let mut row = vec![0.; EFFECT_FEATURES];
     let mut other = row.clone();
+    let offset = support::seed_offset();
     for seed in 0..n {
         let mut decks = [
             ready[seed % width].clone(),
@@ -23,9 +25,11 @@ fn sweep(n: usize) {
                 d.swap((seed * 7 + k) % 39, (seed / 3 + k) % 10).unwrap();
             }
         }
-        let mut g = Game::deal(3100 + seed as u64, (seed / pairs) % 2, &decks).unwrap();
+        let first = (seed / pairs) % 2;
+        let seed = 3100 + offset + seed as u64;
+        let mut g = Game::deal(seed, first, &decks).unwrap();
         assert_eq!(g.feature_count(), EFFECT_FEATURES);
-        let mut x = seed as u64 + 41;
+        let mut x = seed - 3100 + 41;
         let mut replay = g.clone();
         for i in 0..4000 {
             if g.over() {

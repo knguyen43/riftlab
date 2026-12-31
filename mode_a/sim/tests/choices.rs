@@ -1,5 +1,6 @@
 //! Stress decisions inside declarations, payments and resolutions. Unlike
 //! response_forks this includes every physical rune in each payment menu.
+mod support;
 use riftlab_sim::{pool, Game, EFFECT_FEATURES, END, FORGE, MOVE, NUM_ACTIONS, PASS, PLAY};
 use std::collections::BTreeMap;
 
@@ -34,6 +35,7 @@ fn pick(g: &Game, rng: &mut u64) -> usize {
 #[test]
 #[ignore = "fork physical choices inside spells, combat, triggers and resource payments"]
 fn interactive_choices() {
+    let offset = support::seed_offset();
     let decks: Vec<_> = pool::registrations()
         .values()
         .map(|s| pool::loadout(s).unwrap())
@@ -46,7 +48,7 @@ fn interactive_choices() {
     let mut forks = 0;
     let mut forced = 0;
     for i in 0..2 * n * n {
-        let seed = 2_500_000 + i as u64;
+        let seed = 2_500_000 + offset + i as u64;
         let mut rng = seed;
         let mut lists = [decks[i % n].clone(), decks[i / n % n].clone()];
         for (seat, list) in lists.iter_mut().enumerate() {
@@ -157,6 +159,7 @@ fn interactive_choices() {
 #[ignore = "follow trigger and replacement choices with passive and active responses"]
 fn ordering_chains() {
     use riftlab_sim::{EXHAUST_RUNE, RECYCLE_RUNE};
+    let offset = support::seed_offset();
     let decks: Vec<_> = pool::registrations()
         .values()
         .map(|d| pool::loadout(d).unwrap())
@@ -173,7 +176,7 @@ fn ordering_chains() {
     let mut after = before.clone();
     let ordering = |kind: &str| matches!(kind, "trigger_order" | "guardian" | "staged_order");
     for i in 0..games {
-        let seed = 3_300_000 + i as u64;
+        let seed = 3_300_000 + offset + i as u64;
         let mut rng = seed;
         let mut lists = [decks[i % n].clone(), decks[i / n % n].clone()];
         for (seat, d) in lists.iter_mut().enumerate() {

@@ -21,15 +21,27 @@ impl Game {
         self.pending.push(item);
     }
 
+    // CR 359.3.f.1-2. "Here" reads the same object at the time the
+    // instruction executes. The two players' bases are distinct locations.
+    pub(super) fn live_source(&self, item: &Item) -> Option<usize> {
+        item.source
+            .filter(|&id| self.is_board(id) && self.cards[id].incarnation == item.data.incarnation)
+    }
+    pub(super) fn at_source(&self, item: &Item, id: usize) -> bool {
+        self.live_source(item).is_some_and(|src| {
+            let s = &self.cards[src];
+            let other = &self.cards[id];
+            s.zone == other.zone && (s.zone != Base || s.owner == other.owner)
+        })
+    }
+
     // CR 811.1.d.3.a. A local play trigger reads its original permanent
     // both when choosing and when rechecking a target. A new instance
     // in the same physical slot cannot provide that information.
     fn missing_hidden_source(&self, item: &Item) -> bool {
         item.data.hidden
-            && matches!(item.name, "herd" | "stranger" | "balance")
-            && item.source.is_none_or(|id| {
-                !self.is_board(id) || self.cards[id].incarnation != item.data.incarnation
-            })
+            && matches!(item.name, "herd" | "stranger" | "balance" | "tornado")
+            && self.live_source(item).is_none()
     }
     pub(super) fn prepare_trigger(&mut self, item: Item) {
         if self.missing_hidden_source(&item) {
@@ -62,6 +74,7 @@ impl Game {
             "beast" => self.beast_targets(item),
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
+            "hot" => self.mech_menu(item),
             "grant_flow" | "tornado" => self.tempest_menu(item),
             "veil" | "engineer" => self.smith_targets(item),
             "bomb" => self.harbor_targets(item),
@@ -77,7 +90,8 @@ impl Game {
                     self.prompt(p, Decision::OptionCost(item), vec![YES, SKIP]);
                 }
             }
-            "matriarch" => self.discover_menu(item),
+            "matriarch" | "clone_attack" | "fizz" | "soulgorger" => self.discover_menu(item),
+            "restore" => self.prompt(p, Decision::Tempest(item), vec![SKIP, YES]),
             "sovereign" | "arise_ready" => self.token_menu(item),
             "guard_ready" => self.pay_optional(
                 p,
@@ -452,7 +466,8 @@ impl Game {
         // requires its second target elsewhere. Tideturner and Evelynn also
         // choose remote objects, unlike local play triggers.
         if item.data.hidden
-            && (item.kind == "spell" || matches!(item.name, "balance" | "herd" | "stranger"))
+            && (item.kind == "spell"
+                || matches!(item.name, "balance" | "herd" | "stranger" | "tornado"))
             && !(item.name == "Smoke and Mirrors" && index == 1)
             && card.zone != Field(item.data.hidden_field)
         {
@@ -460,7 +475,9 @@ impl Game {
         }
         let friendly = card.owner == item.controller;
         let eligible = match item.name {
-            "Charm" | "evelynn_hidden" | "vi" | "elder" | "furious" => !friendly,
+            "Charm" | "evelynn_hidden" | "elder" => !friendly,
+            "vi" | "furious" | "janna" => !friendly && self.at_source(item, cid),
+            "portal" | "tornado" => self.at_source(item, cid),
             "Riposte" | "Deathgrip" | "grim" => friendly,
             "faefolk" => !friendly,
             "beast" => {
@@ -497,9 +514,7 @@ impl Game {
         use Event::*;
         let p = item.controller;
         let target = self.valid_target(item, 0);
-        let source = item.source.filter(|&cid| {
-            self.is_board(cid) && self.cards[cid].incarnation == item.data.incarnation
-        });
+        let source = self.live_source(item);
         match item.name {
             "Gust" | "Rebuke" | "Switcheroo" | "En Garde" => {
                 self.resolve_extra(item, target, self.valid_target(item, 1))

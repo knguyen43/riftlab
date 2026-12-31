@@ -115,9 +115,9 @@ fn ruination_finds_restorationist_in_trash_after_killing_it() {
         start(&mut g, p, s);
         pass(&mut g);
         assert_eq!(g.cards[u].zone, Trash);
+        step(&mut g, YES);
         assert_eq!(g.stack.last().unwrap().name, "restore");
         pass(&mut g);
-        step(&mut g, YES);
         step(&mut g, LOCATION);
         assert_eq!(g.cards[u].zone, Base);
         assert!(g.cards[u].exhausted);

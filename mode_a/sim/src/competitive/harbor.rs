@@ -114,7 +114,8 @@ impl Game {
                                 && self.can_pay_card(&t)
                         }
                         "bomb" => {
-                            c.owner != p
+                            d.unit
+                                && c.owner != p
                                 && Some(c.zone) == item.data.destination
                                 && self.can_pay(
                                     p,
@@ -233,9 +234,11 @@ impl Game {
             }
             "bomb_play" => self.harbor_targets(item.clone()),
             "bomb" => {
-                if let Some(id) =
-                    target.filter(|&i| Some(self.cards[i].zone) == item.data.destination)
-                {
+                if let Some(id) = target.filter(|&i| {
+                    self.defn(i).unit
+                        && self.cards[i].owner != p
+                        && Some(self.cards[i].zone) == item.data.destination
+                }) {
                     if let Err(e) = self.deal_from(p, id, 2) {
                         self.fail(e);
                     }

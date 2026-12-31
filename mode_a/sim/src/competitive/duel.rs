@@ -25,8 +25,11 @@ impl Game {
             self.pair_mut().mighty[p] = current;
         }
     }
+    pub(crate) fn has_taken_gear(&self) -> bool {
+        self.pair().is_some_and(|s| !s.taken.is_empty())
+    }
     pub(crate) fn release_gear(&mut self, id: usize) {
-        if self.pair().is_none_or(|s| s.taken.is_empty()) {
+        if !self.has_taken_gear() {
             return;
         }
         // CR 479.2, 482: remove only the expired effects. A newer
@@ -55,11 +58,9 @@ impl Game {
                 .rev()
                 .find(|r| r.gear == g && r.incarnation == effect.incarnation)
                 .map_or(effect.original, |r| r.controller);
-            if self.cards[g].owner != controller {
-                self.detach(g);
-                self.cards[g].owner = controller;
-                self.cards[g].zone = Base;
-            }
+            // CR 718.5.e-g: a change of control alone neither detaches
+            // equipment nor moves it away from a different bearer.
+            self.cards[g].owner = controller;
         }
     }
     pub(crate) fn akshan_menu(&mut self, item: Item) {

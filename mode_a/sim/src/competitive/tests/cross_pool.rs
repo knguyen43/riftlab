@@ -586,9 +586,9 @@ fn movement_legality_is_distinct_from_play_and_recall() {
         g.fields = [Some(def("Rockfall Path")), Some(def("Vilemaw's Lair"))];
         g.controller = [Some(p), Some(p), None];
         let u = place(&mut g, p, "Treasure Hunter", Hand);
-        assert_eq!(g.pair_locations(p, u), [Base, Field(1)]);
+        assert_eq!(g.pair_locations(p, u, false), [Base, Field(1)]);
         g.cards[u].zone = Hidden(0);
-        assert!(g.pair_locations(p, u).is_empty());
+        assert!(g.pair_locations(p, u, false).is_empty());
         g.cards[u].zone = Base;
         g.move_cards(&[u], Field(0), p);
         assert_eq!(g.cards[u].zone, Field(0));

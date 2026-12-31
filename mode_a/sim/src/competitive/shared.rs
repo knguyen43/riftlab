@@ -203,9 +203,7 @@ impl Game {
             }
             "blitz" => {
                 if let Some(u) = target.filter(|&u| self.cards[u].owner != p) {
-                    if let Some(z @ Field(_)) =
-                        live.map(|i| self.cards[i].zone).or(item.data.destination)
-                    {
+                    if let Some(z @ Field(_)) = live.map(|i| self.cards[i].zone) {
                         self.events.push(Move(vec![u], z, p));
                     }
                 }
