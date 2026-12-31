@@ -304,7 +304,11 @@ impl Game {
                 if let Some(id) = target {
                     self.return_card(id, Banish);
                     if id < 80 {
-                        self.play_from_effect(p, id, primitives::PlayPrice::Alternate(Cost::FREE));
+                        self.play_from_effect(
+                            self.cards[id].owner,
+                            id,
+                            primitives::PlayPrice::Alternate(Cost::FREE),
+                        );
                     }
                 }
             }

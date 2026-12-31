@@ -5,10 +5,9 @@ impl Game {
         self.xp[self.cards[id].owner] >= 6 && self.name(id) == "Master Yi, Tempered"
     }
     pub(crate) fn recycle_one(&mut self, id: usize) {
-        let p = self.cards[id].owner;
         self.return_card(id, Deck);
         if id < 80 {
-            self.bottom_groups[p].push(vec![id]);
+            self.bottom_groups[self.cards[id].owner].push(vec![id]);
         }
     }
     fn raid(&mut self, p: usize, name: &str) {

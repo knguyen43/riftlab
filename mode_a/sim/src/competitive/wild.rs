@@ -148,10 +148,11 @@ impl Game {
                             .map(|f| LOCATION + 1 + f)
                             .collect();
                         if !menu.is_empty() {
-                            let mut play = self.item(self.name(u), p, Some(u), "permanent");
+                            let owner = self.cards[u].owner;
+                            let mut play = self.item(self.name(u), owner, Some(u), "permanent");
                             play.data.quoted_cost = Some(Cost::FREE);
                             play.data.redeploy = true;
-                            self.prompt(p, Decision::CastLocation(play), menu);
+                            self.prompt(owner, Decision::CastLocation(play), menu);
                         }
                     }
                 }

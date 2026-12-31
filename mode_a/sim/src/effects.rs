@@ -431,7 +431,29 @@ impl Game {
 
     pub(super) fn valid_target(&self, item: &Item, index: usize) -> Option<usize> {
         let cid = *item.targets.get(index)?;
-        (self.can_target(item.controller, cid)
+        let card = &self.cards[cid];
+        // CR 359.3.e.2–4 and 811.1.d. Remember the *original* field,
+        // even if both targets moved together. Smoke and Mirrors explicitly
+        // requires its second target elsewhere. Tideturner and Evelynn also
+        // choose remote objects, unlike local play triggers.
+        if item.data.hidden
+            && (item.kind == "spell" || matches!(item.name, "balance" | "herd" | "stranger"))
+            && !(item.name == "Smoke and Mirrors" && index == 1)
+            && card.zone != Field(item.data.hidden_field)
+        {
+            return None;
+        }
+        let friendly = card.owner == item.controller;
+        let eligible = match item.name {
+            "Charm" | "evelynn_hidden" => !friendly,
+            "Showstopper" => friendly && card.zone == Base,
+            "Twilight Shroud" | "Ride the Wind" | "Thrill of the Hunt" | "Relentless Pursuit"
+            | "Retreat" | "herd" | "armory" | "quick" => friendly,
+            "Void Assault" | "Rampage" | "Arcane Shift" => friendly == (index == 0),
+            _ => true,
+        };
+        (eligible
+            && self.can_target(item.controller, cid)
             && item
                 .refs
                 .get(index)

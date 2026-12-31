@@ -883,10 +883,9 @@ impl Game {
                 continue;
             }
             let ok = match item.name {
+                // Elnuk Herd errata permits the source as a friendly target.
                 "herd" => {
-                    c.owner == p
-                        && (item.source != Some(id) || c.incarnation != item.data.incarnation)
-                        && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
+                    c.owner == p && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
                 }
                 "armory" => c.owner == p,
                 "vi" => c.owner != p && Some(c.zone) == item.data.destination,
@@ -917,9 +916,7 @@ impl Game {
                 options.push(self.card_action(id, p));
             }
         }
-        if (item.name == "herd" && options.is_empty())
-            || (item.name == "janna" && options == [SKIP])
-        {
+        if item.name == "janna" && options == [SKIP] {
             self.finalize_item(item);
         } else if !options.is_empty() {
             self.interact(p, Input::Target(item), options);

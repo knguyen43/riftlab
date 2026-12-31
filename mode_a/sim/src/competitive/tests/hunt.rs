@@ -91,7 +91,7 @@ fn evelynn_first_hidden_play_only_and_offturn_loot() {
     }
 }
 #[test]
-fn hidden_herd_requires_another_local_friend_and_recycles() {
+fn hidden_herd_may_choose_self_or_local_friend_and_recycles() {
     for p in 0..2 {
         let mut g = game(p);
         let id = place(&mut g, p, "Elnuk Herd", Hidden(0));
@@ -100,7 +100,9 @@ fn hidden_herd_requires_another_local_friend_and_recycles() {
         g.controller[0] = Some(p);
         start(&mut g, p, id);
         step(&mut g, LOCATION + 1);
-        assert_eq!(g.legal(), [g.card_action(local, p)]);
+        assert_eq!(g.legal().len(), 2);
+        assert!(g.legal().contains(&g.card_action(id, p)));
+        assert!(g.legal().contains(&g.card_action(local, p)));
         pick(&mut g, p, local);
         pass(&mut g);
         assert_eq!(g.cards[local].temp, 3);

@@ -164,8 +164,8 @@ impl Game {
             "Temporal Breach" => {
                 if let Some(id) = target {
                     let z = self.cards[id].zone;
-                    let owner = self.cards[id].owner;
                     self.return_card(id, Banish);
+                    let owner = self.cards[id].owner;
                     if id < 80 && !matches!(z,Field(f) if self.field_name(f)=="Rockfall Path") {
                         let mut play = self.item(self.name(id), owner, Some(id), "permanent");
                         play.data.destination = Some(z);

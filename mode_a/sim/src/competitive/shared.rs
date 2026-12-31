@@ -320,8 +320,13 @@ impl Game {
             }
             "Retreat" => {
                 if let Some(id) = target.filter(|&i| self.cards[i].owner == p) {
+                    let owner = if id < 80 {
+                        id / 40
+                    } else {
+                        self.cards[id].owner
+                    };
                     self.events.push(Return(id, Hand));
-                    self.events.push(Channel(p, 1, true));
+                    self.events.push(Channel(owner, 1, true));
                 }
             }
             "Up from the Deep" => {
