@@ -43,7 +43,8 @@ fn resource_actions(
 fn is_counter(name: &str) -> bool {
     matches!(
         name,
-        "Hard Bargain"
+        "Riposte"
+            | "Hard Bargain"
             | "Lilting Lullaby"
             | "Defy"
             | "Abandon"
@@ -103,6 +104,9 @@ fn target_count(name: &str) -> usize {
 
 fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: usize) -> Cost {
     let mut c = Cost::default();
+    if equip && def.name == "Shepherd's Heirloom" {
+        return Cost::FREE;
+    }
     if flow {
         match def.name {
             "Up from the Deep" => c.energy = 3,
@@ -425,7 +429,7 @@ impl Game {
             _ if self.yi_level(cid) => 1,
             _ if self.is_bird(cid) => 1,
             "Jhin, Murderous Artist" | "Steel Paws" => 1,
-            "Jax, Unmatched" => 1,
+            "Poppy, Paragon" | "Jax, Unmatched" => 1,
             "Volibear, Furious" | "Nasus, Ascended" => 2,
             "Kayle, Justified" if self.cards[cid].empowered == 3 => 3,
             _ => 0,
@@ -451,6 +455,9 @@ impl Game {
             );
             self.cost_layers(item.source.unwrap(), base)
         });
+        if item.name == "Akshan, Mischievous" && item.data.optional == Some(true) {
+            cost.extra[0] += 2u8.saturating_sub(self.prodigies(p));
+        }
         if item.name == "Hard Bargain" && item.data.optional == Some(true) {
             cost.energy += 2u8.saturating_sub(self.prodigies(p));
         }
@@ -636,7 +643,7 @@ impl Game {
             "Hush" => target.kind == "spell" && target.base_power >= 2,
             "Crumbling Sands" => target.kind == "spell",
             "Defy" => target.kind == "spell" && target.base_energy <= 4 && target.base_power <= 1,
-            "Hard Bargain" | "Lilting Lullaby" | "Abandon" => target.kind == "spell",
+            "Riposte" | "Hard Bargain" | "Lilting Lullaby" | "Abandon" => target.kind == "spell",
             "Not So Fast" => {
                 target.controller != p
                     && target
@@ -709,6 +716,15 @@ impl Game {
         let def = self.defn(cid);
         let card = &self.cards[cid];
         if def.spell && self.pair().is_some_and(|s| s.spell_lock[p]) {
+            return false;
+        }
+        if (def.name == "Sacrifice"
+            && !self
+                .units(Some(p), None)
+                .into_iter()
+                .any(|i| self.might(i) >= 5))
+            || (def.name == "Riposte" && self.units(Some(p), None).is_empty())
+        {
             return false;
         }
         if def.name == "Life from Stone" && !self.has_ready_unit(p) {
@@ -997,6 +1013,7 @@ impl Game {
                     actions.push(FORGE + slot);
                 }
                 if def.equipment
+                    && (def.name != "Shepherd's Heirloom" || self.xp[p] > 0)
                     && card.attached_to.is_none()
                     && ((def.name == "Blade of the Exile" && self.has_ready_unit(p))
                         || covers(total, {
@@ -1244,6 +1261,14 @@ impl Game {
             return self.void_finalize(item);
         }
         let player = item.controller;
+        if item.name == "Riposte" && item.targets.is_empty() {
+            let menu = self
+                .units(Some(player), None)
+                .into_iter()
+                .map(|i| self.card_action(i, player))
+                .collect();
+            return self.prompt(player, Decision::CastTarget(item), menu);
+        }
         if item.name == "Shadows of the Past" && item.targets.len() < 2 {
             return self.tempest_menu(item);
         }
@@ -1516,6 +1541,19 @@ impl Game {
                 .collect();
             return self.prompt(p, Decision::LocationPair(item), choices);
         }
+        if item.name == "equip" && self.name(item.source.unwrap()) == "Shepherd's Heirloom" {
+            self.xp[item.controller] -= 1;
+        }
+        if item.name == "Sacrifice" {
+            let p = item.controller;
+            let menu = self
+                .units(Some(p), None)
+                .into_iter()
+                .filter(|&i| self.might(i) >= 5)
+                .map(|i| self.card_action(i, p))
+                .collect();
+            return self.prompt(p, Decision::OptionCost(item), menu);
+        }
         if item.name == "Zaun Punk" && item.data.optional.is_none() {
             let p = item.controller;
             let mut menu = vec![SKIP];
@@ -1526,7 +1564,7 @@ impl Game {
             );
             return self.prompt(p, Decision::OptionCost(item), menu);
         }
-        if item.name == "Rampage" && item.data.optional.is_none() {
+        if matches!(item.name, "Akshan, Mischievous" | "Rampage") && item.data.optional.is_none() {
             item.data.optional = Some(true);
             if self.can_pay_card(&item) {
                 return self.prompt(item.controller, Decision::OptionCost(item), vec![SKIP, YES]);
@@ -1939,6 +1977,8 @@ mod tests {
                         | "Hunker Down"
                         | "Not So Fast"
                         | "Star-Crossed"
+                        | "Sacrifice"
+                        | "Riposte"
                         | "Crumbling Sands"
                         | "Decree of Focus"
                         | "Hush"

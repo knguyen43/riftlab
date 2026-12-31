@@ -228,6 +228,7 @@ struct Item {
 enum Event {
     OpeningReady(usize),
     Script(Box<native_effect::Script>),
+    PayAfterKill(Item),
     Finalize(Item),
     FinishSpell(Item),
     Draw(usize, usize),

@@ -1,0 +1,120 @@
+//! Grand Duelist and conditional equipment control.
+use super::*;
+impl Game {
+    pub(crate) fn track_mighty(&mut self) {
+        if self.pair().is_none() {
+            return;
+        }
+        for p in 0..2 {
+            if DEFS[self.legend_id(p)].name != "Fiora, Grand Duelist" {
+                continue;
+            }
+            let mut current = vec![];
+            for id in self.units(Some(p), None) {
+                let k = self.cards[id].incarnation;
+                let before = self.pair().unwrap().mighty[p]
+                    .iter()
+                    .find(|&&(i, v, _)| i == id && v == k)
+                    .map_or(self.defn(id).might >= 5, |&(_, _, m)| m);
+                let after = self.might(id) >= 5;
+                if after && !before && !self.legends[p] {
+                    self.add_trigger("duelist", p, None, Data::default());
+                }
+                current.push((id, k, after));
+            }
+            self.pair_mut().mighty[p] = current;
+        }
+    }
+    pub(crate) fn release_gear(&mut self, id: usize) {
+        if self.pair().is_none_or(|s| s.taken.is_empty()) {
+            return;
+        }
+        let records = std::mem::take(&mut self.pair_mut().taken);
+        for r @ (u, g, k, old) in records {
+            if g == id {
+                continue;
+            }
+            if u != id {
+                self.pair_mut().taken.push(r);
+                continue;
+            }
+            if self.cards[g].incarnation == k && self.is_board(g) {
+                self.detach(g);
+                self.cards[g].owner = old;
+                self.cards[g].zone = Base;
+            }
+        }
+    }
+    pub(crate) fn akshan_menu(&mut self, item: Item) {
+        let p = item.controller;
+        let menu: Vec<_> = self
+            .gear(Some(1 - p), None)
+            .into_iter()
+            .filter(|&i| {
+                self.can_target(p, i)
+                    && self.can_pay(
+                        p,
+                        Cost {
+                            rainbow: self.deflect(p, i),
+                            ..Cost::FREE
+                        },
+                    )
+            })
+            .map(|i| self.card_action(i, p))
+            .collect();
+        if !menu.is_empty() {
+            self.prompt(p, Decision::Tempest(item), menu);
+        }
+    }
+    pub(crate) fn duel_resolution(
+        &mut self,
+        item: &Item,
+        source: Option<usize>,
+        target: Option<usize>,
+    ) -> bool {
+        let p = item.controller;
+        match item.name {
+            "duelist" => self.channel(p, 1, true),
+            "poppy" => {
+                if let Some(id) = source {
+                    self.ready(id, p);
+                }
+                self.xp[p] += 3;
+            }
+            "heirloom" => self.xp[p] += 1,
+            "Sacrifice" => {
+                self.events.push(Event::Channel(p, 1, true));
+                self.events.push(Event::Draw(p, 2));
+            }
+            "Riposte" => {
+                if let Some(spell) = self
+                    .stack
+                    .iter()
+                    .find(|s| Some(s.serial) == item.data.stack_target)
+                {
+                    let amount = spell.base_energy;
+                    self.counter(spell.serial, false);
+                    if let Some(id) = target {
+                        self.events.push(Event::Might(id, amount.into()));
+                    }
+                }
+            }
+            "akshan" => {
+                if let (Some(u), Some(g)) = (source, target) {
+                    let c = self.cards[g];
+                    if c.owner != p && self.defn(g).gear {
+                        self.detach(g);
+                        self.cards[g].zone = Base;
+                        self.cards[g].owner = p;
+                        self.pair_mut().taken.push((u, g, c.incarnation, c.owner));
+                        if self.defn(g).equipment {
+                            self.attach(g, u);
+                        }
+                    }
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+}

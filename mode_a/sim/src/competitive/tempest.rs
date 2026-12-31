@@ -189,7 +189,7 @@ impl Game {
                 self.cast_after_targets(item);
             }
             _ if a == SKIP => (),
-            "heart" | "tornado" | "grant_flow" => {
+            "akshan" | "heart" | "tornado" | "grant_flow" => {
                 if item.name == "heart" {
                     self.pair_mut().tempest[p] = false;
                     self.legends[p] = true;

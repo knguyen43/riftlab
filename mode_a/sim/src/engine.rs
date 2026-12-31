@@ -294,7 +294,7 @@ impl Game {
                 item.data.optional = Some(a != SKIP);
                 item.data.discount_power = a == 4;
                 match item.name {
-                    "storm" => {
+                    "duelist" | "storm" => {
                         if a == YES {
                             self.legends[p] = true;
                             self.finalize_item(item);
@@ -307,14 +307,16 @@ impl Game {
                         }
                         self.cast_targets(item);
                     }
-                    "Zaun Punk" => {
+                    "Sacrifice" | "Zaun Punk" => {
                         if a != SKIP {
+                            self.events.push(Event::PayAfterKill(item));
                             self.kill(target(), None);
+                        } else {
+                            self.pay_card(item);
                         }
-                        self.pay_card(item);
                     }
                     "Hard Bargain" => self.cast_targets(item),
-                    "Rampage" => self.pay_card(item),
+                    "Akshan, Mischievous" | "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
                     "nasus" => {
                         if a == YES {
@@ -860,6 +862,7 @@ impl Game {
         match e {
             Event::OpeningReady(p) => self.notice(Moment::TurnStart, p, None, 1),
             Event::Script(script) => self.drive(*script, None),
+            Event::PayAfterKill(item) => self.pay_card(item),
             Event::Finalize(item) => self.finalize_item(item),
             Event::Draw(p, n) => self.draw(p, n),
             Event::Channel(p, n, tapped) => self.channel(p, n, tapped),

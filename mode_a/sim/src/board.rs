@@ -490,6 +490,7 @@ impl Game {
     /// Evaluate the whole board in slot order. The usual stable pass requires
     /// no allocations, including when the board contains hidden cards.
     pub(super) fn cleanup(&mut self) -> bool {
+        self.track_mighty();
         if self.check_victory() {
             return false;
         }
@@ -704,6 +705,7 @@ impl Game {
 
     pub(super) fn return_card(&mut self, cid: usize, zone: Zone) {
         // Generated objects cease to exist when leaving play.
+        self.release_gear(cid);
         let zone = if cid >= 80 { Banish } else { zone };
         let card = self.cards[cid];
         // Physical slots retain ownership while card.owner tracks control on the board.

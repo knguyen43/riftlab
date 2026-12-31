@@ -1,7 +1,6 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
 Deathgrip,3,sfd-163-221,,True,False,True,True
 Patched Porobot,3,ven-058-166,,True,False,True,True
-Sacrifice,3,unl-173-219,,True,False,True,True
 Blighted Battleaxe,2,unl-019-219,,True,True,True,True
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
@@ -10,7 +9,6 @@ Imperial Decree,2,ogn-221-298,,True,False,True,True
 Ripper's Bay,2,unl-214-219,,True,False,True,True
 Shady Spectacles,2,ven-137-166,,True,True,True,True
 Veiled Temple,2,sfd-221-221,,True,False,True,True
-"Akshan, Mischievous",1,sfd-109-221,,True,False,True,True
 Amateur Demolitionist,1,rad-001-167,,True,False,True,True
 Angle Shot,1,sfd-011-221,,True,False,True,True
 Arise!,1,sfd-198-221,,True,False,True,True
@@ -35,7 +33,6 @@ Energy Conduit,1,ogn-098-298,,True,False,True,True
 Escaped Grayback,1,ven-124-166,,True,False,True,True
 Eye of the Herald,1,sfd-153-221,,True,True,True,True
 Faithful Manufactor,1,ogn-211-298,,True,False,True,True
-"Fiora, Grand Duelist",1,sfd-205-221 sfd-251-221,,True,False,True,True
 Forecaster,1,sfd-065-221,,True,False,True,True
 Forgotten Monument,1,sfd-209-221,,True,False,True,True
 Gem Jammer,1,sfd-007-221,,True,False,True,True
@@ -59,18 +56,15 @@ Noxian Demolitionist,1,ven-080-166,,True,False,True,True
 "Ornn, Blacksmith",1,sfd-058-221 sfd-058a-221,,True,False,True,True
 "Ornn, Fire Below the Mountain",1,sfd-189-221 sfd-244-221,,True,False,True,True
 Pendulum Blade,1,ven-011-166,,True,True,True,True
-"Poppy, Paragon",1,unl-116-219 unl-116a-219,,True,False,True,True
 Poro Snax,1,sfd-046-221,,True,False,True,True
 "Pyke, Bloodharbor Ripper",1,unl-185-219 unl-228-219 unl-228-star-219,,True,False,True,True
 "Rek'Sai, Void Burrower",1,sfd-187-221 sfd-243-221,,True,False,True,True
 Relentless Pursuit,1,sfd-184-221,,True,False,True,True
-Riposte,1,sfd-206-221,,True,False,True,True
 "Rumble, Hotheaded",1,sfd-026-221 sfd-026a-221,,True,False,True,True
 Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
 Seal of Unity,1,ogn-245-298 sfd-238-221,,True,False,True,True
 "Seraphine, Not Alone",1,rad-138-167 rad-138a-167 rad-sp5-005,,True,False,True,True
 "Seraphine, Starry-Eyed Songstress",1,rad-151-167 rad-174-167,,True,False,True,True
-Shepherd's Heirloom,1,unl-158-219,,True,False,True,True
 Skyfall of Areion,1,sfd-030-221,,True,True,True,True
 Smite,1,unl-007-219,,True,False,True,True
 Sprite Queen,1,unl-084-219,,True,False,True,True

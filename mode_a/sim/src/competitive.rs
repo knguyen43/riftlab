@@ -18,6 +18,8 @@ pub(super) struct State {
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
+    pub(super) mighty: [Vec<(usize, u32, bool)>; 2],
+    pub(super) taken: Vec<(usize, usize, u32, usize)>,
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
     pub(super) tornado: Vec<(usize, u32)>,
@@ -38,6 +40,8 @@ impl State {
     }
     pub(super) fn reset_turn(&mut self) {
         *self = Self {
+            mighty: std::mem::take(&mut self.mighty),
+            taken: std::mem::take(&mut self.taken),
             tempest: self.tempest,
             fields: self.fields,
             pit: self.pit,
@@ -124,6 +128,10 @@ const ABILITIES: &[&str] = &[
     "kharox",
     "theft",
     "borrowed_move",
+    "duelist",
+    "heirloom",
+    "poppy",
+    "akshan",
     "void_win",
     "void_buff",
     "void_move",
@@ -666,6 +674,14 @@ impl Game {
             "Kennen, Storm of Shuriken" => "shuriken",
             "Illaoi, Prophet of the Great Kraken" => "tentacle",
             "Tornado Warrior" if item.data.hidden => "tornado",
+            "Poppy, Paragon" if self.scores[1 - p] >= 5 => "poppy",
+            "Shepherd's Heirloom" => "heirloom",
+            "Akshan, Mischievous" => {
+                if item.data.optional == Some(true) {
+                    self.add_trigger("akshan", p, Some(id), Data::default());
+                }
+                "weapon"
+            }
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -909,6 +925,7 @@ impl Game {
 }
 
 mod bloom;
+mod duel;
 mod hunt;
 mod light;
 mod sands;

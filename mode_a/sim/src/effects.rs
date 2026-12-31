@@ -50,6 +50,12 @@ impl Game {
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
             "grant_flow" | "tornado" => self.tempest_menu(item),
+            "akshan" => self.akshan_menu(item),
+            "duelist" => {
+                if !self.legends[p] {
+                    self.prompt(p, Decision::OptionCost(item), vec![YES, SKIP]);
+                }
+            }
             "matriarch" => self.discover_menu(item),
             "hoard" => self.pay_optional(
                 p,
@@ -572,6 +578,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.duel_resolution(item, source, target) => (),
             _ if self.tempest_resolution(item, target) => (),
             _ if self.void_resolution(item, source, target) => (),
             _ if self.light_resolution(item, source, target) => (),

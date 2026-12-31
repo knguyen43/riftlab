@@ -42,6 +42,7 @@ competitive += ['Sandswept Tomb', 'Portable Portal', 'Jax, Grandmaster at Arms',
 competitive += ['Garbage Grabber', 'Seal of Insight', 'Lux, Crownguard', 'Zaun Punk', 'Trifarian Captain', 'Kennen, Keeper of Balance', 'Monastery of Hirana', 'Valley of Idols', 'Pillaged Armory', 'Sett, The Boss', 'Showstopper', 'Call to Glory', 'Mordekaiser, Dominating', 'Vi, Peacekeeper']
 competitive += ["Kha'Zix, Voidreaver", 'Void Assault', 'Fizz, Trickster', 'Zed, Without a Sound', 'Tail-Cloaked Matriarch', 'Treasure Hoard', 'Pack of Wonders', 'Ezreal, Prodigal Explorer', 'Arcane Shift', 'Bewitching Spirit', 'Ezreal, Prodigy', 'Soulgorger', 'Rift Herald', 'Carrion Dredger', 'Hunting Dog']
 competitive += ['Ruined Monastery', 'Kennen, Heart of the Tempest', 'The Harrowing', 'Lightning Rush', 'Illaoi, Prophet of the Great Kraken', 'Seal of Discord', 'Shadows of the Past', 'Tornado Warrior', 'Kennen, Storm of Shuriken', 'Kharox']
+competitive += ["Shepherd's Heirloom", 'Fiora, Grand Duelist', 'Riposte', 'Sacrifice', 'Poppy, Paragon', 'Akshan, Mischievous']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}

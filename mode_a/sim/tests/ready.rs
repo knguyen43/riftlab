@@ -27,6 +27,7 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
                     | 5
                     | 6
                     | 7
+                    | 8
                     | 9
                     | 15
                     | 18

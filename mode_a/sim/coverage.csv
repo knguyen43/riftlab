@@ -6,7 +6,7 @@ placement,legend,distinct,missing_effects,missing_names
 5,"Kennen, Heart of the Tempest",30,0,
 6,"Nasus, Curator of the Sands",28,0,
 7,"Vex, Gloomist",32,0,
-8,"Fiora, Grand Duelist",30,6,"Akshan, Mischievous | Fiora, Grand Duelist | Poppy, Paragon | Riposte | Sacrifice | Shepherd's Heirloom"
+8,"Fiora, Grand Duelist",30,0,
 9,"Irelia, Blade Dancer",37,0,
 15,"Draven, Glorious Executioner",34,0,
 17,"Diana, Scorn of the Moon",27,6,"Diana, Lunari | Diana, Scorn of the Moon | Hwei, Brooding Painter | Mega-Mech | Moonfall | Ripper's Bay"
@@ -17,11 +17,11 @@ placement,legend,distinct,missing_effects,missing_names
 60,"Kha'Zix, Voidreaver",34,0,
 65,"Rengar, Pridestalker",28,0,
 69,"Kai'Sa, Daughter of the Void",31,0,
-135,"LeBlanc, Deceiver",29,12,"Clocktower Guardian | Deathgrip | Energy Conduit | Forgotten Monument | Karthus, Eternal | LeBlanc, Deceiver | LeBlanc, Everywhere at Once | Meticulous Restorationist | Mirror Image | Sacrifice | Shady Spectacles | Sprite Queen"
+135,"LeBlanc, Deceiver",29,11,"Clocktower Guardian | Deathgrip | Energy Conduit | Forgotten Monument | Karthus, Eternal | LeBlanc, Deceiver | LeBlanc, Everywhere at Once | Meticulous Restorationist | Mirror Image | Shady Spectacles | Sprite Queen"
 145,"Evelynn, Agony's Embrace",28,0,
 194,"Ezreal, Prodigal Explorer",34,0,
 201,"Lucian, Purifier",28,7,"Lucian, Purifier | Noxian Demolitionist | Pendulum Blade | Relentless Pursuit | Skyfall of Areion | Trapping Grounds | Trinity Force"
-237,"Viktor, Herald of the Arcane",27,8,"Chakram Dancer | Deathgrip | Dune Devourer | Escaped Grayback | Sacrifice | Shady Spectacles | Threshold of the Gray | Viktor, Leader"
+237,"Viktor, Herald of the Arcane",27,7,"Chakram Dancer | Deathgrip | Dune Devourer | Escaped Grayback | Shady Spectacles | Threshold of the Gray | Viktor, Leader"
 261,"Seraphine, Starry-Eyed Songstress",28,11,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Patched Porobot | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory | Veiled Temple"
 265,"Pyke, Bloodharbor Ripper",28,8,"Amateur Demolitionist | Blighted Battleaxe | Death from Below | Lost to the Sands | Pyke, Bloodharbor Ripper | Pyke, Dockside Butcher | Ripper's Bay | The List"
 270,"Volibear, Relentless Storm",29,0,
