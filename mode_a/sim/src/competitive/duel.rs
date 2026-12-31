@@ -83,8 +83,8 @@ impl Game {
             }
             "heirloom" => self.xp[p] += 1,
             "Sacrifice" => {
-                self.events.push(Event::Channel(p, 1, true));
                 self.events.push(Event::Draw(p, 2));
+                self.events.push(Event::Channel(p, 1, true));
             }
             "Riposte" => {
                 if let Some(spell) = self

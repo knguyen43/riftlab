@@ -45,6 +45,7 @@ competitive += ['Ruined Monastery', 'Kennen, Heart of the Tempest', 'The Harrowi
 competitive += ["Shepherd's Heirloom", 'Fiora, Grand Duelist', 'Riposte', 'Sacrifice', 'Poppy, Paragon', 'Akshan, Mischievous']
 competitive += ["Ripper's Bay", 'Diana, Scorn of the Moon', 'Moonfall', 'Mega-Mech', 'Hwei, Brooding Painter', 'Diana, Lunari']
 competitive += ['Trapping Grounds', 'Pendulum Blade', 'Trinity Force', 'Skyfall of Areion', 'Lucian, Purifier', 'Relentless Pursuit', 'Noxian Demolitionist']
+competitive += ['Blighted Battleaxe', 'Angle Shot', 'Danger Zone', 'Gem Jammer', 'Forecaster', 'Breakneck Mech', 'Rumble, Hotheaded', 'Patched Porobot']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -73,7 +74,7 @@ for card in cards:
     text = card["effectiveText"]
     typ = card["type"]
     domain = f'Some(Domain::{card["domains"][0]})' if len(card["domains"]) == 1 and card["domains"][0] in {"Calm","Chaos","Fury","Mind","Order","Body"} else "None"
-    flags = dict(unit="Unit" in typ, gear=typ=="Gear", spell="Spell" in typ, equipment=card["equipment"],
+    flags = dict(unit="Unit" in typ, gear="Gear" in typ, spell="Spell" in typ, equipment=card["equipment"],
                  action="[Action]" in text, reaction="[Reaction]" in text, hidden="[Hidden]" in text)
     # Timing symbols inside granted or activated abilities do not change card speed.
     if card["name"] in {"Jax, Unmatched","Dragonsoul Sage","Seal of Discord","Seal of Insight","Lux, Crownguard","Zed, Without a Sound"}:

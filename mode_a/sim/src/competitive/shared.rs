@@ -71,6 +71,7 @@ impl Game {
                 .is_some_and(|b| b.attacker == c.owner && c.zone == Field(b.field))
             {
                 c.assault
+                    + i16::from(self.mech_aura(id, "Rumble, Hotheaded"))
                     + match self.name(id) {
                         "Inferna" => 2,
                         "Rek'Sai, Breacher" => 1,

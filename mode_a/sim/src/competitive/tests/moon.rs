@@ -121,3 +121,27 @@ fn painter_discard_branches_after_movement() {
         }
     }
 }
+
+#[test]
+fn lunari_can_recycle_an_unrevealed_spell_before_revealing_the_next_card() {
+    for p in 0..2 {
+        let mut g = game(p);
+        let a = g.deck[p][0];
+        let b = g.deck[p][1];
+        g.cards[a].id = def("Cleave");
+        g.cards[b].id = def("Mega-Mech");
+        let n = g.hand(p).len();
+        place(&mut g, p, "Diana, Lunari", Field(0));
+        g.staged[0] = Some(p);
+        g.open_showdown(0);
+        settle(&mut g);
+        step(&mut g, YES);
+        pass(&mut g);
+        assert!(!g.visible(a, 1 - p));
+        step(&mut g, YES);
+        assert_eq!(g.deck[p].last(), Some(&a));
+        assert_eq!(g.deck[p][0], b);
+        assert!(g.visible(b, 1 - p));
+        assert_eq!(g.hand(p).len(), n);
+    }
+}

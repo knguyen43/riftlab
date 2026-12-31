@@ -149,6 +149,9 @@ impl Game {
     }
     pub(crate) fn tempest_pick(&mut self, mut item: Item, a: usize) {
         let p = item.controller;
+        if matches!(item.name, "hot" | "salvaged" | "Angle Shot") {
+            return self.mech_pick(item, a);
+        }
         if matches!(item.name, "Moonfall" | "hwei" | "paint") {
             return self.moon_pick(item, a);
         }
@@ -207,7 +210,7 @@ impl Game {
                 self.cast_after_targets(item);
             }
             _ if a == SKIP => (),
-            "demolish" | "akshan" | "heart" | "tornado" | "grant_flow" => {
+            "jammer" | "demolish" | "akshan" | "heart" | "tornado" | "grant_flow" => {
                 if item.name == "heart" {
                     self.pair_mut().tempest[p] = false;
                     self.legends[p] = true;

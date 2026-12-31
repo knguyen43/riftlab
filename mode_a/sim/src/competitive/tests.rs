@@ -6,6 +6,7 @@ mod exile;
 mod hunt;
 mod kaisa;
 mod light;
+mod mech;
 mod moon;
 mod pursuit;
 mod sands;
@@ -332,7 +333,11 @@ fn declaration_matrix_in_both_seats() {
                         let mut spell = g.item(opposing, 1 - p, Some(id), "spell");
                         if !matches!(
                             opposing,
-                            "Thermo Beam" | "Hextech Ray" | "Sky Splitter" | "Brittle Steel"
+                            "Danger Zone"
+                                | "Thermo Beam"
+                                | "Hextech Ray"
+                                | "Sky Splitter"
+                                | "Brittle Steel"
                         ) {
                             spell.targets.push(
                                 g.units(
@@ -383,6 +388,7 @@ fn declaration_matrix_in_both_seats() {
                             matches!(
                                 opposing,
                                 "Cleave"
+                                    | "Angle Shot"
                                     | "Icathian Rain"
                                     | "Falling Star"
                                     | "Perfect Execution"

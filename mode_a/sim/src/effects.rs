@@ -50,6 +50,7 @@ impl Game {
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
             "grant_flow" | "tornado" => self.tempest_menu(item),
+            "jammer" => self.mech_menu(item),
             "demolish" => self.demolish_menu(item),
             "pursuit" => self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]),
             "akshan" => self.akshan_menu(item),
@@ -319,8 +320,12 @@ impl Game {
         };
         let p = item.controller;
         let unit = self.defn(cid).unit;
-        let enter_ready = (self.name(cid) == "Incorrigible Construct"
-            && item.data.showoff == Some(true))
+        let enter_ready = (self.name(cid) == "Breakneck Mech"
+            && self
+                .units(Some(p), None)
+                .into_iter()
+                .any(|u| u != cid && self.is_mech(u)))
+            || (self.name(cid) == "Incorrigible Construct" && item.data.showoff == Some(true))
             || self.stats(cid).ready
             || (unit
                 && DEFS[self.legend_id(p)].name == "Riven, The Exile"
@@ -580,6 +585,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.mech_resolution(item, source, target) => (),
             _ if self.pursuit_resolution(item, source, target) => (),
             _ if self.moon_resolution(item, target) => (),
             _ if self.duel_resolution(item, source, target) => (),

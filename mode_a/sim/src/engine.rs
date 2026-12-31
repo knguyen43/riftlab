@@ -321,7 +321,7 @@ impl Game {
                         }
                     }
                     "Hard Bargain" => self.cast_targets(item),
-                    "Akshan, Mischievous" | "Rampage" => self.pay_card(item),
+                    "Danger Zone" | "Akshan, Mischievous" | "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
                     "nasus" => {
                         if a == YES {
@@ -710,6 +710,7 @@ impl Game {
         self.end_event_fired = true;
         if first {
             self.notice(Moment::TurnEnd, p, None, 1);
+            self.axe_end(p);
         }
         if self.peak != [0; 2] {
             self.batch += 1;

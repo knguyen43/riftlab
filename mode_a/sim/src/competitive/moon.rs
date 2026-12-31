@@ -95,8 +95,8 @@ impl Game {
         match item.name {
             "bay" => self.channel(p, 1, true),
             "lunari" => {
-                self.events.push(Event::LunarReveal(p));
                 self.events.push(Event::Predict(p));
+                self.events.push(Event::LunarReveal(p));
             }
             "Moonfall" => {
                 if let Some(z) = item.data.destination {

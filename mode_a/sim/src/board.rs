@@ -125,6 +125,10 @@ impl Game {
             && !(card.empowered == 3 && self.name(cid) == "Kayle, Justified")
             && !self.stats(cid).travel
             && self.name(cid) != "Jhin, Murderous Artist"
+            && self.mech_aura(cid, "Breakneck Mech") == 0
+            && !self
+                .pair()
+                .is_some_and(|s| s.ganking.contains(&(cid, card.incarnation)))
             && !self.portal_moves(cid)
             && !self.yi_level(cid)
             && !self.fiora_keywords(cid)
@@ -896,6 +900,9 @@ impl Game {
     }
 
     pub(crate) fn unit_conquer(&mut self, p: usize, cid: usize) {
+        if self.name(cid) == "Rumble, Hotheaded" {
+            self.add_trigger("hot", p, Some(cid), Data::default());
+        }
         if self.name(cid) == "Lucian, Merciless" {
             let key = (cid, self.cards[cid].incarnation);
             if !self.pair().unwrap().lucian.contains(&key) {

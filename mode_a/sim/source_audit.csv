@@ -1,7 +1,5 @@
 name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,has_type,has_domain
 Deathgrip,3,sfd-163-221,,True,False,True,True
-Patched Porobot,3,ven-058-166,,True,False,True,True
-Blighted Battleaxe,2,unl-019-219,,True,True,True,True
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
@@ -9,7 +7,6 @@ Imperial Decree,2,ogn-221-298,,True,False,True,True
 Shady Spectacles,2,ven-137-166,,True,True,True,True
 Veiled Temple,2,sfd-221-221,,True,False,True,True
 Amateur Demolitionist,1,rad-001-167,,True,False,True,True
-Angle Shot,1,sfd-011-221,,True,False,True,True
 Arise!,1,sfd-198-221,,True,False,True,True
 "Ashe, Focused",1,unl-169-219,,True,False,True,True
 Aspiring Engineer,1,sfd-061-221,,True,False,True,True
@@ -17,11 +14,9 @@ Aspiring Engineer,1,sfd-061-221,,True,False,True,True
 "Azir, Sovereign",1,sfd-177-221 sfd-177a-221,,True,False,True,True
 B.F. Sword,1,sfd-161-221,,True,False,True,True
 Blood Rush,1,sfd-003-221,,True,False,True,True
-Breakneck Mech,1,sfd-071-221,,True,False,True,True
 Chakram Dancer,1,unl-071-219,,True,False,True,True
 Clocktower Guardian,1,rad-067-167,,True,False,True,True
 Clockwork Keeper,1,ogn-044-298,,True,False,True,True
-Danger Zone,1,sfd-182-221,,True,False,True,True
 Death from Below,1,unl-186-219,,True,False,True,True
 Doran's Shield,1,sfd-033-221,,True,True,True,True
 Dune Devourer,1,rad-125-167,,True,False,True,True
@@ -30,9 +25,7 @@ Energy Conduit,1,ogn-098-298,,True,False,True,True
 Escaped Grayback,1,ven-124-166,,True,False,True,True
 Eye of the Herald,1,sfd-153-221,,True,True,True,True
 Faithful Manufactor,1,ogn-211-298,,True,False,True,True
-Forecaster,1,sfd-065-221,,True,False,True,True
 Forgotten Monument,1,sfd-209-221,,True,False,True,True
-Gem Jammer,1,sfd-007-221,,True,False,True,True
 Guards!,1,sfd-154-221,,True,False,True,True
 Hall of Legends,1,sfd-210-221,,True,False,True,True
 "Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
@@ -50,7 +43,6 @@ Mischievous Marai,1,unl-003-219,,True,False,True,True
 Poro Snax,1,sfd-046-221,,True,False,True,True
 "Pyke, Bloodharbor Ripper",1,unl-185-219 unl-228-219 unl-228-star-219,,True,False,True,True
 "Rek'Sai, Void Burrower",1,sfd-187-221 sfd-243-221,,True,False,True,True
-"Rumble, Hotheaded",1,sfd-026-221 sfd-026a-221,,True,False,True,True
 Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
 Seal of Unity,1,ogn-245-298 sfd-238-221,,True,False,True,True
 "Seraphine, Not Alone",1,rad-138-167 rad-138a-167 rad-sp5-005,,True,False,True,True

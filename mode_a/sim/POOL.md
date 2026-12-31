@@ -1,6 +1,6 @@
 # Radiance card pool
 
-The Rust [pool module](src/pool.rs) indexes the six-set local gallery snapshot through Radiance. It covers 1,408 printing IDs and 1,103 name groups, including tokens, helper objects, alternate prints and banned cards. It does not include a Legacy release. The pool supports deck research across all 58 legends. The simulator supports 283 identities.
+The Rust [pool module](src/pool.rs) indexes the six-set local gallery snapshot through Radiance. It covers 1,408 printing IDs and 1,103 name groups, including tokens, helper objects, alternate prints and banned cards. It does not include a Legacy release. The pool supports deck research across all 58 legends. The simulator supports 291 identities.
 
 ## Commands
 
@@ -34,7 +34,7 @@ The [Riot rules hub](https://playriftbound.com/en-us/rules-hub/) shortens one ba
 
 ## Results
 
-All 29 registrations pass structural screening. They require 347 distinct names. [Coverage by placement](coverage.csv) shows which of the 64 unsupported names occurs in each list. The signed-delta and other gameplay checks in the simulator are separate from registration tests. No all-card gameplay or interaction certification follows from these results.
+All 29 registrations pass structural screening. They require 347 distinct names. [Coverage by placement](coverage.csv) shows which of the 56 unsupported names occurs in each list. The signed-delta and other gameplay checks in the simulator are separate from registration tests. No all-card gameplay or interaction certification follows from these results.
 
 ## How to read the resource report
 
@@ -46,13 +46,13 @@ The [registration tests](src/pool/resources.rs) independently check all 761 row 
 
 ## Current registration coverage
 
-The [native registration tests](tests/competitive.rs) exercise 21 lists in both seats. [Coverage planning](coverage_plan.py) combines the saved [paper forecast](../field.csv) with the [remaining gaps](coverage.csv). Run `python mode_a/sim/coverage_plan.py --check` from the repository root to validate the [results](coverage_plan.csv). The NA objective gives these examples.
+The [native registration tests](tests/competitive.rs) exercise 22 lists in both seats. [Coverage planning](coverage_plan.py) combines the saved [paper forecast](../field.csv) with the [remaining gaps](coverage.csv). Run `python mode_a/sim/coverage_plan.py --check` from the repository root to validate the [results](coverage_plan.csv). The NA objective gives these examples.
 
 | Registration ranks | Additional identities | NA proxy | US proxy | 500+ events proxy |
 |---|---:|---:|---:|---:|
-| 1 2 5 6 7 8 9 15 17 18 24 29 60 65 69 145 194 201 270 302 358 | 0 | 61.90% | 72.97% | 58.55% |
-| 1 2 4 5 6 7 8 9 15 17 18 24 29 60 65 69 145 194 201 237 270 302 358 | 16 | 66.81% | 78.49% | 63.92% |
-| 1 2 4 5 6 7 8 9 15 17 18 24 29 30 60 65 69 145 194 201 270 302 358 | 19 | 68.98% | 82.11% | 66.11% |
+| 1 2 5 6 7 8 9 15 17 18 24 29 60 65 69 145 194 201 270 302 338 358 | 0 | 62.08% | 73.15% | 58.74% |
+| 1 2 5 6 7 8 9 15 17 18 24 29 60 65 69 145 194 201 265 270 302 338 358 | 6 | 62.83% | 73.70% | 59.40% |
+| 1 2 4 5 6 7 8 9 15 17 18 24 29 60 65 69 145 194 201 237 270 302 338 358 | 16 | 67.00% | 78.68% | 64.12% |
 
 The search enumerates feasible subsets up to 100 distinct missing names. It charges once for each shared name, including runes, legends, battlefields, and sideboard slots. Each name has equal cost. Actual development time can differ considerably. Each budget is optimized independently, so a larger budget may replace a list. The [cross-pool report](CROSS_POOL.md) describes the new interaction checks.
 

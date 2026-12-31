@@ -373,6 +373,7 @@ mod tests {
                     | 201
                     | 270
                     | 302
+                    | 338
                     | 358
             ) {
                 assert!(loadout(&s).is_ok());

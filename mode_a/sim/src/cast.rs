@@ -448,6 +448,7 @@ impl Game {
             _ => 0,
         };
         extra
+            + self.mech_aura(cid, "Breakneck Mech")
             + u8::from(matches!(
                 self.name(cid),
                 "Irelia, Fervent" | "Vex, Apathetic" | "Pouty Poro"
@@ -468,6 +469,11 @@ impl Game {
             );
             self.cost_layers(item.source.unwrap(), base)
         });
+        if item.name == "Danger Zone" && item.data.optional == Some(true) {
+            let k = self.prodigies(p);
+            cost.energy += u8::from(k == 0 || (k == 1 && item.data.discount_power));
+            cost.rainbow += u8::from(k == 0 || (k == 1 && !item.data.discount_power));
+        }
         if item.name == "Akshan, Mischievous" && item.data.optional == Some(true) {
             cost.extra[0] += 2u8.saturating_sub(self.prodigies(p));
         }
@@ -747,6 +753,20 @@ impl Game {
                 .any(|&id| matches!(self.cards[id].zone, Field(_)))
         {
             return false;
+        }
+        if def.name == "Angle Shot" {
+            let test = Item {
+                name: def.name,
+                controller: p,
+                source: Some(cid),
+                kind: "spell",
+                data: Data {
+                    quoted_cost: Some(cost),
+                    ..Data::default()
+                },
+                ..Item::default()
+            };
+            return !self.angle_units(&test).is_empty();
         }
         if def.name == "Life from Stone" && !self.has_ready_unit(p) {
             return false;
@@ -1292,6 +1312,24 @@ impl Game {
             return self.void_finalize(item);
         }
         let player = item.controller;
+        if item.name == "Angle Shot" {
+            return self.mech_menu(item);
+        }
+        if item.name == "Danger Zone" && item.data.optional.is_none() {
+            let mut opts = vec![SKIP];
+            item.data.optional = Some(true);
+            if self.can_pay_card(&item) {
+                opts.push(YES);
+            }
+            if self.prodigies(player) == 1 {
+                item.data.discount_power = true;
+                if self.can_pay_card(&item) {
+                    opts.push(4);
+                }
+                item.data.discount_power = false;
+            }
+            return self.prompt(player, Decision::OptionCost(item), opts);
+        }
         if item.name == "Moonfall" {
             return self.moon_targets(item);
         }
@@ -2023,6 +2061,8 @@ mod tests {
                         | "Hunker Down"
                         | "Not So Fast"
                         | "Star-Crossed"
+                        | "Angle Shot"
+                        | "Danger Zone"
                         | "Sacrifice"
                         | "Riposte"
                         | "Crumbling Sands"

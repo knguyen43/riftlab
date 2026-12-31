@@ -13,7 +13,7 @@ placement,legend,distinct,missing_effects,missing_names
 18,"Riven, The Exile",30,0,
 24,"Lillia, Bashful Bloom",31,0,
 29,"Master Yi, Wuju Bladesman",28,0,
-30,"Ornn, Fire Below the Mountain",28,9,"Aspiring Engineer | Clockwork Keeper | Mask of Foresight | Ornn, Blacksmith | Ornn, Fire Below the Mountain | Patched Porobot | Poro Snax | Seal of Focus | Veiled Temple"
+30,"Ornn, Fire Below the Mountain",28,8,"Aspiring Engineer | Clockwork Keeper | Mask of Foresight | Ornn, Blacksmith | Ornn, Fire Below the Mountain | Poro Snax | Seal of Focus | Veiled Temple"
 60,"Kha'Zix, Voidreaver",34,0,
 65,"Rengar, Pridestalker",28,0,
 69,"Kai'Sa, Daughter of the Void",31,0,
@@ -22,9 +22,9 @@ placement,legend,distinct,missing_effects,missing_names
 194,"Ezreal, Prodigal Explorer",34,0,
 201,"Lucian, Purifier",28,0,
 237,"Viktor, Herald of the Arcane",27,7,"Chakram Dancer | Deathgrip | Dune Devourer | Escaped Grayback | Shady Spectacles | Threshold of the Gray | Viktor, Leader"
-261,"Seraphine, Starry-Eyed Songstress",28,11,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Patched Porobot | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory | Veiled Temple"
-265,"Pyke, Bloodharbor Ripper",28,7,"Amateur Demolitionist | Blighted Battleaxe | Death from Below | Lost to the Sands | Pyke, Bloodharbor Ripper | Pyke, Dockside Butcher | The List"
+261,"Seraphine, Starry-Eyed Songstress",28,10,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory | Veiled Temple"
+265,"Pyke, Bloodharbor Ripper",28,6,"Amateur Demolitionist | Death from Below | Lost to the Sands | Pyke, Bloodharbor Ripper | Pyke, Dockside Butcher | The List"
 270,"Volibear, Relentless Storm",29,0,
 302,"Jax, Grandmaster at Arms",28,0,
-338,"Rumble, Mechanized Menace",29,8,"Angle Shot | Blighted Battleaxe | Breakneck Mech | Danger Zone | Forecaster | Gem Jammer | Patched Porobot | Rumble, Hotheaded"
+338,"Rumble, Mechanized Menace",29,0,
 358,"Lux, Lady of Luminosity",32,0,

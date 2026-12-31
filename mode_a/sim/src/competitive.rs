@@ -22,6 +22,7 @@ pub(super) struct State {
     pub(super) taken: Vec<(usize, usize, u32, usize)>,
     pub(super) pursuit: Vec<(usize, u32)>,
     pub(super) conquered: Vec<(usize, u32)>,
+    pub(super) ganking: Vec<(usize, u32)>,
     pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
@@ -144,6 +145,12 @@ const ABILITIES: &[&str] = &[
     "trapping",
     "pursuit",
     "demolish",
+    "hot",
+    "salvaged",
+    "jammer",
+    "battleaxe",
+    "vision",
+    "porobot",
     "void_win",
     "void_buff",
     "void_move",
@@ -646,6 +653,7 @@ impl Game {
     pub(super) fn pair_enter(&mut self, id: usize, item: &Item) {
         let p = item.controller;
         let z = self.cards[id].zone;
+        self.mech_play(p, id);
         if let Field(f) = z {
             if (self.name(id) == "Rengar, Trophy Hunter"
                 || item.data.redeploy
@@ -695,6 +703,8 @@ impl Game {
                 }
                 "weapon"
             }
+            "Patched Porobot" if self.gear(Some(p), None).len() >= 4 => "porobot",
+            "Gem Jammer" => "jammer",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -941,6 +951,7 @@ mod bloom;
 mod duel;
 mod hunt;
 mod light;
+mod mech;
 mod moon;
 mod pursuit;
 mod sands;
