@@ -4,6 +4,8 @@ The [list audit](coverage.csv) finds native implementations for all 347 identiti
 
 ## Latest interaction tests
 
+The [fuzzing results](RULES_AUDIT.md#stateful-rules-fuzzing) cover independent payment and chain checks alongside stateful branches through all 29 lists. See [instructions and replay](FUZZING.md).
+
 The [latest rules checks](RULES_AUDIT.md#pending-plays-damage-and-combat-results) cover pending units, simultaneous replacements, damage sources, combat results, overlapping payments, Burn Out and hidden information. The [three seed ranges](RULES_AUDIT.md#three-seed-ranges-across-all-29-registrations) cover every ordered matchup in both starting seats. The separate short-deck fixtures force near-exhaustion.
 
 The [local targets and trash audit](RULES_AUDIT.md#local-targets-trash-plays-and-turn-order) includes responsive removal, mixed equipment controllers, extra turns, delayed triggers and the timing of trash choices and costs. The same test harness supports a second seed range while preserving matchups and starting seats.

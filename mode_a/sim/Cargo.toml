@@ -21,3 +21,7 @@ path = "src/main.rs"
 [[bin]]
 name="pool"
 path="src/pool_cli.rs"
+
+[[bin]]
+name = "rules-fuzz"
+path = "src/fuzz/cli.rs"

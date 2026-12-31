@@ -625,10 +625,8 @@ impl Game {
                 .energy
                 .saturating_add(self.pair().unwrap().lux[p] + 2 * self.lux_units(p).count() as u8);
         }
-        // Every ready Lux was already credited above. Seraphine adds
-        // another two only if three other ready units can pay her cost.
-        if spell && self.singer(p, true) {
-            total.energy = total.energy.saturating_add(2);
+        if spell && self.singer(p) {
+            total.energy = total.energy.saturating_add(self.singer_discount(p));
         }
         if spell && self.kaisa_ready(p) {
             total.any_power = total.any_power.saturating_add(1);
@@ -651,7 +649,7 @@ impl Game {
     pub(super) fn pay_card(&mut self, item: Item) {
         let p = item.controller;
         let mut cost = self.cost(&item);
-        if item.kind == "spell" && !item.data.singer_done && self.singer(p, false) {
+        if item.kind == "spell" && !item.data.singer_done && self.singer(p) {
             return self.singer_menu(item);
         }
         if item.kind == "spell" && self.pair().is_some() {

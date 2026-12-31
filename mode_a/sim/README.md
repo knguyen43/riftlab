@@ -18,6 +18,10 @@ Four additional spells from the local snapshot are available via Rust Loadout::r
 
 For interactions, use a directly applicable Riftbound FAQ ruling first, then Riot's [rules and errata](https://playriftbound.com/en-us/rules-hub/) and the pinned local card records. [Gust](https://www.riftboundfaq.com/rulings/cards/gust) informed the Scuttle Crab trigger persistence test. [Switcheroo](https://www.riftboundfaq.com/rulings/cards/switcheroo) informed the fixed-delta and lost equipment test. Core Rules 359.3.e and 434 inform target rechecks and swaps. En Garde and Rebuke use local card text and the general rules. See [expansion tests](src/expansion.rs). The 40 extended random games check execution and observation safety. Neither these games nor catalog matching prove every interaction. The large stress and Python comparison below cover the original registration.
 
+## Fuzz rules interactions
+
+Run `.\mode_a\sim\fuzz.ps1` from the repository root for a fresh sweep of all 29 registrations in both starting seats. The [fuzzing guide](FUZZING.md) explains how to replay a failure, change the search budget, and run the independent chain and payment tests.
+
 ## Run locally
 
 From the RiftLab root in PowerShell, use the project-local Rust toolchain or a normal Cargo installation.

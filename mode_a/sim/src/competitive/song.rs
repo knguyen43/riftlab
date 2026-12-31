@@ -1,18 +1,35 @@
 //! Encore choices, recruit plays and conditional payment permissions.
 use super::*;
 impl Game {
-    pub(crate) fn singer(&self, p: usize, reserve_lux: bool) -> bool {
-        !self.legends[p]
-            && DEFS[self.legend_id(p)].name == "Seraphine, Starry-Eyed Songstress"
-            && self
-                .units(Some(p), None)
-                .into_iter()
-                .filter(|&u| {
-                    !self.cards[u].exhausted && (!reserve_lux || self.name(u) != "Lux, Crownguard")
-                })
-                .take(3)
-                .count()
-                == 3
+    pub(crate) fn singer(&self, p: usize) -> bool {
+        !self.legends[p] && DEFS[self.legend_id(p)].name == "Seraphine, Starry-Eyed Songstress"
+    }
+    fn singer_energy(&self, u: usize) -> usize {
+        match self.name(u) {
+            "Lux, Crownguard" => 2,
+            "Dragonsoul Sage" => 1,
+            _ => 0,
+        }
+    }
+    // The ordinary payment budget already counts each ready source.
+    // Exhaust ordinary units first, then Sages, then Lux. This computes
+    // the cheapest completion without enumerating triples in self-play.
+    fn singer_loss(counts: [usize; 3], needed: usize) -> u8 {
+        let sources = needed.saturating_sub(counts[0]);
+        (sources + sources.saturating_sub(counts[1])) as u8
+    }
+    pub(crate) fn singer_discount(&self, p: usize) -> u8 {
+        let mut counts = [0; 3];
+        for u in self.units(Some(p), None) {
+            if !self.cards[u].exhausted {
+                counts[self.singer_energy(u)] += 1;
+            }
+        }
+        if counts.iter().sum::<usize>() < 3 {
+            0
+        } else {
+            2u8.saturating_sub(Self::singer_loss(counts, 3))
+        }
     }
     pub(crate) fn song_actions(&self, p: usize, a: &mut Vec<usize>) {
         if self
@@ -123,34 +140,46 @@ impl Game {
             .into_iter()
             .filter(|&u| !self.cards[u].exhausted && !item.data.created.iter().any(|r| r.0 == u))
             .collect();
-        let lux = remaining
+        let needed = 3 - item.data.created.len();
+        if remaining.len() < needed {
+            return self.singer_pick(item, SKIP);
+        }
+        let mut counts = [0; 3];
+        for &u in &remaining {
+            counts[self.singer_energy(u)] += 1;
+        }
+        let mut pool = self.potential(p);
+        // Sage energy is in potential until the whole group exhausts.
+        // Lux is spell-only, so add only her still-uncommitted energy.
+        let reserved = item
+            .data
+            .created
             .iter()
-            .filter(|&&id| self.name(id) == "Lux, Crownguard")
-            .count();
-        let spare = remaining.len() - (3 - item.data.created.len());
-        let pool = self.potential(p);
-        let budget = |available: usize| {
-            let mut total = pool;
-            total.energy = total
-                .energy
-                .saturating_add(self.pair().unwrap().lux[p])
-                .saturating_add((available as u8).saturating_mul(2));
-            total
-        };
+            .filter(|&&(u, _)| self.singer_energy(u) == 1)
+            .count() as u8;
+        pool.energy = pool
+            .energy
+            .saturating_sub(reserved)
+            .saturating_add(self.pair().unwrap().lux[p])
+            .saturating_add((counts[2] as u8).saturating_mul(2));
         let mut discounted = item.clone();
         discounted.data.sung = true;
         let cost = self.cost(&discounted);
-        // Exhausting Lux for Seraphine precludes using her for energy. Keep
-        // only choices that can complete the group AND fund the spell.
         let mut menu: Vec<_> = remaining
             .into_iter()
             .filter(|&id| {
-                let left = lux - usize::from(self.name(id) == "Lux, Crownguard");
-                budget(left.min(spare)).covers(cost)
+                let lost = self.singer_energy(id);
+                let mut left = counts;
+                left[lost] -= 1;
+                let mut budget = pool;
+                budget.energy = budget
+                    .energy
+                    .saturating_sub(lost as u8 + Self::singer_loss(left, needed - 1));
+                budget.covers(cost)
             })
             .map(|u| self.card_action(u, p))
             .collect();
-        if item.data.created.is_empty() && budget(lux).covers(self.cost(&item)) {
+        if item.data.created.is_empty() && pool.covers(self.cost(&item)) {
             if menu.is_empty() {
                 return self.singer_pick(item, SKIP);
             }

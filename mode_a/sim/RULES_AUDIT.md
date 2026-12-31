@@ -26,6 +26,20 @@ The Python comparison uses a test-only subclass in [verify.py](verify.py) to def
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
 
+## Stateful rules fuzzing
+
+The [fuzzing guide](FUZZING.md) includes commands for fresh runs and replay. Each campaign uses independent deals and full legal menus. The runner mutates alternate decisions from reachable positions. It checks [state consistency](src/fuzz_checks.rs) after each transition and periodically compares a determinized world and an exact replay. Every campaign below finished with no detected failures. The statistics cover main games and forks, excluding duplicate transitions in diagnostic clones.
+
+| First seed | Forks per game | Fork depth | Games | Forks | Decisions | Probes | Responses | Hidden plays | Deepest stack |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 93,000,000 | 6 | 48 | 1,682 | 10,092 | 942,402 | 136,218 | 16,819 | 4,690 | 7 |
+| 91,000,032 | 8 | 64 | 6,728 | 53,824 | 5,056,476 | 784,352 | 93,087 | 26,433 | 10 |
+| 110,010,335 | 20 | 112 | 1,682 | 33,640 | 3,483,946 | 600,848 | 62,111 | 18,935 | 8 |
+
+The [payment oracle](src/competitive/tests/pay_fuzz.rs) found a Seraphine resource error at seed 277. A ready Dragonsoul Sage counted once for energy and again toward the three exhausts. The revised budget accounts for energy lost to the selected group. The direct regression checks both the unavailable and affordable cases. All 100,000 seeds starting at zero passed after the fix. These tests deliberately combine resource sources across lists.
+
+The [chain oracle](src/competitive/tests/chain_fuzz.rs) checked 8,192 spell stacks and 8,192 simultaneous death scenarios with independent expected results. These synthetic checks include old counter targets, prevention, Guardian Angel, Smite, Sett and Karthus. They do not exhaust combinations or certify tournament legality.
+
 ## Pending plays, damage and combat results
 
 These checks use both seats. They combine full chains with fixtures for states such as a change of controller during resolution. A synthetic fixture tests a rule even when the two cards do not occur together in a registered list.
@@ -159,7 +173,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 132,357 priority windows and 166,103 forks, including 24,590 face-down responses and 44,654 further responses. All 1,327,197 branch steps and 335,323 hidden-world checks completed. The full suite passed 526 Rust tests, 13 Mode A Python tests and two native comparison tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 132,357 priority windows and 166,103 forks, including 24,590 face-down responses and 44,654 further responses. All 1,327,197 branch steps and 335,323 hidden-world checks completed. The full suite passed 539 Rust tests, 13 Mode A Python tests and two native comparison tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 

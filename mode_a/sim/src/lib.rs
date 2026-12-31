@@ -6,6 +6,8 @@ mod data;
 mod effect_bridge;
 pub mod effect_vm;
 mod effects;
+mod fuzz_checks;
+mod fuzz_context;
 use primitives::Moment;
 pub mod native_effect;
 pub mod primitives;

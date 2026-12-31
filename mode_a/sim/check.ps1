@@ -22,6 +22,9 @@ try {
         if ($LASTEXITCODE) { throw "Failed synthetic reserve sweep" }
         cargo test --manifest-path $manifest --release --lib short_deck_sweep -- --ignored --nocapture
         if ($LASTEXITCODE) { throw "Failed short-deck sweep" }
+        cargo test --manifest-path $manifest --release --lib extended_seeded_chain_oracles -- --ignored --nocapture
+        if ($LASTEXITCODE) { throw "Failed rules interaction oracle" }
+        & "$PSScriptRoot/fuzz.ps1" -Seed 93000000
     }
     cargo run --manifest-path $manifest --release --bin stress -- $Stress
     if ($LASTEXITCODE) { throw "Failed stress test" }

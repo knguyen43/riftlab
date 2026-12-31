@@ -115,7 +115,7 @@ impl Decision {
             SigilRecycle => 25,
         }
     }
-    fn announced(&self) -> Option<&Item> {
+    pub(super) fn announced(&self) -> Option<&Item> {
         match self {
             CastTarget(t)
             | CastChain(t)
