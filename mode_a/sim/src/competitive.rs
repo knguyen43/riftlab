@@ -23,6 +23,7 @@ pub(super) struct State {
     pub(super) pursuit: Vec<(usize, u32)>,
     pub(super) conquered: Vec<(usize, u32)>,
     pub(super) ganking: Vec<(usize, u32)>,
+    pub(super) named: Vec<(usize, u32, usize)>,
     pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
@@ -46,6 +47,7 @@ impl State {
         *self = Self {
             mighty: std::mem::take(&mut self.mighty),
             taken: std::mem::take(&mut self.taken),
+            named: std::mem::take(&mut self.named),
             tempest: self.tempest,
             fields: self.fields,
             pit: self.pit,
@@ -151,6 +153,14 @@ const ABILITIES: &[&str] = &[
     "battleaxe",
     "vision",
     "porobot",
+    "ripper",
+    "choose_list",
+    "list",
+    "bomb_play",
+    "bomb",
+    "butcher",
+    "below",
+    "sands_mode",
     "void_win",
     "void_buff",
     "void_move",
@@ -653,6 +663,11 @@ impl Game {
     pub(super) fn pair_enter(&mut self, id: usize, item: &Item) {
         let p = item.controller;
         let z = self.cards[id].zone;
+        if self.name(id) == "The List" {
+            let k = self.cards[id].incarnation;
+            self.pair_mut().named.retain(|r| r.0 != id);
+            self.pair_mut().named.push((id, k, item.data.unit));
+        }
         self.mech_play(p, id);
         if let Field(f) = z {
             if (self.name(id) == "Rengar, Trophy Hunter"
@@ -705,6 +720,8 @@ impl Game {
             }
             "Patched Porobot" if self.gear(Some(p), None).len() >= 4 => "porobot",
             "Gem Jammer" => "jammer",
+            "Pyke, Dockside Butcher" if item.data.optional == Some(true) => "butcher",
+            "Amateur Demolitionist" => "bomb_play",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -949,6 +966,7 @@ impl Game {
 
 mod bloom;
 mod duel;
+pub(crate) mod harbor;
 mod hunt;
 mod light;
 mod mech;

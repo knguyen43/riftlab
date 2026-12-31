@@ -129,6 +129,7 @@ impl Game {
             && !self
                 .pair()
                 .is_some_and(|s| s.ganking.contains(&(cid, card.incarnation)))
+            && self.name(cid) != "Pyke, Dockside Butcher"
             && !self.portal_moves(cid)
             && !self.yi_level(cid)
             && !self.fiora_keywords(cid)
@@ -573,6 +574,7 @@ impl Game {
                     present[f][card.owner] = true;
                 }
             } else if def.gear
+                && !self.bomb(cid)
                 && matches!(card.zone, Field(_))
                 && card.attached_to.is_none()
                 && !matches!(
@@ -848,6 +850,17 @@ impl Game {
             }
         }
         let zone = self.cards[cid].zone;
+        if self.bomb(cid) {
+            self.add_trigger(
+                "bomb",
+                p,
+                Some(cid),
+                Data {
+                    destination: Some(zone),
+                    ..Data::default()
+                },
+            );
+        }
         let alone = self.name(cid) == "Lonely Poro"
             && self.units(Some(p), Some(zone)).len() == 1
             && !batch.is_some_and(|b| {

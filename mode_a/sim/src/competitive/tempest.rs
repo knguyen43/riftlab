@@ -161,6 +161,21 @@ impl Game {
             }
             return self.pay_card(item);
         }
+        if matches!(
+            item.name,
+            "The List"
+                | "choose_list"
+                | "list"
+                | "bomb_play"
+                | "bomb"
+                | "ripper"
+                | "below"
+                | "sands_mode"
+                | "Lost to the Sands"
+                | "Death from Below"
+        ) {
+            return self.harbor_pick(item, a);
+        }
         let pick = || Self::action_card(a, p);
         match item.name {
             "ruins" => {

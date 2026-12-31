@@ -321,7 +321,10 @@ impl Game {
                         }
                     }
                     "Hard Bargain" => self.cast_targets(item),
-                    "Danger Zone" | "Akshan, Mischievous" | "Rampage" => self.pay_card(item),
+                    "Pyke, Dockside Butcher"
+                    | "Danger Zone"
+                    | "Akshan, Mischievous"
+                    | "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
                     "nasus" => {
                         if a == YES {

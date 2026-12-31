@@ -469,6 +469,12 @@ impl Game {
             );
             self.cost_layers(item.source.unwrap(), base)
         });
+        if item.name == "Pyke, Dockside Butcher"
+            && item.data.optional == Some(true)
+            && self.prodigies(p) == 0
+        {
+            cost.extra[1] += 1;
+        }
         if item.name == "Danger Zone" && item.data.optional == Some(true) {
             let k = self.prodigies(p);
             cost.energy += u8::from(k == 0 || (k == 1 && item.data.discount_power));
@@ -753,6 +759,17 @@ impl Game {
                 .any(|&id| matches!(self.cards[id].zone, Field(_)))
         {
             return false;
+        }
+        if matches!(def.name, "Death from Below" | "Lost to the Sands") {
+            return (0..self.cards.len()).any(|id| {
+                self.can_target(p, id)
+                    && ((self.defn(id).unit && matches!(self.cards[id].zone, Field(_)))
+                        || (def.name == "Lost to the Sands" && self.defn(id).gear))
+                    && total.covers(Cost {
+                        rainbow: cost.rainbow + self.deflect(p, id),
+                        ..cost
+                    })
+            });
         }
         if def.name == "Angle Shot" {
             let test = Item {
@@ -1100,6 +1117,7 @@ impl Game {
             {
                 actions.push(LEGEND_ACTION);
             }
+            self.harbor_actions(p, &mut actions);
             if !self.jax_menu(p).is_empty() {
                 actions.push(1940);
             }
@@ -1183,6 +1201,19 @@ impl Game {
                 let mut item = self.item(name, p, None, "ability");
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
+            }
+            2028 | 2029 => {
+                let item = self.item(
+                    if action == 2028 {
+                        "ripper"
+                    } else {
+                        "choose_list"
+                    },
+                    p,
+                    None,
+                    "ability",
+                );
+                self.harbor_targets(item);
             }
             2027 => {
                 self.legends[p] = true;
@@ -1312,6 +1343,11 @@ impl Game {
             return self.void_finalize(item);
         }
         let player = item.controller;
+        if matches!(item.name, "Death from Below" | "Lost to the Sands")
+            || (item.name == "The List" && item.data.destination.is_some())
+        {
+            return self.harbor_targets(item);
+        }
         if item.name == "Angle Shot" {
             return self.mech_menu(item);
         }
@@ -1636,7 +1672,11 @@ impl Game {
             );
             return self.prompt(p, Decision::OptionCost(item), menu);
         }
-        if matches!(item.name, "Akshan, Mischievous" | "Rampage") && item.data.optional.is_none() {
+        if matches!(
+            item.name,
+            "Pyke, Dockside Butcher" | "Akshan, Mischievous" | "Rampage"
+        ) && item.data.optional.is_none()
+        {
             item.data.optional = Some(true);
             if self.can_pay_card(&item) {
                 return self.prompt(item.controller, Decision::OptionCost(item), vec![SKIP, YES]);
@@ -2089,6 +2129,7 @@ mod tests {
                         | "Cleave"
                         | "Salvage"
                         | "Relentless Pursuit"
+                        | "Lost to the Sands"
                         | "Moonfall"
                         | "Arcane Shift"
                         | "Alpha Strike"

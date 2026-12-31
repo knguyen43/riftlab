@@ -50,6 +50,7 @@ impl Game {
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
             "grant_flow" | "tornado" => self.tempest_menu(item),
+            "bomb" => self.harbor_targets(item),
             "jammer" => self.mech_menu(item),
             "demolish" => self.demolish_menu(item),
             "pursuit" => self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]),
@@ -585,6 +586,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.harbor_resolution(item, source, target) => (),
             _ if self.mech_resolution(item, source, target) => (),
             _ if self.pursuit_resolution(item, source, target) => (),
             _ if self.moon_resolution(item, target) => (),

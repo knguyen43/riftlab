@@ -3,6 +3,7 @@ mod bloom;
 mod cross_pool;
 mod duel;
 mod exile;
+mod harbor;
 mod hunt;
 mod kaisa;
 mod light;
@@ -388,6 +389,8 @@ fn declaration_matrix_in_both_seats() {
                             matches!(
                                 opposing,
                                 "Cleave"
+                                    | "Lost to the Sands"
+                                    | "Death from Below"
                                     | "Angle Shot"
                                     | "Icathian Rain"
                                     | "Falling Star"
