@@ -1,5 +1,6 @@
 use super::*;
 mod bloom;
+mod burrow;
 mod cross_pool;
 mod duel;
 mod exile;
@@ -304,6 +305,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Threshold of the Gray"
                             | "Veiled Temple"
                             | "Hall of Legends"
+                            | "The Candlelit Sanctum"
                             | "Ruined Monastery"
                             | "Treasure Hoard"
                             | "Zaun Warrens"
@@ -397,6 +399,8 @@ fn declaration_matrix_in_both_seats() {
                                 "Cleave"
                                     | "Lost to the Sands"
                                     | "Death from Below"
+                                    | "Smite"
+                                    | "Blood Rush"
                                     | "Angle Shot"
                                     | "Icathian Rain"
                                     | "Falling Star"

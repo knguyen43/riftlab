@@ -139,6 +139,7 @@ struct Rune {
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Card {
+    smite: bool,
     copied: Option<&'static Def>,
     copy_gear: Option<usize>,
     copied_mech: bool,
@@ -234,6 +235,7 @@ enum Event {
     OpeningReady(usize),
     Script(Box<native_effect::Script>),
     GrayFinish(Item, i16),
+    Cull(usize),
     LunarReveal(usize),
     PayAfterKill(Item),
     Finalize(Item),
@@ -302,6 +304,7 @@ enum Decision {
     Effect(Box<effect_bridge::Interaction>),
     MoveDestination(usize),
     MoveGroup(Zone, Vec<usize>),
+    Smite(usize, Option<u32>),
     Guardian(usize),
     Combat(Vec<(usize, i16)>),
     StagedOrder,

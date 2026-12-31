@@ -601,7 +601,11 @@ impl Game {
                 && card.attached_to.is_none()
                 && !matches!(
                     def.name,
-                    "Pillaged Armory" | "Portable Portal" | "The Good Stuff" | "Hunting Blind"
+                    "Concert Poster"
+                        | "Pillaged Armory"
+                        | "Portable Portal"
+                        | "The Good Stuff"
+                        | "Hunting Blind"
                 )
             {
                 loose_gear.push(cid);
@@ -843,6 +847,27 @@ impl Game {
         if !self.is_board(cid) {
             return;
         }
+        if self.cards[cid].smite {
+            let p = self.cards[cid].owner;
+            if self
+                .attachments(cid)
+                .iter()
+                .any(|&i| self.name(i) == "Guardian Angel")
+                || self.cards[cid].buff
+                    && DEFS[self.legend_id(p)].name == "Sett, The Boss"
+                    && !self.legends[p]
+                    && self.can_pay(
+                        p,
+                        Cost {
+                            rainbow: 1,
+                            ..Cost::FREE
+                        },
+                    )
+            {
+                return self.prompt(p, Decision::Smite(cid, batch), vec![YES, SKIP]);
+            }
+            return self.return_card(cid, Banish);
+        }
         if self.replace_kill(cid) {
             return;
         }
@@ -922,6 +947,9 @@ impl Game {
                 self.xp[1 - p] += 1;
             }
             self.unit_death(cid, batch);
+        }
+        if self.pair().is_some() {
+            self.pair_mut().died[p] = true;
         }
         self.record(p, primitives::Metric::Kills);
         if self.extra.is_some() {
@@ -1045,6 +1073,9 @@ impl Game {
                     self.add_trigger("ascended", p, Some(id), Data::default());
                 }
             }
+            if DEFS[self.legend_id(p)].name == "Rek'Sai, Void Burrower" {
+                self.add_trigger("burrow", p, None, Data::default());
+            }
             if DEFS[self.legend_id(p)].name == "Sett, The Boss" {
                 self.add_trigger("boss", p, None, Data::default());
             }
@@ -1052,6 +1083,9 @@ impl Game {
                 self.add_trigger("monastery", p, None, Data::default());
             }
             for id in self.gear(Some(p), Some(Field(field))) {
+                if self.name(id) == "Concert Poster" {
+                    self.add_trigger("post", p, Some(id), Data::default());
+                }
                 if self.name(id) == "Pillaged Armory" {
                     self.add_trigger("armory", p, Some(id), Data::default());
                 }
@@ -1064,6 +1098,7 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "The Candlelit Sanctum" => self.add_trigger("sanctum", p, None, Data::default()),
                 "Hall of Legends" => self.add_trigger("hall_ready", p, None, Data::default()),
                 "Veiled Temple" => self.add_trigger("veil", p, None, Data::default()),
                 "Ruined Monastery" => self.add_trigger("ruins", p, None, Data::default()),

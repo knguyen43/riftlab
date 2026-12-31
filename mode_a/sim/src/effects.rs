@@ -56,7 +56,8 @@ impl Game {
             "demolish" => self.demolish_menu(item),
             "pursuit" => self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES]),
             "akshan" => self.akshan_menu(item),
-            "duelist" => {
+            "marai" => self.burrow_menu(item),
+            "burrow" | "duelist" => {
                 if !self.legends[p] {
                     self.prompt(p, Decision::OptionCost(item), vec![YES, SKIP]);
                 }
@@ -68,7 +69,7 @@ impl Game {
                 Cost::FREE.with_power(Domain::Order, 1),
                 Event::Finalize(item),
             ),
-            "hall_ready" | "hoard" => self.pay_optional(
+            "post" | "hall_ready" | "hoard" => self.pay_optional(
                 p,
                 Cost {
                     energy: 1,
@@ -333,11 +334,13 @@ impl Game {
         };
         let p = item.controller;
         let unit = self.defn(cid).unit;
-        let enter_ready = (self.name(cid) == "Breakneck Mech"
-            && self
-                .units(Some(p), None)
-                .into_iter()
-                .any(|u| u != cid && self.is_mech(u)))
+        let enter_ready = (self.name(cid) == "Lingering Animus"
+            && self.pair().is_some_and(|s| s.died[p]))
+            || (self.name(cid) == "Breakneck Mech"
+                && self
+                    .units(Some(p), None)
+                    .into_iter()
+                    .any(|u| u != cid && self.is_mech(u)))
             || (self.name(cid) == "Incorrigible Construct" && item.data.showoff == Some(true))
             || self.stats(cid).ready
             || (unit
@@ -607,6 +610,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.burrow_resolution(item, source, target) => (),
             _ if self.soldier_resolution(item, source) => (),
             _ if self.smith_resolution(item, source, target) => (),
             _ if self.gray_resolution(item, source, target) => (),

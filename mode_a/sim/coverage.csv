@@ -1,7 +1,7 @@
 placement,legend,distinct,missing_effects,missing_names
 1,"Kennen, Heart of the Tempest",27,0,
 2,"Sett, The Boss",27,0,
-3,"Rek'Sai, Void Burrower",29,11,"Blood Rush | Concert Poster | Cull the Weak | Faithful Manufactor | Imperial Decree | Lingering Animus | Mischievous Marai | Rek'Sai, Void Burrower | Smite | The Candlelit Sanctum | Undertitan"
+3,"Rek'Sai, Void Burrower",29,0,
 4,"Azir, Emperor of the Sands",29,0,
 5,"Kennen, Heart of the Tempest",30,0,
 6,"Nasus, Curator of the Sands",28,0,
@@ -22,7 +22,7 @@ placement,legend,distinct,missing_effects,missing_names
 194,"Ezreal, Prodigal Explorer",34,0,
 201,"Lucian, Purifier",28,0,
 237,"Viktor, Herald of the Arcane",27,0,
-261,"Seraphine, Starry-Eyed Songstress",28,9,"Concert Poster | Cull the Weak | Encore | Imperial Decree | Jayce, Man of Progress | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory"
+261,"Seraphine, Starry-Eyed Songstress",28,6,"Encore | Jayce, Man of Progress | Seal of Unity | Seraphine, Not Alone | Seraphine, Starry-Eyed Songstress | Vanguard Armory"
 265,"Pyke, Bloodharbor Ripper",28,0,
 270,"Volibear, Relentless Storm",29,0,
 302,"Jax, Grandmaster at Arms",28,0,

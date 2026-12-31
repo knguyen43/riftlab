@@ -35,7 +35,7 @@ class CoverageTests(unittest.TestCase):
     def test_scenario_accounting_and_no_double_counting(self):
         decks = read()
         self.assertEqual(len(decks), 29)
-        self.assertEqual(len(set().union(*(d.gaps for d in decks))), 26)
+        self.assertEqual(len(set().union(*(d.gaps for d in decks))), 15)
         self.assertEqual(len(set().union(*(d.names for d in decks))), 347)
         self.assertEqual(len({d.legend for d in decks}), 28)
         self.assertEqual(sum(d.mass[0] for d in decks if d.legend == "Kennen"), int(.04854862*SCALE))

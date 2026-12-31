@@ -299,7 +299,7 @@ impl Game {
                             self.finalize_item(item);
                         }
                     }
-                    "duelist" | "storm" => {
+                    "burrow" | "duelist" | "storm" => {
                         if a == YES {
                             self.legends[p] = true;
                             self.finalize_item(item);
@@ -321,6 +321,7 @@ impl Game {
                         }
                     }
                     "Hard Bargain" => self.cast_targets(item),
+                    "Blood Rush" => self.burrow_menu(item),
                     "Clockwork Keeper"
                     | "Pyke, Dockside Butcher"
                     | "Danger Zone"
@@ -577,6 +578,17 @@ impl Game {
                     self.move_group_prompt(p, loc, ids)
                 }
             }
+            Smite(id, b) => {
+                if a == YES {
+                    self.return_card(id, Banish);
+                } else {
+                    self.cards[id].smite = false;
+                    self.kill(id, b);
+                    if self.is_board(id) {
+                        self.cards[id].smite = true;
+                    }
+                }
+            }
             Guardian(unit) => self.apply_guardian(unit, target()),
             Combat(options) => {
                 let (cid, amount) = options[index];
@@ -666,7 +678,10 @@ impl Game {
                             if self.name(cid) == "The Good Stuff"
                                 || (matches!(
                                     self.name(cid),
-                                    "Pillaged Armory" | "Hunting Blind" | "Portable Portal"
+                                    "Concert Poster"
+                                        | "Pillaged Armory"
+                                        | "Hunting Blind"
+                                        | "Portable Portal"
                                 ) && self.cards[cid].owner != p)
                             {
                                 let owner = self.cards[cid].owner;
@@ -737,6 +752,7 @@ impl Game {
             c.temp = 0;
             c.assault = 0;
             c.shield = 0;
+            c.smite = false;
             c.shield_hit = false;
             c.stun = false;
             c.immobile = false;
@@ -889,6 +905,10 @@ impl Game {
     pub(super) fn event(&mut self, e: Event) {
         match e {
             Event::GrayFinish(item, n) => self.gray_finish(item, n),
+            Event::Cull(p) => {
+                let t = self.item("cull", p, None, "ability");
+                self.burrow_menu(t);
+            }
             Event::LunarReveal(p) => self.lunar_reveal(p),
             Event::OpeningReady(p) => self.notice(Moment::TurnStart, p, None, 1),
             Event::Script(script) => self.drive(*script, None),

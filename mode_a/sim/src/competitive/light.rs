@@ -23,7 +23,7 @@ impl Game {
             Event::Finalize(item),
         );
     }
-    fn recycle_group(&mut self, p: usize, ids: &mut [usize]) {
+    pub(crate) fn recycle_group(&mut self, p: usize, ids: &mut [usize]) {
         if ids.is_empty() {
             return;
         }

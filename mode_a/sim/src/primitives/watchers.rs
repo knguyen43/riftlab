@@ -150,6 +150,7 @@ impl Game {
     }
     #[inline]
     pub(crate) fn notice(&mut self, when: Moment, p: usize, id: Option<usize>, amount: i32) {
+        self.burrow_notice(when, id);
         if self.extra.as_ref().is_none_or(|x| x.watches.is_empty()) {
             return;
         }

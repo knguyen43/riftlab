@@ -27,6 +27,8 @@ pub(super) struct State {
     pub(super) ashe: Vec<(usize, u32)>,
     pub(super) named: Vec<(usize, u32, usize)>,
     pub(super) leaders: Vec<(u32, usize, usize)>,
+    pub(super) decree: [usize; 2],
+    pub(super) died: [bool; 2],
     pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
@@ -185,6 +187,14 @@ const ABILITIES: &[&str] = &[
     "ashe_return",
     "herald_eye",
     "deploy_soldier",
+    "imperial",
+    "post",
+    "marai",
+    "undertitan",
+    "manufactor",
+    "sanctum",
+    "cull",
+    "burrow",
     "void_win",
     "void_buff",
     "void_move",
@@ -394,7 +404,11 @@ impl Game {
         }
         if matches!(
             name,
-            "Pillaged Armory" | "Portable Portal" | "The Good Stuff" | "Hunting Blind"
+            "Concert Poster"
+                | "Pillaged Armory"
+                | "Portable Portal"
+                | "The Good Stuff"
+                | "Hunting Blind"
         ) {
             return (0..self.field_count()).map(Field).collect();
         }
@@ -755,6 +769,10 @@ impl Game {
             "Poro Snax" => "keeper",
             "Clockwork Keeper" if item.data.optional == Some(true) => "keeper",
             "Ashe, Focused" => "ashe",
+            "Faithful Manufactor" => "manufactor",
+            "Mischievous Marai" if matches!(z, Field(_)) => "marai",
+            "Undertitan" => "undertitan",
+            "Concert Poster" => "post",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -998,6 +1016,7 @@ impl Game {
 }
 
 mod bloom;
+mod burrow;
 mod duel;
 mod gray;
 pub(crate) mod harbor;

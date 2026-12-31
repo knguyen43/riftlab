@@ -123,7 +123,7 @@ impl Game {
                 self.sprite(p, Base, true);
                 self.sprite(p, Base, true);
             }
-            "recruit" => {
+            "post" | "recruit" => {
                 const RECRUIT: &primitives::Token =
                     &primitives::Token::new(0x5243, primitives::Piece::Unit, 1, false);
                 if let Err(e) = self.spawn(p, RECRUIT, Base, false) {

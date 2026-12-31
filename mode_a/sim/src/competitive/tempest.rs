@@ -191,6 +191,9 @@ impl Game {
         ) {
             return self.soldier_pick(item, a);
         }
+        if matches!(item.name, "burrow" | "marai" | "Blood Rush" | "cull") {
+            return self.burrow_pick(item, a);
+        }
         let pick = || Self::action_card(a, p);
         match item.name {
             "ruins" => {

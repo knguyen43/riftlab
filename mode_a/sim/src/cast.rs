@@ -62,6 +62,8 @@ fn target_count(name: &str) -> usize {
         | "Thrill of the Hunt"
         | "Counter Strike"
         | "Cleave"
+        | "Smite"
+        | "Blood Rush"
         | "Get Excited!"
         | "Perfect Execution"
         | "forge"
@@ -234,7 +236,7 @@ impl Units {
             }
         }
         let mut choices = match name {
-            "Get Excited!" | "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
+            "Smite" | "Get Excited!" | "Sky Splitter" | "Falling Comet" | "Hextech Ray" => {
                 (self.friendly | eligible) & self.battlefield
             }
             "Arcane Shift" => {
@@ -247,8 +249,8 @@ impl Units {
                 }
             }
             "Against the Odds" => self.friendly & self.battlefield,
-            "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy" | "Onslaught"
-            | "Perfect Execution" | "Punch First" => self.friendly | eligible,
+            "Blood Rush" | "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy"
+            | "Onslaught" | "Perfect Execution" | "Punch First" => self.friendly | eligible,
             "Call to Glory"
             | "Cleave"
             | "Counter Strike"
@@ -486,6 +488,9 @@ impl Game {
             && self.prodigies(p) == 0
         {
             cost.calm += 1;
+        }
+        if item.name == "Blood Rush" && item.data.optional == Some(true) && self.prodigies(p) == 0 {
+            cost.energy += 1;
         }
         if item.name == "Danger Zone" && item.data.optional == Some(true) {
             let k = self.prodigies(p);
@@ -1409,6 +1414,18 @@ impl Game {
                 .collect();
             return self.prompt(player, Decision::Tempest(item), opts);
         }
+        if item.name == "Blood Rush" {
+            item.data.optional = Some(true);
+            let mut opts = vec![SKIP];
+            if self.units(None, None).into_iter().any(|i| {
+                let mut t = item.clone();
+                t.targets.push(i);
+                self.can_target(player, i) && self.can_pay_card(&t)
+            }) {
+                opts.push(YES);
+            }
+            return self.prompt(player, Decision::OptionCost(item), opts);
+        }
         if item.name == "Angle Shot" {
             return self.mech_menu(item);
         }
@@ -2228,6 +2245,9 @@ mod tests {
                         | "Salvage"
                         | "Relentless Pursuit"
                         | "Lost to the Sands"
+                        | "Blood Rush"
+                        | "Smite"
+                        | "Imperial Decree"
                         | "Moonfall"
                         | "Arcane Shift"
                         | "Alpha Strike"

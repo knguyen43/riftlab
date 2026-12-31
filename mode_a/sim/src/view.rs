@@ -105,7 +105,7 @@ impl Decision {
             },
             MoveDestination(_) => 10,
             MoveGroup(..) => 11,
-            Guardian(_) => 19,
+            Smite(..) | Guardian(_) => 19,
             Combat(_) => 20,
             StagedOrder => 21,
             HideLocation(_) => 22,
