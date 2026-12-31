@@ -1,0 +1,65 @@
+# Radiance simulator rules audit
+
+Scope covers all 29 frozen registrations, 28 legends, and 347 distinct identities. This is an independent comparison to rules sources within the project, performed by the implementing assistant. It has no judge sign-off.
+
+## Evidence and limits
+
+The [index](rules_index.csv) maps each name to its registration ranks, direct matches in the local [Riftbound FAQ](https://www.riftboundfaq.com/) snapshot, [text updates](https://www.riftboundfaq.com/rulings/card-text-updates), and files mentioning it in tests. It found 49 card pages and 29 errata matches, with overlap. A blank FAQ cell means no direct title match in this cache. Other pages may still discuss the card. A named test reference can be a fixture or a negative case. It does not prove every clause has an outcome assertion.
+
+The audit uses the FAQ first and the [Riot core rules](https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf) for general cases. The cached core rules are dated 2026-10-09. The supplied gallery and project overrides define the format. The audit did not revalidate the ban list, The Good Stuff domain override or Vex registration correction for a different event.
+
+## Findings and regression coverage
+
+[New tests](src/competitive/tests/audit.rs) state expected outcomes directly. They use both seats. The mechanics below were checked separately from the generated implementation inventory.
+
+| Area | Finding and change |
+|---|---|
+| Setup, CR 113–117 and 488.5–7 | The opening hand was visible while choosing a battlefield. Both choices now commit before either hand is drawn. The test compares seat two's observation across all seat one choices. |
+| Object identity, CR 124 | Not So Fast could treat a replayed card in the same slot as the original target. Check the stored incarnation. Movement on the board preserves the identity. |
+| [Pridestalker](https://www.riftboundfaq.com/rulings/cards/pridestalker), CR 405.2 and 809.1.d | Mandatory targets cannot simply be skipped. A player may choose an enemy with Deflect and decline payment. A cost the player cannot pay also prevents finalization. The [Deceiver](https://www.riftboundfaq.com/rulings/cards/deceiver) copy trigger now checks Deflect payment as well. |
+| Tokens, CR 185 and 350.2 | Played tokens bypassed unit and gear listeners. Run entry and play effects without marking a card play. Tests cover Pridestalker, Pit Crew, Riven readiness, Valley of Idols and Forecaster. Generic creation remains separate. |
+| [Vex, Apathetic](https://www.riftboundfaq.com/rulings/cards/vex-apathetic) | The old scan used the opponent's physical slots and missed token plays. Check the current controller and battlefield position across all objects. A pending stun survives source removal and does not target. |
+
+The setup test exercises 5,742 cases across 29 lists, two starting seats, nine field pairs and 11 legal mulligan masks. Both players use the same mask in each case. It checks opening hands, set-aside cards at the bottom, turn order, two versus three starting runes, and first draws. The metadata test reconciles every registration row with the pinned pool including dual types, costs, Might and Equipment tags. The pool also feeds generation, so this checks internal agreement only. Separate fixtures check all six rune domains, hold versus conquer, extra score attempts, combat wins, death triggers, movement, acceleration and conditional costs.
+
+The Python comparison uses a test-only subclass in [verify.py](verify.py) to defer the legacy opening draw. The production Python engine was unchanged. Across 32 default Irelia games, 8,329 decisions matched on legal menus, both observations, transitions and game results. Agreement cannot reveal a shared rules mistake. Discard old battlefield-choice training samples that relied on seeing a starting hand.
+
+See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
+
+## Simulator benchmark
+
+The [release executable](examples/selfplay.rs) uses native registrations and deterministic play-biased random decisions. It encodes the acting seat at non-forced decisions and uses the compact training menu. Positive sample counts clone and randomize the hidden world for each branch, take a root action, play forced continuations and encode the next decision. Branches do not choose the actual move. This isolates simulator work and excludes neural inference, tree selection, backpropagation, storage and optimizer updates.
+
+On the i7-12700K, the table uses medians of three runs per thread count. The zero-sample runs cover every ordered matchup twice. The short 32-sample scaling runs use the same 29 seeds, each list in seat one against the first registration. The full 32-sample validation below is the more representative measurement. Its additional equality checks consume time.
+
+| Threads | Games/s without sampling | Decisions/s without sampling | Games/s with 32 branches on 29 seeds | Branches/s on 29 seeds |
+|---:|---:|---:|---:|---:|
+| 1 | 783.63 | 237,181 | 10.97 | 70,947 |
+| 8 | 5,252.86 | 1,589,874 | 59.58 | 385,318 |
+| 16 | 7,143.45 | 2,162,097 | 96.10 | 621,489 |
+
+The verified full batch used the same seeds at each thread count. Each batch completed 1,682 games, 509,088 game decisions, 132,073 forced decisions, 12,064,480 sampled root branches and 3,936,342 forced transitions after branches. The runner requires exact acting-seat observation and compact menu equality before and after determinization at each sampled root. It checks legal steps and a terminal winner within 4,000 decisions. The samples are correlated, and menu equality cannot detect a leak present in both worlds.
+
+| Threads | Full verified seconds | Games/s | Branches/s |
+|---:|---:|---:|---:|
+| 8 | 45.054 | 37.33 | 267,778 |
+| 16 | 28.224 | 59.59 | 427,448 |
+
+Sixteen threads achieved 1.60 times the throughput of eight on this workload. This is one full run per setting. Use 16 as a starting point for simulator workers and remeasure with an actual learner sharing the machine. [Raw timings](selfplay_bench.csv) include individual runs. The final suite passed 394 Rust and 13 Python tests.
+
+## Reproduce from mode_a/sim
+
+```powershell
+cargo test --locked --offline --release -- --include-ignored --nocapture
+cargo clippy --offline --all-targets -- -D warnings
+python -B -m unittest discover -s ..
+python -B rules_index.py --check
+cargo build --release --locked --offline --example selfplay
+$exe = ".\target\release\examples\selfplay.exe"
+foreach ($threads in 1,8,16,16,8,1,8,1,16) { & $exe 1682 0 $threads }
+foreach ($threads in 1,8,16,16,8,1,8,1,16) { & $exe 29 32 $threads }
+& $exe 1682 32 8 1
+& $exe 1682 32 16 1
+```
+
+The four positional arguments are game count, sampled branches per decision, worker threads and optional verification flag. The index check requires the local FAQ cache. The simulator and Rust tests run independently of that cache.

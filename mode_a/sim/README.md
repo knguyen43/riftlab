@@ -1,5 +1,7 @@
 # RiftLab native simulator
 
+See the [29-deck audit and self-play benchmark](RULES_AUDIT.md) for source coverage, corrected setup, edge cases and reproduction commands.
+
 See the [generic effect engine guide](EFFECTS.md) for programs, host adapters, replay and exhaustive choice tests.
 
 This Rust crate adapts the supplied Irelia simulator and its initial 30 pinned identities, including battlefields, runes and sideboard. It runs independently of the Python engine. Python is used for tests against the old engine, metadata generation and optional training. Production jobs, checkpoints, the practice page and Elo are unchanged.
