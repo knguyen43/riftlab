@@ -49,6 +49,7 @@ impl Game {
             "beast" => self.beast_targets(item),
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
+            "grant_flow" | "tornado" => self.tempest_menu(item),
             "matriarch" => self.discover_menu(item),
             "hoard" => self.pay_optional(
                 p,
@@ -205,6 +206,12 @@ impl Game {
             if self.cards[source].zone == Zone::Deck {
                 self.deck[p].retain(|&i| i != source);
                 self.forget_position(p, source);
+            }
+            if self.cards[source].zone != Hand
+                && self.pair().is_some()
+                && DEFS[self.legend_id(p)].name == "Kennen, Heart of the Tempest"
+            {
+                self.add_trigger("charge", p, None, Data::default());
             }
             self.cards[source].zone = Zone::Chain;
             self.cards[source].known_to = [true; 2];
@@ -565,6 +572,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.tempest_resolution(item, target) => (),
             _ if self.void_resolution(item, source, target) => (),
             _ if self.light_resolution(item, source, target) => (),
             _ if self.storm_resolution(item, source, target) => (),

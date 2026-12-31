@@ -54,6 +54,7 @@ impl Game {
         if id < 80 {
             return match self.name(id) {
                 "Dragonsoul Sage" => Some(Supply::Energy),
+                "Seal of Discord" => Some(Supply::Power(Domain::Chaos)),
                 "Seal of Insight" => Some(Supply::Power(Domain::Mind)),
                 _ => None,
             };
@@ -119,7 +120,7 @@ impl Game {
         for id in self.owned(p) {
             if !self.outputs(p, id, cost, reserved).is_empty() {
                 actions.push(if id < 80 {
-                    800 + id % 40
+                    800 + self.rel(id, p)
                 } else {
                     CONSUME + id - 80
                 });
@@ -128,7 +129,7 @@ impl Game {
     }
     pub(crate) fn choose_supply(&mut self, p: usize, a: usize, then: Option<(Cost, Event)>) {
         let id = if a >= 800 {
-            40 * p + a - 800
+            (40 * p + a - 800) % 80
         } else {
             80 + a - CONSUME
         };

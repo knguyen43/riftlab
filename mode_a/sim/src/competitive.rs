@@ -18,6 +18,9 @@ pub(super) struct State {
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
+    pub(super) tempest: [bool; 2],
+    pub(super) granted_flow: Vec<(usize, u32)>,
+    pub(super) tornado: Vec<(usize, u32)>,
     pub(super) enemy_choices: [u8; 2],
     pub(super) lux: [u8; 2],
     pub(super) lucian: Vec<(usize, u32)>,
@@ -35,6 +38,7 @@ impl State {
     }
     pub(super) fn reset_turn(&mut self) {
         *self = Self {
+            tempest: self.tempest,
             fields: self.fields,
             pit: self.pit,
             extra_turns: std::mem::take(&mut self.extra_turns),
@@ -109,6 +113,17 @@ const ABILITIES: &[&str] = &[
     "sigil",
     "empyrean",
     "pride",
+    "charge",
+    "heart",
+    "tentacle",
+    "shuriken",
+    "rush",
+    "grant_flow",
+    "ruins",
+    "tornado",
+    "kharox",
+    "theft",
+    "borrowed_move",
     "void_win",
     "void_buff",
     "void_move",
@@ -195,6 +210,7 @@ impl Game {
         }
         row[EXTENDED_FEATURES + 269] = s.extra_turns.len() as f32 / 8.;
         for p in 0..2 {
+            row[EXTENDED_FEATURES + 128 * (p ^ v) + 124] = u8::from(s.tempest[p]) as f32;
             row[EXTENDED_FEATURES + 128 * (p ^ v) + 123] = s.enemy_choices[p].min(2) as f32 / 2.;
             row[EXTENDED_FEATURES + 128 * (p ^ v) + 122] = u8::from(s.eve[p]) as f32;
         }
@@ -647,6 +663,9 @@ impl Game {
         let name = match self.name(id) {
             "Kennen, Keeper of Balance" => "balance",
             "Mordekaiser, Dominating" => "dominating",
+            "Kennen, Storm of Shuriken" => "shuriken",
+            "Illaoi, Prophet of the Great Kraken" => "tentacle",
+            "Tornado Warrior" if item.data.hidden => "tornado",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -895,6 +914,7 @@ mod light;
 mod sands;
 mod shared;
 mod storm;
+mod tempest;
 #[cfg(test)]
 mod tests;
 mod void;

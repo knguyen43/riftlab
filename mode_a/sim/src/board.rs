@@ -706,7 +706,8 @@ impl Game {
         // Generated objects cease to exist when leaving play.
         let zone = if cid >= 80 { Banish } else { zone };
         let card = self.cards[cid];
-        let owner = card.owner;
+        // Physical slots retain ownership while card.owner tracks control on the board.
+        let owner = if cid < 80 { cid / 40 } else { card.owner };
         if card.zone == Hand && zone == Trash {
             self.record(owner, primitives::Metric::Discarded);
             self.notice(Moment::Discarded, owner, Some(cid), 1);
@@ -910,6 +911,11 @@ impl Game {
         } else {
             self.scores[p] += 1;
             self.signal_event(Moment::Scored, p, None, Some(Field(field)), 1, self.batch);
+            for id in self.units(Some(p), Some(Field(field))) {
+                if self.name(id) == "Illaoi, Prophet of the Great Kraken" {
+                    self.add_trigger("tentacle", p, Some(id), Data::default());
+                }
+            }
         }
         self.signal_event(
             if conquer {
@@ -952,6 +958,7 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "Ruined Monastery" => self.add_trigger("ruins", p, None, Data::default()),
                 "Treasure Hoard" => self.add_trigger("hoard", p, None, Data::default()),
                 "Zaun Warrens" => self.add_trigger("warrens", p, None, Data::default()),
                 "Minefield" => self.add_trigger("mine", p, None, Data::default()),
@@ -974,6 +981,9 @@ impl Game {
                         self.pair_mut().lucian.push(key);
                         self.add_trigger("lucian", p, Some(cid), Data::default());
                     }
+                }
+                if self.name(cid) == "Kennen, Storm of Shuriken" {
+                    self.add_trigger("grant_flow", p, Some(cid), Data::default());
                 }
                 if self.name(cid) == "Zed, Without a Sound" {
                     self.add_trigger("shadow", p, Some(cid), Data::default());

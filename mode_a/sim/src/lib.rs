@@ -272,6 +272,7 @@ enum Decision {
     InspectPick(usize),
     SpendBuff,
     DiscardKill(Item),
+    Tempest(Item),
     Discover(Item),
     ChoosePlayer,
     LocationPair(Item),
@@ -424,8 +425,7 @@ impl Game {
         }
     }
     fn owned(&self, p: usize) -> impl Iterator<Item = usize> + '_ {
-        (p * 40..p * 40 + 40)
-            .chain((80..self.cards.len()).filter(move |&id| self.cards[id].owner == p))
+        (0..self.cards.len()).filter(move |&id| self.cards[id].owner == p)
     }
     fn live_card(&self, id: usize) -> bool {
         id < 80 || self.cards[id].zone.board()
@@ -452,9 +452,8 @@ impl Game {
         self.on_board(p, loc, false)
     }
     fn on_board(&self, p: Option<usize>, loc: Option<Zone>, unit: bool) -> Vec<usize> {
-        let start = p.unwrap_or(0) * 40;
-        (start..p.map_or(80, |_| start + 40))
-            .chain((80..self.cards.len()).filter(|&i| p.is_none_or(|s| self.cards[i].owner == s)))
+        (0..self.cards.len())
+            .filter(|&i| p.is_none_or(|s| self.cards[i].owner == s))
             .filter(|&i| {
                 self.is_board(i)
                     && loc.is_none_or(|l| l == self.cards[i].zone)

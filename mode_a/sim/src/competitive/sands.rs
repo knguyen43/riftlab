@@ -5,6 +5,7 @@ impl Game {
         let c = self.cards[id];
         let (base, max) = match self.name(id) {
             "Kayle, Justified" => (3, 3),
+            "Kharox" => (6, 1),
             "Tail-Cloaked Matriarch" => (2, 1),
             "Nasus, Ascended" => (8, 1),
             "Steel Paws" => (7, 1),
@@ -14,7 +15,11 @@ impl Game {
         (c.empowered < max).then_some((
             base,
             Cost {
-                chaos: u8::from(self.name(id) == "Tail-Cloaked Matriarch"),
+                chaos: if self.name(id) == "Kharox" {
+                    2
+                } else {
+                    u8::from(self.name(id) == "Tail-Cloaked Matriarch")
+                },
                 energy: base - u8::from(altar),
                 ..Cost::FREE
             },
@@ -135,10 +140,7 @@ impl Game {
             }
             "empower" => {
                 if let Some(id) = source.filter(|&i| self.empower_price(i).is_some()) {
-                    self.cards[id].empowered += 1;
-                    if self.name(id) == "Tail-Cloaked Matriarch" {
-                        self.add_trigger("matriarch", p, Some(id), Data::default());
-                    }
+                    self.empower_piece(id);
                 }
             }
             "ascended" => {

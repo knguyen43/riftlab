@@ -31,6 +31,10 @@ impl Game {
             0
         };
         let extra = match self.name(id) {
+            "Illaoi, Prophet of the Great Kraken" => self
+                .owned(c.owner)
+                .filter(|&id| id >= 80 && self.is_board(id) && self.defn(id).unit)
+                .count() as i16,
             "Steel Paws" if c.empowered > 0 => 7,
             "Kennen, Keeper of Balance"
                 if self

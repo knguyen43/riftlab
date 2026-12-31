@@ -114,6 +114,10 @@ fn base_cost(def: &Def, equip: bool, flow: bool, hidden: bool, opposing_score: u
                 c.energy = 3;
                 c = c.with_power(Domain::Fury, 1);
             }
+            "Lightning Rush" => {
+                c.energy = 2;
+                c.rainbow = 1;
+            }
             "Onslaught" => c.energy = 4,
             _ => c.energy = 2,
         }
@@ -885,16 +889,30 @@ impl Game {
         let start = p * 40;
         for (slot, card) in self.cards[start..start + 40].iter().enumerate() {
             let cid = start + slot;
-            if matches!(card.zone, Deck | Chain | Banish) {
+            if card.owner != p || matches!(card.zone, Deck | Chain | Banish) {
                 continue;
             }
             let in_hand = matches!(card.zone, Hand | Champion);
+            if EXT
+                && card.zone == Trash
+                && self.granted_flow(cid)
+                && self.timing(self.defn(cid), p, priority, false)
+                && self
+                    .effect_quote(p, cid, primitives::PlayPrice::Normal)
+                    .is_some()
+            {
+                actions.push(PLAY + slot);
+            }
             let hidden = matches!(card.zone, Hidden(_)) && card.hidden_turn < self.turn;
             let flow = card.zone == Trash
                 && (card.id == SHROUD_ID
                     || matches!(
                         DEFS[card.id].name,
-                        "Up from the Deep" | "Brittle Steel" | "Onslaught" | "Perfect Execution"
+                        "Lightning Rush"
+                            | "Up from the Deep"
+                            | "Brittle Steel"
+                            | "Onslaught"
+                            | "Perfect Execution"
                     ));
             if in_hand || hidden || flow {
                 let def = &DEFS[card.id];
@@ -1010,6 +1028,7 @@ impl Game {
             }
         }
         if EXT {
+            self.tempest_actions(p, own_open, priority, &mut actions);
             self.void_actions(p, own_open, priority, &mut actions);
         }
         if EXT && own_open && self.mode == "neutral" {
@@ -1104,6 +1123,19 @@ impl Game {
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
             }
+            2025 | 2026 => {
+                let item = self.item(
+                    if action == 2025 {
+                        "heart"
+                    } else {
+                        "borrowed_move"
+                    },
+                    p,
+                    None,
+                    "ability",
+                );
+                self.tempest_menu(item);
+            }
             1981..=2024 => self.void_action(p, action),
             1941..=1980 => self.grabber(p, 40 * p + action - 1941, vec![]),
             1940 => {
@@ -1183,6 +1215,11 @@ impl Game {
                 }
                 item.data.quick = item.kind == "permanent" && self.jax_quick(p, cid);
                 item.flow = base == FLOW;
+                if base == PLAY && self.cards[cid].zone == Trash {
+                    item.flow = true;
+                    item.data.quoted_cost =
+                        self.effect_quote(p, cid, primitives::PlayPrice::Normal);
+                }
                 self.cast_targets(item);
             }
         }
@@ -1207,6 +1244,9 @@ impl Game {
             return self.void_finalize(item);
         }
         let player = item.controller;
+        if item.name == "Shadows of the Past" && item.targets.len() < 2 {
+            return self.tempest_menu(item);
+        }
         if item.name == "Call to Glory" && item.data.optional.is_none() {
             let mut menu: Vec<_> = self
                 .units(Some(player), None)

@@ -75,7 +75,7 @@ impl Game {
         }
         if neutral || (!priority && self.mode == "showdown") {
             for id in 40 * p..40 * p + 40 {
-                if !self.is_board(id) {
+                if self.cards[id].owner != p || !self.is_board(id) {
                     continue;
                 }
                 let name = match self.name(id) {

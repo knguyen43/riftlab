@@ -41,6 +41,7 @@ competitive += ['Long Sword', 'Rengar, Pridestalker', 'Thrill of the Hunt', 'Rep
 competitive += ['Sandswept Tomb', 'Portable Portal', 'Jax, Grandmaster at Arms', 'Lucian, Merciless', 'Jax, Unmatched', 'Dragon Roost', 'Volibear, Relentless Storm', 'Gentle Gemdragon', 'Dragonsoul Sage', 'Elder Dragon', 'Volibear, Furious']
 competitive += ['Garbage Grabber', 'Seal of Insight', 'Lux, Crownguard', 'Zaun Punk', 'Trifarian Captain', 'Kennen, Keeper of Balance', 'Monastery of Hirana', 'Valley of Idols', 'Pillaged Armory', 'Sett, The Boss', 'Showstopper', 'Call to Glory', 'Mordekaiser, Dominating', 'Vi, Peacekeeper']
 competitive += ["Kha'Zix, Voidreaver", 'Void Assault', 'Fizz, Trickster', 'Zed, Without a Sound', 'Tail-Cloaked Matriarch', 'Treasure Hoard', 'Pack of Wonders', 'Ezreal, Prodigal Explorer', 'Arcane Shift', 'Bewitching Spirit', 'Ezreal, Prodigy', 'Soulgorger', 'Rift Herald', 'Carrion Dredger', 'Hunting Dog']
+competitive += ['Ruined Monastery', 'Kennen, Heart of the Tempest', 'The Harrowing', 'Lightning Rush', 'Illaoi, Prophet of the Great Kraken', 'Seal of Discord', 'Shadows of the Past', 'Tornado Warrior', 'Kennen, Storm of Shuriken', 'Kharox']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -72,7 +73,7 @@ for card in cards:
     flags = dict(unit="Unit" in typ, gear=typ=="Gear", spell="Spell" in typ, equipment=card["equipment"],
                  action="[Action]" in text, reaction="[Reaction]" in text, hidden="[Hidden]" in text)
     # Timing symbols inside granted or activated abilities do not change card speed.
-    if card["name"] in {"Jax, Unmatched","Dragonsoul Sage","Seal of Insight","Lux, Crownguard","Zed, Without a Sound"}:
+    if card["name"] in {"Jax, Unmatched","Dragonsoul Sage","Seal of Discord","Seal of Insight","Lux, Crownguard","Zed, Without a Sound"}:
         flags.update(reaction=False,action=False)
     fields = [f'name:{json.dumps(card["name"])}', f'domain:{domain}']
     fields += [f"{k}:{card.get(k) or 0}" for k in ("energy","power","might")]

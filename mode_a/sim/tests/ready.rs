@@ -23,7 +23,23 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
             run("ready").status.success(),
             matches!(
                 rank,
-                2 | 6 | 7 | 9 | 15 | 18 | 24 | 29 | 60 | 65 | 69 | 145 | 194 | 270 | 302 | 358
+                1 | 2
+                    | 5
+                    | 6
+                    | 7
+                    | 9
+                    | 15
+                    | 18
+                    | 24
+                    | 29
+                    | 60
+                    | 65
+                    | 69
+                    | 145
+                    | 194
+                    | 270
+                    | 302
+                    | 358
             )
         );
     }

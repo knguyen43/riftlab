@@ -411,6 +411,7 @@ impl Game {
                     Event::Finalize(item),
                 );
             }
+            Tempest(item) => self.tempest_pick(item, a),
             Discover(item) => {
                 if a != SKIP {
                     self.discover_choice(item, target());
@@ -702,6 +703,7 @@ impl Game {
         if !self.pending.is_empty() {
             return;
         }
+        self.expire_tornado();
         self.expire_generated();
         for cid in self.units(None, None) {
             let c = &mut self.cards[cid];
