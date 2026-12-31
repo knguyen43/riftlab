@@ -904,7 +904,7 @@ impl Game {
     }
     pub(super) fn event(&mut self, e: Event) {
         match e {
-            Event::GrayFinish(item, n) => self.gray_finish(item, n),
+            Event::GrayFinish(item, n, killed) => self.gray_finish(item, n, killed),
             Event::Cull(p) => {
                 let t = self.item("cull", p, None, "ability");
                 self.burrow_menu(t);

@@ -3,6 +3,7 @@ mod audit;
 mod bloom;
 mod burrow;
 mod chains;
+mod collisions;
 mod cross_pool;
 mod duel;
 mod exile;

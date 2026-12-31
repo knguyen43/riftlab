@@ -77,6 +77,7 @@ pub(crate) struct Stats {
     pub protected: bool,
     pub stationary: bool,
     pub travel: bool,
+    // -1 Tank, 1 Backline, 2 both (assigner chooses), 0 neither.
     pub order: i8,
     pub silenced: bool,
     pub energy: i16,
@@ -251,8 +252,8 @@ impl Game {
                 Protected => result.protected = true,
                 Stationary => result.stationary = true,
                 FreeTravel => result.travel = true,
-                FightFirst => result.order = -1,
-                FightLast if result.order != -1 => result.order = 1,
+                FightFirst => result.order = if result.order > 0 { 2 } else { -1 },
+                FightLast => result.order = if matches!(result.order, -1 | 2) { 2 } else { 1 },
                 CannotContribute => result.silenced = true,
                 Energy { delta, floor } => {
                     energy += i64::from(delta);
@@ -288,6 +289,28 @@ impl Game {
             n -= spent;
         }
         cost
+    }
+    // CR 467.2.c.5. Quote the lethal assignment without consuming prevention.
+    pub(crate) fn combat_lethal_amount(&self, id: usize, might: i16, elder: bool) -> i16 {
+        let card = &self.cards[id];
+        if card.shield_hit {
+            return i16::MAX;
+        }
+        let mut needed = if elder {
+            1
+        } else {
+            (might.max(1) - card.damage).max(1)
+        };
+        if let Some(state) = &self.extra {
+            for layer in &state.layers {
+                if let Modifier::Prevent(k) = layer.modifier {
+                    if k > 0 && layer.matches(self, id) {
+                        needed = needed.saturating_add_unsigned(k);
+                    }
+                }
+            }
+        }
+        needed
     }
     pub(crate) fn replace_damage(&mut self, id: usize, mut n: i16) -> i16 {
         if n <= 0 {

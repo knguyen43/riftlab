@@ -68,14 +68,10 @@ impl Game {
             _ => unreachable!(),
         }
     }
-    pub(crate) fn gray_finish(&mut self, item: Item, n: i16) {
-        if let Some(&a) = item.targets.first() {
-            if self.cards[a].incarnation != item.refs[0]
-                && matches!(self.cards[a].zone, Trash | Banish)
-            {
-                if let Some(id) = self.valid_target(&item, 1) {
-                    self.cards[id].temp += n;
-                }
+    pub(crate) fn gray_finish(&mut self, item: Item, n: i16, killed: bool) {
+        if killed {
+            if let Some(id) = self.valid_target(&item, 1) {
+                self.cards[id].temp += n;
             }
         }
         self.draw(item.controller, 1);
@@ -109,7 +105,7 @@ impl Game {
                 if let Some(id) = target {
                     let n = self.might(id);
                     self.events.push(Event::Kill(id));
-                    self.events.push(Event::GrayFinish(item.clone(), n));
+                    self.events.push(Event::GrayFinish(item.clone(), n, false));
                 } else {
                     self.events.push(Event::Draw(p, 1));
                 }

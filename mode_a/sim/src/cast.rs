@@ -544,6 +544,17 @@ impl Game {
 
     fn quote(&self, item: &Item) -> (Cost, u8) {
         let mut bill = self.raw_cost(item);
+        // A prescribed replay needs no Roost permission. Temporal Breach
+        // may instead take Roost's conflicting instruction for two power.
+        let mut destination = item.data.destination;
+        if matches!(destination,Some(Field(f)) if self.field_name(f)=="Dragon Roost")
+            && (item.data.redeploy || item.data.breach_origin.is_some())
+        {
+            if item.data.breach_origin.is_some() && item.data.breach_origin != destination {
+                bill.rainbow += 2;
+            }
+            destination = None;
+        }
         if item.data.sung {
             bill.energy = bill.energy.saturating_sub(2);
         }
@@ -575,19 +586,13 @@ impl Game {
                     c.rainbow += 1;
                 }
             }
-            return self.pair_bill(
-                item.controller,
-                item.source.unwrap(),
-                c,
-                item.data.destination,
-                false,
-            );
+            return self.pair_bill(item.controller, item.source.unwrap(), c, destination, false);
         }
         self.pair_bill(
             item.controller,
             item.source.unwrap(),
             bill,
-            item.data.destination,
+            destination,
             (self.grants_accel(item)
                 || matches!(
                     item.name,

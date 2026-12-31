@@ -166,11 +166,39 @@ impl Game {
                     let z = self.cards[id].zone;
                     self.return_card(id, Banish);
                     let owner = self.cards[id].owner;
-                    if id < 80 && !matches!(z,Field(f) if self.field_name(f)=="Rockfall Path") {
+                    if id < 80 {
                         let mut play = self.item(self.name(id), owner, Some(id), "permanent");
-                        play.data.destination = Some(z);
                         play.data.quoted_cost = Some(Cost::FREE);
-                        self.cast_after_targets(play);
+                        play.data.breach_origin = Some(z);
+                        let mut locations = Vec::new();
+                        for (i, dest) in ALL_ZONES
+                            .into_iter()
+                            .take(self.field_count() + 1)
+                            .enumerate()
+                        {
+                            let redirect = matches!(dest,Field(f) if self.field_name(f)=="Dragon Roost")
+                                && data::DRAGONS.contains(&self.cards[id].id);
+                            if (dest != z && !redirect)
+                                || matches!(dest,Field(f) if self.field_name(f)=="Rockfall Path")
+                            {
+                                continue;
+                            }
+                            play.data.destination = Some(dest);
+                            if self.can_pay_card(&play) {
+                                locations.push(LOCATION + i);
+                            }
+                        }
+                        match locations.as_slice() {
+                            [] => (),
+                            &[a] => {
+                                play.data.destination = Some(ALL_ZONES[a - LOCATION]);
+                                self.cast_after_targets(play);
+                            }
+                            _ => {
+                                play.data.destination = None;
+                                self.prompt(owner, Decision::CastLocation(play), locations);
+                            }
+                        }
                     }
                 }
             }

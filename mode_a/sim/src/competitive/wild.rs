@@ -83,6 +83,10 @@ impl Game {
     }
     pub(crate) fn beast_targets(&mut self, mut item: Item) {
         let p = item.controller;
+        // With no other friendly unit, target zero is the enemy.
+        if let Some(&first) = item.targets.first() {
+            item.data.player = self.cards[first].owner;
+        }
         item.data.quoted_cost = Some(Cost::FREE);
         for side in [p, 1 - p] {
             if item.targets.iter().any(|&u| self.cards[u].owner == side) {

@@ -30,6 +30,16 @@ fn choose(g: &Game, x: &mut u64) -> usize {
 #[test]
 #[ignore = "all ordered matchups with response forks"]
 fn response_forks() {
+    sweep(930000, 16, false);
+}
+
+#[test]
+#[ignore = "force nested responses across every ordered matchup"]
+fn nested_response_forks() {
+    sweep(1710000, 8, true);
+}
+
+fn sweep(first: u64, rounds: usize, force: bool) {
     let decks: Vec<_> = pool::registrations()
         .values()
         .map(|s| pool::loadout(s).unwrap())
@@ -44,8 +54,10 @@ fn response_forks() {
     let mut after = before.clone();
     let mut sampled = before.clone();
     let mut checks = 0;
-    for i in 0..16 * n * n {
-        let seed = 930000 + i as u64;
+    let mut multi = 0;
+    let mut deepest = 0;
+    for i in 0..rounds * n * n {
+        let seed = first + i as u64;
         let mut x = seed;
         let mut lists = [decks[i % n].clone(), decks[i / n % n].clone()];
         for (seat, l) in lists.iter_mut().enumerate() {
@@ -77,14 +89,27 @@ fn response_forks() {
                         h.step(a).unwrap_or_else(|e| {
                             panic!("seed {seed} step {turn} response {a}: {e}")
                         });
-                        for j in 0..48 {
+                        let mut chain = 0;
+                        for j in 0..if force { 192 } else { 48 } {
                             if h.over() || h.prompt_name() == "window" {
                                 break;
                             }
                             let actor = h.to_move();
                             h.encode(actor, &mut after).unwrap();
                             assert!(after.iter().all(|v| v.is_finite()));
-                            if j % 5 == 0 {
+                            let mut b = choose(&h, &mut y);
+                            if force && h.prompt_name() == "priority" {
+                                let reactions: Vec<_> = h
+                                    .legal()
+                                    .iter()
+                                    .copied()
+                                    .filter(|&a| a != PASS && !resource(a))
+                                    .collect();
+                                if !reactions.is_empty() {
+                                    b = reactions[roll(&mut y) % reactions.len()];
+                                }
+                            }
+                            if force || j % 5 == 0 {
                                 let mut world = h.clone();
                                 world.determinize(actor, y).unwrap();
                                 world.encode(actor, &mut sampled).unwrap();
@@ -94,16 +119,27 @@ fn response_forks() {
                                     h.legal(),
                                     "seed {seed} step {turn} response {a} depth {j}"
                                 );
+                                if force {
+                                    world.step(b).unwrap_or_else(|e|panic!("sampled seed {seed} step {turn} response {a} depth {j} action {b}: {e}"));
+                                }
                                 checks += 1;
                             }
-                            let b = choose(&h, &mut y);
                             if h.prompt_name() == "priority" && b != PASS && !resource(b) {
                                 nested += 1;
+                                chain += 1;
                             }
                             h.step(b).unwrap_or_else(|e|panic!("seed {seed} step {turn} response {a} depth {j} action {b}: {e}"));
                             steps += 1;
                         }
                         assert!(h.error().is_none());
+                        if force {
+                            assert!(
+                                h.over() || h.prompt_name() == "window",
+                                "unresolved seed {seed} step {turn} response {a}"
+                            );
+                            deepest = deepest.max(chain);
+                            multi += usize::from(chain >= 2);
+                        }
                     }
                     g.encode(p, &mut after).unwrap();
                     assert!(before == after);
@@ -116,5 +152,9 @@ fn response_forks() {
         assert!(g.winner().is_some(), "seed {seed}");
     }
     println!("{forks} priority windows, {branches} response forks, {hidden} hidden, {nested} further responses, {steps} branch steps, {checks} hidden-world checks");
+    if force {
+        println!("{multi} branches with at least two further reactions, maximum {deepest} further reactions before the next main window");
+        assert!(multi > 0);
+    }
     assert!(forks > 0 && nested > 0 && hidden > 0);
 }

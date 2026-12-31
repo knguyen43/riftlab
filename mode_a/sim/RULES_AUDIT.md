@@ -26,6 +26,22 @@ The Python comparison uses a test-only subclass in [verify.py](verify.py) to def
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
 
+## Combat, replay and control changes
+
+[Ten focused tests](src/competitive/tests/collisions.rs) exercise both seats. Some cases directly change control during priority to isolate resolution checks. They test the resulting state without asserting that every setup can occur in a registered game.
+
+| Ruling | Verified behavior |
+| --- | --- |
+| [Elder Dragon](https://www.riftboundfaq.com/rulings/cards/elder-dragon), CR 467.2.c.3–10 | Assignment accounts for one lethal damage before moving to the next defender. Finite prevention raises the minimum. Counter Strike on a sole Tank absorbs the available assignment. Prevention is consumed when damage is applied. |
+| CR 467.2.c.8–9 | With two ordinary defenders, Evelynn wearing Doran's Shield can receive damage first or last. The assigner cannot put her between them. |
+| [Deathgrip erratum](https://www.riftboundfaq.com/rulings/card-text-updates) and [Mordekaiser ruling](https://www.riftboundfaq.com/rulings/cards/mordekaiser-twice-slain) | The Might grant depends on the targeted unit actually dying. A killed token and a token banished by Smite leave play differently even though they share a destination in storage. The draw is independent. |
+| [Alpha Strike](https://www.riftboundfaq.com/rulings/cards/alpha-strike) and CR 359.3.e | Losing the friendly source prevents damage. Losing one enemy redistributes the damage. Riposte still counters without granting Might to a former ally. Volibear, Furious, Beast Below, Grim Apothecary and Irresistible Faefolk recheck controller restrictions. |
+| [Temporal Breach](https://www.riftboundfaq.com/rulings/cards/temporal-breach) | Seed 1713534, step 90, response 108 exposed an unaffordable mandatory payment on a resampled branch. Returning Blazing Scorcher to its original Roost is free. Redirecting it from elsewhere uses the owner's optional additional payment. Thrill of the Hunt already permits any legal battlefield. |
+
+The second response sweep uses eight new seeds per ordered matchup, four per starting seat. It chooses a non-resource response whenever available in each fork. At every branch step it compares observations and legal actions with a resampled world, then steps both with the selected action. Only the original fork continues. A fork must reach game end or a main window within 192 steps. A fork can include several chains, so reaction counts do not measure stack depth.
+
+The forced-response sweep completed 6,728 games. It covered 67,229 priority windows and 84,497 response forks, including 12,223 face-down responses. It took 39,545 further responses, with at least two in 8,094 branches and a maximum of 7. All 699,827 branch steps and 699,827 hidden-world checks completed.
+
 ## Simultaneous deaths and nested chains
 
 [Seven regression tests](src/competitive/tests/chains.rs) exercise both seats. Run them with `cargo test --offline --locked --lib tests::chains`.
@@ -51,7 +67,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 133,207 priority windows and 167,068 forks, including 24,723 face-down responses and 44,369 further responses. All 1,334,520 branch steps and 337,183 hidden-world checks completed. The full suite passed 412 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 133,274 priority windows and 167,155 forks, including 24,723 face-down responses and 44,382 further responses. All 1,335,025 branch steps and 337,319 hidden-world checks completed. The full suite passed 423 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 

@@ -680,10 +680,10 @@ fn combat_priority_bonus_and_prevention_survive_snapshot() {
         g.step(g.legal()[0]).unwrap();
         assert_eq!(g.legal(), [g.card_action(normal, p)]);
         g.step(g.legal()[0]).unwrap();
-        assert_eq!(g.legal(), [g.card_action(back, p)]);
-        g.step(g.legal()[0]).unwrap();
-        assert!(!g.is_board(normal));
-        assert!(g.is_board(front) && g.is_board(back) && g.is_board(a));
+        // Six power spends four on the 2-Might front unit with Prevent 2.
+        // Only two reach the 3-Might defender, leaving none for the back.
+        assert!(!g.is_board(front));
+        assert!(g.is_board(normal) && g.is_board(back) && g.is_board(a));
         assert_eq!(g.might(a), 4);
         assert!(g.extra.as_ref().unwrap().layers.is_empty());
     }

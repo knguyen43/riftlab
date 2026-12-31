@@ -57,14 +57,21 @@ impl Combat {
         if remaining == 0 || targets.is_empty() {
             return vec![];
         }
+        // CR 467.2.c.8–9. Each dual-keyword unit can be assigned as Tank
+        // until a normal or Backline unit is chosen. Remaining ones go last.
+        let first = !targets
+            .iter()
+            .any(|t| t.assigned > 0 && matches!(t.rank, 0 | 1));
         let rank = targets
             .iter()
             .filter(|t| t.assigned < t.lethal)
-            .map(|t| t.rank)
+            .map(|t| t.rank.min(1))
             .min();
         let mut choices: Vec<_> = targets
             .iter()
-            .filter(|t| t.assigned < t.lethal && Some(t.rank) == rank)
+            .filter(|t| {
+                t.assigned < t.lethal && (Some(t.rank.min(1)) == rank || (t.rank == 2 && first))
+            })
             .map(|t| (t.cid, remaining.min(t.lethal - t.assigned)))
             .collect();
         // Once all targets have lethal, the player chooses where excess goes.
@@ -350,6 +357,7 @@ impl Game {
                 self.owned(p)
                     .any(|cid| self.cards[cid].zone == Field(field) && self.defn(cid).gear)
             };
+            let elder = self.has_elder(1 - p);
             for cid in self.fighters_at(p, field) {
                 let might = self.might(cid);
                 let card = &self.cards[cid];
@@ -362,26 +370,33 @@ impl Game {
                 }
                 targets[1 - p].push(Target {
                     cid,
-                    lethal: might.max(1) - card.damage,
+                    lethal: self.combat_lethal_amount(cid, might, elder),
                     assigned: 0,
-                    rank: if self
-                        .attachments(cid)
-                        .into_iter()
-                        .any(|g| self.name(g) == "Doran's Shield")
-                    {
-                        -1
-                    } else if stats.order != 0 {
-                        stats.order
-                    } else {
-                        match self.name(cid) {
-                            "Sett, Kingpin"
-                            | "Maddened Marauder"
-                            | "Blitzcrank, Impassive"
-                            | "Mutated Mouser"
-                            | "Lecturing Yordle" => -1,
-                            "LeBlanc, Everywhere at Once"
-                            | "Pyke, Returned"
-                            | "Evelynn, Entrancing" => 1,
+                    rank: {
+                        let tank = matches!(stats.order, -1 | 2)
+                            || self
+                                .attachments(cid)
+                                .into_iter()
+                                .any(|g| self.name(g) == "Doran's Shield")
+                            || matches!(
+                                self.name(cid),
+                                "Sett, Kingpin"
+                                    | "Maddened Marauder"
+                                    | "Blitzcrank, Impassive"
+                                    | "Mutated Mouser"
+                                    | "Lecturing Yordle"
+                            );
+                        let back = matches!(stats.order, 1 | 2)
+                            || matches!(
+                                self.name(cid),
+                                "LeBlanc, Everywhere at Once"
+                                    | "Pyke, Returned"
+                                    | "Evelynn, Entrancing"
+                            );
+                        match (tank, back) {
+                            (true, true) => 2,
+                            (true, false) => -1,
+                            (false, true) => 1,
                             _ => 0,
                         }
                     },
@@ -970,6 +985,12 @@ impl Game {
             return self.return_card(cid, Banish);
         }
         let zone = self.cards[cid].zone;
+        // Deathgrip's erratum requires the chosen unit's own kill. A dead
+        // token and a banished token have the same final zone.
+        if let Some(Event::GrayFinish(item, _, killed)) = self.events.last_mut() {
+            *killed |= item.targets.first() == Some(&cid)
+                && item.refs.first() == Some(&self.cards[cid].incarnation);
+        }
         let repeats = self.deathknell_count(cid, p, batch);
         if self.bomb(cid) {
             for _ in 0..repeats {

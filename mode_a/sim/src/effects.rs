@@ -461,7 +461,24 @@ impl Game {
         }
         let friendly = card.owner == item.controller;
         let eligible = match item.name {
-            "Charm" | "evelynn_hidden" | "vi" => !friendly,
+            "Charm" | "evelynn_hidden" | "vi" | "elder" | "furious" => !friendly,
+            "Riposte" | "Deathgrip" | "grim" => friendly,
+            "faefolk" => !friendly,
+            "beast" => {
+                card.owner
+                    == if index == 0 {
+                        item.data.player
+                    } else {
+                        1 - item.data.player
+                    }
+            }
+            "Alpha Strike" => {
+                if index == 0 {
+                    friendly
+                } else {
+                    !friendly && matches!(card.zone, Field(_))
+                }
+            }
             "Showstopper" => friendly && card.zone == Base,
             "Twilight Shroud" | "Ride the Wind" | "Thrill of the Hunt" | "Relentless Pursuit"
             | "Retreat" | "herd" | "armory" | "quick" => friendly,

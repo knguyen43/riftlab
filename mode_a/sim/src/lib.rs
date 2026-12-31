@@ -217,6 +217,7 @@ struct Data {
     next_zone: Option<Zone>,
     quick: bool,
     redeploy: bool,
+    breach_origin: Option<Zone>,
     showoff: Option<bool>,
     rune_targets: Vec<(usize, u32)>,
     created: Vec<(usize, u32)>,
@@ -246,7 +247,7 @@ struct Item {
 enum Event {
     OpeningReady(usize),
     Script(Box<native_effect::Script>),
-    GrayFinish(Item, i16),
+    GrayFinish(Item, i16, bool),
     Cull(usize),
     Recruits(usize, usize),
     EncoreDraw(usize),
