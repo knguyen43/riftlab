@@ -26,6 +26,20 @@ The Python comparison uses a test-only subclass in [verify.py](verify.py) to def
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
 
+## Simultaneous deaths and nested chains
+
+[Seven regression tests](src/competitive/tests/chains.rs) exercise both seats. Run them with `cargo test --offline --locked --lib tests::chains`.
+
+| Case | Expected result |
+| --- | --- |
+| [Smite FAQ](https://www.riftboundfaq.com/rulings/cards/smite) and CR 372 | Declining Sett leaves Smite in force. Banishment gives no Deathknell. Choosing Guardian Angel instead kills the gear and lets Lingering Animus enter ready. |
+| CR 373 and 373.1.a | Snapshot the lethal group. The turn player chooses among their replacement events first. A declined Sett offer waits for remaining replacements before ordinary death. |
+| Lonely Poro and Guardian Angel | The other unit is back in base when Poro dies at the battlefield. Test both slot orders, lethal damage and The Ruination, and the resulting draw. |
+| [Karthus FAQ](https://www.riftboundfaq.com/rulings/cards/karthus-eternal) | Simultaneous Karthus and Watchful Sentry deaths yield two separately resolving draws. Banishing Karthus first leaves one. Neither draw targets anything for Not So Fast. |
+| Opposing Sentries | Players order their own triggers in turn order. All four stack before priority. |
+| Defy responding to Defy over Discipline | Countering the first Defy preserves Discipline. Countering Discipline instead leaves the first Defy without a valid target. The exposed item determines priority. |
+| Elder Dragon after Guardian Angel | Full healing clears the prior lethal damage. A later one-damage hit kills Dune Drake only if the opposing Elder Dragon is still active in this scenario. |
+
 ## Response and control-change audit
 
 The [focused response tests](src/competitive/tests/response.rs) fork after declaration and inject state changes to isolate individual restrictions. Separate [integration tests](tests/responses.rs) reach reactions by playing legal actions.
@@ -37,7 +51,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 133,209 priority windows and 167,077 forks, including 24,723 face-down responses and 44,375 further responses. All 1,334,578 branch steps and 337,202 hidden-world checks completed. The full suite passed 405 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 133,207 priority windows and 167,068 forks, including 24,723 face-down responses and 44,369 further responses. All 1,334,520 branch steps and 337,183 hidden-world checks completed. The full suite passed 412 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 

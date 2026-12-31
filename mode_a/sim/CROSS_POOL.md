@@ -4,6 +4,8 @@ The [list audit](coverage.csv) finds native implementations for all 347 identiti
 
 ## Latest interaction tests
 
+The [simultaneous death and chain tests](RULES_AUDIT.md#simultaneous-deaths-and-nested-chains) check replacement choices, Deathknell ordering, gear deaths, healing and nested counters from both seats.
+
 The [response audit](RULES_AUDIT.md#response-and-control-change-audit) supplements the pass-only declaration matrix with actual priority branches.
 
 [Audit regressions](src/competitive/tests/audit.rs) cover setup, token listeners, control changes, Deflect payments, targeting, score events and printed costs. The [rules index](rules_index.csv) maps registrations to cached FAQ pages and named test references. References include fixtures and do not imply complete outcome coverage.
@@ -51,7 +53,7 @@ The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io
 
 The regular sweep plays both starting seats for every ordered matchup (1,682 games). It checks that each game produces a winner within 4,000 decisions, that legal actions replay, and that sampled hidden worlds preserve the acting player's observation.
 
-The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,258,721 decisions and 116,277 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
+The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,258,682 decisions and 116,274 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
 
 ## Earlier cross-pool additions
 

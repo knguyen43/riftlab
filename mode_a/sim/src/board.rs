@@ -77,8 +77,9 @@ impl Combat {
 
 impl Game {
     pub(super) fn apply_guardian(&mut self, unit: usize, gear: usize) {
-        self.return_card(gear, Trash);
-        self.cards[unit].damage = 0;
+        // Guardian Angel replaces the unit's death with a real gear kill.
+        self.kill(gear, None);
+        self.cards[unit].clear_damage();
         self.exhaust_card(unit);
         self.recall(unit);
     }
@@ -475,7 +476,7 @@ impl Game {
         }
         for card in &mut self.cards {
             if card.damage != 0 && card.zone.board() {
-                card.damage = 0;
+                card.clear_damage();
             }
         }
         if self.present_at(defender, field) {
@@ -584,14 +585,24 @@ impl Game {
                         |mask| mask & (1 << cid) != 0,
                     )
                 {
-                    if let Some(mask) = lethal {
-                        self.pair_mut().combat_lethal = Some(mask & !(1 << cid));
+                    // Snapshot the entire lethal wave before a rescue changes Might.
+                    let ids = self
+                        .units(None, None)
+                        .into_iter()
+                        .filter(|&u| {
+                            let c = &self.cards[u];
+                            c.damage > 0
+                                && lethal.map_or_else(
+                                    || c.elder_lethal || c.damage >= self.might(u),
+                                    |mask| mask & (1 << u) != 0,
+                                )
+                        })
+                        .collect();
+                    if lethal.is_some() {
+                        self.pair_mut().combat_lethal = Some(0);
                     }
-                    if self.lethal_batch.is_none() {
-                        self.batch += 1;
-                        self.lethal_batch = Some(self.batch);
-                    }
-                    self.kill(cid, self.lethal_batch);
+                    self.batch += 1;
+                    self.kill_batch(ids, self.batch);
                     return true;
                 }
                 if let Field(f) = card.zone {
@@ -616,7 +627,6 @@ impl Game {
         if self.pair().is_some_and(|s| s.alpha != 0) {
             self.pair_mut().alpha = 0;
         }
-        self.lethal_batch = None;
         let mut changed = !loose_gear.is_empty();
         for cid in loose_gear {
             self.cards[cid].zone = Base;
@@ -845,36 +855,9 @@ impl Game {
         }
     }
 
-    pub(super) fn kill(&mut self, cid: usize, batch: Option<u32>) {
-        if !self.is_board(cid) {
-            return;
-        }
-        if self.cards[cid].smite {
-            let p = self.cards[cid].owner;
-            if self
-                .attachments(cid)
-                .iter()
-                .any(|&i| self.name(i) == "Guardian Angel")
-                || self.cards[cid].buff
-                    && DEFS[self.legend_id(p)].name == "Sett, The Boss"
-                    && !self.legends[p]
-                    && self.can_pay(
-                        p,
-                        Cost {
-                            rainbow: 1,
-                            ..Cost::FREE
-                        },
-                    )
-            {
-                return self.prompt(p, Decision::Smite(cid, batch), vec![YES, SKIP]);
-            }
-            return self.return_card(cid, Banish);
-        }
-        if self.replace_kill(cid) {
-            return;
-        }
+    fn can_sett(&self, cid: usize) -> bool {
         let p = self.cards[cid].owner;
-        if self.cards[cid].buff
+        self.cards[cid].buff
             && !self.legends[p]
             && DEFS[self.legend_id(p)].name == "Sett, The Boss"
             && self.can_pay(
@@ -884,8 +867,90 @@ impl Game {
                     ..Cost::FREE
                 },
             )
-        {
-            return self.prompt(p, Decision::Sett(cid, batch), vec![SKIP, YES]);
+    }
+    fn has_angel(&self, cid: usize) -> bool {
+        self.attachments(cid)
+            .iter()
+            .any(|&i| self.name(i) == "Guardian Angel")
+    }
+    fn protected_from_kill(&self, id: usize) -> bool {
+        self.can_sett(id) || self.kill_layer(id).is_some() || self.has_angel(id)
+    }
+    // CR 373. Resolve replacements in turn order before unmodified deaths.
+    // Recheck availability after each choice (Sett and power are shared).
+    pub(super) fn kill_batch(&mut self, mut ids: Vec<usize>, b: u32) {
+        ids.retain(|&id| self.is_board(id));
+        if ids.len() > 1 {
+            for p in [self.current_turn_player, 1 - self.current_turn_player] {
+                let choices: Vec<_> = ids
+                    .iter()
+                    .copied()
+                    .filter(|&id| {
+                        self.cards[id].owner == p
+                            && (self.cards[id].smite || self.protected_from_kill(id))
+                    })
+                    .collect();
+                match choices.as_slice() {
+                    [] => continue,
+                    &[id] => return self.replace_first(ids, b, id),
+                    _ => {
+                        let actions = choices
+                            .into_iter()
+                            .map(|id| self.card_action(id, p))
+                            .collect();
+                        return self.prompt(p, Decision::DeathOrder(ids, b), actions);
+                    }
+                }
+            }
+        }
+        for id in ids {
+            self.kill(id, Some(b));
+        }
+    }
+    pub(super) fn replace_first(&mut self, mut ids: Vec<usize>, b: u32, id: usize) {
+        ids.retain(|&i| i != id);
+        self.events.push(Event::BatchKill(ids, b));
+        self.kill(id, Some(b));
+    }
+    pub(super) fn decline_sett(&mut self, id: usize, batch: Option<u32>) {
+        if !self.cards[id].smite && !self.has_angel(id) {
+            if let (Some(b), Some(Event::BatchKill(_, other))) = (batch, self.events.last()) {
+                if b == *other {
+                    // Resume the wave first, without offering Sett again for this unit.
+                    self.events
+                        .insert(self.events.len() - 1, Event::DeferredDeath(id, b));
+                    return;
+                }
+            }
+        }
+        self.finish_kill(id, batch);
+    }
+    pub(super) fn kill(&mut self, cid: usize, batch: Option<u32>) {
+        if !self.is_board(cid) {
+            return;
+        }
+        if self.cards[cid].smite {
+            if self.protected_from_kill(cid) {
+                return self.prompt(
+                    self.cards[cid].owner,
+                    Decision::Smite(cid, batch),
+                    vec![YES, SKIP],
+                );
+            }
+            return self.return_card(cid, Banish);
+        }
+        self.try_protection(cid, batch);
+    }
+    pub(super) fn try_protection(&mut self, cid: usize, batch: Option<u32>) {
+        if self.replace_kill(cid) {
+            return;
+        }
+        if self.can_sett(cid) {
+            return self.prompt(
+                self.cards[cid].owner,
+                Decision::Sett(cid, batch),
+                vec![SKIP, YES],
+            );
         }
         self.finish_kill(cid, batch);
     }
@@ -900,6 +965,9 @@ impl Game {
                 let actions = angels.into_iter().map(|g| self.card_action(g, p)).collect();
                 return self.prompt(p, Decision::Guardian(cid), actions);
             }
+        }
+        if self.cards[cid].smite {
+            return self.return_card(cid, Banish);
         }
         let zone = self.cards[cid].zone;
         let repeats = self.deathknell_count(cid, p, batch);

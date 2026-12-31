@@ -170,6 +170,12 @@ struct Card {
     hidden_turn: usize,
 }
 impl Card {
+    // Elder Dragon modifies existing damage, never a future hit after healing.
+    fn clear_damage(&mut self) {
+        self.damage = 0;
+        self.elder_lethal = false;
+    }
+
     #[inline]
     fn blocked(&self, p: usize) -> bool {
         self.move_blocked_by[p] || self.independent_block[p]
@@ -255,7 +261,8 @@ enum Event {
     Might(usize, i16),
     Ready(usize, usize),
     Kill(usize),
-    BatchKill(usize, u32),
+    BatchKill(Vec<usize>, u32),
+    DeferredDeath(usize, u32),
     BladeDraw(usize, usize),
     PocketGold(usize, usize),
     ArcHit(usize, usize, u32),
@@ -317,6 +324,7 @@ enum Decision {
     MoveGroup(Zone, Vec<usize>),
     Smite(usize, Option<u32>),
     Guardian(usize),
+    DeathOrder(Vec<usize>, u32),
     Combat(Vec<(usize, i16)>),
     StagedOrder,
 }
@@ -367,7 +375,6 @@ pub struct Game {
     start_stage: usize,
     ending: bool,
     end_event_fired: bool,
-    lethal_batch: Option<u32>,
     peak: [usize; 2],
     winner: Option<usize>,
     error: Option<&'static str>,

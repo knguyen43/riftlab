@@ -118,7 +118,6 @@ impl Game {
             start_stage: 0,
             ending: false,
             end_event_fired: false,
-            lethal_batch: None,
             peak: [0; 2],
             winner: None,
             error: None,
@@ -400,7 +399,7 @@ impl Game {
                         Event::Rescue(id),
                     );
                 } else {
-                    self.finish_kill(id, batch);
+                    self.decline_sett(id, batch);
                 }
             }
             Grabber(id, mut group) => {
@@ -586,13 +585,10 @@ impl Game {
                 if a == YES {
                     self.return_card(id, Banish);
                 } else {
-                    self.cards[id].smite = false;
-                    self.kill(id, b);
-                    if self.is_board(id) {
-                        self.cards[id].smite = true;
-                    }
+                    self.try_protection(id, b);
                 }
             }
+            DeathOrder(ids, b) => self.replace_first(ids, b, target()),
             Guardian(unit) => self.apply_guardian(unit, target()),
             Combat(options) => {
                 let (cid, amount) = options[index];
@@ -752,7 +748,7 @@ impl Game {
         self.expire_generated();
         for cid in self.units(None, None) {
             let c = &mut self.cards[cid];
-            c.damage = 0;
+            c.clear_damage();
             c.temp = 0;
             c.assault = 0;
             c.shield = 0;
@@ -949,7 +945,12 @@ impl Game {
                 }
             }
             Event::Kill(id) => self.kill(id, None),
-            Event::BatchKill(id, batch) => self.kill(id, Some(batch)),
+            Event::BatchKill(ids, b) => self.kill_batch(ids, b),
+            Event::DeferredDeath(id, b) => {
+                if self.is_board(id) {
+                    self.finish_kill(id, Some(b))
+                }
+            }
             Event::BladeDraw(id, p) => {
                 if self.is_board(id)
                     || self.cards[id].zone == Trash
@@ -995,8 +996,7 @@ impl Game {
                 }
             }
             Event::Rescue(id) => {
-                self.cards[id].damage = 0;
-                self.cards[id].elder_lethal = false;
+                self.cards[id].clear_damage();
                 self.exhaust_card(id);
                 self.recall(id);
             }

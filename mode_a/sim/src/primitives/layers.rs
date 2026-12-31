@@ -315,9 +315,9 @@ impl Game {
         }
         n
     }
-    pub(crate) fn replace_kill(&mut self, id: usize) -> bool {
-        let Some(ex) = &self.extra else { return false };
-        let Some((i, r)) = ex
+    pub(crate) fn kill_layer(&self, id: usize) -> Option<(usize, Replacement)> {
+        self.extra
+            .as_ref()?
             .layers
             .iter()
             .enumerate()
@@ -325,11 +325,13 @@ impl Game {
                 Modifier::ReplaceKill(r) if l.matches(self, id) => Some((i, r)),
                 _ => None,
             })
-        else {
+    }
+    pub(crate) fn replace_kill(&mut self, id: usize) -> bool {
+        let Some((i, r)) = self.kill_layer(id) else {
             return false;
         };
         self.extra.as_mut().unwrap().layers.remove(i);
-        self.cards[id].damage = 0;
+        self.cards[id].clear_damage();
         match r {
             Replacement::Save => {}
             Replacement::RecallExhausted => {

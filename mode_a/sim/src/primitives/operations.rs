@@ -464,7 +464,11 @@ impl Game {
             CardOp::Damage(v) if unit => self.damage_unit(id, self.value(v, s))?,
             CardOp::Heal(v) if unit => {
                 let n = self.value(v, s).clamp(0, i16::MAX as i32);
-                self.cards[id].damage = (i32::from(c.damage) - n).max(0) as i16;
+                if n >= i32::from(c.damage) {
+                    self.cards[id].clear_damage();
+                } else {
+                    self.cards[id].damage -= n as i16;
+                }
                 let amount = c.damage - self.cards[id].damage;
                 if amount > 0 {
                     self.notice(Moment::Healed, c.owner, Some(id), amount.into());

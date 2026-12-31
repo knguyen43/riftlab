@@ -484,8 +484,7 @@ impl Game {
                     self.units(None, None)
                 };
                 self.batch += 1;
-                self.events
-                    .extend(ids.into_iter().map(|id| BatchKill(id, self.batch)));
+                self.events.push(BatchKill(ids, self.batch));
             }
             "Flurry of Blades" | "Avalanche" | "Unchecked Power" => {
                 let bases = item.name == "Avalanche";

@@ -988,7 +988,7 @@ impl Game {
                     let here = self.cards[source].zone;
                     for id in self.units(Some(p), Some(here)) {
                         let damage = self.cards[id].damage;
-                        self.cards[id].damage = 0;
+                        self.cards[id].clear_damage();
                         if damage > 0 {
                             self.notice(Moment::Healed, p, Some(id), damage.into());
                         }

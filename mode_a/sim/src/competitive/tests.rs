@@ -2,6 +2,7 @@ use super::*;
 mod audit;
 mod bloom;
 mod burrow;
+mod chains;
 mod cross_pool;
 mod duel;
 mod exile;
