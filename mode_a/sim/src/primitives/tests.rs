@@ -6,6 +6,9 @@ const TEMP: &Token = &Token::new(2, Piece::Unit, 1, true);
 const TOOL: &Token = &Token::new(3, Piece::Equipment, 2, false);
 fn fixture(p: usize) -> Game {
     let mut g = Game::new(314);
+    for seat in 0..2 {
+        g.draw(seat, 4);
+    }
     g.current_turn_player = p;
     g.phase = "main";
     g.turn = 3;

@@ -328,7 +328,7 @@ impl Game {
                 const TENTACLE: &primitives::Token =
                     &primitives::Token::new(0x5445, primitives::Piece::Unit, 1, false);
                 for _ in 0..2 {
-                    if let Err(e) = self.spawn(p, TENTACLE, Base, false) {
+                    if let Err(e) = self.spawn_played(p, TENTACLE, Base, false) {
                         self.fail(e);
                         break;
                     }
@@ -387,7 +387,7 @@ impl Game {
                 const MECH: &primitives::Token =
                     &primitives::Token::new(0x4d45, primitives::Piece::Unit, 3, false);
                 for _ in 0..2 {
-                    if let Err(e) = self.spawn(p, MECH, Base, false) {
+                    if let Err(e) = self.spawn_played(p, MECH, Base, false) {
                         self.fail(e);
                         break;
                     }

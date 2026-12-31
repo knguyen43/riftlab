@@ -236,7 +236,7 @@ impl Game {
                 }
             }
             "shadow" | "bird" => {
-                if let Err(e) = self.spawn(
+                if let Err(e) = self.spawn_played(
                     p,
                     if item.name == "shadow" { SHADOW } else { BIRD },
                     Base,

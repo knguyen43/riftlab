@@ -713,10 +713,14 @@ impl Game {
             "Riposte" | "Hard Bargain" | "Lilting Lullaby" | "Abandon" => target.kind == "spell",
             "Not So Fast" => {
                 target.controller != p
-                    && target
-                        .targets
-                        .iter()
-                        .any(|&cid| self.is_board(cid) && self.cards[cid].owner == p)
+                    && target.targets.iter().enumerate().any(|(i, &cid)| {
+                        self.is_board(cid)
+                            && self.cards[cid].owner == p
+                            && target
+                                .refs
+                                .get(i)
+                                .is_none_or(|&k| self.cards[cid].incarnation == k)
+                    })
             }
             _ => false,
         }

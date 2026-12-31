@@ -154,7 +154,6 @@ impl Game {
             g.rng.shuffle(&mut g.deck[p]);
             g.rune_deck[p] = list.domains.to_vec();
             g.rng.shuffle(&mut g.rune_deck[p]);
-            g.draw(p, 4);
         }
         g.prompt(0, Battlefield, vec![40, 41, 42]);
         Ok(g)
@@ -201,6 +200,10 @@ impl Game {
                 if p == 0 {
                     self.prompt(1, Battlefield, vec![40, 41, 42])
                 } else {
+                    // CR 113–116 and 488.5: commit both fields before dealing.
+                    for seat in 0..2 {
+                        self.draw(seat, 4);
+                    }
                     self.mulligan(self.first_player)
                 }
             }

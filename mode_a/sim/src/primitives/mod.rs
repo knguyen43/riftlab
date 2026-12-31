@@ -46,7 +46,7 @@ pub enum Piece {
 pub struct Token {
     pub code: u16,
     pub temporary: bool,
-    spec: Def,
+    pub(crate) spec: Def,
     supply: Option<Supply>,
 }
 impl Token {

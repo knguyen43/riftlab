@@ -4,6 +4,8 @@ The [list audit](coverage.csv) finds native implementations for all 347 identiti
 
 ## Latest interaction tests
 
+[Audit regressions](src/competitive/tests/audit.rs) cover setup, token listeners, control changes, Deflect payments, targeting, score events and printed costs. The [rules index](rules_index.csv) maps registrations to cached FAQ pages and named test references. References include fixtures and do not imply complete outcome coverage.
+
 The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf) and card-specific FAQ rulings where available. The FAQ takes priority.
 
 * [Riven](src/competitive/tests/exile.rs) covers equipment, alternate costs, the [Baron Pit](https://www.riftboundfaq.com/rulings/cards/baron-nashor), scoring and simultaneous lethal.
@@ -47,7 +49,7 @@ The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io
 
 The regular sweep plays both starting seats for every ordered matchup (1,682 games). It checks that each game produces a winner within 4,000 decisions, that legal actions replay, and that sampled hidden worlds preserve the acting player's observation.
 
-The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,258,492 decisions and 116,248 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
+The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,259,431 decisions and 116,338 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
 
 ## Earlier cross-pool additions
 
@@ -77,7 +79,7 @@ Use [Riftbound FAQ](https://www.riftboundfaq.com/rulings/card-text-updates) firs
 | Core 356 and 812 | Accelerate precedes the Dragon discount floor. Legion uses another finalized card, distinct from a generated token. |
 | Core 420.4 and 478.4 | Completed plays trigger listeners. A defending Fiora loses Shield, Ganking and Deflect together when her enabling buff goes away. |
 
-The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It includes the original card set and derives battlefield coverage from the catalog. Its 201,872 contexts yielded 146,044 offers and 1,559,388 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
+The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It includes the original card set and derives battlefield coverage from the catalog. Its 201,872 contexts yielded 146,044 offers and 1,560,646 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
 
 For generated units, a negative identity feature records the copied printed definition as -(index + 1) / 347. The Temporary flag includes Sprites and Reflections that gained the ability. Generated copies of other generated objects can still share a feature value. The research observation tail also encodes legend identities, additional card and ability IDs, Empower levels and private Predict ordering. Its normalization changed. Treat previous research observations as a different schema. No training run or checkpoint was migrated.
 

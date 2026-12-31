@@ -375,24 +375,7 @@ impl Game {
         self.prune_layers();
         self.notice(Moment::Entered, p, Some(cid), 1);
         if unit {
-            let start = (1 - p) * 40;
-            for vex in start..start + 40 {
-                if matches!(self.cards[vex].zone, Zone::Field(_))
-                    && self.name(vex) == "Vex, Apathetic"
-                {
-                    self.add_trigger(
-                        "vex_play",
-                        1 - p,
-                        Some(vex),
-                        Data {
-                            unit: cid,
-                            incarnation,
-                            player: p,
-                            ..Default::default()
-                        },
-                    );
-                }
-            }
+            self.vex_unit_played(p, cid, incarnation);
         }
         self.register_play(cid, &item);
         if self.pair().is_some() {
@@ -400,6 +383,28 @@ impl Game {
         }
     }
 
+    // Vex identifies the played unit without targeting. Controller and
+    // current copied identity matter, including generated permanents.
+    pub(crate) fn vex_unit_played(&mut self, p: usize, cid: usize, incarnation: u32) {
+        for vex in 0..self.cards.len() {
+            if self.cards[vex].owner == 1 - p
+                && matches!(self.cards[vex].zone, Field(_))
+                && self.name(vex) == "Vex, Apathetic"
+            {
+                self.add_trigger(
+                    "vex_play",
+                    1 - p,
+                    Some(vex),
+                    Data {
+                        unit: cid,
+                        incarnation,
+                        player: p,
+                        ..Default::default()
+                    },
+                );
+            }
+        }
+    }
     pub(super) fn counter(&mut self, serial: usize, to_hand: bool) {
         let Some(idx) = self.stack.iter().position(|item| item.serial == serial) else {
             return;
@@ -644,6 +649,9 @@ mod tests {
 
     fn fresh(p: usize) -> Game {
         let mut g = Game::new(51);
+        for seat in 0..2 {
+            g.draw(seat, 4);
+        }
         g.current_turn_player = p;
         g.phase = "main";
         g.turn = 4;

@@ -1,4 +1,5 @@
 use super::*;
+mod audit;
 mod bloom;
 mod burrow;
 mod cross_pool;

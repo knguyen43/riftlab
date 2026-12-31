@@ -147,6 +147,9 @@ mod tests {
     fn gust_does_not_cancel_crabs_play_trigger() {
         // https://www.riftboundfaq.com/rulings/cards/gust
         let mut g = Game::new(6);
+        for seat in 0..2 {
+            g.draw(seat, 4);
+        }
         let id = g.hand(0)[0];
         set(&mut g, id, "Scuttle Crab", Field(1));
         g.add_trigger("scuttle_play", 0, Some(id), Data::default());

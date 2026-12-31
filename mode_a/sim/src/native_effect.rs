@@ -444,6 +444,9 @@ mod tests {
     use Seat::*;
     fn game(p: usize) -> Game {
         let mut g = Game::new(103);
+        for seat in 0..2 {
+            g.draw(seat, 4);
+        }
         g.decision = None;
         g.actions.clear();
         g.phase = "main";
@@ -605,6 +608,9 @@ mod tests {
         for seed in 0..256 {
             let p = seed as usize % 2;
             let mut g = Game::new(seed);
+            for seat in 0..2 {
+                g.draw(seat, 4);
+            }
             g.phase = "main";
             g.current_turn_player = p;
             g.decision = None;

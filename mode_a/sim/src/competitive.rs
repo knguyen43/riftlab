@@ -364,7 +364,7 @@ impl Game {
     }
     pub(super) fn grant_gold(&mut self, p: usize) {
         // 185 and 350.2. Playing a token is not a card play.
-        if let Err(e) = self.spawn(p, GOLD, Base, false) {
+        if let Err(e) = self.spawn_played(p, GOLD, Base, false) {
             self.fail(e);
         }
     }
@@ -866,18 +866,19 @@ impl Game {
         for id in self.units(None, None) {
             let c = &self.cards[id];
             if !self.can_target(p, id)
-                || !self.can_pay(
-                    p,
-                    Cost {
-                        extra: if item.name == "portal" {
-                            [1, 0, 0, 0]
-                        } else {
-                            [0; 4]
+                || item.name != "pride"
+                    && !self.can_pay(
+                        p,
+                        Cost {
+                            extra: if item.name == "portal" {
+                                [1, 0, 0, 0]
+                            } else {
+                                [0; 4]
+                            },
+                            rainbow: self.deflect(p, id),
+                            ..Cost::FREE
                         },
-                        rainbow: self.deflect(p, id),
-                        ..Cost::FREE
-                    },
-                )
+                    )
             {
                 continue;
             }

@@ -211,6 +211,16 @@ impl Game {
                     }
                 }
                 item.targets = vec![cid];
+                if item.name == "pride" && self.deflect(p, cid) > 0 {
+                    return self.pay_optional(
+                        p,
+                        Cost {
+                            rainbow: self.deflect(p, cid),
+                            ..Cost::FREE
+                        },
+                        Event::Finalize(item),
+                    );
+                }
                 if item.name == "dominating" {
                     let menu = self
                         .hand(p)
@@ -263,6 +273,9 @@ mod tests {
     use super::*;
     fn fresh(p: usize) -> Game {
         let mut g = Game::new(73);
+        for seat in 0..2 {
+            g.draw(seat, 4);
+        }
         g.decision = None;
         g.actions.clear();
         g.turn = 3;

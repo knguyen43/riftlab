@@ -101,7 +101,7 @@ impl Game {
                 return;
             }
         }
-        if let Err(e) = self.spawn(p, SPRITE, location, ready) {
+        if let Err(e) = self.spawn_played(p, SPRITE, location, ready) {
             self.fail(e);
         }
     }
@@ -136,7 +136,7 @@ impl Game {
             "post" | "recruit" => {
                 const RECRUIT: &primitives::Token =
                     &primitives::Token::new(0x5243, primitives::Piece::Unit, 1, false);
-                if let Err(e) = self.spawn(p, RECRUIT, Base, false) {
+                if let Err(e) = self.spawn_played(p, RECRUIT, Base, false) {
                     self.fail(e);
                 }
             }

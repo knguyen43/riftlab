@@ -5,6 +5,30 @@ pub(crate) const SOLDIER: &primitives::Token =
 pub(crate) const RECRUIT: &primitives::Token =
     &primitives::Token::new(0x5243, primitives::Piece::Unit, 1, false);
 impl Game {
+    // CR 350.2. Token plays count for unit/gear listeners, but do not
+    // enter card-only history. Generic creation via spawn stays separate.
+    pub(crate) fn spawn_played(
+        &mut self,
+        p: usize,
+        t: &'static primitives::Token,
+        z: Zone,
+        ready: bool,
+    ) -> Result<usize, &'static str> {
+        let ready = ready
+            || (t.spec.unit
+                && DEFS[self.legend_id(p)].name == "Riven, The Exile"
+                && matches!(z,Field(f) if self.controller[f]==Some(p)));
+        let id = self.spawn(p, t, z, ready)?;
+        if t.spec.unit {
+            self.vex_unit_played(p, id, self.cards[id].incarnation);
+        }
+        if self.pair().is_some() {
+            let item = self.item(self.name(id), p, Some(id), "permanent");
+            self.pair_enter(id, &item);
+            self.shared_play(p, Some(id), false);
+        }
+        Ok(id)
+    }
     pub(crate) fn play_token(
         &mut self,
         p: usize,
@@ -15,7 +39,7 @@ impl Game {
         if matches!(z,Field(f) if self.field_name(f)=="Rockfall Path") {
             return None;
         }
-        let id = match self.spawn(p, t, z, ready) {
+        let id = match self.spawn_played(p, t, z, ready) {
             Ok(i) => i,
             Err(e) => {
                 self.fail(e);
@@ -24,9 +48,6 @@ impl Game {
         };
         if t.code == SOLDIER.code && DEFS[self.legend_id(p)].name == "Azir, Emperor of the Sands" {
             self.add_trigger("weapon", p, Some(id), Data::default());
-        }
-        if let Some(c) = self.combat.as_ref().filter(|c| z == Field(c.field)) {
-            self.combat_entry(id, c.attacker == p);
         }
         Some(id)
     }

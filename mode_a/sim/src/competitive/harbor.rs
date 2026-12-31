@@ -146,7 +146,7 @@ impl Game {
                 self.cast_after_targets(item);
             }
             "bomb_play" => {
-                if let Err(e) = self.spawn(p, BOMB, ALL_ZONES[a - LOCATION], true) {
+                if let Err(e) = self.spawn_played(p, BOMB, ALL_ZONES[a - LOCATION], true) {
                     self.fail(e);
                 }
             }

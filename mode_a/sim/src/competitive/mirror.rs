@@ -67,8 +67,21 @@ impl Game {
                 self.finalize_item(item);
             }
             "reflect" => {
-                item.targets.push(Self::action_card(a, p));
-                self.finalize_item(item);
+                let id = Self::action_card(a, p);
+                item.targets.push(id);
+                let tax = self.deflect(p, id);
+                if tax > 0 {
+                    self.pay_optional(
+                        p,
+                        Cost {
+                            rainbow: tax,
+                            ..Cost::FREE
+                        },
+                        Event::Finalize(item),
+                    );
+                } else {
+                    self.finalize_item(item);
+                }
             }
             _ => unreachable!(),
         }

@@ -218,7 +218,7 @@ impl Game {
                 }
             }
             "trapping" | "tentacle" => {
-                if let Err(e) = self.spawn(
+                if let Err(e) = self.spawn_played(
                     p,
                     if item.name == "trapping" {
                         super::void::BIRD
