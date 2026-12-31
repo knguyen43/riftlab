@@ -6,7 +6,6 @@ Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
 "Pyke, Dockside Butcher",2,unl-028-219 unl-028a-219,,True,False,True,True
-Ripper's Bay,2,unl-214-219,,True,False,True,True
 Shady Spectacles,2,ven-137-166,,True,True,True,True
 Veiled Temple,2,sfd-221-221,,True,False,True,True
 Amateur Demolitionist,1,rad-001-167,,True,False,True,True
@@ -24,8 +23,6 @@ Clocktower Guardian,1,rad-067-167,,True,False,True,True
 Clockwork Keeper,1,ogn-044-298,,True,False,True,True
 Danger Zone,1,sfd-182-221,,True,False,True,True
 Death from Below,1,unl-186-219,,True,False,True,True
-"Diana, Lunari",1,unl-079-219 unl-079a-219,,True,False,True,True
-"Diana, Scorn of the Moon",1,unl-197-219 unl-234-219 unl-234-star-219,,True,False,True,True
 Doran's Shield,1,sfd-033-221,,True,True,True,True
 Dune Devourer,1,rad-125-167,,True,False,True,True
 Encore,1,rad-152-167,,True,False,True,True
@@ -38,7 +35,6 @@ Forgotten Monument,1,sfd-209-221,,True,False,True,True
 Gem Jammer,1,sfd-007-221,,True,False,True,True
 Guards!,1,sfd-154-221,,True,False,True,True
 Hall of Legends,1,sfd-210-221,,True,False,True,True
-"Hwei, Brooding Painter",1,unl-080-219,,True,False,True,True
 "Jayce, Man of Progress",1,sfd-084-221 ven-175-166,,True,False,True,True
 "Karthus, Eternal",1,ogn-236-298,,True,False,True,True
 "LeBlanc, Deceiver",1,unl-199-219 unl-235-219 unl-235-star-219,,True,False,True,True
@@ -47,11 +43,9 @@ Lingering Animus,1,rad-005-167,,True,False,True,True
 Lost to the Sands,1,rad-013-167,,True,False,True,True
 "Lucian, Purifier",1,sfd-183-221 sfd-241-221,,True,False,True,True
 Mask of Foresight,1,ogn-060-298,,True,False,True,True
-Mega-Mech,1,ogn-088-298,,False,False,True,True
 Meticulous Restorationist,1,rad-120-167,,True,False,True,True
 Mirror Image,1,unl-200-219,,True,False,True,True
 Mischievous Marai,1,unl-003-219,,True,False,True,True
-Moonfall,1,unl-198-219,,True,False,True,True
 Noxian Demolitionist,1,ven-080-166,,True,False,True,True
 "Ornn, Blacksmith",1,sfd-058-221 sfd-058a-221,,True,False,True,True
 "Ornn, Fire Below the Mountain",1,sfd-189-221 sfd-244-221,,True,False,True,True

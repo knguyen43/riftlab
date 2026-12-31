@@ -71,6 +71,7 @@ fn every_slot_and_missing_set_reconcile() {
                     | 8
                     | 9
                     | 15
+                    | 17
                     | 18
                     | 24
                     | 29
@@ -89,5 +90,5 @@ fn every_slot_and_missing_set_reconcile() {
     assert!(missing_effects(0).is_err());
     let pool: BTreeSet<_> = grouped.values().flatten().copied().collect();
     assert_eq!(pool.len(), 347);
-    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 270);
+    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 276);
 }

@@ -30,6 +30,7 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
                     | 8
                     | 9
                     | 15
+                    | 17
                     | 18
                     | 24
                     | 29

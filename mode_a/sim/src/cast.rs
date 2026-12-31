@@ -308,7 +308,13 @@ impl Game {
     }
 
     pub(crate) fn rune_potential(&self, p: usize) -> Pool {
-        available(self.pools[p], &self.runes[p])
+        {
+            let mut pool = available(self.pools[p], &self.runes[p]);
+            if self.lunar_source(p) {
+                pool.energy = pool.energy.saturating_add(1);
+            }
+            pool
+        }
     }
     #[inline]
     fn potential(&self, p: usize) -> Pool {
@@ -387,6 +393,9 @@ impl Game {
                 after.covers(cost)
             });
             self.supply_actions(p, cost, reserved, &mut actions);
+            if self.lunar_source(p) && cost.energy > 0 {
+                actions.push(899);
+            }
         }
         self.prompt(p, Decision::Payment(cost, then, Vec::new()), actions);
     }
@@ -727,6 +736,14 @@ impl Game {
         {
             return false;
         }
+        if def.name == "Moonfall"
+            && !self
+                .units(Some(p), None)
+                .iter()
+                .any(|&id| matches!(self.cards[id].zone, Field(_)))
+        {
+            return false;
+        }
         if def.name == "Life from Stone" && !self.has_ready_unit(p) {
             return false;
         }
@@ -1046,6 +1063,9 @@ impl Game {
         }
         if EXT {
             self.tempest_actions(p, own_open, priority, &mut actions);
+            if DEFS[self.legend_id(p)].name == "Diana, Scorn of the Moon" && !self.legends[p] {
+                actions.push(2027);
+            }
             self.void_actions(p, own_open, priority, &mut actions);
         }
         if EXT && own_open && self.mode == "neutral" {
@@ -1139,6 +1159,13 @@ impl Game {
                 let mut item = self.item(name, p, None, "ability");
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
+            }
+            2027 => {
+                self.legends[p] = true;
+                self.pair_mut().moon[p] = true;
+                self.priority = p;
+                self.priority_passes = 0;
+                self.focus_passes = 0;
             }
             2025 | 2026 => {
                 let item = self.item(
@@ -1261,6 +1288,9 @@ impl Game {
             return self.void_finalize(item);
         }
         let player = item.controller;
+        if item.name == "Moonfall" {
+            return self.moon_targets(item);
+        }
         if item.name == "Riposte" && item.targets.is_empty() {
             let menu = self
                 .units(Some(player), None)
@@ -2002,6 +2032,7 @@ mod tests {
                     "Find Your Center"
                         | "Cleave"
                         | "Salvage"
+                        | "Moonfall"
                         | "Arcane Shift"
                         | "Alpha Strike"
                         | "Get Excited!"

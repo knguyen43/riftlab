@@ -528,7 +528,18 @@ impl Game {
             }
             Supply(id, then) => self.use_supply(p, id, a, then),
             Payment(cost, then, pools) => {
-                if a >= PAYMENT && pools.is_empty() {
+                if a == 899 {
+                    self.legends[p] = true;
+                    self.pair_mut().moon[p] = false;
+                    self.ask_payment(
+                        p,
+                        Cost {
+                            energy: cost.energy - 1,
+                            ..cost
+                        },
+                        then,
+                    );
+                } else if a >= PAYMENT && pools.is_empty() {
                     // Large wildcard splits are answered one power at a time.
                     let mut left = cost;
                     left.rainbow -= 1;
@@ -679,6 +690,9 @@ impl Game {
             _ => {
                 self.pools = Default::default();
                 if self.pair().is_some() {
+                    self.pair_mut().moon = [false; 2];
+                }
+                if self.pair().is_some() {
                     self.pair_mut().lux = [0; 2];
                 }
                 self.phase = "main";
@@ -720,6 +734,9 @@ impl Game {
             c.untargetable = false;
         }
         self.pools = Default::default();
+        if self.pair().is_some() {
+            self.pair_mut().moon = [false; 2];
+        }
         if self.pair().is_some() {
             self.pair_mut().lux = [0; 2];
         }
@@ -860,6 +877,7 @@ impl Game {
     }
     pub(super) fn event(&mut self, e: Event) {
         match e {
+            Event::LunarReveal(p) => self.lunar_reveal(p),
             Event::OpeningReady(p) => self.notice(Moment::TurnStart, p, None, 1),
             Event::Script(script) => self.drive(*script, None),
             Event::PayAfterKill(item) => self.pay_card(item),

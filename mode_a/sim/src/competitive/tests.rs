@@ -6,6 +6,7 @@ mod exile;
 mod hunt;
 mod kaisa;
 mod light;
+mod moon;
 mod sands;
 mod spells;
 mod storm;
@@ -292,6 +293,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Ornn's Forge"
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
+                            | "Ripper's Bay"
                             | "Ruined Monastery"
                             | "Treasure Hoard"
                             | "Zaun Warrens"

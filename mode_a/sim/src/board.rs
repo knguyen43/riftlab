@@ -177,6 +177,9 @@ impl Game {
             self.pools[p].energy = self.pools[p].energy.saturating_add(1);
             self.pools[p].any_power = self.pools[p].any_power.saturating_add(1);
         }
+        if self.name(cid) == "Hwei, Brooding Painter" {
+            self.add_trigger("hwei", p, Some(cid), Data::default());
+        }
         if self.name(cid) == "Rift Herald" && matches!(self.cards[cid].zone, Field(_)) {
             self.add_trigger("herald", p, Some(cid), Data::default());
         }
@@ -285,6 +288,12 @@ impl Game {
             return;
         }
         self.showdown = Some(field);
+        for u in self.units(None, Some(Field(field))) {
+            if self.name(u) == "Diana, Lunari" {
+                self.add_trigger("lunari", self.cards[u].owner, Some(u), Data::default());
+            }
+        }
+        self.batch += 1;
         self.mode = "showdown";
         self.focus = p;
         self.focus_passes = 0;
@@ -710,6 +719,12 @@ impl Game {
         let card = self.cards[cid];
         // Physical slots retain ownership while card.owner tracks control on the board.
         let owner = if cid < 80 { cid / 40 } else { card.owner };
+        if zone == Hand
+            && matches!(card.zone,Field(f) if self.field_name(f)=="Ripper's Bay")
+            && self.defn(cid).unit
+        {
+            self.add_trigger("bay", owner, None, Data::default());
+        }
         if card.zone == Hand && zone == Trash {
             self.record(owner, primitives::Metric::Discarded);
             self.notice(Moment::Discarded, owner, Some(cid), 1);

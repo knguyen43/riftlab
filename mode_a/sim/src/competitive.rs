@@ -20,6 +20,7 @@ pub(super) struct State {
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
     pub(super) mighty: [Vec<(usize, u32, bool)>; 2],
     pub(super) taken: Vec<(usize, usize, u32, usize)>,
+    pub(super) moon: [bool; 2],
     pub(super) tempest: [bool; 2],
     pub(super) granted_flow: Vec<(usize, u32)>,
     pub(super) tornado: Vec<(usize, u32)>,
@@ -132,6 +133,10 @@ const ABILITIES: &[&str] = &[
     "heirloom",
     "poppy",
     "akshan",
+    "lunari",
+    "bay",
+    "hwei",
+    "paint",
     "void_win",
     "void_buff",
     "void_move",
@@ -218,6 +223,7 @@ impl Game {
         }
         row[EXTENDED_FEATURES + 269] = s.extra_turns.len() as f32 / 8.;
         for p in 0..2 {
+            row[EXTENDED_FEATURES + 128 * (p ^ v) + 125] = u8::from(s.moon[p]) as f32;
             row[EXTENDED_FEATURES + 128 * (p ^ v) + 124] = u8::from(s.tempest[p]) as f32;
             row[EXTENDED_FEATURES + 128 * (p ^ v) + 123] = s.enemy_choices[p].min(2) as f32 / 2.;
             row[EXTENDED_FEATURES + 128 * (p ^ v) + 122] = u8::from(s.eve[p]) as f32;
@@ -928,6 +934,7 @@ mod bloom;
 mod duel;
 mod hunt;
 mod light;
+mod moon;
 mod sands;
 mod shared;
 mod storm;

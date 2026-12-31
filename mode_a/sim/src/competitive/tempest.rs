@@ -149,6 +149,9 @@ impl Game {
     }
     pub(crate) fn tempest_pick(&mut self, mut item: Item, a: usize) {
         let p = item.controller;
+        if matches!(item.name, "Moonfall" | "hwei" | "paint") {
+            return self.moon_pick(item, a);
+        }
         let pick = || Self::action_card(a, p);
         match item.name {
             "ruins" => {

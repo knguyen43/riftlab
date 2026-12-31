@@ -228,6 +228,7 @@ struct Item {
 enum Event {
     OpeningReady(usize),
     Script(Box<native_effect::Script>),
+    LunarReveal(usize),
     PayAfterKill(Item),
     Finalize(Item),
     FinishSpell(Item),
@@ -530,7 +531,10 @@ impl Game {
         self.serial += 1;
         let (base_energy, base_power) = if kind == "ability" {
             (
-                u8::from(matches!(name, "legend_conquer" | "temple")),
+                u8::from(matches!(
+                    name,
+                    "lunari" | "bay" | "legend_conquer" | "temple"
+                )),
                 u8::from(matches!(name, "equip" | "legend_ready")),
             )
         } else {

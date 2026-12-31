@@ -35,7 +35,7 @@ impl Game {
                     self.interact(p, Input::Legend(item), actions);
                 }
             }
-            "legend_conquer" | "temple" => {
+            "bay" | "lunari" | "legend_conquer" | "temple" => {
                 let cost = Cost {
                     energy: 1,
                     ..Default::default()
@@ -578,6 +578,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.moon_resolution(item, target) => (),
             _ if self.duel_resolution(item, source, target) => (),
             _ if self.tempest_resolution(item, target) => (),
             _ if self.void_resolution(item, source, target) => (),
