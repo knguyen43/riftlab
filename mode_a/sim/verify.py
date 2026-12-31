@@ -3,18 +3,45 @@ from time import perf_counter
 import random
 import sys
 import numpy as np
-from riftbound_zero.game import Game as Reference
+from riftbound_zero.game import CARD, Game as Reference
 from .native import Game
 
 
 class SetupReference(Reference):
-    """Defer only the two opening draws in the legacy oracle (CR 113–116)."""
+    """Apply the opening draw and replacement ordering rules to the v4 oracle."""
 
     def draw(self, player, count=1):
         if count == 4 and getattr(self, "_deferred", 0) < 2:
             self._deferred = getattr(self, "_deferred", 0) + 1
             return
         super().draw(player, count)
+
+    def kill(self, cid, reason="effect", trigger_batch=None):
+        # CR 373.1.a. The legacy cleanup performs one death per pass in
+        # slot order. Process Guardian Angel first so a player choosing
+        # between attachments sees all the other simultaneous lethal units.
+        if reason == "lethal damage":
+            for player in (self.current_turn_player, 1 - self.current_turn_player):
+                protected = []
+                for unit in self.units(player):
+                    damage = self.card(unit)["damage"]
+                    if damage and damage >= self.might(unit) and any(
+                        self.name(gear) == "Guardian Angel" for gear in self.attachments(unit)
+                    ):
+                        protected.append(unit)
+                if len(protected) > 1:
+                    # CR 373. The controller orders simultaneous replacements.
+                    choices = [(CARD + self.relative_id(u, player), "Rescue first", u)
+                               for u in protected]
+                    return self.prompt(player, "guardian", choices, {"order_replacements": True})
+                if protected:
+                    return super().kill(protected[0], reason, trigger_batch)
+        return super().kill(cid, reason, trigger_batch)
+
+    def _choose(self, kind, player, value, ctx):
+        if kind == "guardian" and ctx.get("order_replacements"):
+            return super().kill(value, "lethal damage", self._lethal_batch)
+        return super()._choose(kind, player, value, ctx)
 
     def _ask_mulligan(self, player):
         if self._deferred == 2:

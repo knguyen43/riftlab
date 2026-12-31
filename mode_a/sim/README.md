@@ -33,6 +33,7 @@ cargo build --release --manifest-path mode_a/sim/Cargo.toml
 cargo test --release --manifest-path mode_a/sim/Cargo.toml
 cargo run --release --manifest-path mode_a/sim/Cargo.toml --bin stress -- 10000
 python -m mode_a.sim.verify 64
+python -m unittest mode_a.sim.test_verify
 python -m mode_a.sim.smoke
 ```
 
@@ -64,6 +65,6 @@ world.determinize(g.to_move, 200)
 
 ## Limits and next gate
 
-Reference parity can preserve reference bugs. The interaction scope follows [the supplied rules specification](../../research/engine-rules-spec.md) and [pinned effect metadata](../../research/verified-card-effects.json). In particular The Good Stuff uses the project's Chaos override. The native effects module adds incarnation checks for source-bound effects to avoid applying an old trigger to a returned and replayed source. Not So Fast now checks object identity across zone changes. Battlefield selection now precedes the opening draw. The test-only Python oracle adjusts its opening draw to follow this order.
+Reference parity can preserve reference bugs. The interaction scope follows [the supplied rules specification](../../research/engine-rules-spec.md) and [pinned effect metadata](../../research/verified-card-effects.json). In particular The Good Stuff uses the project's Chaos override. The native effects module adds incarnation checks for source-bound effects to avoid applying an old trigger to a returned and replayed source. Not So Fast now checks object identity across zone changes. Battlefield selection now precedes the opening draw. The test-only Python oracle adjusts its opening draw to follow this order and processes Guardian Angel replacements before simultaneous unmodified deaths (CR 373.1.a).
 
 All 29 [Mode A tournament lists](../starting_lists.json) load in the Rust research simulator. The tests cover every ordered matchup, including mirrors. This build does not cover the entire gallery or establish a competitive ranking. Before drawing conclusions from self-play, review the limitations in [cross-pool validation](CROSS_POOL.md) and validate policy inputs against gameplay traces. Extend only with reviewed effects, targeting, legality, feature slots and paired tests. Regenerate the supplied metadata using python mode_a/sim/generate.py and rebuild after any pinned input change. Review the active tournament rules and set-specific errata before changing the format version.

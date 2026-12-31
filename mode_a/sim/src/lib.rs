@@ -166,7 +166,8 @@ struct Card {
     shield: i16,
     empowered: u8,
     assault: i16,
-    elder_lethal: bool,
+    // CR 142.3. A bit for each player with damage still marked here.
+    damage_sources: u8,
     shield_hit: bool,
     attached_turn: Option<usize>,
     id: usize,
@@ -187,10 +188,9 @@ struct Card {
     hidden_turn: usize,
 }
 impl Card {
-    // Elder Dragon modifies existing damage, never a future hit after healing.
     fn clear_damage(&mut self) {
         self.damage = 0;
-        self.elder_lethal = false;
+        self.damage_sources = 0;
     }
 
     #[inline]
@@ -234,6 +234,7 @@ struct Data {
     next_zone: Option<Zone>,
     quick: bool,
     redeploy: bool,
+    replay_from: Option<Zone>,
     prescribed_location: Option<Zone>,
     from_effect: bool,
     showoff: Option<bool>,
@@ -289,7 +290,6 @@ enum Event {
         killed: bool,
     },
     PocketGold(usize, usize),
-    ArcHit(usize, usize, u32),
     Rescue(usize),
     Bargain(usize),
     Peak(usize),
@@ -334,7 +334,7 @@ enum Decision {
     Peak,
     Raid(bool),
     Divide(Vec<(usize, i16)>, i16, bool),
-    SpellPower(Item),
+    SpellPower(Item, Cost),
     Excited(Option<usize>),
     ShowOff(Item),
     OptionCost(Item),
@@ -576,6 +576,10 @@ impl Game {
                 .sum::<i16>()
     }
     fn prompt(&mut self, p: usize, d: Decision, a: Vec<usize>) {
+        // Repeated Burn Out can end the game during a resolving effect.
+        if self.over() {
+            return;
+        }
         if a.is_empty() {
             self.fail("empty decision");
             return;

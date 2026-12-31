@@ -156,8 +156,10 @@ impl Game {
                 self.play_token(p, SOLDIER, Base, false);
             }
             "herald_eye" => {
-                if let Some(z) = item.data.destination {
-                    self.play_token(p, RECRUIT, z, false);
+                // CR 359.3.f.2. The granted ability's "here" tracks the
+                // original bearer, even if the equipment has moved on.
+                if let Some(u) = source {
+                    self.play_token(p, RECRUIT, self.cards[u].zone, false);
                 }
             }
             "hall_ready" => self.legends[p] = false,

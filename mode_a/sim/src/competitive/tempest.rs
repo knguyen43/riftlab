@@ -81,20 +81,13 @@ impl Game {
     pub(crate) fn harrowing_targets(&self, p: usize) -> impl Iterator<Item = usize> + '_ {
         (40 * p..40 * p + 40).filter(move |&id| self.cards[id].zone == Trash && self.defn(id).unit)
     }
-    pub(crate) fn finish_harrowing(&mut self, item: &Item) {
+    pub(crate) fn queue_harrowing(&mut self, item: &Item) {
         let p = item.controller;
         if let Some(&id) = item.targets.first() {
             if item.refs.first() == Some(&self.cards[id].incarnation)
                 && self.harrowing_targets(p).any(|u| u == id)
             {
-                self.play_from_effect(
-                    p,
-                    id,
-                    primitives::PlayPrice::AdjustEnergy {
-                        delta: -100,
-                        floor: 0,
-                    },
-                );
+                self.queue_unit_play(item.name, id, Trash);
             }
         }
     }
@@ -164,6 +157,17 @@ impl Game {
         self.prompt(p, Decision::Tempest(item), menu);
     }
     pub(crate) fn tempest_pick(&mut self, mut item: Item, a: usize) {
+        if item.name == "elder" {
+            let chosen = Self::action_card(a, item.controller);
+            for i in (0..item.targets.len()).rev() {
+                let id = item.targets[i];
+                if id != chosen && self.cards[id].zone == self.cards[chosen].zone {
+                    item.targets.remove(i);
+                    item.refs.remove(i);
+                }
+            }
+            return self.resolve_elder(&item);
+        }
         if matches!(
             item.name,
             "reflect" | "deceiver" | "restore" | "clock_death"
@@ -356,14 +360,12 @@ impl Game {
             "shuriken" | "kharox" => {
                 let steal = item.name == "kharox";
                 let q = if steal { 1 - p } else { p };
-                for _ in 0..self.deck[q].len().min(if steal { 3 } else { 2 }) {
-                    self.return_card(self.deck[q][0], Trash);
-                }
-                if steal {
+                self.burn_cards(q, if steal { 3 } else { 2 });
+                if steal && !self.over() {
                     self.tempest_menu(item.clone());
                 }
             }
-            "The Harrowing" => (), // The unit finalizes in FinishSpell (CR 354.3).
+            "The Harrowing" => self.queue_harrowing(item),
             "Lightning Rush" | "ruins" | "tentacle" => self.tempest_menu(item.clone()),
             _ => return false,
         }

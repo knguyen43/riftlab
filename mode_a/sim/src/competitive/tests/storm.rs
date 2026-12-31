@@ -130,7 +130,7 @@ fn elder_marks_only_unprevented_damage_to_enemies_lethal() {
         let b = place(&mut g, 1 - p, "Dune Drake", Base);
         g.cards[b].shield_hit = true;
         g.deal_from(p, b, 1).unwrap();
-        assert!(!g.cards[b].elder_lethal);
+        assert!(!g.lethal_damage(b));
         g.deal_from(p, b, 1).unwrap();
         g.deal_from(p, a, 1).unwrap();
         settle(&mut g);

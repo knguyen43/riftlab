@@ -159,14 +159,8 @@ impl Game {
             }
             "below" => {
                 if a == YES {
-                    self.play_from_effect(
-                        p,
-                        item.source.unwrap(),
-                        primitives::PlayPrice::Alternate(Cost {
-                            rainbow: 1,
-                            ..Cost::FREE
-                        }),
-                    );
+                    // CR 388.4 names Death from Below explicitly.
+                    self.finalize_item(item);
                 }
             }
             "sands_mode" => {
@@ -272,18 +266,15 @@ impl Game {
                 if let Some(s) = item.source {
                     if self.cards[s].zone == Trash
                         && self.cards[s].incarnation == item.data.incarnation + 1
-                        && self
-                            .effect_quote(
-                                p,
-                                s,
-                                primitives::PlayPrice::Alternate(Cost {
-                                    rainbow: 1,
-                                    ..Cost::FREE
-                                }),
-                            )
-                            .is_some()
                     {
-                        self.prompt(p, Decision::Tempest(item.clone()), vec![SKIP, YES]);
+                        self.play_from_effect(
+                            p,
+                            s,
+                            primitives::PlayPrice::Alternate(Cost {
+                                rainbow: 1,
+                                ..Cost::FREE
+                            }),
+                        );
                     }
                 }
             }

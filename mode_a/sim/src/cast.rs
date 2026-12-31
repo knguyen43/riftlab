@@ -625,7 +625,9 @@ impl Game {
                 .energy
                 .saturating_add(self.pair().unwrap().lux[p] + 2 * self.lux_units(p).count() as u8);
         }
-        if spell && self.singer(p) {
+        // Every ready Lux was already credited above. Seraphine adds
+        // another two only if three other ready units can pay her cost.
+        if spell && self.singer(p, true) {
             total.energy = total.energy.saturating_add(2);
         }
         if spell && self.kaisa_ready(p) {
@@ -649,7 +651,7 @@ impl Game {
     pub(super) fn pay_card(&mut self, item: Item) {
         let p = item.controller;
         let mut cost = self.cost(&item);
-        if item.kind == "spell" && !item.data.singer_done && self.singer(p) && cost.energy > 0 {
+        if item.kind == "spell" && !item.data.singer_done && self.singer(p, false) {
             return self.singer_menu(item);
         }
         if item.kind == "spell" && self.pair().is_some() {
@@ -697,7 +699,7 @@ impl Game {
                 if self.can_pay(p, cost) {
                     opts.push(SKIP);
                 }
-                return self.prompt(p, Decision::SpellPower(item), opts);
+                return self.prompt(p, Decision::SpellPower(item, cost), opts);
             }
         }
         self.ask_payment(p, cost, Event::Finalize(item));
@@ -1033,6 +1035,68 @@ impl Game {
     pub(super) fn roost_cost(&self, p: usize) -> u8 {
         2u8.saturating_sub(self.prodigies(p))
     }
+    // FAQ Arcane Shift and Thrill of the Hunt, CR 354.2-4, 337.1.
+    // The unit joins the chain now. Its owner chooses a location only
+    // after the spell and any outstanding cleanup tasks have finished.
+    pub(super) fn banish_for_replay(&mut self, spell: &str, id: usize) {
+        let origin = self.cards[id].zone;
+        self.return_card(id, Banish);
+        if id >= 80 {
+            return; // A token ceases to exist before it can be played.
+        }
+        self.queue_unit_play(spell, id, origin);
+    }
+
+    pub(super) fn queue_unit_play(&mut self, spell: &str, id: usize, origin: Zone) {
+        let owner = self.cards[id].owner;
+        let mut play = self.item(self.name(id), owner, Some(id), "permanent");
+        play.data.from_effect = true;
+        play.data.replay_from = Some(self.cards[id].zone);
+        play.data.redeploy = spell == "Thrill of the Hunt";
+        play.data.prescribed_location = (spell == "Temporal Breach").then_some(origin);
+        self.cards[id].zone = Chain;
+        self.batch += 1;
+        play.batch = self.batch;
+        self.pending.push(play);
+        self.batch += 1;
+    }
+
+    pub(super) fn finalize_replay(&mut self, mut play: Item) {
+        let owner = play.controller;
+        let id = play.source.unwrap();
+        let from = play.data.replay_from.unwrap();
+        let printed = if from == Trash {
+            // The Harrowing ignores energy only. Power is due now.
+            base_cost(self.defn(id), false, false, false, self.scores[1 - owner])
+                .energy_delta(-100, 0)
+        } else {
+            Cost::FREE
+        };
+        let cost = self.cost_layers(id, printed);
+        play.data.quoted_cost = Some(cost);
+        if !self.stats(id).forbidden {
+            if let Some(z) = play.data.prescribed_location {
+                return self.play_at_prescribed_location(play, z);
+            }
+            if play.data.redeploy {
+                let mut menu = Vec::new();
+                for f in 0..self.field_count() {
+                    play.data.destination = Some(Field(f));
+                    if self.field_name(f) != "Rockfall Path" && self.can_pay_card(&play) {
+                        menu.push(LOCATION + 1 + f);
+                    }
+                }
+                play.data.destination = None;
+                if !menu.is_empty() {
+                    return self.prompt(owner, Decision::CastLocation(play), menu);
+                }
+            } else if self.can_declare(owner, id, self.potential(owner), cost, &mut None, true) {
+                return self.cast_targets(play);
+            }
+        }
+        self.cards[id].zone = from;
+    }
+
     // FAQ Rift Herald and Temporal Breach, CR 355.17. Ambush grants
     // permission only. Roost supplies a conflicting instruction.
     pub(crate) fn play_at_prescribed_location(&mut self, mut play: Item, z: Zone) {
@@ -1058,6 +1122,7 @@ impl Game {
             }
         }
         match locations.as_slice() {
+            [] if self.cards[id].zone == Chain => self.cards[id].zone = Banish,
             [] => (),
             &[a] => {
                 play.data.destination = Some(ALL_ZONES[a - LOCATION]);

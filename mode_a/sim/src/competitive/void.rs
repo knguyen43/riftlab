@@ -306,22 +306,6 @@ impl Game {
                     self.move_cards(&[b], z, p);
                 }
             }
-            "Arcane Shift" => {
-                if let Some(id) = self.valid_target(item, 1) {
-                    self.events
-                        .push(Event::ArcHit(p, id, self.cards[id].incarnation));
-                }
-                if let Some(id) = target {
-                    self.return_card(id, Banish);
-                    if id < 80 {
-                        self.play_from_effect(
-                            self.cards[id].owner,
-                            id,
-                            primitives::PlayPrice::Alternate(Cost::FREE),
-                        );
-                    }
-                }
-            }
             _ => return false,
         }
         true

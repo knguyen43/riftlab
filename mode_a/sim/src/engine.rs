@@ -437,7 +437,7 @@ impl Game {
                 self.events
                     .push(Self::script_event(q, native_effect::DISCARD_ONE, &[]));
             }
-            Bellows(item) => self.resolve_bellows(item, Some(ALL_ZONES[a - LOCATION])),
+            Bellows(item) => self.resolve_bellows(item, Some(a)),
             LocationPair(mut item) => {
                 let z = ALL_ZONES[a - LOCATION];
                 if item.data.destination.is_none() {
@@ -488,8 +488,7 @@ impl Game {
                 hits.iter_mut().find(|x| x.0 == id).unwrap().1 += 1;
                 self.divide(p, hits, n - 1, xp);
             }
-            SpellPower(item) => {
-                let cost = self.cost(&item);
+            SpellPower(item, cost) => {
                 let due = if a == SKIP {
                     cost
                 } else {
@@ -989,16 +988,6 @@ impl Game {
                     }
                 }
             }
-            Event::ArcHit(p, id, k) => {
-                if self.can_target(p, id)
-                    && self.cards[id].incarnation == k
-                    && matches!(self.cards[id].zone, Field(_))
-                {
-                    if let Err(e) = self.deal_from(p, id, 3) {
-                        self.fail(e);
-                    }
-                }
-            }
             Event::Rescue(id) => {
                 self.cards[id].clear_damage();
                 self.exhaust_card(id);
@@ -1097,7 +1086,10 @@ impl Game {
                 if item.kind == "spell" && !item.data.is_copy {
                     for f in 0..self.field_count() {
                         if self.field_name(f) == "Abandoned Hall"
-                            && !self.units(Some(item.controller), Some(Field(f))).is_empty()
+                            // FAQ Abandoned Hall. An older pending unit can enter
+                            // here before the trigger chooses its target.
+                            && (!self.units(Some(item.controller), Some(Field(f))).is_empty()
+                                || self.pending.iter().any(|t| t.kind == "permanent" && t.controller == item.controller))
                         {
                             self.add_trigger(
                                 "hall",
@@ -1110,9 +1102,6 @@ impl Game {
                             )
                         }
                     }
-                }
-                if item.name == "The Harrowing" {
-                    self.finish_harrowing(&item);
                 }
             }
             Event::Buff(id) => {

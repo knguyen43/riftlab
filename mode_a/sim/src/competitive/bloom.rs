@@ -85,14 +85,7 @@ impl Game {
             }
             chosen.extend(rest);
         }
-        if !chosen.is_empty() {
-            chosen.sort_unstable();
-            self.bottom_groups[p].push(chosen.clone());
-            self.rng.shuffle(&mut chosen);
-            for id in chosen {
-                self.return_card(id, Deck);
-            }
-        }
+        self.recycle_group(p, &mut chosen);
     }
     fn sprite(&mut self, p: usize, location: Zone, ready: bool) {
         if let Field(f) = location {

@@ -310,6 +310,8 @@ fn combat_win_and_mighty_legend_triggers() {
             g.combat = Some(Combat::new(0, p));
             g.showdown = Some(0);
             g.combat_cleanup();
+            assert!(g.pending.iter().all(|t| t.name != "draven_win"));
+            g.finish_combat();
             assert_eq!(g.pending.iter().any(|t| t.name == "draven_win"), !opposed);
         }
         let mut g = game(p);

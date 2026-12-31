@@ -81,7 +81,7 @@ impl Decision {
             LuxPay(_) => 8,
             Resist(_) | Peak => 9,
             Raid(_) | Divide(..) => 24,
-            SpellPower(_) => 8,
+            SpellPower(..) => 8,
             Excited(_) => 17,
             ShowOff(_) => 7,
             OptionCost(_) | ConfirmReturn(..) => 9,
@@ -128,7 +128,7 @@ impl Decision {
             | Bellows(t)
             | LuxPay(t)
             | DiscardKill(t)
-            | SpellPower(t)
+            | SpellPower(t, _)
             | ShowOff(t)
             | RuneTarget(t)
             | Payment(_, Event::Finalize(t), _)

@@ -54,8 +54,8 @@ fn below_replay_uses_trash_and_new_target() {
         pick(&mut g, p, a);
         pass(&mut g);
         assert_eq!(g.cards[s].zone, Trash);
-        pass(&mut g);
         step(&mut g, YES);
+        pass(&mut g);
         pick(&mut g, p, b);
         pass(&mut g);
         assert_eq!(g.cards[b].zone, Trash);

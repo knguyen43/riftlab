@@ -20,6 +20,9 @@ pub(super) struct Combat {
     pub(super) stage: &'static str,
     pub(super) assigner: usize,
     pub(super) remaining: [i16; 2],
+    // A cleanup recall fixes No Result. Otherwise the result is determined
+    // once, after damage and cleanup triggers have left the chain.
+    result_fixed: bool,
     // Indexed by the player assigning damage, not by target owner.
     targets: [Vec<Target>; 2],
     // CR 383.4.e/f: each unit checks once per role per combat, even
@@ -50,6 +53,7 @@ impl Combat {
             stage: "showdown",
             assigner: attacker,
             remaining: [0; 2],
+            result_fixed: false,
             targets: [vec![], vec![]],
             checked: [0; 2],
         }
@@ -178,10 +182,7 @@ impl Game {
                     "herald_eye",
                     self.cards[cid].owner,
                     Some(cid),
-                    Data {
-                        destination: Some(self.cards[cid].zone),
-                        ..Data::default()
-                    },
+                    Data::default(),
                 );
             }
         }
@@ -478,16 +479,8 @@ impl Game {
         if self.extra.is_some() {
             let assignments: Vec<_> = combat.assignments().collect();
             for (id, n) in assignments {
-                let n = self.replace_damage(id, n);
-                let Some(total) = self.cards[id].damage.checked_add(n) else {
-                    return self.fail("combat damage overflow");
-                };
-                self.cards[id].damage = total;
-                if n > 0 && self.has_elder(1 - self.cards[id].owner) {
-                    self.cards[id].elder_lethal = true;
-                }
-                if n > 0 {
-                    self.notice(Moment::Damaged, self.cards[id].owner, Some(id), n.into());
+                if let Err(e) = self.mark_damage(1 - self.cards[id].owner, id, n) {
+                    return self.fail(e);
                 }
             }
         } else {
@@ -505,6 +498,21 @@ impl Game {
         let combat = self.combat.as_mut().expect("damage completed");
         let (attacker, defender, field) = (combat.attacker, combat.defender, combat.field);
         combat.stage = "result_pending";
+        for card in &mut self.cards {
+            if card.damage != 0 && card.zone.board() {
+                card.clear_damage();
+            }
+        }
+        if self.present_at(defender, field) {
+            for cid in self.units(Some(attacker), Some(Field(field))) {
+                // CR 468.3.d and the Glorious Executioner FAQ.
+                self.combat.as_mut().unwrap().result_fixed = true;
+                self.recall(cid);
+            }
+        }
+    }
+
+    fn determine_combat_result(&mut self, field: usize) {
         if self.pair().is_some() {
             for p in 0..2 {
                 if self.present_at(p, field) && !self.present_at(1 - p, field) {
@@ -522,19 +530,20 @@ impl Game {
                 }
             }
         }
-        for card in &mut self.cards {
-            if card.damage != 0 && card.zone.board() {
-                card.clear_damage();
-            }
-        }
-        if self.present_at(defender, field) {
-            for cid in self.units(Some(attacker), Some(Field(field))) {
-                self.recall(cid);
-            }
-        }
     }
 
     pub(super) fn finish_combat(&mut self) {
+        // CR 468.2–4. Deathknells may change who remains in combat. Once
+        // fixed, a result cannot be changed by responses to a win trigger.
+        let combat = self.combat.as_mut().expect("combat result pending");
+        if !combat.result_fixed {
+            let field = combat.field;
+            combat.result_fixed = true;
+            self.determine_combat_result(field);
+            if !self.pending.is_empty() {
+                return;
+            }
+        }
         let combat = self.combat.as_ref().expect("combat result pending");
         if self.both_present(combat.field) {
             // A post-damage trigger can bring an attacker back into the field.
@@ -612,9 +621,7 @@ impl Game {
         {
             let mut ids = 0u128;
             for u in self.units(None, None) {
-                if self.cards[u].damage > 0
-                    && (self.cards[u].elder_lethal || self.cards[u].damage >= self.might(u))
-                {
+                if self.lethal_damage(u) {
                     ids |= 1 << u;
                 }
             }
@@ -635,10 +642,7 @@ impl Game {
             let def = self.defn(cid);
             if def.unit {
                 if card.damage > 0
-                    && lethal.map_or_else(
-                        || card.elder_lethal || card.damage >= self.might(cid),
-                        |mask| mask & (1 << cid) != 0,
-                    )
+                    && lethal.map_or_else(|| self.lethal_damage(cid), |mask| mask & (1 << cid) != 0)
                 {
                     // Snapshot the entire lethal wave before a rescue changes Might.
                     let ids = self
@@ -648,7 +652,7 @@ impl Game {
                             let c = &self.cards[u];
                             c.damage > 0
                                 && lethal.map_or_else(
-                                    || c.elder_lethal || c.damage >= self.might(u),
+                                    || self.lethal_damage(u),
                                     |mask| mask & (1 << u) != 0,
                                 )
                         })
@@ -724,34 +728,51 @@ impl Game {
         false
     }
 
-    pub(super) fn draw(&mut self, p: usize, count: usize) {
-        let mut burnouts = 0;
+    // CR 432.1: only mandatory transfers out of the deck cause Burn Out.
+    // Looking, revealing and predicting instead stop at the available cards.
+    pub(super) fn mandatory_top(&mut self, p: usize, burned_out: &mut bool) -> Option<usize> {
+        while !self.over() {
+            if let Some(&top) = self.deck[p].first() {
+                return Some(top);
+            }
+            for id in p * 40..p * 40 + 40 {
+                if self.cards[id].zone == Trash {
+                    self.return_card(id, Deck);
+                    self.cards[id].known_to = [false; 2];
+                }
+            }
+            self.rng.shuffle(&mut self.deck[p]);
+            self.bottom_groups[p].clear();
+            self.known_top[p] = None;
+            self.scores[1 - p] += 1;
+            self.notice(Moment::Scored, 1 - p, None, 1);
+            // CR 432.3.c: only the recipient of a repeated point can
+            // win immediately. The first point waits for cleanup.
+            if *burned_out && self.scores[1 - p] > self.scores[p] && self.check_victory() {
+                return None;
+            }
+            *burned_out = true;
+        }
+        None
+    }
+
+    pub(super) fn burn_cards(&mut self, p: usize, count: usize) {
+        let mut burned_out = false;
         for _ in 0..count {
-            while self.deck[p].is_empty() && !self.over() {
-                for cid in p * 40..p * 40 + 40 {
-                    let card = &mut self.cards[cid];
-                    if card.zone == Trash {
-                        card.zone = Deck;
-                        card.known_to = [false; 2];
-                        self.deck[p].push(cid);
-                    }
-                }
-                self.rng.shuffle(&mut self.deck[p]);
-                self.bottom_groups[p].clear();
-                self.known_top[p] = None;
-                self.scores[1 - p] += 1;
-                self.notice(Moment::Scored, 1 - p, None, 1);
-                burnouts += 1;
-                // Ordinary points wait for cleanup. Repeated Burn Out is an
-                // exception and guarantees termination even with empty trash.
-                if burnouts > 1 && self.check_victory() {
-                    return;
-                }
-            }
-            if self.over() {
+            let Some(id) = self.mandatory_top(p, &mut burned_out) else {
                 return;
-            }
-            let cid = self.deck[p].remove(0);
+            };
+            self.return_card(id, Trash);
+        }
+    }
+
+    pub(super) fn draw(&mut self, p: usize, count: usize) {
+        let mut burned_out = false;
+        for _ in 0..count {
+            let Some(cid) = self.mandatory_top(p, &mut burned_out) else {
+                return;
+            };
+            self.deck[p].remove(0);
             self.cards[cid].zone = Hand;
             self.record(p, primitives::Metric::Drawn);
             if self.pair().is_some() && self.history(p, primitives::Metric::Drawn) == 2 {
@@ -1099,7 +1120,9 @@ impl Game {
         }
         if self.pair().is_some() && self.defn(cid).unit {
             if self.pair().unwrap().alpha & (1 << cid) != 0 {
-                self.xp[1 - p] += 1;
+                // CR 388–389. Only actual kills generate XP, independently
+                // of the spell's resolution and each other.
+                self.add_trigger("alpha_xp", 1 - p, None, Data::default());
             }
             self.unit_death(cid, batch);
         }

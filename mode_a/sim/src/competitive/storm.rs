@@ -79,7 +79,7 @@ impl Game {
                 if elder || !item.targets.is_empty() {
                     menu.push(YES);
                 }
-                if elder || item.targets.len() < 5 {
+                if elder || item.targets.len() < self.furious_amount(&item) as usize {
                     for id in self.units(Some(1 - p), None) {
                         let zone = self.cards[id].zone;
                         if !self.can_target(p, id)
@@ -139,33 +139,61 @@ impl Game {
                 }
             }
             "storm" => self.events.push(Event::Channel(p, 1, true)),
-            "elder" => {
-                for i in 0..item.targets.len() {
-                    if let Some(id) = self.valid_target(item, i) {
-                        if let Err(e) = self.deal_from(p, id, 1) {
-                            self.fail(e);
-                        }
-                    }
-                }
-            }
+            "elder" => self.resolve_elder(item),
             "furious" => {
+                if self.pair().is_some_and(|s| s.prevent_damage) {
+                    return true;
+                }
                 let hits = (0..item.targets.len())
                     .filter_map(|i| self.valid_target(item, i))
                     .map(|id| (id, 0))
                     .collect();
-                self.divide(p, hits, 5, false);
+                self.divide(p, hits, self.furious_amount(item), false);
             }
             _ => return false,
         }
         true
     }
-    pub(crate) fn deal_from(&mut self, p: usize, id: usize, n: i32) -> Result<(), &'static str> {
-        let before = self.cards[id].damage;
-        self.damage_unit(id, n)?;
-        if self.cards[id].damage > before && self.cards[id].owner != p && self.has_elder(p) {
-            self.cards[id].elder_lethal = true;
+    // CR 715.3. Every legal target is at Volibear's location. Add Void
+    // Gate's point once to the split pool, including when counting targets.
+    fn furious_amount(&self, item: &Item) -> i16 {
+        5 + i16::from(self.live_source(item).is_some_and(
+            |id| matches!(self.cards[id].zone, Field(f) if self.field_name(f) == "Void Gate"),
+        ))
+    }
+    // CR 355.11.b. If originally separate targets converge, keep exactly
+    // one in each occupied location, chosen before dealing any damage.
+    pub(crate) fn resolve_elder(&mut self, item: &Item) {
+        let p = item.controller;
+        let hits: Vec<_> = (0..item.targets.len())
+            .filter_map(|i| self.valid_target(item, i))
+            .collect();
+        for z in ALL_ZONES.into_iter().take(self.field_count() + 1) {
+            let mut group = hits.iter().copied().filter(|&id| self.cards[id].zone == z);
+            if group.nth(1).is_some() {
+                let menu = hits
+                    .iter()
+                    .copied()
+                    .filter(|&id| self.cards[id].zone == z)
+                    .map(|id| self.card_action(id, p))
+                    .collect();
+                return self.prompt(p, Decision::Tempest(item.clone()), menu);
+            }
         }
-        Ok(())
+        for id in hits {
+            if let Err(e) = self.deal_from(p, id, 1) {
+                return self.fail(e);
+            }
+        }
+    }
+    // FAQ Elder Dragon / CR 142.3–4. The passive sees earlier damage,
+    // but only damage marked by the current enemy's controller.
+    pub(crate) fn lethal_damage(&self, id: usize) -> bool {
+        let c = &self.cards[id];
+        let p = 1 - c.owner;
+        c.damage > 0
+            && (c.damage >= self.might(id)
+                || (c.damage_sources & (1 << p) != 0 && self.has_elder(p)))
     }
     pub(crate) fn has_elder(&self, p: usize) -> bool {
         self.owned(p)

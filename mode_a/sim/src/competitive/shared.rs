@@ -399,11 +399,7 @@ impl Game {
                     }
                 }
             }
-            "mine" => {
-                for _ in 0..self.deck[p].len().min(2) {
-                    self.return_card(self.deck[p][0], Trash);
-                }
-            }
+            "mine" => self.burn_cards(p, 2),
             "seat" => {
                 let n = (0..self.field_count())
                     .filter(|&f| f != item.data.field && self.controller[f] == Some(p))

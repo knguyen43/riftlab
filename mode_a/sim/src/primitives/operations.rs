@@ -295,7 +295,11 @@ impl Game {
                 }
                 let n = bounded(self, amount)?;
                 for (i, &id) in ids.iter().enumerate() {
-                    self.damage_unit(id, (n / ids.len() + usize::from(i < n % ids.len())) as i32)?;
+                    self.deal_from(
+                        p,
+                        id,
+                        (n / ids.len() + usize::from(i < n % ids.len())) as i32,
+                    )?;
                 }
             }
             Effect::GainBy(seat, metric, value) => {
@@ -371,7 +375,9 @@ impl Game {
         }
         Ok(())
     }
-    pub(crate) fn damage_unit(&mut self, id: usize, n: i32) -> Result<()> {
+    // Spell and ability damage. Explicit unit sources (including combat)
+    // and already-divided hits skip these modifiers, CR 418.6.b.3 and 715.3.
+    pub(crate) fn deal_from(&mut self, p: usize, id: usize, n: i32) -> Result<()> {
         let n = i16::try_from(n).map_err(|_| "invalid damage")?;
         if n < 0 {
             return Err("negative damage");
@@ -381,15 +387,20 @@ impl Game {
         }
         let bonus =
             n > 0 && matches!(self.cards[id].zone,Field(f) if self.field_name(f)=="Void Gate");
-        let n = self.replace_damage(
+        self.mark_damage(
+            p,
             id,
             n.checked_add(i16::from(bonus)).ok_or("damage overflow")?,
-        );
+        )
+    }
+    pub(crate) fn mark_damage(&mut self, p: usize, id: usize, n: i16) -> Result<()> {
+        let n = self.replace_damage(id, n);
         self.cards[id].damage = self.cards[id]
             .damage
             .checked_add(n)
             .ok_or("damage overflow")?;
         if n > 0 {
+            self.cards[id].damage_sources |= 1 << p;
             self.notice(Moment::Damaged, self.cards[id].owner, Some(id), n.into());
         }
         Ok(())
@@ -461,7 +472,7 @@ impl Game {
             CardOp::BlockMove(seat, b) if unit => {
                 self.cards[id].independent_block[seat.resolve(p)] = b
             }
-            CardOp::Damage(v) if unit => self.damage_unit(id, self.value(v, s))?,
+            CardOp::Damage(v) if unit => self.deal_from(p, id, self.value(v, s))?,
             CardOp::Heal(v) if unit => {
                 let n = self.value(v, s).clamp(0, i16::MAX as i32);
                 if n >= i32::from(c.damage) {

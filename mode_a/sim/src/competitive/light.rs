@@ -32,6 +32,11 @@ impl Game {
         self.rng.shuffle(ids);
         for &id in ids.iter() {
             self.return_card(id, Deck);
+            // CR 417.5: the public set of cards doesn't reveal the order
+            // of a randomized group or the identity of the next draw.
+            if ids.len() > 1 {
+                self.cards[id].known_to[1 - p] = false;
+            }
         }
         self.bottom_groups[p].push(known);
     }

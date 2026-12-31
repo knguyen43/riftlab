@@ -20,9 +20,13 @@ try {
     if ($Sweep) {
         cargo test --manifest-path $manifest --release --lib mixed_ability_reserve_cross_product -- --ignored --nocapture
         if ($LASTEXITCODE) { throw "Failed synthetic reserve sweep" }
+        cargo test --manifest-path $manifest --release --lib short_deck_sweep -- --ignored --nocapture
+        if ($LASTEXITCODE) { throw "Failed short-deck sweep" }
     }
     cargo run --manifest-path $manifest --release --bin stress -- $Stress
     if ($LASTEXITCODE) { throw "Failed stress test" }
+    python -m unittest mode_a.sim.test_verify
+    if ($LASTEXITCODE) { throw "Failed replacement order regression" }
     python -m mode_a.sim.verify $Compare
     if ($LASTEXITCODE) { throw "Failed comparison" }
     if ($TrainSmoke) {

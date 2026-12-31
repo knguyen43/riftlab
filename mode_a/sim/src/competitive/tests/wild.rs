@@ -142,8 +142,8 @@ fn counter_strike_prevents_one_packet_and_draws() {
         pay(&mut g);
         pass(&mut g);
         assert_eq!(g.hand(p).len(), n + 1);
-        g.damage_unit(id, 3).unwrap();
-        g.damage_unit(id, 2).unwrap();
+        g.deal_from(1 - p, id, 3).unwrap();
+        g.deal_from(1 - p, id, 2).unwrap();
         assert_eq!(g.cards[id].damage, 2);
     }
 }

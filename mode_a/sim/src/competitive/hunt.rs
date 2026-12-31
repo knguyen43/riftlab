@@ -118,13 +118,10 @@ impl Game {
                 continue;
             }
             let before = self.cards[id].damage;
-            if let Err(e) = self.deal_from(p, id, amount.into()) {
+            if let Err(e) = self.mark_damage(p, id, amount) {
                 self.fail(e);
             }
-            if xp
-                && self.cards[id].damage > before
-                && (self.cards[id].elder_lethal || self.cards[id].damage >= self.might(id))
-            {
+            if xp && self.cards[id].damage > before && self.lethal_damage(id) {
                 self.pair_mut().alpha |= 1 << id;
             }
         }
@@ -146,6 +143,10 @@ impl Game {
             "summit" => self.events.push(Event::Peak(p)),
             "ksante" => self.events.push(Event::Channel(p, 1, false)),
             "hunt" => self.xp[p] += 2,
+            "alpha_xp" => {
+                self.xp[p] += 1;
+                self.notice(Moment::Experienced, p, None, 1);
+            }
             "herd" => {
                 if let Some(id) = target {
                     self.cards[id].temp += 3;
@@ -162,10 +163,10 @@ impl Game {
                     if let Some(b) = self.valid_target(item, 1) {
                         let (ma, mb) = (self.might(a).max(0), self.might(b).max(0));
                         for (id, n) in [(a, mb), (b, ma)] {
-                            if let Err(e) = self.deal_from(
+                            if let Err(e) = self.mark_damage(
                                 self.cards[if id == a { b } else { a }].owner,
                                 id,
-                                n.into(),
+                                n,
                             ) {
                                 self.fail(e);
                             }

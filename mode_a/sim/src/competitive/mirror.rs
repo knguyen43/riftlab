@@ -99,7 +99,7 @@ impl Game {
             }
             "clock" => self.events.push(Event::Forecast(p, 3)),
             "clock_death" => {
-                if let Some(&i) = self.deck[p].first() {
+                if let Some(i) = self.mandatory_top(p, &mut false) {
                     self.return_card(i, Banish);
                     if self.effect_quote(p, i, CLOCK).is_some() {
                         let mut choice = item.clone();

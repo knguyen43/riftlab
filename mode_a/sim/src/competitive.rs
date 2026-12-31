@@ -284,6 +284,7 @@ const ABILITIES: &[&str] = &[
     "lonely",
     "barbara",
     "fountain",
+    "alpha_xp",
 ];
 pub(super) fn ability_code(name: &str) -> Option<usize> {
     ABILITIES.iter().position(|&a| a == name)
@@ -912,6 +913,21 @@ impl Game {
         let p = item.controller;
         let live = self.live_source(item);
         match item.name {
+            "Arcane Shift" | "Temporal Breach" | "Thrill of the Hunt" => {
+                if let Some(id) = target {
+                    self.banish_for_replay(item.name, id);
+                }
+                if item.name == "Arcane Shift" {
+                    if let Some(id) = self
+                        .valid_target(item, 1)
+                        .filter(|&id| matches!(self.cards[id].zone, Field(_)))
+                    {
+                        if let Err(err) = self.deal_from(p, id, 3) {
+                            self.fail(err);
+                        }
+                    }
+                }
+            }
             "An Offer You Can't Refuse" => {
                 if let Some(id) = target.filter(|&i| self.defn(i).gear) {
                     let owner = self.cards[id].owner;

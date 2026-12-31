@@ -209,6 +209,11 @@ fn alpha_locks_targets_before_might_change_and_only_rewards_actual_deaths() {
             pass(&mut g);
             pick(&mut g, p, b);
             assert_eq!(g.cards[b].zone == Trash, !shrink);
+            if !shrink {
+                assert_eq!(g.xp[p], 0);
+                assert_eq!(g.stack.last().unwrap().name, "alpha_xp");
+                pass(&mut g);
+            }
             assert_eq!(g.xp[p], if shrink { 0 } else { 1 });
             assert_eq!(g.cards[c].damage, i16::from(!shrink));
         }

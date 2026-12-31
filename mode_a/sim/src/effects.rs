@@ -44,6 +44,9 @@ impl Game {
             && self.live_source(item).is_none()
     }
     pub(super) fn prepare_trigger(&mut self, item: Item) {
+        if item.kind == "permanent" {
+            return self.finalize_replay(item);
+        }
         if self.missing_hidden_source(&item) {
             return;
         }
@@ -91,7 +94,7 @@ impl Game {
                 }
             }
             "matriarch" | "clone_attack" | "fizz" | "soulgorger" => self.discover_menu(item),
-            "restore" => self.prompt(p, Decision::Tempest(item), vec![SKIP, YES]),
+            "restore" | "below" => self.prompt(p, Decision::Tempest(item), vec![SKIP, YES]),
             "sovereign" | "arise_ready" => self.token_menu(item),
             "guard_ready" => self.pay_optional(
                 p,
@@ -478,7 +481,7 @@ impl Game {
             "Charm" | "evelynn_hidden" | "elder" => !friendly,
             "vi" | "furious" | "janna" => !friendly && self.at_source(item, cid),
             "portal" | "tornado" => self.at_source(item, cid),
-            "Riposte" | "Deathgrip" | "grim" => friendly,
+            "Riposte" | "Deathgrip" | "grim" | "sovereign" | "zed_swap" => friendly,
             "faefolk" => !friendly,
             "beast" => {
                 card.owner

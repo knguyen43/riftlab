@@ -143,24 +143,6 @@ impl Game {
                     self.events.push(Bargain(serial));
                 }
             }
-            "Thrill of the Hunt" => {
-                if let Some(u) = target {
-                    self.return_card(u, Banish);
-                    if u < 80 {
-                        let menu: Vec<_> = (0..self.field_count())
-                            .filter(|&f| self.field_name(f) != "Rockfall Path")
-                            .map(|f| LOCATION + 1 + f)
-                            .collect();
-                        if !menu.is_empty() {
-                            let owner = self.cards[u].owner;
-                            let mut play = self.item(self.name(u), owner, Some(u), "permanent");
-                            play.data.quoted_cost = Some(Cost::FREE);
-                            play.data.redeploy = true;
-                            self.prompt(owner, Decision::CastLocation(play), menu);
-                        }
-                    }
-                }
-            }
             "quick" => {
                 if let (Some(g), Some(u)) = (source, target) {
                     self.attach(g, u);

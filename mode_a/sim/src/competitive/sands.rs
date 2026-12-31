@@ -152,9 +152,11 @@ impl Game {
                 if !self.can_target(p, id)
                     || (optional && group.contains(&id))
                     || (item.name == "Bellows Breath"
-                        && group
-                            .first()
-                            .is_some_and(|&i| self.cards[i].zone != self.cards[id].zone))
+                        && group.first().is_some_and(|&i| {
+                            let first = &self.cards[i];
+                            first.zone != self.cards[id].zone
+                                || (first.zone == Base && first.owner != self.cards[id].owner)
+                        }))
                 {
                     continue;
                 }
@@ -191,6 +193,11 @@ impl Game {
         let n = rest.len() + kept.len();
         for &id in &self.deck[p][..n].to_vec() {
             self.forget_position(p, id);
+            // CR 437.1.a. The opponent can't follow a particular public
+            // card through a private reorder or random recycle.
+            if n > 1 {
+                self.cards[id].known_to[1 - p] = false;
+            }
         }
         self.deck[p].splice(..n, kept);
         if !rest.is_empty() {
@@ -252,18 +259,6 @@ impl Game {
                 }
                 self.events.push(Event::Draw(p, 2));
             }
-            "Temporal Breach" => {
-                if let Some(id) = target {
-                    let z = self.cards[id].zone;
-                    self.return_card(id, Banish);
-                    let owner = self.cards[id].owner;
-                    if id < 80 {
-                        let mut play = self.item(self.name(id), owner, Some(id), "permanent");
-                        play.data.quoted_cost = Some(Cost::FREE);
-                        self.play_at_prescribed_location(play, z);
-                    }
-                }
-            }
             "Bellows Breath" => self.resolve_bellows(item.clone(), None),
             "Falling Star" | "Icathian Rain" | "Singularity" | "tracker" => {
                 let amount = match item.name {
@@ -287,24 +282,34 @@ impl Game {
 
     // CR 355.11.b.1: after reactions, each remaining location is a maximal
     // subset. The caster chooses a location, never individual survivors.
-    pub(crate) fn resolve_bellows(&mut self, mut item: Item, selected: Option<Zone>) {
+    pub(crate) fn resolve_bellows(&mut self, mut item: Item, selected: Option<usize>) {
         let p = item.controller;
         let end = item.data.split.unwrap_or(item.targets.len());
         let hits: Vec<_> = (0..end)
             .filter_map(|i| self.valid_target(&item, i))
             .collect();
+        // CR 107.1.b: each player's base is a different location. Keep
+        // LOCATION for the sole base, disambiguating only when both occur.
+        let own_base = hits
+            .iter()
+            .any(|&id| self.cards[id].zone == Base && self.cards[id].owner == p);
+        let location = |c: &Card| {
+            if c.zone == Base && own_base && c.owner != p {
+                LOCATION + ALL_ZONES.len()
+            } else {
+                LOCATION + c.zone.index()
+            }
+        };
         if selected.is_none() {
-            let menu: Vec<_> = self
-                .locations()
-                .filter(|&z| hits.iter().any(|&id| self.cards[id].zone == z))
-                .map(|z| LOCATION + z.index())
-                .collect();
+            let mut menu: Vec<_> = hits.iter().map(|&id| location(&self.cards[id])).collect();
+            menu.sort_unstable();
+            menu.dedup();
             if menu.len() > 1 {
                 return self.prompt(p, Decision::Bellows(item), menu);
             }
         }
         for id in hits {
-            if selected.is_none_or(|z| self.cards[id].zone == z) {
+            if selected.is_none_or(|a| location(&self.cards[id]) == a) {
                 if let Err(err) = self.deal_from(p, id, 1) {
                     return self.fail(err);
                 }
