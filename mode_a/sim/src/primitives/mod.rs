@@ -185,7 +185,13 @@ impl Game {
             ..Card::default()
         };
         if dest != Base {
-            if token.code == competitive::SPRITE.code {
+            if [
+                competitive::SPRITE.code,
+                competitive::soldier::SOLDIER.code,
+                competitive::soldier::RECRUIT.code,
+            ]
+            .contains(&token.code)
+            {
                 self.cards[id].zone = dest;
                 if let Field(f) = dest {
                     if self.controller[f] != Some(p) && self.showdown != Some(f) {

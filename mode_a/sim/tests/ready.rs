@@ -24,6 +24,7 @@ fn readiness_checks_adapter_constraints_and_missing_effects() {
             matches!(
                 rank,
                 1 | 2
+                    | 4
                     | 5
                     | 6
                     | 7

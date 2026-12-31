@@ -550,6 +550,7 @@ impl Game {
                     | "Legion Rearguard"
                     | "Lillia, Fae Fawn"
                     | "Thousand-Tailed Watcher"
+                    | "Azir, Sovereign"
                     | "Kai'Sa, Survivor"
             ))
             && item.data.optional == Some(true);
@@ -587,6 +588,7 @@ impl Game {
                         | "Legion Rearguard"
                         | "Lillia, Fae Fawn"
                         | "Thousand-Tailed Watcher"
+                        | "Azir, Sovereign"
                         | "Kai'Sa, Survivor"
                 ))
                 && item.data.optional == Some(true),
@@ -1820,6 +1822,7 @@ impl Game {
                     | "Legion Rearguard"
                     | "Lillia, Fae Fawn"
                     | "Thousand-Tailed Watcher"
+                    | "Azir, Sovereign"
                     | "Kai'Sa, Survivor"
             ))
             && item.data.optional.is_none()

@@ -13,6 +13,7 @@ mod moon;
 mod pursuit;
 mod sands;
 mod smith;
+mod soldier;
 mod spells;
 mod storm;
 mod tempest;
@@ -302,6 +303,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Trapping Grounds"
                             | "Threshold of the Gray"
                             | "Veiled Temple"
+                            | "Hall of Legends"
                             | "Ruined Monastery"
                             | "Treasure Hoard"
                             | "Zaun Warrens"

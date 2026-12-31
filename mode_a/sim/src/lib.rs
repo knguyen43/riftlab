@@ -206,6 +206,7 @@ struct Data {
     redeploy: bool,
     showoff: Option<bool>,
     rune_targets: Vec<(usize, u32)>,
+    created: Vec<(usize, u32)>,
     rune_targets_done: bool,
     is_copy: bool,
     quoted_cost: Option<Cost>,

@@ -49,6 +49,7 @@ competitive += ['Blighted Battleaxe', 'Angle Shot', 'Danger Zone', 'Gem Jammer',
 competitive += ['The List', 'Pyke, Bloodharbor Ripper', 'Lost to the Sands', 'Death from Below', 'Amateur Demolitionist', 'Pyke, Dockside Butcher']
 competitive += ['Threshold of the Gray', 'Shady Spectacles', 'Deathgrip', 'Viktor, Leader', 'Escaped Grayback', 'Chakram Dancer', 'Dune Devourer']
 competitive += ['Veiled Temple', 'Mask of Foresight', 'Poro Snax', 'Seal of Focus', 'Ornn, Fire Below the Mountain', 'Aspiring Engineer', 'Clockwork Keeper', 'Ornn, Blacksmith']
+competitive += ['Hall of Legends', "Doran's Shield", 'Eye of the Herald', 'B.F. Sword', 'Azir, Emperor of the Sands', 'Arise!', 'Guards!', 'Azir, Sovereign', 'Ashe, Focused']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}

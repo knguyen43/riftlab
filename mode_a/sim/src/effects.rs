@@ -62,7 +62,13 @@ impl Game {
                 }
             }
             "matriarch" => self.discover_menu(item),
-            "hoard" => self.pay_optional(
+            "sovereign" | "arise_ready" => self.token_menu(item),
+            "guard_ready" => self.pay_optional(
+                p,
+                Cost::FREE.with_power(Domain::Order, 1),
+                Event::Finalize(item),
+            ),
+            "hall_ready" | "hoard" => self.pay_optional(
                 p,
                 Cost {
                     energy: 1,
@@ -601,6 +607,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.soldier_resolution(item, source) => (),
             _ if self.smith_resolution(item, source, target) => (),
             _ if self.gray_resolution(item, source, target) => (),
             _ if self.harbor_resolution(item, source, target) => (),

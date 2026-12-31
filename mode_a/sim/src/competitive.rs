@@ -23,6 +23,8 @@ pub(super) struct State {
     pub(super) pursuit: Vec<(usize, u32)>,
     pub(super) conquered: Vec<(usize, u32)>,
     pub(super) ganking: Vec<(usize, u32)>,
+    pub(super) equipped_play: [bool; 2],
+    pub(super) ashe: Vec<(usize, u32)>,
     pub(super) named: Vec<(usize, u32, usize)>,
     pub(super) leaders: Vec<(u32, usize, usize)>,
     pub(super) moon: [bool; 2],
@@ -48,6 +50,7 @@ impl State {
         *self = Self {
             mighty: std::mem::take(&mut self.mighty),
             taken: std::mem::take(&mut self.taken),
+            ashe: std::mem::take(&mut self.ashe),
             named: std::mem::take(&mut self.named),
             tempest: self.tempest,
             fields: self.fields,
@@ -173,6 +176,15 @@ const ABILITIES: &[&str] = &[
     "veil_detach",
     "snax",
     "engineer",
+    "emperor",
+    "guard_ready",
+    "arise_ready",
+    "sovereign",
+    "hall_ready",
+    "ashe",
+    "ashe_return",
+    "herald_eye",
+    "deploy_soldier",
     "void_win",
     "void_buff",
     "void_move",
@@ -348,6 +360,9 @@ impl Game {
             return;
         }
         let p = item.controller;
+        if item.source.is_some_and(|i| self.defn(i).equipment) {
+            self.pair_mut().equipped_play[p] = true;
+        }
         let gear = item.source.is_some_and(|i| self.defn(i).gear);
         let pair = self.pair_mut();
         if let Some(id) = item.source {
@@ -739,6 +754,7 @@ impl Game {
             "Aspiring Engineer" => "engineer",
             "Poro Snax" => "keeper",
             "Clockwork Keeper" if item.data.optional == Some(true) => "keeper",
+            "Ashe, Focused" => "ashe",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -993,6 +1009,7 @@ mod pursuit;
 mod sands;
 mod shared;
 mod smith;
+pub(crate) mod soldier;
 mod storm;
 mod tempest;
 #[cfg(test)]

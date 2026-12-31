@@ -185,6 +185,12 @@ impl Game {
         if matches!(item.name, "engineer" | "veil" | "snax" | "veil_detach") {
             return self.smith_pick(item, a);
         }
+        if matches!(
+            item.name,
+            "ashe" | "arise_ready" | "sovereign" | "deploy_soldier"
+        ) {
+            return self.soldier_pick(item, a);
+        }
         let pick = || Self::action_card(a, p);
         match item.name {
             "ruins" => {

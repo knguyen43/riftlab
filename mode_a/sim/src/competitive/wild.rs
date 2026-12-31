@@ -21,6 +21,7 @@ impl Game {
         }
         if _attack {
             let name = match self.name(id) {
+                "Azir, Sovereign" => Some("sovereign"),
                 "Kennen, Keeper of Balance" => Some("balance"),
                 "Mordekaiser, Dominating" => Some("dominating"),
                 _ if self.is_shadow(id) => Some("clone_attack"),

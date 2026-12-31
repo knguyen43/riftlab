@@ -161,6 +161,19 @@ impl Game {
         self.check_contest();
     }
     fn after_move(&mut self, cid: usize, origin: Zone) {
+        for g in self.attachments(cid) {
+            if self.name(g) == "Eye of the Herald" {
+                self.add_trigger(
+                    "herald_eye",
+                    self.cards[cid].owner,
+                    Some(cid),
+                    Data {
+                        destination: Some(self.cards[cid].zone),
+                        ..Data::default()
+                    },
+                );
+            }
+        }
         let p = self.cards[cid].owner;
         if self.name(cid) == "Lillia, Fae Fawn" {
             self.add_trigger(
@@ -350,7 +363,13 @@ impl Game {
                     cid,
                     lethal: might.max(1) - card.damage,
                     assigned: 0,
-                    rank: if stats.order != 0 {
+                    rank: if self
+                        .attachments(cid)
+                        .into_iter()
+                        .any(|g| self.name(g) == "Doran's Shield")
+                    {
+                        -1
+                    } else if stats.order != 0 {
                         stats.order
                     } else {
                         match self.name(cid) {
@@ -950,6 +969,9 @@ impl Game {
             return false;
         }
         self.scored[p][field] = true;
+        if !conquer {
+            self.ashe_hold(p);
+        }
         self.equipment_score(p, field, conquer);
         if self.pair().is_some() {
             if !conquer && self.field_name(field) == "Amateur Recital" {
@@ -1042,6 +1064,7 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "Hall of Legends" => self.add_trigger("hall_ready", p, None, Data::default()),
                 "Veiled Temple" => self.add_trigger("veil", p, None, Data::default()),
                 "Ruined Monastery" => self.add_trigger("ruins", p, None, Data::default()),
                 "Treasure Hoard" => self.add_trigger("hoard", p, None, Data::default()),

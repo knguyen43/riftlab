@@ -11,6 +11,9 @@ impl Game {
     }
     pub(crate) fn legend_bill(&self, p: usize) -> Option<(&'static str, Cost)> {
         let (name, energy) = match DEFS[self.legend_id(p)].name {
+            "Azir, Emperor of the Sands" if self.pair().is_some_and(|s| s.equipped_play[p]) => {
+                ("emperor", 1)
+            }
             "Viktor, Herald of the Arcane" => ("recruit", 1),
             "Lillia, Bashful Bloom" => (
                 "flower",
