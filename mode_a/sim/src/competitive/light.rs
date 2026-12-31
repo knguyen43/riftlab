@@ -82,7 +82,7 @@ impl Game {
             "captain" => self.inspect_pick(p, 4),
             "balance" => {
                 if let Some(id) = target {
-                    self.events.push(Event::Stun(id, p));
+                    self.events.push(Event::Stun(id));
                 }
             }
             "punk" => {
@@ -111,7 +111,7 @@ impl Game {
                 if let Some(id) =
                     target.filter(|&i| Some(self.cards[i].zone) == item.data.destination)
                 {
-                    self.events.push(Event::Stun(id, p));
+                    self.events.push(Event::Stun(id));
                 }
             }
             "Showstopper" => {

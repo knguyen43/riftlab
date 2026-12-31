@@ -312,7 +312,7 @@ impl Game {
             }
             "Back Off" => {
                 if let Some(id) = target {
-                    self.events.push(Stun(id, p));
+                    self.events.push(Stun(id));
                 }
                 if !item.data.hidden {
                     self.events.push(Draw(p, 1));

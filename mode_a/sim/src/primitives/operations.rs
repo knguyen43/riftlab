@@ -451,10 +451,9 @@ impl Game {
             _ if !self.is_board(id) => {}
             CardOp::Ready => self.events.push(Event::Ready(id, p)),
             CardOp::Exhaust => self.exhaust_card(id),
-            CardOp::Stun if unit => self.events.push(Event::Stun(id, p)),
+            CardOp::Stun if unit => self.events.push(Event::Stun(id)),
             CardOp::Unstun if unit => {
                 self.cards[id].stun = false;
-                self.cards[id].move_blocked_by = [false; 2];
             }
             CardOp::Buff(b) if unit => self.cards[id].buff = b,
             CardOp::Immobile(b) if unit => self.cards[id].immobile = b,

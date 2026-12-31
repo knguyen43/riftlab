@@ -307,11 +307,12 @@ fn stat_and_location_mutations_respect_movement_protection_and_expiration() {
     let x = g.spawn(0, BODY, Base, true).unwrap();
     let y = g.spawn(1, SECOND, Field(1), true).unwrap();
     apply(&mut g, x, Stun);
-    assert!(g.cards[x].stun && g.cards[x].move_blocked_by[0]);
+    assert!(g.cards[x].stun && !g.cards[x].blocked(0));
     apply(&mut g, x, Move(Field(0)));
-    assert_eq!(g.cards[x].zone, Base);
+    assert_eq!(g.cards[x].zone, Field(0));
+    g.cards[x].move_blocked_by[0] = true;
     apply(&mut g, x, Unstun);
-    apply(&mut g, x, Move(Field(0)));
+    assert!(!g.cards[x].stun && g.cards[x].blocked(0));
     assert_eq!(g.cards[x].zone, Field(0));
     apply(&mut g, x, Immobile(true));
     apply(&mut g, x, Recall);
@@ -1508,7 +1509,8 @@ fn independent_restriction_survives_unstun_and_does_not_block_the_other_actor() 
         assert_eq!(g.destinations(x, false, Some(1)), [Field(0), Field(1)]);
         apply(&mut g, x, Stun);
         apply(&mut g, x, BlockMove(Acting, false));
-        assert!(g.destinations(x, false, Some(0)).is_empty());
+        assert!(g.cards[x].stun);
+        assert!(!g.destinations(x, false, Some(0)).is_empty());
         apply(&mut g, x, Unstun);
         assert!(!g.destinations(x, false, Some(0)).is_empty());
         apply(&mut g, x, BlockMove(Acting, true));

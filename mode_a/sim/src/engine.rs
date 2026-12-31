@@ -966,7 +966,12 @@ impl Game {
             Event::Attach(g, u) => self.attach(g, u),
             Event::Return(id, z) => self.return_card(id, z),
             Event::ReadyLegend(p) => self.legends[p] = false,
-            Event::Stun(id, p) => {
+            Event::Stun(id) => {
+                if self.is_board(id) {
+                    self.cards[id].stun = true;
+                }
+            }
+            Event::VexStun(id, p) => {
                 if self.is_board(id) {
                     self.cards[id].stun = true;
                     self.cards[id].move_blocked_by[p] = true;

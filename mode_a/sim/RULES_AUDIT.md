@@ -22,9 +22,22 @@ The audit uses the FAQ first and the [Riot core rules](https://cmsassets.rgpub.i
 
 The setup test exercises 5,742 cases across 29 lists, two starting seats, nine field pairs and 11 legal mulligan masks. Both players use the same mask in each case. It checks opening hands, set-aside cards at the bottom, turn order, two versus three starting runes, and first draws. The metadata test reconciles every registration row with the pinned pool including dual types, costs, Might and Equipment tags. The pool also feeds generation, so this checks internal agreement only. Separate fixtures check all six rune domains, hold versus conquer, extra score attempts, combat wins, death triggers, movement, acceleration and conditional costs.
 
-The Python comparison uses a test-only subclass in [verify.py](verify.py) to defer the legacy opening draw. The production Python engine was unchanged. Across 32 default Irelia games, 8,329 decisions matched on legal menus, both observations, transitions and game results. Agreement cannot reveal a shared rules mistake. Discard old battlefield-choice training samples that relied on seeing a starting hand.
+The Python comparison uses a test-only subclass in [verify.py](verify.py) to defer the legacy opening draw. The production Python engine was unchanged. Across 128 default Irelia games, 36,302 decisions matched on legal menus, both observations, transitions and game results. Agreement cannot reveal a shared rules mistake. Discard old battlefield-choice training samples that relied on seeing a starting hand.
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
+
+## Response and control-change audit
+
+The [focused response tests](src/competitive/tests/response.rs) fork after declaration and inject state changes to isolate individual restrictions. Separate [integration tests](tests/responses.rs) reach reactions by playing legal actions.
+
+* Under CR 359.3.e.2–5 and 811.1.d, recheck the original battlefield when a Hidden spell resolves. A unit can leave and return by moving. Leaving play and returning creates a new object. Check each target separately. This matters for [Temporal Breach](https://www.riftboundfaq.com/rulings/cards/temporal-breach), [Hidden Blade](https://www.riftboundfaq.com/rulings/cards/hidden-blade), Back Off, Wages of Pain, Smoke and Mirrors and Switcheroo. A failed Hidden Blade kill due to an illegal target gives no draw. Wages of Pain still creates Gold.
+* [Elnuk Herd](https://www.riftboundfaq.com/rulings/cards/elnuk-herd) can target itself, including as the sole friendly unit. A hand play keeps its bonus. The face-down play recycles its source. Local Hidden play effects of Elnuk Herd, Kennen and [Bedeviling Stranger](https://www.riftboundfaq.com/rulings/cards/bedeviling-stranger) need the original source to identify the field at finalization and resolution.
+* Check friendly and enemy restrictions again after control changes. After banishment, [Thrill of the Hunt](https://www.riftboundfaq.com/rulings/cards/thrill-of-the-hunt), Temporal Breach and Arcane Shift use the card's owner for replay. Retreat channels for that owner. Recycling a borrowed card must update the owner's bottom-of-deck information.
+* Under CR 424, Stun removes combat damage contribution. A stunned unit can still move. Back Off, Vi and Kennen now respect this distinction. [Vex, Apathetic](https://www.riftboundfaq.com/rulings/cards/vex-apathetic) imposes a separate movement restriction on the player who played the unit. Removing Stun does not cancel that restriction.
+
+The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
+
+The rerun covered 133,209 priority windows and 167,077 forks, including 24,723 face-down responses and 44,375 further responses. All 1,334,578 branch steps and 337,202 hidden-world checks completed. The full suite passed 405 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 
@@ -45,7 +58,7 @@ The verified full batch used the same seeds at each thread count. Each batch com
 | 8 | 45.054 | 37.33 | 267,778 |
 | 16 | 28.224 | 59.59 | 427,448 |
 
-Sixteen threads achieved 1.60 times the throughput of eight on this workload. This is one full run per setting. Use 16 as a starting point for simulator workers and remeasure with an actual learner sharing the machine. [Raw timings](selfplay_bench.csv) include individual runs. The final suite passed 394 Rust and 13 Python tests.
+Sixteen threads achieved 1.60 times the throughput of eight on this workload. This is one full run per setting. Use 16 as a starting point for simulator workers and remeasure with an actual learner sharing the machine. [Raw timings](selfplay_bench.csv) include individual runs. These timings predate the response and control-change fixes.
 
 ## Reproduce from mode_a/sim
 

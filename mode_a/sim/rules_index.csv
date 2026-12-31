@@ -158,7 +158,7 @@ Kadregrin the Infernal,unit,270,,,src/competitive/tests/cross_pool.rs
 "Karthus, Eternal",unit,135,https://www.riftboundfaq.com/rulings/cards/karthus-eternal,,src/competitive/tests/mirror.rs
 "Kayle, Justified",unit,2 8,,,src/competitive/tests/hunt.rs src/competitive/tests/sands.rs
 "Kennen, Heart of the Tempest",legend,1 5,,,src/competitive/tests/tempest.rs
-"Kennen, Keeper of Balance",unit,1 261 358,,,src/competitive/tests/audit.rs
+"Kennen, Keeper of Balance",unit,1 261 358,,,src/competitive/tests/audit.rs src/competitive/tests/response.rs
 "Kennen, Storm of Shuriken",unit,5,https://www.riftboundfaq.com/rulings/cards/kennen-storm-of-shuriken,,src/competitive/tests/tempest.rs
 "Kha'Zix, Mutating Horror",unit,1 15 60 194,https://www.riftboundfaq.com/rulings/cards/khazix-mutating-horror,,src/cast.rs src/competitive/tests/wild.rs
 "Kha'Zix, Voidreaver",legend,60,,,src/competitive/tests/void.rs
@@ -332,7 +332,7 @@ Veiled Temple,battlefield,30 261,,,src/competitive/tests/smith.rs
 "Vex, Apathetic",unit,1 5 7 9 15 17 18 60 145 194 265,https://www.riftboundfaq.com/rulings/cards/vex-apathetic,,src/board.rs src/cast.rs src/competitive/tests/audit.rs src/competitive/tests/cross_pool.rs src/competitive/tests/void.rs src/competitive/tests.rs src/effects.rs src/primitives/interactions.rs
 "Vex, Cheerless",unit,9 194,https://www.riftboundfaq.com/rulings/cards/vex-cheerless,,src/competitive/tests.rs
 "Vex, Gloomist",legend,7,,,src/competitive/tests/audit.rs
-"Vi, Peacekeeper",unit,2 4,,,src/cast.rs
+"Vi, Peacekeeper",unit,2 4,,,src/cast.rs src/competitive/tests/response.rs
 "Viktor, Herald of the Arcane",legend,237,,,src/competitive/tests/bloom.rs
 "Viktor, Leader",unit,237,,,src/competitive/tests/gray.rs
 Vilemaw's Lair,battlefield,237 358,,,src/competitive/tests/cross_pool.rs

@@ -21,7 +21,20 @@ impl Game {
         self.pending.push(item);
     }
 
+    // CR 811.1.d.3.a. A local play trigger reads its original permanent
+    // both when choosing and when rechecking a target. A new instance
+    // in the same physical slot cannot provide that information.
+    fn missing_hidden_source(&self, item: &Item) -> bool {
+        item.data.hidden
+            && matches!(item.name, "herd" | "stranger" | "balance")
+            && item.source.is_none_or(|id| {
+                !self.is_board(id) || self.cards[id].incarnation != item.data.incarnation
+            })
+    }
     pub(super) fn prepare_trigger(&mut self, item: Item) {
+        if self.missing_hidden_source(&item) {
+            return;
+        }
         let p = item.controller;
         match item.name {
             "legend_ready" => {
@@ -431,6 +444,9 @@ impl Game {
 
     pub(super) fn valid_target(&self, item: &Item, index: usize) -> Option<usize> {
         let cid = *item.targets.get(index)?;
+        if self.missing_hidden_source(item) {
+            return None;
+        }
         let card = &self.cards[cid];
         // CR 359.3.e.2–4 and 811.1.d. Remember the *original* field,
         // even if both targets moved together. Smoke and Mirrors explicitly
@@ -445,7 +461,7 @@ impl Game {
         }
         let friendly = card.owner == item.controller;
         let eligible = match item.name {
-            "Charm" | "evelynn_hidden" => !friendly,
+            "Charm" | "evelynn_hidden" | "vi" => !friendly,
             "Showstopper" => friendly && card.zone == Base,
             "Twilight Shroud" | "Ride the Wind" | "Thrill of the Hunt" | "Relentless Pursuit"
             | "Retreat" | "herd" | "armory" | "quick" => friendly,
@@ -483,7 +499,7 @@ impl Game {
                     let action = if item.name == "legend_ready" {
                         Ready(cid, p)
                     } else {
-                        Stun(cid, item.data.player)
+                        VexStun(cid, item.data.player)
                     };
                     self.events.push(action);
                 }

@@ -234,3 +234,80 @@ fn recycled_borrowed_card_records_bottom_in_owners_deck() {
         assert!(g.bottom_groups[p].is_empty());
     }
 }
+
+// CR 424.1.b and Vex FAQ: Stun prevents combat contribution.
+// Only Vex adds a separate, actor-specific movement prohibition.
+#[test]
+fn ordinary_stun_preserves_movement_for_both_actors() {
+    for p in 0..2 {
+        for ability in ["Back Off", "balance", "vi"] {
+            let mut g = game(p);
+            let u = place(&mut g, 1 - p, UNIT, Field(0));
+            let src = place(
+                &mut g,
+                p,
+                match ability {
+                    "vi" => "Vi, Peacekeeper",
+                    "balance" => "Kennen, Keeper of Balance",
+                    _ => "Back Off",
+                },
+                if ability == "Back Off" {
+                    Chain
+                } else {
+                    Field(0)
+                },
+            );
+            let mut t = g.item(
+                ability,
+                p,
+                Some(src),
+                if ability == "Back Off" {
+                    "spell"
+                } else {
+                    "ability"
+                },
+            );
+            t.data.incarnation = g.cards[src].incarnation;
+            t.data.destination = Some(Field(0));
+            t.targets.push(u);
+            t.refs.push(g.cards[u].incarnation);
+            g.resolve_item(t);
+            while let Some(e) = g.events.pop() {
+                g.event(e);
+            }
+            assert!(g.cards[u].stun, "{ability}");
+            for actor in 0..2 {
+                let mut branch = g.clone();
+                branch.move_cards(&[u], Base, actor);
+                assert_eq!(branch.cards[u].zone, Base, "{ability} actor {actor}");
+            }
+        }
+    }
+}
+#[test]
+fn local_hidden_play_ability_needs_original_source_but_hand_play_does_not() {
+    for p in 0..2 {
+        for hidden in [false, true] {
+            for name in ["Elnuk Herd", "Kennen, Keeper of Balance"] {
+                let mut g = game(p);
+                let u = place(&mut g, p, UNIT, Field(0));
+                g.controller[0] = Some(p);
+                let s = place(&mut g, p, name, if hidden { Hidden(0) } else { Hand });
+                if let Some(d) = g.defn(s).domain {
+                    *g.pools[p].index_mut(d) = 4;
+                }
+                start(&mut g, p, s);
+                step(&mut g, LOCATION + 1);
+                pick(&mut g, p, u);
+                g.return_card(s, Hand);
+                pass(&mut g);
+                if name == "Elnuk Herd" {
+                    assert_eq!(g.cards[u].temp, if hidden { 0 } else { 3 });
+                } else {
+                    assert_eq!(g.cards[u].stun, !hidden);
+                }
+                assert_eq!(g.cards[s].zone, Hand);
+            }
+        }
+    }
+}
