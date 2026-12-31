@@ -352,42 +352,7 @@ mod tests {
         let lists = registrations();
         assert_eq!(lists.len(), 29);
         for (rank, s) in lists {
-            if matches!(
-                rank,
-                1 | 2
-                    | 3
-                    | 4
-                    | 5
-                    | 6
-                    | 7
-                    | 8
-                    | 9
-                    | 15
-                    | 17
-                    | 18
-                    | 24
-                    | 29
-                    | 30
-                    | 60
-                    | 65
-                    | 69
-                    | 145
-                    | 194
-                    | 201
-                    | 237
-                    | 261
-                    | 265
-                    | 270
-                    | 302
-                    | 338
-                    | 358
-            ) {
-                assert!(loadout(&s).is_ok());
-                continue;
-            }
-            let err = loadout(&s).unwrap_err();
-            assert!(err.errors.is_empty(), "{rank} {err:?}");
-            assert_eq!(err.missing, crate::catalog::missing_effects(rank).unwrap());
+            assert!(loadout(&s).is_ok(), "registration {rank}");
         }
     }
     #[test]

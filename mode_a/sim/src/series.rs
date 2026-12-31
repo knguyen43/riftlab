@@ -134,14 +134,8 @@ fn match_setup() {
 #[test]
 fn registered_fields_and_sideboards_across_matches() {
     let lists = pool::registrations();
-    for left in [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 17, 18, 24, 29, 30, 60, 65, 69, 145, 194, 201, 237, 261,
-        265, 270, 302, 338, 358,
-    ] {
-        for right in [
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 17, 18, 24, 29, 30, 60, 65, 69, 145, 194, 201, 237, 261,
-            265, 270, 302, 338, 358,
-        ] {
+    for &left in lists.keys() {
+        for &right in lists.keys() {
             let decks = [left, right].map(|rank| pool::loadout(&lists[&rank]).unwrap());
             for first in 0..2 {
                 for a in 0..3 {

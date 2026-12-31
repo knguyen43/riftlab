@@ -61,6 +61,7 @@ fn target_count(name: &str) -> usize {
         "Call to Glory"
         | "Thrill of the Hunt"
         | "Counter Strike"
+        | "Mirror Image"
         | "Cleave"
         | "Smite"
         | "Blood Rush"
@@ -252,6 +253,7 @@ impl Units {
             "Blood Rush" | "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy"
             | "Onslaught" | "Perfect Execution" | "Punch First" => self.friendly | eligible,
             "Call to Glory"
+            | "Mirror Image"
             | "Cleave"
             | "Counter Strike"
             | "Supernova"

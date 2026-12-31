@@ -187,6 +187,7 @@ impl Game {
         if dest != Base {
             if [
                 competitive::SPRITE.code,
+                competitive::mirror::REFLECTION.code,
                 competitive::soldier::SOLDIER.code,
                 competitive::soldier::RECRUIT.code,
             ]

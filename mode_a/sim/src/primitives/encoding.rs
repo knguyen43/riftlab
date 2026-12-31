@@ -140,11 +140,18 @@ impl Game {
             b[..17].copy_from_slice(&[
                 1.,
                 flag(card.owner == v),
-                token.code as f32 / 65535.,
+                // Positive codes identify native tokens. Negative values identify
+                // the printed definition a token has copied, even across controllers.
+                card.copied
+                    .or(card.reflection)
+                    .and_then(|d| DEFS.iter().position(|x| std::ptr::eq(x, d)))
+                    .map_or(token.code as f32 / 65535., |k| {
+                        -((k + 1) as f32) / DEFS.len() as f32
+                    }),
                 flag(token.spec.unit),
                 flag(token.spec.gear),
                 flag(token.spec.equipment),
-                flag(token.temporary),
+                flag(self.is_temporary(id)),
                 self.might(id) as f32 / 12.,
                 card.damage as f32 / 12.,
                 flag(card.buff),

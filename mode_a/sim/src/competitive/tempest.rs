@@ -148,6 +148,12 @@ impl Game {
         self.prompt(p, Decision::Tempest(item), menu);
     }
     pub(crate) fn tempest_pick(&mut self, mut item: Item, a: usize) {
+        if matches!(
+            item.name,
+            "reflect" | "deceiver" | "restore" | "clock_death"
+        ) {
+            return self.mirror_pick(item, a);
+        }
         let p = item.controller;
         if matches!(
             item.name,

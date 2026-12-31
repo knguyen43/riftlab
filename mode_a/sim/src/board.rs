@@ -378,7 +378,9 @@ impl Game {
                             | "Blitzcrank, Impassive"
                             | "Mutated Mouser"
                             | "Lecturing Yordle" => -1,
-                            "Pyke, Returned" | "Evelynn, Entrancing" => 1,
+                            "LeBlanc, Everywhere at Once"
+                            | "Pyke, Returned"
+                            | "Evelynn, Entrancing" => 1,
                             _ => 0,
                         }
                     },
@@ -900,16 +902,19 @@ impl Game {
             }
         }
         let zone = self.cards[cid].zone;
+        let repeats = self.deathknell_count(cid, p, batch);
         if self.bomb(cid) {
-            self.add_trigger(
-                "bomb",
-                p,
-                Some(cid),
-                Data {
-                    destination: Some(zone),
-                    ..Data::default()
-                },
-            );
+            for _ in 0..repeats {
+                self.add_trigger(
+                    "bomb",
+                    p,
+                    Some(cid),
+                    Data {
+                        destination: Some(zone),
+                        ..Data::default()
+                    },
+                );
+            }
         }
         let alone = self.name(cid) == "Lonely Poro"
             && self.units(Some(p), Some(zone)).len() == 1
@@ -926,6 +931,7 @@ impl Game {
             "Lonely Poro" if alone => Some("lonely"),
             "Hunting Dog" | "Carrion Dredger" => Some("bird"),
             "Rift Herald" => Some("herald_play"),
+            "Clocktower Guardian" => Some("clock_death"),
             "Scuttle Crab" => Some("scuttle_death"),
             "Watchful Sentry" => Some("sentry"),
             "Sprite Fountain" => Some("fountain"),
@@ -937,9 +943,11 @@ impl Game {
             if batch.is_none() {
                 self.batch += 1;
             }
-            self.add_trigger(trigger, p, Some(cid), Data::default());
-            if let Some(b) = batch {
-                self.pending.last_mut().expect("new trigger").batch = b;
+            for _ in 0..repeats {
+                self.add_trigger(trigger, p, Some(cid), Data::default());
+                if let Some(b) = batch {
+                    self.pending.last_mut().expect("new trigger").batch = b;
+                }
             }
         }
         if self.pair().is_some() && self.defn(cid).unit {
@@ -993,7 +1001,9 @@ impl Game {
         }
     }
     pub(super) fn score(&mut self, p: usize, field: usize, conquer: bool) -> bool {
-        if self.scored[p][field] {
+        if self.scored[p][field]
+            || (self.turns_taken[p] < 3 && self.field_name(field) == "Forgotten Monument")
+        {
             return false;
         }
         self.scored[p][field] = true;
@@ -1001,6 +1011,17 @@ impl Game {
             self.ashe_hold(p);
         }
         self.equipment_score(p, field, conquer);
+        if DEFS[self.legend_id(p)].name == "LeBlanc, Deceiver" {
+            self.add_trigger(
+                "deceiver",
+                p,
+                None,
+                Data {
+                    field,
+                    ..Default::default()
+                },
+            );
+        }
         if self.pair().is_some() {
             if !conquer && self.field_name(field) == "Amateur Recital" {
                 self.add_trigger("recital", p, None, Data::default());
@@ -1011,6 +1032,9 @@ impl Game {
             for id in self.units(Some(p), Some(Field(field))) {
                 match self.name(id) {
                     "Master Yi, Tempered" => self.add_trigger("hunt", p, Some(id), Data::default()),
+                    "Clocktower Guardian" if !conquer => {
+                        self.add_trigger("clock", p, Some(id), Data::default())
+                    }
                     "Ornn, Blacksmith" if !conquer => {
                         self.add_trigger("blacksmith", p, Some(id), Data::default())
                     }

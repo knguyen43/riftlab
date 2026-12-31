@@ -10,6 +10,7 @@ mod hunt;
 mod kaisa;
 mod light;
 mod mech;
+mod mirror;
 mod moon;
 mod pursuit;
 mod sands;
@@ -263,63 +264,22 @@ fn exhaust_declaration(g: &Game, depth: usize, leaves: &mut usize) {
 }
 #[test]
 fn declaration_matrix_in_both_seats() {
-    use std::collections::BTreeSet;
-    let names = DEFS.iter().map(|d| d.name).collect::<BTreeSet<_>>();
+    let pool = crate::pool::Pool::global();
     let mut contexts = 0;
     let mut offered = 0;
     let mut leaves = 0;
     for p in 0..2 {
-        for (d, card) in DEFS.iter().enumerate() {
-            if !names.contains(card.name) || !(card.spell || card.unit || card.gear) {
+        for card in &DEFS {
+            if !(card.spell || card.unit || card.gear) {
                 continue;
             }
-            for &opposing in &names {
-                if d < 34 && def(opposing) < 34 {
-                    continue;
-                }
-                let other = DEFS[def(opposing)];
+            for other in &DEFS {
+                let opposing = other.name;
                 if !(other.unit
                     || other.gear
                     || other.spell
                     || data::LEGENDS.contains(&def(opposing))
-                    || matches!(
-                        other.name,
-                        "Bandle Scouts' Academy"
-                            | "Hunters' Circle"
-                            | "Fortified Position"
-                            | "Rockfall Path"
-                            | "Windswept Hillock"
-                            | "Packed Amphitheater"
-                            | "Vilemaw's Lair"
-                            | "Grove of the God-Willow"
-                            | "Trifarian War Camp"
-                            | "Frozen Fortress"
-                            | "Heisho, Shell of the World"
-                            | "Minefield"
-                            | "Seat of Power"
-                            | "Forbidding Waste"
-                            | "Ornn's Forge"
-                            | "Dusk Rose Lab"
-                            | "Forge of the Fluft"
-                            | "Ripper's Bay"
-                            | "Trapping Grounds"
-                            | "Threshold of the Gray"
-                            | "Veiled Temple"
-                            | "Hall of Legends"
-                            | "The Candlelit Sanctum"
-                            | "Ruined Monastery"
-                            | "Treasure Hoard"
-                            | "Zaun Warrens"
-                            | "Monastery of Hirana"
-                            | "Valley of Idols"
-                            | "Dragon Roost"
-                            | "Sandswept Tomb"
-                            | "Amateur Recital"
-                            | "Startipped Peak"
-                            | "Sigil of the Storm"
-                            | "Risen Altar"
-                            | "Void Gate"
-                    ))
+                    || pool.get(opposing).is_some_and(|c| c.kind == "battlefield"))
                 {
                     continue;
                 }

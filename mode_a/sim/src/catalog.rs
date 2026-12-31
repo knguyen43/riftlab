@@ -60,43 +60,11 @@ fn every_slot_and_missing_set_reconcile() {
             missing,
             names.iter().copied().filter(|n| !index[n]).collect()
         );
-        assert_eq!(
-            missing.is_empty(),
-            matches!(
-                rank,
-                1 | 2
-                    | 3
-                    | 4
-                    | 5
-                    | 6
-                    | 7
-                    | 8
-                    | 9
-                    | 15
-                    | 17
-                    | 18
-                    | 24
-                    | 29
-                    | 30
-                    | 60
-                    | 65
-                    | 69
-                    | 145
-                    | 194
-                    | 201
-                    | 237
-                    | 261
-                    | 265
-                    | 270
-                    | 302
-                    | 338
-                    | 358
-            )
-        );
+        assert!(missing.is_empty(), "registration {rank}");
     }
     assert_eq!(missing_effects(9).unwrap().len(), 0);
     assert!(missing_effects(0).is_err());
     let pool: BTreeSet<_> = grouped.values().flatten().copied().collect();
     assert_eq!(pool.len(), 347);
-    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 338);
+    assert_eq!(pool.iter().filter(|n| index[**n]).count(), 347);
 }

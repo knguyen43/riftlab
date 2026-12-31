@@ -1,12 +1,12 @@
 //! Beginning phase triggers, token entry, recycling and activated legends.
 use super::*;
 impl Game {
-    fn is_temporary(&self, id: usize) -> bool {
+    pub(crate) fn is_temporary(&self, id: usize) -> bool {
         if id < 80 {
             matches!(self.name(id), "Spinning Axe" | "Sprite Fountain")
         } else {
             let token = self.extra.as_ref().unwrap().tokens[id - 80];
-            token.code == SPRITE.code || token.temporary
+            self.cards[id].temporary_copy || token.code == SPRITE.code || token.temporary
         }
     }
     pub(crate) fn legend_bill(&self, p: usize) -> Option<(&'static str, Cost)> {
@@ -40,8 +40,18 @@ impl Game {
             if !self.is_board(id) || self.cards[id].owner != p {
                 continue;
             }
-            let name = if self.is_temporary(id) {
-                "temporary"
+            let z = self.cards[id].zone;
+            if self.is_temporary(id)
+                && !(matches!(z, Field(_))
+                    && self
+                        .units(Some(p), Some(z))
+                        .iter()
+                        .any(|&u| self.name(u) == "LeBlanc, Everywhere at Once"))
+            {
+                self.add_trigger("temporary", p, Some(id), Data::default());
+            }
+            let name = if self.name(id) == "Sprite Queen" {
+                "queen"
             } else if self.name(id) == "Dr. Mundo, Expert" {
                 "mundo"
             } else {

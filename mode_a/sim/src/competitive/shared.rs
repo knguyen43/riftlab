@@ -130,6 +130,13 @@ impl Game {
             return;
         }
         let Some(id) = played else { return };
+        if id < 80 && self.defn(id).energy >= 7 {
+            for i in 40 * p..40 * p + 40 {
+                if self.cards[i].zone == Trash && self.name(i) == "Meticulous Restorationist" {
+                    self.add_trigger("restore", p, Some(i), Data::default());
+                }
+            }
+        }
         if hidden
             && DEFS[self.legend_id(p)].name == "Evelynn, Agony's Embrace"
             && !self.pair().unwrap().eve[p]

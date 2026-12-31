@@ -17,6 +17,7 @@ pub(super) struct State {
     finalized: [u128; 2],
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
+    pub(super) lost_karthus: Option<(u32, [usize; 2])>,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
     pub(super) mighty: [Vec<(usize, u32, bool)>; 2],
     pub(super) taken: Vec<(usize, usize, u32, usize)>,
@@ -196,6 +197,13 @@ const ABILITIES: &[&str] = &[
     "sanctum",
     "cull",
     "burrow",
+    "deceiver",
+    "reflect",
+    "image",
+    "queen",
+    "restore",
+    "clock",
+    "clock_death",
     "vanguard",
     "recruits",
     "jayce",
@@ -642,6 +650,9 @@ impl Game {
         if self.cards[id].copied.is_some() {
             return self.cards[id].copied_mech;
         }
+        if self.cards[id].reflection.is_some() {
+            return self.cards[id].reflection_mech;
+        }
         if id < 80 {
             data::MECHS.contains(&self.cards[id].id)
         } else {
@@ -781,6 +792,8 @@ impl Game {
             "Concert Poster" => "post",
             "Seraphine, Not Alone" => "recruit",
             "Jayce, Man of Progress" => "jayce",
+            "Sprite Queen" => "queen",
+            "Clocktower Guardian" => "clock",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -1031,6 +1044,7 @@ pub(crate) mod harbor;
 mod hunt;
 mod light;
 mod mech;
+pub(crate) mod mirror;
 mod moon;
 mod pursuit;
 mod sands;

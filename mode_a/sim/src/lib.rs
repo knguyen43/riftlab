@@ -139,6 +139,9 @@ struct Rune {
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Card {
+    reflection: Option<&'static Def>,
+    reflection_mech: bool,
+    temporary_copy: bool,
     smite: bool,
     copied: Option<&'static Def>,
     copy_gear: Option<usize>,
@@ -400,7 +403,7 @@ impl Game {
         self.decision = None;
     }
     fn defn(&self, cid: usize) -> &'static Def {
-        if let Some(d) = self.cards[cid].copied {
+        if let Some(d) = self.cards[cid].copied.or(self.cards[cid].reflection) {
             return d;
         }
         if cid < 80 {
