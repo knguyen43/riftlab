@@ -4,6 +4,8 @@ The [list audit](coverage.csv) finds native implementations for all 347 identiti
 
 ## Latest interaction tests
 
+The [combat and ordering audit](RULES_AUDIT.md#combat-entry-scoring-and-trigger-order) covers mid-combat arrivals, replay, simultaneous scoring, spell copies, late rune choices, Dragon Roost and repeated target costs. The [ordering sweep](tests/choices.rs) follows both passive and active responses after each sampled ordering or replacement choice.
+
 The [overlapping effects audit](RULES_AUDIT.md#overlapping-effects-and-target-costs) covers control, copied abilities, deck memory, split target groups and repeated costs. The [interactive-choice sweep](tests/choices.rs) exercises intermediate prompts across both starting seats.
 
 The [combat and replay audit](RULES_AUDIT.md#combat-replay-and-control-changes) covers conflicting assignment requirements, prevention, controller changes, token death and optional Dragon Roost payments. The [nested response sweep](tests/responses.rs) follows priority branches until a main window or game end across all 841 ordered pairings.
@@ -57,7 +59,7 @@ The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io
 
 The regular sweep plays both starting seats for every ordered matchup (1,682 games). It checks that each game produces a winner within 4,000 decisions, that legal actions replay, and that sampled hidden worlds preserve the acting player's observation.
 
-The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,258,726 decisions and 116,280 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
+The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 841 ordered pairings with sideboard changes, 1,257,225 decisions and 116,149 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
 
 ## Earlier cross-pool additions
 

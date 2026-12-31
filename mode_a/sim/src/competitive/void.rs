@@ -151,10 +151,20 @@ impl Game {
         match name {
             "clone_attack" if d.unit => return Some(Cost::FREE),
             "matriarch" if d.unit && d.energy <= 3 && d.power <= 1 => {
-                return self.effect_quote(p, id, primitives::PlayPrice::Alternate(Cost::FREE))
+                return self.base_play_quote(p, id, primitives::PlayPrice::Alternate(Cost::FREE))
             }
             "fizz" if d.spell && d.energy <= 3 => (),
-            "herald_play" | "soulgorger" if d.unit => (),
+            "herald_play" if d.unit => {
+                return self.base_play_quote(
+                    p,
+                    id,
+                    primitives::PlayPrice::AdjustEnergy {
+                        delta: -100,
+                        floor: 0,
+                    },
+                )
+            }
+            "soulgorger" if d.unit => (),
             _ => return None,
         }
         self.effect_quote(
@@ -212,7 +222,7 @@ impl Game {
         play.data.quoted_cost = Some(cost);
         play.data.fizz = item.name == "fizz";
         if matches!(item.name, "matriarch" | "herald_play") {
-            play.data.destination = Some(Base);
+            return self.play_at_prescribed_location(play, Base);
         }
         self.cast_targets(play);
     }

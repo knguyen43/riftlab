@@ -33,6 +33,7 @@ impl Game {
         let n = item.targets.len();
         let mandatory = match item.name {
             "Falling Star" => 2,
+            "Blood Rush" => 1 + usize::from(item.data.optional == Some(true)),
             "Icathian Rain" => 6,
             _ => 0,
         };
@@ -234,10 +235,14 @@ impl Game {
                 self.signal_event(Moment::Scored, p, None, None, 1, self.batch);
             }
             "sigil" => {
-                if let Some(&(_, id)) = item.data.rune_targets.first() {
-                    if let Some(i) = self.runes[p].iter().position(|r| r.id == id) {
-                        self.recycle_rune(p, i);
-                    }
+                // FAQ errata: a mandatory recycle, not a target. Use the runes
+                // present when the trigger resolves, including any from responses.
+                if !self.runes[p].is_empty() {
+                    self.prompt(
+                        p,
+                        Decision::SigilRecycle,
+                        (1500..1500 + self.runes[p].len()).collect(),
+                    );
                 }
             }
             "lonely" => self.events.push(Event::Draw(p, 1)),
@@ -255,36 +260,7 @@ impl Game {
                     if id < 80 {
                         let mut play = self.item(self.name(id), owner, Some(id), "permanent");
                         play.data.quoted_cost = Some(Cost::FREE);
-                        play.data.breach_origin = Some(z);
-                        let mut locations = Vec::new();
-                        for (i, dest) in ALL_ZONES
-                            .into_iter()
-                            .take(self.field_count() + 1)
-                            .enumerate()
-                        {
-                            let redirect = matches!(dest,Field(f) if self.field_name(f)=="Dragon Roost")
-                                && data::DRAGONS.contains(&self.cards[id].id);
-                            if (dest != z && !redirect)
-                                || matches!(dest,Field(f) if self.field_name(f)=="Rockfall Path")
-                            {
-                                continue;
-                            }
-                            play.data.destination = Some(dest);
-                            if self.can_pay_card(&play) {
-                                locations.push(LOCATION + i);
-                            }
-                        }
-                        match locations.as_slice() {
-                            [] => (),
-                            &[a] => {
-                                play.data.destination = Some(ALL_ZONES[a - LOCATION]);
-                                self.cast_after_targets(play);
-                            }
-                            _ => {
-                                play.data.destination = None;
-                                self.prompt(owner, Decision::CastLocation(play), locations);
-                            }
-                        }
+                        self.play_at_prescribed_location(play, z);
                     }
                 }
             }

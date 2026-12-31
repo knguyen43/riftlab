@@ -20,25 +20,21 @@ impl Game {
                         self.add_trigger("trinity", p, Some(id), Data::default());
                     }
                 }
-                if conquer {
-                    match self.name(id) {
-                        "Clocktower Guardian" => {
-                            self.add_trigger("clock", p, Some(id), Data::default())
-                        }
-                        "Ornn, Blacksmith" => {
-                            self.add_trigger("blacksmith", p, Some(id), Data::default())
-                        }
-                        "K'Sante, Courageous" => {
-                            self.add_trigger("ksante", p, Some(id), Data::default())
-                        }
-                        "Blitzcrank, Impassive" => {
-                            self.add_trigger("blitz_hold", p, Some(id), Data::default())
-                        }
-                        "Dunebreaker" => {
-                            self.add_trigger("dune_hold", p, Some(id), Data::default())
-                        }
-                        _ => (),
+                match self.name(id) {
+                    "Clocktower Guardian" => {
+                        self.add_trigger("clock", p, Some(id), Data::default())
                     }
+                    "Ornn, Blacksmith" => {
+                        self.add_trigger("blacksmith", p, Some(id), Data::default())
+                    }
+                    "K'Sante, Courageous" => {
+                        self.add_trigger("ksante", p, Some(id), Data::default())
+                    }
+                    "Blitzcrank, Impassive" => {
+                        self.add_trigger("blitz_hold", p, Some(id), Data::default())
+                    }
+                    "Dunebreaker" => self.add_trigger("dune_hold", p, Some(id), Data::default()),
+                    _ => (),
                 }
             }
             let key = (id, self.cards[id].incarnation);

@@ -112,6 +112,7 @@ impl Decision {
             HideLocation(_) => 22,
             Forecast(..) => 24,
             RuneTarget(_) => 23,
+            SigilRecycle => 25,
         }
     }
     fn announced(&self) -> Option<&Item> {

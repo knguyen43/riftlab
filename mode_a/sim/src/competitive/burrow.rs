@@ -60,7 +60,7 @@ impl Game {
                     } else {
                         let mut check = item.clone();
                         check.targets.push(id);
-                        if !self.can_pay_card(&check) {
+                        if !self.volley_payable(&mut check, false) {
                             continue;
                         }
                     }

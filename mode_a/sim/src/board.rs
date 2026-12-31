@@ -22,6 +22,9 @@ pub(super) struct Combat {
     pub(super) remaining: [i16; 2],
     // Indexed by the player assigning damage, not by target owner.
     targets: [Vec<Target>; 2],
+    // CR 383.4.e/f: each unit checks once per role per combat, even
+    // when its condition fails. Ordinary movement keeps this history.
+    checked: [u128; 2],
 }
 
 impl Combat {
@@ -48,6 +51,7 @@ impl Combat {
             assigner: attacker,
             remaining: [0; 2],
             targets: [vec![], vec![]],
+            checked: [0; 2],
         }
     }
 
@@ -295,18 +299,48 @@ impl Game {
                 },
             );
         }
-        if self.extra.is_some() {
-            for (actor, when) in [
-                (attacker, Moment::Attacked),
-                (1 - attacker, Moment::Defended),
-            ] {
-                for id in self.units(Some(actor), Some(Field(field))) {
-                    self.combat_entry(id, actor == attacker);
-                    if actor == attacker && self.name(id) == "Dune Drake" {
-                        self.add_trigger("drake", actor, Some(id), Data::default());
-                    }
-                    self.notice(when, actor, Some(id), 1);
+        self.combat_designations(false);
+    }
+
+    fn combat_designations(&mut self, during_cleanup: bool) {
+        if self.extra.is_none() {
+            return;
+        }
+        let Some(combat) = self.combat.as_ref() else {
+            return;
+        };
+        let (field, attacker) = (combat.field, combat.attacker);
+        // Check the whole group after the action. A unit can arrive by
+        // movement, a play, or a change of control (CR 323.2, 466.2.c.3.a).
+        let mut arrivals = [0u128; 2];
+        for (id, c) in self.cards.iter().enumerate() {
+            if c.zone == Field(field)
+                && combat.checked[c.owner] & (1 << id) == 0
+                && self.defn(id).unit
+            {
+                arrivals[c.owner] |= 1 << id;
+            }
+        }
+        if arrivals == [0, 0] {
+            return;
+        }
+        if during_cleanup {
+            self.batch += 1;
+        }
+        for (actor, when) in [
+            (attacker, Moment::Attacked),
+            (1 - attacker, Moment::Defended),
+        ] {
+            let mut ids = arrivals[actor];
+            self.combat.as_mut().unwrap().checked[actor] |= ids;
+            while ids != 0 {
+                let id = ids.trailing_zeros() as usize;
+                ids &= ids - 1;
+                self.combat_entry(id, actor == attacker);
+                if actor == attacker && self.name(id) == "Dune Drake" {
+                    self.add_trigger("drake", actor, Some(id), Data::default());
                 }
+                self.notice(when, actor, Some(id), 1);
             }
         }
     }
@@ -561,6 +595,13 @@ impl Game {
         if self.check_victory() {
             return false;
         }
+        if self.showdown.is_some() {
+            if self.combat.is_some() {
+                self.combat_designations(true);
+            } else {
+                self.check_contest();
+            }
+        }
         // FAQ Baron Nashor / 323.4. Snapshot combat lethals once. Death
         // replacements can suspend this pass, without recalculating Might.
         if self.pair().is_some()
@@ -785,6 +826,13 @@ impl Game {
     }
 
     pub(super) fn return_card(&mut self, cid: usize, zone: Zone) {
+        // FAQ Temporal Breach. The next object in this physical slot can
+        // attack or defend again, even in this combat.
+        if let Some(combat) = &mut self.combat {
+            for mask in &mut combat.checked {
+                *mask &= !(1u128 << cid);
+            }
+        }
         // Generated objects cease to exist when leaving play.
         self.release_gear(cid);
         let zone = if cid >= 80 { Banish } else { zone };
@@ -1074,6 +1122,9 @@ impl Game {
     }
 
     pub(crate) fn unit_conquer(&mut self, p: usize, cid: usize) {
+        if self.name(cid) == "Nasus, Ascended" && self.cards[cid].empowered > 0 {
+            self.add_trigger("ascended", p, Some(cid), Data::default());
+        }
         if self.name(cid) == "Rumble, Hotheaded" {
             self.add_trigger("hot", p, Some(cid), Data::default());
         }
@@ -1107,6 +1158,22 @@ impl Game {
             return false;
         }
         self.scored[p][field] = true;
+        // CR 470 and 473.1. A replacement draw changes the point award,
+        // not whether the units here scored.
+        if conquer
+            && self.scores[p] >= 7
+            && !self.scored[p][..self.field_count()].iter().all(|&s| s)
+        {
+            self.draw(p, 1);
+        } else {
+            self.scores[p] += 1;
+            self.signal_event(Moment::Scored, p, None, Some(Field(field)), 1, self.batch);
+        }
+        // CR 473.2 and 383.3.d. Native, granted, and battlefield triggers
+        // share one ordering choice. The beginning phase batches all holds.
+        if conquer {
+            self.batch += 1;
+        }
         if !conquer {
             self.ashe_hold(p);
         }
@@ -1132,26 +1199,10 @@ impl Game {
             for id in self.units(Some(p), Some(Field(field))) {
                 match self.name(id) {
                     "Master Yi, Tempered" => self.add_trigger("hunt", p, Some(id), Data::default()),
-                    "Clocktower Guardian" if !conquer => {
-                        self.add_trigger("clock", p, Some(id), Data::default())
-                    }
-                    "Ornn, Blacksmith" if !conquer => {
-                        self.add_trigger("blacksmith", p, Some(id), Data::default())
-                    }
-                    "K'Sante, Courageous" if !conquer => {
-                        self.add_trigger("ksante", p, Some(id), Data::default())
+                    "Illaoi, Prophet of the Great Kraken" => {
+                        self.add_trigger("tentacle", p, Some(id), Data::default())
                     }
                     _ => (),
-                }
-            }
-        }
-        if !conquer && self.pair().is_some() {
-            for id in self.units(Some(p), Some(Field(field))) {
-                if self.name(id) == "Blitzcrank, Impassive" {
-                    self.add_trigger("blitz_hold", p, Some(id), Data::default());
-                }
-                if self.name(id) == "Dunebreaker" {
-                    self.add_trigger("dune_hold", p, Some(id), Data::default());
                 }
             }
         }
@@ -1160,20 +1211,6 @@ impl Game {
         }
         if !conquer && self.vex(p) {
             self.add_trigger("gloom", p, None, Data::default());
-        }
-        if conquer
-            && self.scores[p] >= 7
-            && !self.scored[p][..self.field_count()].iter().all(|&s| s)
-        {
-            self.draw(p, 1);
-        } else {
-            self.scores[p] += 1;
-            self.signal_event(Moment::Scored, p, None, Some(Field(field)), 1, self.batch);
-            for id in self.units(Some(p), Some(Field(field))) {
-                if self.name(id) == "Illaoi, Prophet of the Great Kraken" {
-                    self.add_trigger("tentacle", p, Some(id), Data::default());
-                }
-            }
         }
         self.signal_event(
             if conquer {
@@ -1188,14 +1225,8 @@ impl Game {
             self.batch,
         );
         if conquer {
-            self.batch += 1;
             if self.field_name(field) == "Sigil of the Storm" {
                 self.add_trigger("sigil", p, None, Data::default());
-            }
-            for id in self.units(Some(p), Some(Field(field))) {
-                if self.name(id) == "Nasus, Ascended" && self.cards[id].empowered > 0 {
-                    self.add_trigger("ascended", p, Some(id), Data::default());
-                }
             }
             if DEFS[self.legend_id(p)].name == "Rek'Sai, Void Burrower" {
                 self.add_trigger("burrow", p, None, Data::default());

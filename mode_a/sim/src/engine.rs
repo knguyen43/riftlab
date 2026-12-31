@@ -528,6 +528,7 @@ impl Game {
                 }
                 self.cast_rune_targets(item)
             }
+            SigilRecycle => self.recycle_rune(p, a - 1500),
             RuneTarget(mut item) => {
                 if a == YES {
                     item.data.rune_targets_done = true;
@@ -1066,6 +1067,9 @@ impl Game {
             }
             Event::FinishSpell(item) => {
                 if item.kind == "spell" {
+                    // Abandoned Hall and all other completed-play triggers
+                    // share a single ordering window (CR 383.3.d).
+                    self.batch += 1;
                     self.notice(Moment::SpellResolved, item.controller, item.source, 1);
                     // Only a completed play emits this trigger. A copied
                     // stack entry has no corresponding card declaration.
@@ -1092,8 +1096,7 @@ impl Game {
                         )
                     }
                 }
-                if item.kind == "spell" {
-                    self.batch += 1;
+                if item.kind == "spell" && !item.data.is_copy {
                     for f in 0..self.field_count() {
                         if self.field_name(f) == "Abandoned Hall"
                             && !self.units(Some(item.controller), Some(Field(f))).is_empty()

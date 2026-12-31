@@ -101,7 +101,6 @@ impl Game {
             | "jewel" | "mate" | "bubble" | "rookie" | "blitz" | "stranger" | "fort" | "janna"
             | "blind" => self.pair_trigger_targets(item),
             "tracker" => self.cast_targets(item),
-            "sigil" => self.cast_rune_targets(item),
             "nasus" | "gloom" if !self.legends[p] => {
                 self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
             }

@@ -504,7 +504,7 @@ impl Game {
             && data::DRAGONS.contains(&self.cards[id].id)
             && matches!(dest,Some(Field(f)) if self.field_name(f)=="Dragon Roost" && self.controller[f]!=Some(p))
         {
-            c.rainbow += 2;
+            c.rainbow += self.roost_cost(p);
         }
         let mut discount = s.heron[p] * 2;
         // Rule 356. Add Accelerate before applying the Dragon discount floor.
@@ -732,25 +732,6 @@ impl Game {
             }
             if self.name(id) == "Sneaky Deckhand" && self.controller[f].is_none() {
                 self.staged[f].get_or_insert(p);
-            }
-        }
-        if self.defn(id).unit {
-            if let Some(c) = self.combat.as_ref().filter(|c| z == Field(c.field)) {
-                let attack = c.attacker == p;
-                self.combat_entry(id, attack);
-                if attack && self.name(id) == "Dune Drake" {
-                    self.add_trigger("drake", p, Some(id), Data::default());
-                }
-                self.notice(
-                    if attack {
-                        Moment::Attacked
-                    } else {
-                        Moment::Defended
-                    },
-                    p,
-                    Some(id),
-                    1,
-                );
             }
         }
         if self.defn(id).unit && matches!(z,Field(f) if self.field_name(f)=="Valley of Idols") {

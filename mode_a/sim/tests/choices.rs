@@ -150,3 +150,116 @@ fn interactive_choices() {
         assert!(kinds.contains_key(kind), "no {kind} prompts");
     }
 }
+
+// Follow each ordering and replacement option through the rest of the
+// chain. The earlier sweep stops at the next non-forced choice.
+#[test]
+#[ignore = "follow trigger and replacement choices with passive and active responses"]
+fn ordering_chains() {
+    use riftlab_sim::{EXHAUST_RUNE, RECYCLE_RUNE};
+    let decks: Vec<_> = pool::registrations()
+        .values()
+        .map(|d| pool::loadout(d).unwrap())
+        .collect();
+    let n = decks.len();
+    let games = 4 * n * n;
+    let mut kinds = BTreeMap::new();
+    let mut orders = [0; 2];
+    let mut branches = 0;
+    let mut steps = 0;
+    let mut responses = 0;
+    let mut nested = 0;
+    let mut before = vec![0.; EFFECT_FEATURES];
+    let mut after = before.clone();
+    let ordering = |kind: &str| matches!(kind, "trigger_order" | "guardian" | "staged_order");
+    for i in 0..games {
+        let seed = 3_300_000 + i as u64;
+        let mut rng = seed;
+        let mut lists = [decks[i % n].clone(), decks[i / n % n].clone()];
+        for (seat, d) in lists.iter_mut().enumerate() {
+            for k in 0..(i + seat * 5) % 11 {
+                d.swap((i * 5 + k) % 39, (i * 7 + k) % 10).unwrap();
+            }
+        }
+        let mut g = Game::deal(seed, i / (n * n) % 2, &lists).unwrap();
+        for j in 0..4000 {
+            if g.over() {
+                break;
+            }
+            let kind = g.prompt_name();
+            if ordering(kind) {
+                *kinds.entry(kind).or_insert(0usize) += 1;
+                orders[g.to_move()] += 1;
+                for &first in g.legal() {
+                    for active in [false, true] {
+                        let mut fork = g.clone();
+                        branches += 1;
+                        let mut x = rng ^ ((first as u64 + 1) << 32);
+                        let context =
+                            format!("seed {seed} step {j} {kind} first {first} active {active}");
+                        fork.step(first)
+                            .unwrap_or_else(|e| panic!("{context}: {e}"));
+                        for depth in 0..256 {
+                            if fork.over() || fork.prompt_name() == "window" {
+                                break;
+                            }
+                            steps += 1;
+                            nested += usize::from(ordering(fork.prompt_name()));
+                            let actor = fork.to_move();
+                            let mut sample = fork.clone();
+                            sample.determinize(actor, x).unwrap();
+                            fork.encode(actor, &mut before).unwrap();
+                            sample.encode(actor, &mut after).unwrap();
+                            assert!(
+                                before == after && before.iter().all(|v| v.is_finite()),
+                                "{context} depth {depth}"
+                            );
+                            assert_eq!(fork.legal(), sample.legal(), "{context} depth {depth}");
+                            assert_eq!(
+                                fork.training_actions(),
+                                sample.training_actions(),
+                                "{context} depth {depth}"
+                            );
+                            let a = if fork.prompt_name() == "priority" {
+                                let reactions: Vec<_> = fork
+                                    .training_actions()
+                                    .into_iter()
+                                    .filter(|&a| {
+                                        a != PASS
+                                            && !(EXHAUST_RUNE..EXHAUST_RUNE + 12).contains(&a)
+                                            && !(RECYCLE_RUNE..RECYCLE_RUNE + 12).contains(&a)
+                                    })
+                                    .collect();
+                                if active && !reactions.is_empty() {
+                                    responses += 1;
+                                    reactions[next(&mut x) % reactions.len()]
+                                } else {
+                                    PASS
+                                }
+                            } else {
+                                pick(&fork, &mut x)
+                            };
+                            for h in [&mut fork, &mut sample] {
+                                h.step(a).unwrap_or_else(|e| {
+                                    panic!("{context} depth {depth} action {a}: {e}")
+                                });
+                            }
+                        }
+                        assert!(
+                            fork.over() || fork.prompt_name() == "window",
+                            "{context} unresolved"
+                        );
+                    }
+                }
+            }
+            let a = pick(&g, &mut rng);
+            g.step(a)
+                .unwrap_or_else(|e| panic!("seed {seed} step {j} action {a}: {e}"));
+        }
+        assert!(g.winner().is_some(), "unresolved seed {seed}");
+    }
+    println!("{games} ordering games, menus by seat {orders:?}, {branches} branches, {steps} hidden-world checks, {responses} reactions, {nested} subsequent ordering prompts {kinds:?}");
+    assert!(orders.iter().all(|&n| n > 0));
+    assert!(kinds.contains_key("trigger_order") && kinds.contains_key("guardian"));
+    assert!(nested > 0 && responses > 0);
+}

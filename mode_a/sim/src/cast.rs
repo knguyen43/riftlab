@@ -547,14 +547,16 @@ impl Game {
 
     fn quote(&self, item: &Item) -> (Cost, u8) {
         let mut bill = self.raw_cost(item);
-        // A prescribed replay needs no Roost permission. Temporal Breach
-        // may instead take Roost's conflicting instruction for two power.
+        // An instructed play already grants permission at its specified location.
+        // A conflicting Roost instruction costs extra even on a controlled field.
         let mut destination = item.data.destination;
         if matches!(destination,Some(Field(f)) if self.field_name(f)=="Dragon Roost")
-            && (item.data.redeploy || item.data.breach_origin.is_some())
+            && (item.data.redeploy || item.data.prescribed_location.is_some())
         {
-            if item.data.breach_origin.is_some() && item.data.breach_origin != destination {
-                bill.rainbow += 2;
+            if item.data.prescribed_location.is_some()
+                && item.data.prescribed_location != destination
+            {
+                bill.rainbow += self.roost_cost(item.controller);
             }
             destination = None;
         }
@@ -1024,12 +1026,47 @@ impl Game {
             true
         }
     }
-    pub(crate) fn effect_quote(
-        &self,
-        p: usize,
-        cid: usize,
-        price: primitives::PlayPrice,
-    ) -> Option<Cost> {
+    pub(super) fn roost_cost(&self, p: usize) -> u8 {
+        2u8.saturating_sub(self.prodigies(p))
+    }
+    // FAQ Rift Herald and Temporal Breach, CR 355.17. Ambush grants
+    // permission only. Roost supplies a conflicting instruction.
+    pub(crate) fn play_at_prescribed_location(&mut self, mut play: Item, z: Zone) {
+        let owner = play.controller;
+        let id = play.source.unwrap();
+        play.data.prescribed_location = Some(z);
+        let mut locations = Vec::new();
+        for (i, dest) in ALL_ZONES
+            .into_iter()
+            .take(self.field_count() + 1)
+            .enumerate()
+        {
+            let redirect = matches!(dest,Field(f) if self.field_name(f)=="Dragon Roost")
+                && data::DRAGONS.contains(&self.cards[id].id);
+            if (dest != z && !redirect)
+                || matches!(dest,Field(f) if self.field_name(f)=="Rockfall Path")
+            {
+                continue;
+            }
+            play.data.destination = Some(dest);
+            if self.can_pay_card(&play) {
+                locations.push(LOCATION + i);
+            }
+        }
+        match locations.as_slice() {
+            [] => (),
+            &[a] => {
+                play.data.destination = Some(ALL_ZONES[a - LOCATION]);
+                self.cast_after_targets(play);
+            }
+            _ => {
+                play.data.destination = None;
+                self.prompt(owner, Decision::CastLocation(play), locations);
+            }
+        }
+    }
+
+    fn effect_price(&self, p: usize, cid: usize, price: primitives::PlayPrice) -> Option<Cost> {
         use primitives::PlayPrice;
         let c = self.cards.get(cid)?;
         if cid >= 80 || c.owner != p || !self.visible(cid, p) || self.stats(cid).forbidden {
@@ -1051,7 +1088,28 @@ impl Game {
             PlayPrice::AdjustEnergy { delta, floor } => printed.energy_delta(delta, floor),
             PlayPrice::Alternate(c) => c,
         };
-        let cost = self.cost_layers(cid, bill);
+        Some(self.cost_layers(cid, bill))
+    }
+
+    pub(crate) fn base_play_quote(
+        &self,
+        p: usize,
+        cid: usize,
+        price: primitives::PlayPrice,
+    ) -> Option<Cost> {
+        // The effect specifies base. Normal Ambush timing and its battlefield
+        // restriction do not apply to this play during resolution.
+        let cost = self.effect_price(p, cid, price)?;
+        let (bill, _) = self.pair_bill(p, cid, cost, Some(Base), false);
+        self.can_pay(p, bill).then_some(cost)
+    }
+    pub(crate) fn effect_quote(
+        &self,
+        p: usize,
+        cid: usize,
+        price: primitives::PlayPrice,
+    ) -> Option<Cost> {
+        let cost = self.effect_price(p, cid, price)?;
         self.can_declare(p, cid, self.potential(p), cost, &mut None)
             .then_some(cost)
     }
@@ -1531,11 +1589,7 @@ impl Game {
         if item.name == "Blood Rush" {
             item.data.optional = Some(true);
             let mut opts = vec![SKIP];
-            if self.units(None, None).into_iter().any(|i| {
-                let mut t = item.clone();
-                t.targets.push(i);
-                self.can_target(player, i) && self.can_pay_card(&t)
-            }) {
+            if self.volley_payable(&mut item, false) {
                 opts.push(YES);
             }
             return self.prompt(player, Decision::OptionCost(item), opts);
@@ -2020,13 +2074,6 @@ impl Game {
 
     pub(super) fn cast_rune_targets(&mut self, item: Item) {
         let p = item.controller;
-        if item.name == "sigil" && item.data.rune_targets.is_empty() && !self.runes[p].is_empty() {
-            return self.prompt(
-                p,
-                Decision::RuneTarget(item),
-                (1500..1500 + self.runes[p].len()).collect(),
-            );
-        }
         let required = matches!(item.name, "gem" | "peak_end" | "nasus")
             || (item.name == "Battle Preparations" && item.data.showoff == Some(true));
         if required && !item.data.rune_targets_done && item.data.rune_targets.len() < 2 {

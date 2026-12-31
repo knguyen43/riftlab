@@ -26,6 +26,21 @@ The Python comparison uses a test-only subclass in [verify.py](verify.py) to def
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
 
+## Combat entry, scoring and trigger order
+
+The following cases use the FAQ first, then the supplied card text and core rules where the FAQ has no specific ruling. The [combat tests](src/competitive/tests/designation.rs) include a legal Ride the Wind play and isolated fixtures for changes of control and repeated movement. All focused cases exercise both seats.
+
+| Interaction | Expected outcome |
+| --- | --- |
+| [Kha'Zix](https://www.riftboundfaq.com/rulings/cards/khazix-mutating-horror) and [Temporal Breach](https://www.riftboundfaq.com/rulings/cards/temporal-breach), CR 323.2 and 383.4.e-f | A unit joining combat by movement checks its attack or defense trigger at cleanup. Record even a failed condition. Returning the same unit cannot retry the same role in that combat. A change of control can give it the other role. Replay creates a new object that can trigger again, leaves its equipment behind and allows Hall to choose the new unit. |
+| [Abandoned Hall](https://www.riftboundfaq.com/rulings/cards/abandoned-hall) and [Astral Heron](https://www.riftboundfaq.com/rulings/cards/astral-heron), CR 383.3.d | [Counter and copy tests](src/competitive/tests/counter_qa.rs) check all six orders of Hall, Heron and Ravenbloom Student. Resolving a copy does not count as playing the first card. Counter chains include self-Defy against Lilting Lullaby and Abandon against Twilight Shroud from hand and trash. |
+| [Sigil of the Storm errata](https://www.riftboundfaq.com/rulings/card-text-updates) and [Seraphic Wyvern](https://www.riftboundfaq.com/rulings/cards/seraphic-wyvern) | [Rune tests](src/competitive/tests/channel_qa.rs) require Sigil to recycle from the runes available at resolution, including a rune channeled in response. They also check stacked Wyverns, removal in response, depleted reserves and known bottom cards. |
+| [Rift Herald](https://www.riftboundfaq.com/rulings/cards/rift-herald) and [Ezreal](https://www.riftboundfaq.com/rulings/cards/ezreal-prodigy) | [Location and cost tests](src/competitive/tests/roost.rs) distinguish prescribed base plays from Ambush permission. Dragon Roost can redirect a Dragon for the optional additional cost, even when held. Prodigy reduces that cost. Herald still requires Elder Dragon's printed power. |
+| Blood Rush, Deflect and [Heisho](https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world) | Repeat and the first target must leave a payable complete declaration. Repeated choices pay Deflect twice unless waived. A later local target can waive a remote tax. |
+| Skyfall of Areion, Nasus, Trinity Force and Illaoi, CR 470-473 | [Scoring tests](src/competitive/tests/scoring.rs) check that empowered Nasus can trigger on a hold with Skyfall. Two Skyfalls do not double that trigger. Players can order granted and native triggers together. Illaoi still scores when the final conquest point becomes a draw. |
+
+The [ordering sweep](tests/choices.rs) used 3,364 fresh games starting at seed 3,300,000. It covered all 841 ordered matchups twice per starting seat with sideboard variation. It encountered 7,890 trigger orders, 52 staged showdowns and 17 prompts in the guardian and death-replacement category. For every first choice it followed one line passing priority and one taking available responses until the next open window or game end. Across 34,024 branches it took 3,768 reactions, reached 10,100 further ordering prompts and checked 236,976 decisions against resampled hidden information. It compares the acting player's observations, legal choices and training menus and tests each selected action in both worlds. Later choices are sampled. These checks cannot establish that every resulting card effect is correct.
+
 ## Overlapping effects and target costs
 
 The [control and copy tests](src/competitive/tests/succession.rs) exercise both seats. They include synthetic positions to isolate resolution from the timing and cost of creating the position. The conclusions below use the FAQ first and the core rules for the remaining cases.
@@ -42,7 +57,7 @@ The [control and copy tests](src/competitive/tests/succession.rs) exercise both 
 
 The [interactive-choice sweep](tests/choices.rs) visits every ordered matchup with each starting seat. For every reached menu outside main and priority windows it tries every offered action, including individual rune payments, on the actual and a resampled state. It follows forced choices and checks that exploring forks preserves the parent replay. These are execution and information checks. The focused tests above assert the intended rules outcomes.
 
-The run covered 1,682 games, 256,543 menus of 21 kinds, 782,631 choices tested in both worlds and 310,026 forced continuations.
+The run covered 1,682 games, 255,404 menus of 22 kinds, 780,096 choices tested in both worlds and 307,055 forced continuations.
 
 ## Combat, replay and control changes
 
@@ -58,7 +73,7 @@ The run covered 1,682 games, 256,543 menus of 21 kinds, 782,631 choices tested i
 
 The second response sweep uses eight new seeds per ordered matchup, four per starting seat. It chooses a non-resource response whenever available in each fork. At every branch step it compares observations and legal actions with a resampled world, then steps both with the selected action. Only the original fork continues. A fork must reach game end or a main window within 192 steps. A fork can include several chains, so reaction counts do not measure stack depth.
 
-The forced-response sweep completed 6,728 games. It covered 67,187 priority windows and 84,440 response forks, including 12,221 face-down responses. It took 39,494 further responses, with at least two in 8,094 branches and a maximum of 7. All 699,353 branch steps and 699,353 hidden-world checks completed.
+The forced-response sweep completed 6,728 games. It covered 66,883 priority windows and 84,144 response forks, including 12,184 face-down responses. It took 39,425 further responses, with at least two in 8,072 branches and a maximum of 7. All 697,139 branch steps and 697,139 hidden-world checks completed.
 
 ## Simultaneous deaths and nested chains
 
@@ -85,7 +100,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 133,233 priority windows and 167,062 forks, including 24,716 face-down responses and 44,377 further responses. All 1,334,771 branch steps and 337,251 hidden-world checks completed. The full suite passed 445 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 133,306 priority windows and 166,983 forks, including 24,706 face-down responses and 44,550 further responses. All 1,332,172 branch steps and 336,690 hidden-world checks completed. The full suite passed 465 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 
