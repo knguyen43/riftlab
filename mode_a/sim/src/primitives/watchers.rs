@@ -318,9 +318,12 @@ impl Game {
     }
     pub(crate) fn detach(&mut self, id: usize) {
         if let Some(u) = self.cards[id].attached_to {
-            if self.cards[u].copy_gear == Some(id) {
-                self.cards[u].copied = None;
-                self.cards[u].copy_gear = None;
+            if let Some(ex) = &mut self.extra {
+                if let Some(i) = ex.spectacles.iter().position(|r| r.0 == id) {
+                    ex.spectacles.remove(i);
+                    self.cards[u].copied =
+                        ex.spectacles.iter().rev().find(|r| r.1 == u).map(|r| r.2);
+                }
             }
             self.notice(Moment::Detached, self.cards[id].owner, Some(id), 1);
             self.cards[id].attached_to = None;

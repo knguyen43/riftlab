@@ -437,6 +437,7 @@ impl Game {
                 self.events
                     .push(Self::script_event(q, native_effect::DISCARD_ONE, &[]));
             }
+            Bellows(item) => self.resolve_bellows(item, Some(ALL_ZONES[a - LOCATION])),
             LocationPair(mut item) => {
                 let z = ALL_ZONES[a - LOCATION];
                 if item.data.destination.is_none() {
@@ -951,12 +952,16 @@ impl Game {
                     self.finish_kill(id, Some(b))
                 }
             }
-            Event::BladeDraw(id, p) => {
-                if self.is_board(id)
-                    || self.cards[id].zone == Trash
-                    || (id >= 80 && self.cards[id].zone == Banish)
-                {
-                    self.draw(p, 2);
+            Event::BladeDraw {
+                unit,
+                incarnation,
+                controller,
+                killed,
+            } => {
+                if killed {
+                    self.draw(controller, 2);
+                } else if self.is_board(unit) && self.cards[unit].incarnation == incarnation {
+                    self.draw(self.cards[unit].owner, 2);
                 }
             }
             Event::PocketGold(id, p) => {

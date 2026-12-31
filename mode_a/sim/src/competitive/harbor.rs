@@ -33,7 +33,7 @@ impl Game {
             return false;
         };
         let label = tags()[tag];
-        let has = if u >= 80 {
+        let has = if self.token_code(u).is_some() {
             match label {
                 "Mech" => self.is_mech(u),
                 "Bird" => self.is_bird(u),

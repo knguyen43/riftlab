@@ -87,6 +87,8 @@ pub(crate) struct Extra {
     pub(crate) opening: Option<[native_effect::Setup; 2]>,
     pub(crate) emitted: usize,
     pub(crate) tokens: Vec<&'static Token>,
+    // In attachment order: equipment, wearer, copyable traits.
+    pub(crate) spectacles: Vec<(usize, usize, Identity)>,
     pub(super) history: [[i32; 5]; 2],
     pub(super) counters: Vec<(Binding, u8, i32)>,
     pub(super) window: [Vec<usize>; 2],
@@ -141,9 +143,6 @@ impl Game {
             return Err(err);
         }
         Ok(g)
-    }
-    pub(super) fn token_def(&self, id: usize) -> &'static Def {
-        &self.extra.as_ref().expect("token state").tokens[id - 80].spec
     }
     fn extras(&mut self) -> &mut Extra {
         self.extra.get_or_insert_with(Default::default)

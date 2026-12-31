@@ -26,6 +26,24 @@ The Python comparison uses a test-only subclass in [verify.py](verify.py) to def
 
 See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large declaration sweep passes priority. It does not exhaust response permutations, layered control changes, arbitrary simultaneous costs or hidden-information strategy. No competitive strength inference follows from the random outcomes.
 
+## Overlapping effects and target costs
+
+The [control and copy tests](src/competitive/tests/succession.rs) exercise both seats. They include synthetic positions to isolate resolution from the timing and cost of creating the position. The conclusions below use the FAQ first and the core rules for the remaining cases.
+
+| Interaction | Expected outcome |
+| --- | --- |
+| [Akshan, Mischievous](https://www.riftboundfaq.com/rulings/cards/akshan-mischievous) | The newest remaining control effect wins. Removing an older effect preserves a newer attachment. All six departure orders for three sources restore the starting controller. Replayed equipment starts fresh. |
+| [Hidden Blade](https://www.riftboundfaq.com/rulings/cards/hidden-blade) | Distinguish an actual token kill from Smite banishment. Draw after a kill or a Guardian Angel rescue, but skip the draw when Smite replaces the kill with banishment. |
+| [Shady Spectacles](https://www.riftboundfaq.com/rulings/cards/shady-spectacles) | Copy the source's current copyable identity. Intrinsic Sprite Temporary transfers while Mirror Image's separate grant does not. Detaching one equipment restores the newest remaining copy, even if its template left play. The tests also cover Bird Deflect, Mech, Packed Amphitheater and Decree of Unity. |
+| [Heisho](https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world) and CR 359.3.e | Moonfall chooses the battlefield itself. Heisho waives remote Deflect. The field still needs a friendly unit at resolution, which can be a different unit. |
+| [Repeated choices](https://www.riftboundfaq.com/rulings/cards/irelia-fervent), CR 809.1.c and 356 | Charge Deflect per choice. Heisho waives Deflect only. Sandswept Tomb reduces the combined cost. [Payment tests](src/competitive/tests/targeting_fees.rs) check exact and insufficient budgets, future mandatory hits, reversed order and Repeat. |
+| Bellows Breath and Flash, CR 355.11.b.1 | When legal targets separate, choose a location and hit its full surviving group. Repeat has a separate group. [Resolution tests](src/competitive/tests/split_targets.rs) include 125 configurations per seat across base, three fields and removal. |
+| CR 056.2, 186.1 and 422.4 | [Deck placement tests](src/primitives/interactions/placement.rs) check both owners' remembered positions after a borrowed card goes to the top or bottom. Departing tokens do not change deck memory. A facedown exit is revealed, while a private hand insertion can remain private. |
+
+The [interactive-choice sweep](tests/choices.rs) visits every ordered matchup with each starting seat. For every reached menu outside main and priority windows it tries every offered action, including individual rune payments, on the actual and a resampled state. It follows forced choices and checks that exploring forks preserves the parent replay. These are execution and information checks. The focused tests above assert the intended rules outcomes.
+
+The run covered 1,682 games, 256,543 menus of 21 kinds, 782,631 choices tested in both worlds and 310,026 forced continuations.
+
 ## Combat, replay and control changes
 
 [Ten focused tests](src/competitive/tests/collisions.rs) exercise both seats. Some cases directly change control during priority to isolate resolution checks. They test the resulting state without asserting that every setup can occur in a registered game.
@@ -40,7 +58,7 @@ See [cross-pool coverage](CROSS_POOL.md) for interaction limits. The large decla
 
 The second response sweep uses eight new seeds per ordered matchup, four per starting seat. It chooses a non-resource response whenever available in each fork. At every branch step it compares observations and legal actions with a resampled world, then steps both with the selected action. Only the original fork continues. A fork must reach game end or a main window within 192 steps. A fork can include several chains, so reaction counts do not measure stack depth.
 
-The forced-response sweep completed 6,728 games. It covered 67,229 priority windows and 84,497 response forks, including 12,223 face-down responses. It took 39,545 further responses, with at least two in 8,094 branches and a maximum of 7. All 699,827 branch steps and 699,827 hidden-world checks completed.
+The forced-response sweep completed 6,728 games. It covered 67,187 priority windows and 84,440 response forks, including 12,221 face-down responses. It took 39,494 further responses, with at least two in 8,094 branches and a maximum of 7. All 699,353 branch steps and 699,353 hidden-world checks completed.
 
 ## Simultaneous deaths and nested chains
 
@@ -67,7 +85,7 @@ The [focused response tests](src/competitive/tests/response.rs) fork after decla
 
 The reaction sweep plays 13,456 games, covering each of 841 ordered matchups 16 times. At sampled priority windows it forks every legal response other than passing and ordinary rune actions. Each fork follows up to 48 choices or stops earlier at a main action window or game end. At every fifth branch step it resamples hidden information and compares the acting player's complete observation and legal menu. It also checks the original observation after exploring siblings. This detects crashes, stalls in the main game and information changes. It cannot certify every branch outcome or cover all possible response orders.
 
-The rerun covered 133,274 priority windows and 167,155 forks, including 24,723 face-down responses and 44,382 further responses. All 1,335,025 branch steps and 337,319 hidden-world checks completed. The full suite passed 423 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
+The rerun covered 133,233 priority windows and 167,062 forks, including 24,716 face-down responses and 44,377 further responses. All 1,334,771 branch steps and 337,251 hidden-world checks completed. The full suite passed 445 Rust tests and 13 Python tests. Run the reaction sweep alone with `cargo test --release --locked --offline --test responses -- --ignored --nocapture`.
 
 ## Simulator benchmark
 

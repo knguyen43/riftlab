@@ -158,8 +158,7 @@ impl Game {
                         })
                     };
                     if let Some(u) = original {
-                        self.cards[id].reflection = Some(self.defn(u));
-                        self.cards[id].reflection_mech = self.is_mech(u);
+                        self.cards[id].reflection = Some(self.identity(u));
                     }
                     self.cards[id].temporary_copy = true;
                 }

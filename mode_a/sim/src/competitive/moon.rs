@@ -99,7 +99,12 @@ impl Game {
                 self.events.push(Event::LunarReveal(p));
             }
             "Moonfall" => {
-                if let Some(z) = item.data.destination {
+                // The battlefield itself is a target (CR 355.7, 359.3.e).
+                if let Some(z) = item
+                    .data
+                    .destination
+                    .filter(|&z| !self.units(Some(p), Some(z)).is_empty())
+                {
                     if let Some(id) = target.filter(|&i| self.cards[i].owner != p) {
                         self.move_cards(&[id], z, p);
                     }

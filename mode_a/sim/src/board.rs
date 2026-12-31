@@ -985,11 +985,22 @@ impl Game {
             return self.return_card(cid, Banish);
         }
         let zone = self.cards[cid].zone;
-        // Deathgrip's erratum requires the chosen unit's own kill. A dead
-        // token and a banished token have the same final zone.
-        if let Some(Event::GrayFinish(item, _, killed)) = self.events.last_mut() {
-            *killed |= item.targets.first() == Some(&cid)
-                && item.refs.first() == Some(&self.cards[cid].incarnation);
+        // Track the actual kill, not the zone. Dead and banished tokens
+        // share storage, and a replacement can kill a different object.
+        match self.events.last_mut() {
+            Some(Event::GrayFinish(item, _, killed)) => {
+                *killed |= item.targets.first() == Some(&cid)
+                    && item.refs.first() == Some(&self.cards[cid].incarnation);
+            }
+            Some(Event::BladeDraw {
+                unit,
+                incarnation,
+                killed,
+                ..
+            }) => {
+                *killed |= *unit == cid && *incarnation == self.cards[cid].incarnation;
+            }
+            _ => (),
         }
         let repeats = self.deathknell_count(cid, p, batch);
         if self.bomb(cid) {

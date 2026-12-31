@@ -370,10 +370,7 @@ impl Game {
             }
             Attribute::Not(t) => s.card(self, t) != Some(id),
             Attribute::Matches(t) => s.card(self, t).is_some_and(|j| {
-                self.name(j) == d.name
-                    && (id < 80
-                        || self.extra.as_ref().unwrap().tokens[id - 80].code
-                            == self.extra.as_ref().unwrap().tokens[j - 80].code)
+                self.name(j) == d.name && self.token_code(id) == self.token_code(j)
             }),
             Attribute::AttachedTo(t) => c.attached_to.is_some() && c.attached_to == s.card(self, t),
             Attribute::AwayFrom(t) => s

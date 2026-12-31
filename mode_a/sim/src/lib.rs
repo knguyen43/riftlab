@@ -137,15 +137,27 @@ struct Rune {
     exhausted: bool,
     id: u32,
 }
+// Copy effects snapshot traits, without changing the physical card or token.
+// Never refer back to the source slot, which can leave play and be reused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Identity {
+    Printed(usize),
+    Token(&'static primitives::Token),
+}
+impl Identity {
+    fn definition(self) -> &'static Def {
+        match self {
+            Self::Printed(i) => &DEFS[i],
+            Self::Token(t) => &t.spec,
+        }
+    }
+}
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Card {
-    reflection: Option<&'static Def>,
-    reflection_mech: bool,
+    reflection: Option<Identity>,
     temporary_copy: bool,
     smite: bool,
-    copied: Option<&'static Def>,
-    copy_gear: Option<usize>,
-    copied_mech: bool,
+    copied: Option<Identity>,
     shield: i16,
     empowered: u8,
     assault: i16,
@@ -264,7 +276,12 @@ enum Event {
     Kill(usize),
     BatchKill(Vec<usize>, u32),
     DeferredDeath(usize, u32),
-    BladeDraw(usize, usize),
+    BladeDraw {
+        unit: usize,
+        incarnation: u32,
+        controller: usize,
+        killed: bool,
+    },
     PocketGold(usize, usize),
     ArcHit(usize, usize, u32),
     Rescue(usize),
@@ -305,6 +322,7 @@ enum Decision {
     Discover(Item),
     ChoosePlayer,
     LocationPair(Item),
+    Bellows(Item),
     LuxPay(Item),
     Resist(usize),
     Peak,
@@ -411,15 +429,27 @@ impl Game {
         self.actions.clear();
         self.decision = None;
     }
+    fn identity(&self, id: usize) -> Identity {
+        let c = &self.cards[id];
+        c.copied.or(c.reflection).unwrap_or_else(|| {
+            if id < 80 {
+                Identity::Printed(c.id)
+            } else {
+                Identity::Token(self.extra.as_ref().expect("token state").tokens[id - 80])
+            }
+        })
+    }
+    fn token_code(&self, id: usize) -> Option<u16> {
+        match self.identity(id) {
+            Identity::Token(t) => Some(t.code),
+            _ => None,
+        }
+    }
+    fn in_catalog_group(&self, id: usize, group: &[usize]) -> bool {
+        matches!(self.identity(id),Identity::Printed(index) if group.contains(&index))
+    }
     fn defn(&self, cid: usize) -> &'static Def {
-        if let Some(d) = self.cards[cid].copied.or(self.cards[cid].reflection) {
-            return d;
-        }
-        if cid < 80 {
-            &DEFS[self.cards[cid].id]
-        } else {
-            self.token_def(cid)
-        }
+        self.identity(cid).definition()
     }
     fn name(&self, cid: usize) -> &'static str {
         self.defn(cid).name
@@ -520,8 +550,7 @@ impl Game {
     }
     fn before_fiora_shield(&self, cid: usize) -> i16 {
         let c = &self.cards[cid];
-        let shield = cid < 80
-            && c.id == ORIANNA_ID
+        let shield = self.identity(cid) == Identity::Printed(ORIANNA_ID)
             && self
                 .combat
                 .as_ref()

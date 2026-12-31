@@ -29,18 +29,35 @@ impl Game {
         if self.pair().is_none_or(|s| s.taken.is_empty()) {
             return;
         }
-        let records = std::mem::take(&mut self.pair_mut().taken);
-        for r @ (u, g, k, old) in records {
-            if g == id {
+        // CR 479.2, 482: remove only the expired effects. A newer
+        // effect on the same gear keeps its attachment and timestamp.
+        let mut affected = Vec::new();
+        self.pair_mut().taken.retain(|r| {
+            if r.gear == id {
+                return false;
+            }
+            if r.source == id {
+                affected.push(*r);
+                return false;
+            }
+            true
+        });
+        for effect in affected {
+            let g = effect.gear;
+            if !self.is_board(g) || self.cards[g].incarnation != effect.incarnation {
                 continue;
             }
-            if u != id {
-                self.pair_mut().taken.push(r);
-                continue;
-            }
-            if self.cards[g].incarnation == k && self.is_board(g) {
+            let controller = self
+                .pair()
+                .unwrap()
+                .taken
+                .iter()
+                .rev()
+                .find(|r| r.gear == g && r.incarnation == effect.incarnation)
+                .map_or(effect.original, |r| r.controller);
+            if self.cards[g].owner != controller {
                 self.detach(g);
-                self.cards[g].owner = old;
+                self.cards[g].owner = controller;
                 self.cards[g].zone = Base;
             }
         }
@@ -106,7 +123,20 @@ impl Game {
                         self.detach(g);
                         self.cards[g].zone = Base;
                         self.cards[g].owner = p;
-                        self.pair_mut().taken.push((u, g, c.incarnation, c.owner));
+                        let original = self
+                            .pair()
+                            .unwrap()
+                            .taken
+                            .iter()
+                            .find(|r| r.gear == g && r.incarnation == c.incarnation)
+                            .map_or(c.owner, |r| r.original);
+                        self.pair_mut().taken.push(GearControl {
+                            source: u,
+                            gear: g,
+                            incarnation: c.incarnation,
+                            original,
+                            controller: p,
+                        });
                         if self.defn(g).equipment {
                             self.attach(g, u);
                         }

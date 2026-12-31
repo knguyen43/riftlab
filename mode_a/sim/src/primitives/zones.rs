@@ -91,14 +91,21 @@ impl Game {
         }
     }
     pub(super) fn place_card(&mut self, id: usize, to: Placement) {
-        let owner = self.cards[id].owner;
         let dest = match to {
             Placement::Hand => Hand,
             Placement::Trash => Trash,
             Placement::Banish => Banish,
             Placement::Top | Placement::Bottom => Deck,
         };
-        let public = self.visible(id, 1 - owner);
+        // CR 186.1. A token leaves play without entering deck memory.
+        if id >= 80 || dest != Deck {
+            return self.return_card(id, dest);
+        }
+        // CR 056.2. Match return_card's physical owner, even when the
+        // current controller borrowed the card from the other seat.
+        let owner = id / 40;
+        // CR 422.4. A facedown card is revealed as it leaves its zone.
+        let public = matches!(self.cards[id].zone, Hidden(_)) || self.visible(id, 1 - owner);
         if to == Placement::Top
             && self.known_top[owner].is_some()
             && self.extras().inspect[owner].is_empty()
@@ -107,9 +114,6 @@ impl Game {
             self.extras().inspect[owner].push(top);
         }
         self.return_card(id, dest);
-        if id >= 80 || dest != Deck {
-            return;
-        }
         if to == Placement::Top {
             // return_card already appended this physical card once.
             self.deck[owner].rotate_right(1);

@@ -2,12 +2,11 @@
 use super::*;
 impl Game {
     pub(crate) fn is_temporary(&self, id: usize) -> bool {
-        if id < 80 {
-            matches!(self.name(id), "Spinning Axe" | "Sprite Fountain")
-        } else {
-            let token = self.extra.as_ref().unwrap().tokens[id - 80];
-            self.cards[id].temporary_copy || token.code == SPRITE.code || token.temporary
-        }
+        self.cards[id].temporary_copy
+            || match self.identity(id) {
+                Identity::Printed(i) => matches!(DEFS[i].name, "Spinning Axe" | "Sprite Fountain"),
+                Identity::Token(token) => token.code == SPRITE.code || token.temporary,
+            }
     }
     pub(crate) fn legend_bill(&self, p: usize) -> Option<(&'static str, Cost)> {
         let (name, energy) = match DEFS[self.legend_id(p)].name {

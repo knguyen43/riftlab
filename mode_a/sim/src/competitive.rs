@@ -1,5 +1,14 @@
 //! Shared state for the two supplied tournament registrations.
 use super::*;
+#[derive(Clone, Copy, Debug)]
+struct GearControl {
+    source: usize,
+    gear: usize,
+    incarnation: u32,
+    original: usize,
+    controller: usize,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(super) struct State {
     fields: [[usize; 3]; 2],
@@ -20,7 +29,7 @@ pub(super) struct State {
     pub(super) lost_karthus: Option<(u32, [usize; 2])>,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
     pub(super) mighty: [Vec<(usize, u32, bool)>; 2],
-    pub(super) taken: Vec<(usize, usize, u32, usize)>,
+    taken: Vec<GearControl>,
     pub(super) pursuit: Vec<(usize, u32)>,
     pub(super) conquered: Vec<(usize, u32)>,
     pub(super) ganking: Vec<(usize, u32)>,
@@ -590,11 +599,8 @@ impl Game {
                         .units(Some(1 - p), Some(Field(b.field)))
                         .iter()
                         .any(|&i| {
-                            if i < 80 {
-                                data::FURY_CARDS.contains(&self.cards[i].id)
-                            } else {
-                                self.defn(i).domain == Some(Domain::Fury)
-                            }
+                            self.in_catalog_group(i, data::FURY_CARDS)
+                                || self.defn(i).domain == Some(Domain::Fury)
                         })
             }) || self.stack.iter().any(|t| {
                 t.controller != p
@@ -622,9 +628,7 @@ impl Game {
                 "Brittle Steel" | "An Offer You Can't Refuse" => self.defn(id).gear,
                 "Decree of Focus" => self.fury_threat(p, id),
                 "Decree of Unity" => {
-                    self.cards[id].owner != p
-                        && id < 80
-                        && data::CHAOS_CARDS.contains(&self.cards[id].id)
+                    self.cards[id].owner != p && self.in_catalog_group(id, data::CHAOS_CARDS)
                 }
                 "Decree of Insight" => {
                     self.cards[id].owner != p
@@ -647,17 +651,7 @@ impl Game {
 
 impl Game {
     pub(super) fn is_mech(&self, id: usize) -> bool {
-        if self.cards[id].copied.is_some() {
-            return self.cards[id].copied_mech;
-        }
-        if self.cards[id].reflection.is_some() {
-            return self.cards[id].reflection_mech;
-        }
-        if id < 80 {
-            data::MECHS.contains(&self.cards[id].id)
-        } else {
-            self.extra.as_ref().unwrap().tokens[id - 80].code == 0x4d45
-        }
+        self.in_catalog_group(id, data::MECHS) || self.token_code(id) == Some(0x4d45)
     }
     pub(super) fn pair_shield(&self, id: usize) -> i16 {
         let Some(combat) = &self.combat else { return 0 };

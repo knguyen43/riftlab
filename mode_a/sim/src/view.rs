@@ -77,6 +77,7 @@ impl Decision {
             Sing(_) | Tempest(_) | Discover(_) => 24,
             ChoosePlayer => 9,
             LocationPair(_) => 5,
+            Bellows(_) => 26,
             LuxPay(_) => 8,
             Resist(_) | Peak => 9,
             Raid(_) | Divide(..) => 24,
@@ -123,6 +124,7 @@ impl Decision {
             | Tempest(t)
             | Discover(t)
             | LocationPair(t)
+            | Bellows(t)
             | LuxPay(t)
             | DiscardKill(t)
             | SpellPower(t)
@@ -287,7 +289,7 @@ impl Game {
                 row[NUM_FEATURES + self.rel(i, v) * 4 + c.id - 30] = 1.;
             }
             let b = &mut row[self.rel(i, v) * 64..][..64];
-            let d = c.copied.unwrap_or(&DEFS[c.id]);
+            let d = self.defn(i);
             if c.id < 30 {
                 b[c.id] = 1.;
             }
@@ -325,7 +327,7 @@ impl Game {
                     b[53] = known[i] as f32 / 40.;
                 }
             }
-            let shield = c.id == ORIANNA_ID
+            let shield = self.identity(i) == Identity::Printed(ORIANNA_ID)
                 && self
                     .combat
                     .as_ref()
@@ -345,11 +347,13 @@ impl Game {
             b[62] = bit(c.zone == Hidden(2));
             b[63] = c.assault as f32 / 12.;
             b[54..62].copy_from_slice(&[
-                bit(matches!(c.id, IRELIA_ID | VEX_ID)
-                    || (c.zone.board()
-                        && (matches!(d.name, "Pouty Poro" | "Steel Paws" | "Nasus, Ascended")
-                            || c.empowered == 3
-                            || self.fiora_keywords(i)))),
+                bit(
+                    matches!(self.identity(i), Identity::Printed(IRELIA_ID | VEX_ID))
+                        || (c.zone.board()
+                            && (matches!(d.name, "Pouty Poro" | "Steel Paws" | "Nasus, Ascended")
+                                || c.empowered == 3
+                                || self.fiora_keywords(i))),
+                ),
                 d.might as f32 / 12.,
                 bit(d.unit),
                 might as f32 / 12.,

@@ -25,6 +25,92 @@ impl Game {
             },
         ))
     }
+    // Does this prefix admit a complete payable declaration? For compulsory
+    // repeated hits, the cheapest remaining target can be repeated. Only a
+    // previously unchosen Heisho/Tomb can make a more expensive prefix legal.
+    pub(crate) fn volley_payable(&self, item: &mut Item, closing: bool) -> bool {
+        let p = item.controller;
+        let n = item.targets.len();
+        let mandatory = match item.name {
+            "Falling Star" => 2,
+            "Icathian Rain" => 6,
+            _ => 0,
+        };
+        let repeat = item.name == "Bellows Breath"
+            && item.data.optional == Some(true)
+            && item.data.split.is_none();
+        let group = &item.targets[item.data.split.unwrap_or(0)..];
+        let limit = if item.name == "Bellows Breath" { 3 } else { 2 };
+        let more = if mandatory > 0 {
+            n < mandatory
+        } else {
+            !closing && group.len() < limit
+        };
+        if mandatory <= n && self.can_pay_card(item) {
+            return true;
+        }
+        if !more && !repeat {
+            return false;
+        }
+        let loc = if item.name == "Bellows Breath" {
+            group.first().map(|&i| self.cards[i].zone)
+        } else {
+            None
+        };
+        let mut discounts = vec![];
+        let mut cheapest = None;
+        for id in self.units(None, None) {
+            if !self.can_target(p, id) {
+                continue;
+            }
+            if mandatory > 0 {
+                let tax = self.deflect(p, id);
+                if cheapest.is_none_or(|(min, _)| tax < min) {
+                    cheapest = Some((tax, id));
+                }
+            }
+            let zone = self.cards[id].zone;
+            if !matches!(zone,Field(f) if self.at_heisho(id) || (self.field_name(f)=="Sandswept Tomb"&&self.cards[id].owner==p))
+            {
+                continue;
+            }
+            if item.targets.iter().any(|&i| {
+                self.cards[i].zone == zone && (self.at_heisho(i) || self.cards[i].owner == p)
+            }) {
+                continue;
+            }
+            if more && loc.is_none_or(|z| z == zone) {
+                discounts.push((id, false));
+            }
+            if repeat {
+                discounts.push((id, true));
+            }
+        }
+        if let Some((_, id)) = cheapest {
+            item.targets.resize(mandatory, id);
+            let ok = self.can_pay_card(item);
+            item.targets.truncate(n);
+            if ok {
+                return true;
+            }
+        }
+        // Only add choices that unlock a new discount, so this recursion
+        // is bounded by the number of battlefields, not the hit count.
+        for (id, next) in discounts {
+            let split = item.data.split;
+            if next {
+                item.data.split = Some(n);
+            }
+            item.targets.push(id);
+            let ok = self.volley_payable(item, false);
+            item.targets.pop();
+            item.data.split = split;
+            if ok {
+                return true;
+            }
+        }
+        false
+    }
     pub(crate) fn volley(&mut self, mut item: Item, done: bool) {
         let p = item.controller;
         let (limit, optional) = match item.name {
@@ -39,12 +125,12 @@ impl Game {
         if item.name == "Bellows Breath" && item.data.optional.is_none() {
             item.data.optional = Some(true);
             let mut opts = vec![SKIP];
-            if self.can_pay_card(&item) {
+            if self.volley_payable(&mut item, false) {
                 opts.push(YES);
             }
             if self.prodigies(p) == 1 {
                 item.data.discount_power = true;
-                if self.can_pay_card(&item) {
+                if self.volley_payable(&mut item, false) {
                     opts.push(4);
                 }
                 item.data.discount_power = false;
@@ -57,7 +143,7 @@ impl Game {
         let start = item.data.split.unwrap_or(0);
         if !done && item.targets.len() - start < limit {
             let mut menu = vec![];
-            if optional {
+            if optional && self.volley_payable(&mut item, true) {
                 menu.push(YES);
             }
             for id in self.units(None, None) {
@@ -72,7 +158,7 @@ impl Game {
                     continue;
                 }
                 item.targets.push(id);
-                if self.can_pay_card(&item) {
+                if self.volley_payable(&mut item, false) {
                     menu.push(self.card_action(id, p));
                 }
                 item.targets.pop();
@@ -202,7 +288,8 @@ impl Game {
                     }
                 }
             }
-            "Bellows Breath" | "Falling Star" | "Icathian Rain" | "Singularity" | "tracker" => {
+            "Bellows Breath" => self.resolve_bellows(item.clone(), None),
+            "Falling Star" | "Icathian Rain" | "Singularity" | "tracker" => {
                 let amount = match item.name {
                     "Falling Star" => 3,
                     "Singularity" => 6,
@@ -220,5 +307,39 @@ impl Game {
             _ => return false,
         }
         true
+    }
+
+    // CR 355.11.b.1: after reactions, each remaining location is a maximal
+    // subset. The caster chooses a location, never individual survivors.
+    pub(crate) fn resolve_bellows(&mut self, mut item: Item, selected: Option<Zone>) {
+        let p = item.controller;
+        let end = item.data.split.unwrap_or(item.targets.len());
+        let hits: Vec<_> = (0..end)
+            .filter_map(|i| self.valid_target(&item, i))
+            .collect();
+        if selected.is_none() {
+            let menu: Vec<_> = self
+                .locations()
+                .filter(|&z| hits.iter().any(|&id| self.cards[id].zone == z))
+                .map(|z| LOCATION + z.index())
+                .collect();
+            if menu.len() > 1 {
+                return self.prompt(p, Decision::Bellows(item), menu);
+            }
+        }
+        for id in hits {
+            if selected.is_none_or(|z| self.cards[id].zone == z) {
+                if let Err(err) = self.deal_from(p, id, 1) {
+                    return self.fail(err);
+                }
+            }
+        }
+        // Repeat has its own target group. Keep its original references,
+        // including when the first execution had no remaining legal hits.
+        if item.data.split.take().is_some() {
+            item.targets.drain(..end);
+            item.refs.drain(..end.min(item.refs.len()));
+            self.resolve_bellows(item, None);
+        }
     }
 }

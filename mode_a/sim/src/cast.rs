@@ -508,6 +508,23 @@ impl Game {
         if item.name == "Rampage" && item.data.optional == Some(true) && self.prodigies(p) == 0 {
             cost = cost.with_power(Domain::Body, cost.power(Domain::Body) + 1);
         }
+        if item.name == "Bellows Breath" && item.data.optional == Some(true) {
+            let k = self.prodigies(p);
+            cost.energy += u8::from(k == 0 || (k == 1 && item.data.discount_power));
+            cost.extra[2] += u8::from(k == 0 || (k == 1 && !item.data.discount_power));
+        }
+        // CR 809.1.c: count choices, not distinct cards. Heisho removes
+        // only Deflect. Apply reductions after all additional costs (CR 356).
+        let heisho_field = item.name == "Moonfall"
+            && matches!(item.data.destination, Some(Field(f)) if self.field_name(f)=="Heisho, Shell of the World");
+        if item.name != "Decree of Insight"
+            && !heisho_field
+            && !item.targets.iter().any(|&id| self.at_heisho(id))
+        {
+            for &cid in &item.targets {
+                cost.rainbow = cost.rainbow.saturating_add(self.deflect(p, cid));
+            }
+        }
         if item.kind == "spell" {
             for f in 0..2 {
                 if self.field_name(f) == "Sandswept Tomb"
@@ -524,20 +541,6 @@ impl Game {
                     }
                 }
             }
-        }
-        if item.name == "Decree of Insight" || item.targets.iter().any(|&id| self.at_heisho(id)) {
-            return cost;
-        }
-        if item.name == "Bellows Breath" && item.data.optional == Some(true) {
-            let k = self.prodigies(p);
-            cost.energy += u8::from(k == 0 || (k == 1 && item.data.discount_power));
-            cost.extra[2] += u8::from(k == 0 || (k == 1 && !item.data.discount_power));
-        }
-        for (i, &cid) in item.targets.iter().enumerate() {
-            if item.targets[..i].contains(&cid) {
-                continue;
-            }
-            cost.rainbow += self.deflect(p, cid);
         }
         cost
     }
@@ -781,6 +784,64 @@ impl Game {
                 _ => Units::for_actor(self, p).candidates(name, &[], pool, cost),
             }
     }
+    fn field_priced_pair(&self, name: &str) -> bool {
+        target_count(name) == 2
+            && (0..self.field_count()).any(|f| {
+                matches!(
+                    self.field_name(f),
+                    "Sandswept Tomb" | "Heisho, Shell of the World"
+                )
+            })
+    }
+    // A second target may change the price of the first. Use the normal
+    // structural restrictions, then price the completed pair exactly.
+    fn priced_pair_choices(&self, item: &Item) -> u128 {
+        let p = item.controller;
+        let any = Pool {
+            any_power: u8::MAX,
+            ..Default::default()
+        };
+        let units = Units::for_actor(self, p);
+        let choices = |selected: &[usize]| match item.name {
+            "Switcheroo" | "Smoke and Mirrors" => self.extra_targets(
+                p,
+                item.name,
+                selected,
+                any,
+                Cost::FREE,
+                item.data.hidden.then_some(item.data.hidden_field),
+            ),
+            _ => units.candidates(item.name, selected, any, Cost::FREE),
+        };
+        let mut result = 0;
+        let mut t = item.clone();
+        let mut ids = choices(&item.targets);
+        while ids != 0 {
+            let id = ids.trailing_zeros() as usize;
+            ids &= ids - 1;
+            t.targets.push(id);
+            let mut valid = (t.targets.len() == 2 || item.name == "Flash") && self.can_pay_card(&t);
+            if !valid && t.targets.len() == 1 {
+                let mut seconds = choices(&t.targets);
+                while seconds != 0 {
+                    let second = seconds.trailing_zeros() as usize;
+                    seconds &= seconds - 1;
+                    t.targets.push(second);
+                    valid = self.can_pay_card(&t);
+                    t.targets.pop();
+                    if valid {
+                        break;
+                    }
+                }
+            }
+            t.targets.pop();
+            if valid {
+                result |= 1 << id;
+            }
+        }
+        result
+    }
+
     fn can_declare(
         &self,
         p: usize,
@@ -824,6 +885,34 @@ impl Game {
                         ..cost
                     })
             });
+        }
+        if def.spell
+            && (self.field_priced_pair(def.name)
+                || matches!(
+                    def.name,
+                    "Falling Star" | "Icathian Rain" | "Singularity" | "Bellows Breath"
+                ))
+        {
+            let mut probe = Item {
+                name: def.name,
+                controller: p,
+                kind: "spell",
+                source: Some(cid),
+                data: Data {
+                    quoted_cost: Some(cost),
+                    ..Data::default()
+                },
+                ..Item::default()
+            };
+            if let Hidden(f) = card.zone {
+                probe.data.hidden = true;
+                probe.data.hidden_field = f;
+            }
+            if target_count(def.name) == 2 {
+                return (def.name == "Flash" && self.can_pay_card(&probe))
+                    || self.priced_pair_choices(&probe) != 0;
+            }
+            return self.volley_payable(&mut probe, false);
         }
         if def.name == "Angle Shot" {
             let test = Item {
@@ -896,15 +985,6 @@ impl Game {
         }
         if def.name == "Alpha Strike" {
             return self.alpha_choices(p, total, cost).next().is_some();
-        }
-        if matches!(def.name, "Falling Star" | "Icathian Rain") {
-            return self.units(None, None).into_iter().any(|id| {
-                self.can_target(p, id)
-                    && total.covers(Cost {
-                        rainbow: cost.rainbow + self.deflect(p, id),
-                        ..cost
-                    })
-            });
         }
         if is_counter(def.name) {
             self.stack
@@ -1629,8 +1709,9 @@ impl Game {
                 self.quote(&item)
             };
             total.any_power = total.any_power.saturating_add(credit);
-            let mut mask = if item.kind == "spell" && item.targets.is_empty() && !total.covers(bill)
-            {
+            let mut mask = if item.kind == "spell" && self.field_priced_pair(item.name) {
+                self.priced_pair_choices(&item)
+            } else if item.kind == "spell" && item.targets.is_empty() && !total.covers(bill) {
                 self.tomb_targets(
                     p,
                     item.name,
@@ -1696,7 +1777,7 @@ impl Game {
                 }
             };
             let mut actions = self.recycle_actions();
-            if item.name == "Flash" {
+            if item.name == "Flash" && self.can_pay_card(&item) {
                 actions.push(YES);
             }
             while mask != 0 {

@@ -11,10 +11,10 @@ const SWAP: Cost = Cost {
 };
 impl Game {
     pub(crate) fn is_shadow(&self, id: usize) -> bool {
-        id >= 80 && self.extra.as_ref().unwrap().tokens[id - 80].code == SHADOW.code
+        self.token_code(id) == Some(SHADOW.code)
     }
     pub(crate) fn is_bird(&self, id: usize) -> bool {
-        id >= 80 && self.extra.as_ref().unwrap().tokens[id - 80].code == BIRD.code
+        self.token_code(id) == Some(BIRD.code)
     }
     pub(crate) fn prodigies(&self, p: usize) -> u8 {
         if self.pair().is_none() {

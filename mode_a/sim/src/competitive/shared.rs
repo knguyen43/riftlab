@@ -8,7 +8,7 @@ impl Game {
         let c = &self.cards[id];
         let local = match c.zone {
             Field(f) => match self.field_name(f) {
-                "Packed Amphitheater" if id < 80 && data::CHAMPIONS.contains(&c.id) => 1,
+                "Packed Amphitheater" if self.in_catalog_group(id, data::CHAMPIONS) => 1,
                 "Trifarian War Camp" => 1,
                 "Forbidding Waste"
                     if self
@@ -279,9 +279,7 @@ impl Game {
             }
             "Decree of Unity" => {
                 if let Some(id) = target.filter(|&i| {
-                    self.cards[i].owner != p
-                        && i < 80
-                        && data::CHAOS_CARDS.contains(&self.cards[i].id)
+                    self.cards[i].owner != p && self.in_catalog_group(i, data::CHAOS_CARDS)
                 }) {
                     self.events.push(Kill(id));
                 }
@@ -302,7 +300,12 @@ impl Game {
                     } else {
                         self.events.push(Kill(id));
                         if item.name == "Hidden Blade" {
-                            self.events.push(BladeDraw(id, self.cards[id].owner));
+                            self.events.push(BladeDraw {
+                                unit: id,
+                                incarnation: self.cards[id].incarnation,
+                                controller: self.cards[id].owner,
+                                killed: false,
+                            });
                         }
                     }
                 }

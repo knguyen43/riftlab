@@ -1695,3 +1695,4 @@ fn event_filter_cannot_classify_a_private_opponent_draw() {
 }
 
 mod contracts;
+mod placement;

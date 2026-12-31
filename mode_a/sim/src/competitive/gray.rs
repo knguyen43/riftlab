@@ -3,7 +3,7 @@ use super::*;
 impl Game {
     pub(crate) fn gray_death(&mut self, id: usize, batch: Option<u32>) {
         let p = self.cards[id].owner;
-        if id >= 80 && self.extra.as_ref().unwrap().tokens[id - 80].code == 0x5243 {
+        if self.token_code(id) == Some(soldier::RECRUIT.code) {
             return;
         }
         let mut leaders: Vec<_> = self
@@ -47,10 +47,13 @@ impl Game {
         match item.name {
             "spectacles" => {
                 let u = item.data.unit;
-                let copy = self.defn(id);
-                self.cards[u].copied_mech = self.is_mech(id);
+                let copy = self.identity(id);
+                self.extra
+                    .as_mut()
+                    .unwrap()
+                    .spectacles
+                    .push((item.source.unwrap(), u, copy));
                 self.cards[u].copied = Some(copy);
-                self.cards[u].copy_gear = item.source;
             }
             "Deathgrip" => {
                 item.targets.push(id);
