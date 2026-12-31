@@ -18,6 +18,7 @@ pub(super) struct State {
     pub(super) gear_played: [bool; 2],
     pub(super) prevent_damage: bool,
     pub(super) last_deaths: Vec<(u32, usize, Zone)>,
+    pub(super) lux: [u8; 2],
     pub(super) lucian: Vec<(usize, u32)>,
     pub(super) alpha: u128,
     pub(super) eve: [bool; 2],
@@ -107,6 +108,16 @@ const ABILITIES: &[&str] = &[
     "sigil",
     "empyrean",
     "pride",
+    "boss",
+    "grab",
+    "punk",
+    "balance",
+    "captain",
+    "armory",
+    "vi",
+    "valley",
+    "monastery",
+    "dominating",
     "storm",
     "elder",
     "gem",
@@ -281,12 +292,16 @@ impl Game {
                 vec![Field(f)]
             };
         }
-        if matches!(name, "Portable Portal" | "The Good Stuff" | "Hunting Blind") {
+        if matches!(
+            name,
+            "Pillaged Armory" | "Portable Portal" | "The Good Stuff" | "Hunting Blind"
+        ) {
             return (0..self.field_count()).map(Field).collect();
         }
         let ambush = matches!(
             name,
-            "Rengar, Trophy Hunter"
+            "Vi, Peacekeeper"
+                | "Rengar, Trophy Hunter"
                 | "Inferna"
                 | "Grim Apothecary"
                 | "Nidalee, Cat Form"
@@ -607,7 +622,15 @@ impl Game {
                 );
             }
         }
+        if self.defn(id).unit && matches!(z,Field(f) if self.field_name(f)=="Valley of Idols") {
+            self.add_trigger("valley", p, Some(id), Data::default());
+        }
         let name = match self.name(id) {
+            "Kennen, Keeper of Balance" => "balance",
+            "Mordekaiser, Dominating" => "dominating",
+            "Trifarian Captain" => "captain",
+            "Pillaged Armory" => "armory",
+            "Zaun Punk" if item.data.optional == Some(true) => "punk",
             "The Empyrean" if item.data.showoff == Some(true) => "empyrean",
             _ if item.data.quick => "quick",
             "Portable Portal" => "portal",
@@ -694,6 +717,8 @@ impl Game {
                         && (item.source != Some(id) || c.incarnation != item.data.incarnation)
                         && (!item.data.hidden || c.zone == Field(item.data.hidden_field))
                 }
+                "armory" => c.owner == p,
+                "vi" => c.owner != p && Some(c.zone) == item.data.destination,
                 "portal" => Some(c.zone) == item.data.destination,
                 "quick" => c.owner == p,
                 "grim" => c.owner == p && matches!(c.zone, Field(_)),
@@ -843,6 +868,7 @@ impl Game {
 
 mod bloom;
 mod hunt;
+mod light;
 mod sands;
 mod shared;
 mod storm;

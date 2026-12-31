@@ -12,6 +12,25 @@ impl Game {
     }
     pub(crate) fn combat_entry(&mut self, id: usize, _attack: bool) {
         let c = self.cards[id];
+        if _attack {
+            let name = match self.name(id) {
+                "Kennen, Keeper of Balance" => Some("balance"),
+                "Mordekaiser, Dominating" => Some("dominating"),
+                "Vi, Peacekeeper" => Some("vi"),
+                _ => None,
+            };
+            if let Some(n) = name {
+                self.add_trigger(
+                    n,
+                    c.owner,
+                    Some(id),
+                    Data {
+                        destination: Some(c.zone),
+                        ..Default::default()
+                    },
+                );
+            }
+        }
         if _attack && self.name(id) == "Volibear, Furious" {
             self.add_trigger(
                 "furious",

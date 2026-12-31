@@ -47,6 +47,8 @@ impl Game {
                 self.prepare_targets(item);
             }
             "beast" => self.beast_targets(item),
+            "balance" | "dominating" | "punk" => self.light_targets(item),
+            "armory" | "vi" => self.pair_trigger_targets(item),
             "weapon" | "elder" | "furious" => self.storm_targets(item),
             "storm" if !self.legends[p] => {
                 self.prompt(p, Decision::OptionCost(item), vec![SKIP, YES])
@@ -542,6 +544,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.light_resolution(item, source, target) => (),
             _ if self.storm_resolution(item, source, target) => (),
             _ if self.wild_resolution(item, source, target) => (),
             _ if self.hunt_resolution(item, source, target) => (),

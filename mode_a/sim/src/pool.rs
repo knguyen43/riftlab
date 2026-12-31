@@ -354,7 +354,7 @@ mod tests {
         for (rank, s) in lists {
             if matches!(
                 rank,
-                6 | 7 | 9 | 15 | 18 | 24 | 29 | 65 | 69 | 145 | 270 | 302
+                2 | 6 | 7 | 9 | 15 | 18 | 24 | 29 | 65 | 69 | 145 | 270 | 302 | 358
             ) {
                 assert!(loadout(&s).is_ok());
                 continue;

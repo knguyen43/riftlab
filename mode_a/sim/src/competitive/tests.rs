@@ -4,6 +4,7 @@ mod cross_pool;
 mod exile;
 mod hunt;
 mod kaisa;
+mod light;
 mod sands;
 mod spells;
 mod storm;
@@ -289,6 +290,8 @@ fn declaration_matrix_in_both_seats() {
                             | "Dusk Rose Lab"
                             | "Forge of the Fluft"
                             | "Zaun Warrens"
+                            | "Monastery of Hirana"
+                            | "Valley of Idols"
                             | "Dragon Roost"
                             | "Sandswept Tomb"
                             | "Amateur Recital"

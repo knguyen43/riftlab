@@ -211,9 +211,18 @@ impl Game {
                     }
                 }
                 item.targets = vec![cid];
+                if item.name == "dominating" {
+                    let menu = self
+                        .hand(p)
+                        .into_iter()
+                        .map(|i| self.card_action(i, p))
+                        .collect();
+                    return self.prompt(p, Decision::DiscardKill(item), menu);
+                }
                 self.ask_payment(
                     p,
                     Cost {
+                        energy: if item.name == "balance" { 2 } else { 0 },
                         extra: if item.name == "portal" {
                             [1, 0, 0, 0]
                         } else {

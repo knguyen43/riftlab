@@ -57,7 +57,8 @@ fn target_count(name: &str) -> usize {
     match name {
         "Smoke and Mirrors" | "Defiant Dance" | "Rampage" | "Star-Crossed" | "Flash"
         | "Switcheroo" => 2,
-        "Thrill of the Hunt"
+        "Call to Glory"
+        | "Thrill of the Hunt"
         | "Counter Strike"
         | "Cleave"
         | "Get Excited!"
@@ -224,9 +225,12 @@ impl Units {
             "Against the Odds" => self.friendly & self.battlefield,
             "Hold 'Em" | "Eclipse" | "riven_ready" | "Smoke Screen" | "Stupefy" | "Onslaught"
             | "Perfect Execution" | "Punch First" => self.friendly | eligible,
-            "Cleave" | "Counter Strike" | "Supernova" | "Battle Preparations" | "Discipline" => {
-                self.friendly | eligible
-            }
+            "Call to Glory"
+            | "Cleave"
+            | "Counter Strike"
+            | "Supernova"
+            | "Battle Preparations"
+            | "Discipline" => self.friendly | eligible,
             "Defiant Dance" => {
                 let pool = self.friendly | eligible;
                 // Two distinct targets. When only one tax can be paid, at
@@ -501,6 +505,11 @@ impl Game {
         !self.legends[p] && DEFS[self.legend_id(p)].name == "Kai'Sa, Daughter of the Void"
     }
     fn spell_budget(&self, p: usize, mut total: Pool, spell: bool) -> Pool {
+        if spell && self.pair().is_some() {
+            total.energy = total
+                .energy
+                .saturating_add(self.pair().unwrap().lux[p] + 2 * self.lux_units(p).count() as u8);
+        }
         if spell && self.kaisa_ready(p) {
             total.any_power = total.any_power.saturating_add(1);
         }
@@ -513,7 +522,25 @@ impl Game {
     }
     pub(super) fn pay_card(&mut self, item: Item) {
         let p = item.controller;
-        let cost = self.cost(&item);
+        let mut cost = self.cost(&item);
+        if item.kind == "spell" && self.pair().is_some() {
+            let used = cost.energy.min(self.pair().unwrap().lux[p]);
+            cost.energy -= used;
+            if cost.energy > 0 && !item.data.lux_used {
+                let mut menu: Vec<_> = self.lux_units(p).map(|i| self.card_action(i, p)).collect();
+                if !menu.is_empty() {
+                    let mut total = self.potential(p);
+                    if self.kaisa_ready(p) {
+                        total.any_power += 1;
+                    }
+                    if total.covers(cost) {
+                        menu.push(SKIP);
+                    }
+                    return self.prompt(p, Decision::LuxPay(item), menu);
+                }
+            }
+            self.pair_mut().lux[p] -= used;
+        }
         if item.kind == "spell" && self.kaisa_ready(p) {
             let mut opts = vec![];
             for d in Domain::ALL {
@@ -639,6 +666,17 @@ impl Game {
             return false;
         }
         let mut total = self.spell_budget(p, total, def.spell);
+        if def.name == "Call to Glory"
+            && self
+                .units(Some(p), None)
+                .into_iter()
+                .any(|u| self.cards[u].buff)
+        {
+            return true;
+        }
+        if def.name == "Showstopper" && self.units(Some(p), Some(Base)).is_empty() {
+            return false;
+        }
         if self.pair().is_some() && (def.unit || def.gear) {
             return self
                 .pair_locations(p, cid)
@@ -862,6 +900,18 @@ impl Game {
                     actions.push(EMPOWER + slot);
                 }
                 if EXT
+                    && def.name == "Garbage Grabber"
+                    && !card.exhausted
+                    && total.energy > 0
+                    && self
+                        .owned(p)
+                        .filter(|&i| self.cards[i].zone == Trash)
+                        .count()
+                        >= 3
+                {
+                    actions.push(1941 + slot);
+                }
+                if EXT
                     && def.name == "Riven, Deserter"
                     && self.has_ready_unit(p)
                     && self
@@ -1006,6 +1056,7 @@ impl Game {
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
             }
+            1941..=1980 => self.grabber(p, 40 * p + action - 1941, vec![]),
             1940 => {
                 let item = self.item("jax", p, None, "ability");
                 self.storm_targets(item);
@@ -1104,6 +1155,32 @@ impl Game {
 
     pub(super) fn cast_targets(&mut self, mut item: Item) {
         let player = item.controller;
+        if item.name == "Call to Glory" && item.data.optional.is_none() {
+            let mut menu: Vec<_> = self
+                .units(Some(player), None)
+                .into_iter()
+                .filter(|&u| self.cards[u].buff)
+                .map(|u| self.card_action(u, player))
+                .collect();
+            if self.can_pay_card(&item) {
+                menu.push(SKIP);
+            }
+            return self.prompt(player, Decision::OptionCost(item), menu);
+        }
+        if item.name == "Showstopper" {
+            if item.targets.is_empty() {
+                let menu = self
+                    .units(Some(player), Some(Base))
+                    .into_iter()
+                    .map(|u| self.card_action(u, player))
+                    .collect();
+                return self.prompt(player, Decision::CastTarget(item), menu);
+            }
+            if item.data.destination.is_none() {
+                let menu = (0..self.field_count()).map(|i| LOCATION + 1 + i).collect();
+                return self.prompt(player, Decision::CastLocation(item), menu);
+            }
+        }
         if item.name == "Repulse" && item.targets.is_empty() {
             let menu = self.repulse_choices(player);
             return self.prompt(player, Decision::CastTarget(item), menu);
@@ -1337,6 +1414,16 @@ impl Game {
         true
     }
     pub(super) fn cast_after_targets(&mut self, mut item: Item) {
+        if item.name == "Zaun Punk" && item.data.optional.is_none() {
+            let p = item.controller;
+            let mut menu = vec![SKIP];
+            menu.extend(
+                self.gear(Some(p), None)
+                    .into_iter()
+                    .map(|i| self.card_action(i, p)),
+            );
+            return self.prompt(p, Decision::OptionCost(item), menu);
+        }
         if item.name == "Rampage" && item.data.optional.is_none() {
             item.data.optional = Some(true);
             if self.can_pay_card(&item) {
@@ -1724,7 +1811,9 @@ mod tests {
             for d in DEFS.iter().filter(|d| d.unit || d.gear || d.spell) {
                 let reaction = matches!(
                     d.name,
-                    "Inferna"
+                    "Call to Glory"
+                        | "Vi, Peacekeeper"
+                        | "Inferna"
                         | "Nidalee, Cat Form"
                         | "Grim Apothecary"
                         | "Kha'Zix, Mutating Horror"

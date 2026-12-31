@@ -71,6 +71,10 @@ impl Decision {
             CastTarget(_) => 4,
             CastLocation(_) => 5,
             CastChain(_) => 6,
+            Sett(..) => 9,
+            Grabber(..) | InspectPick(_) | SpendBuff => 24,
+            DiscardKill(_) => 17,
+            LuxPay(_) => 8,
             Resist(_) | Peak => 9,
             Raid(_) | Divide(..) => 24,
             SpellPower(_) => 8,
@@ -112,6 +116,8 @@ impl Decision {
             | CastChain(t)
             | CastLocation(t)
             | OptionCost(t)
+            | LuxPay(t)
+            | DiscardKill(t)
             | SpellPower(t)
             | ShowOff(t)
             | RuneTarget(t)

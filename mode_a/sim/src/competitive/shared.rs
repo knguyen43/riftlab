@@ -32,6 +32,14 @@ impl Game {
         };
         let extra = match self.name(id) {
             "Steel Paws" if c.empowered > 0 => 7,
+            "Kennen, Keeper of Balance"
+                if self
+                    .units(Some(1 - c.owner), Some(c.zone))
+                    .iter()
+                    .any(|&u| self.cards[u].stun) =>
+            {
+                2
+            }
             "Kayle, Justified" => 2 * i16::from(c.empowered),
             "Dr. Mundo, Expert" if c.zone.board() => self
                 .owned(c.owner)

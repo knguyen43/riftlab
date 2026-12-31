@@ -299,6 +299,19 @@ impl Game {
                             self.finalize_item(item);
                         }
                     }
+                    "Call to Glory" => {
+                        if a != SKIP {
+                            self.cards[target()].buff = false;
+                            item.data.quoted_cost = Some(Cost::FREE);
+                        }
+                        self.cast_targets(item);
+                    }
+                    "Zaun Punk" => {
+                        if a != SKIP {
+                            self.kill(target(), None);
+                        }
+                        self.pay_card(item);
+                    }
                     "Hard Bargain" => self.cast_targets(item),
                     "Rampage" => self.pay_card(item),
                     "Bellows Breath" => self.cast_targets(item),
@@ -357,6 +370,54 @@ impl Game {
                         self.cast_rune_targets(item);
                     }
                 }
+            }
+            Sett(id, batch) => {
+                if a == YES {
+                    self.legends[p] = true;
+                    self.cards[id].buff = false;
+                    self.ask_payment(
+                        p,
+                        Cost {
+                            rainbow: 1,
+                            ..Cost::FREE
+                        },
+                        Event::Rescue(id),
+                    );
+                } else {
+                    self.finish_kill(id, batch);
+                }
+            }
+            Grabber(id, mut group) => {
+                group.push(target());
+                self.grabber(p, id, group);
+            }
+            InspectPick(n) => self.finish_inspect(p, n, (a != SKIP).then(target)),
+            SpendBuff => {
+                if a != SKIP {
+                    self.cards[target()].buff = false;
+                    self.draw(p, 1);
+                }
+            }
+            DiscardKill(item) => {
+                let id = target();
+                self.return_card(id, Trash);
+                self.ask_payment(
+                    p,
+                    Cost {
+                        rainbow: self.deflect(p, item.targets[0]),
+                        ..Cost::FREE
+                    },
+                    Event::Finalize(item),
+                );
+            }
+            LuxPay(mut item) => {
+                if a == SKIP {
+                    item.data.lux_used = true;
+                } else {
+                    self.exhaust_card(target());
+                    self.pair_mut().lux[p] += 2;
+                }
+                self.pay_card(item);
             }
             Resist(serial) => {
                 if a == YES {
@@ -560,8 +621,10 @@ impl Game {
                     if self.controller[f] == Some(p) && self.score(p, f, false) {
                         for cid in self.gear(None, Some(Field(f))) {
                             if self.name(cid) == "The Good Stuff"
-                                || (matches!(self.name(cid), "Hunting Blind" | "Portable Portal")
-                                    && self.cards[cid].owner != p)
+                                || (matches!(
+                                    self.name(cid),
+                                    "Pillaged Armory" | "Hunting Blind" | "Portable Portal"
+                                ) && self.cards[cid].owner != p)
                             {
                                 let owner = self.cards[cid].owner;
                                 self.add_trigger(
@@ -592,6 +655,9 @@ impl Game {
             4 => self.draw(p, 1),
             _ => {
                 self.pools = Default::default();
+                if self.pair().is_some() {
+                    self.pair_mut().lux = [0; 2];
+                }
                 self.phase = "main";
             }
         }
@@ -630,6 +696,9 @@ impl Game {
             c.untargetable = false;
         }
         self.pools = Default::default();
+        if self.pair().is_some() {
+            self.pair_mut().lux = [0; 2];
+        }
         if self.cleanup()
             || self.over()
             || !self.pending.is_empty()
@@ -815,6 +884,12 @@ impl Game {
                         self.exhaust_rune(p, i, false);
                     }
                 }
+            }
+            Event::Rescue(id) => {
+                self.cards[id].damage = 0;
+                self.cards[id].elder_lethal = false;
+                self.exhaust_card(id);
+                self.recall(id);
             }
             Event::Bargain(serial) => {
                 if let Some(top) = self.stack.iter().find(|t| t.serial == serial) {

@@ -544,7 +544,7 @@ impl Game {
                 && card.attached_to.is_none()
                 && !matches!(
                     def.name,
-                    "Portable Portal" | "The Good Stuff" | "Hunting Blind"
+                    "Pillaged Armory" | "Portable Portal" | "The Good Stuff" | "Hunting Blind"
                 )
             {
                 loose_gear.push(cid);
@@ -779,6 +779,23 @@ impl Game {
             return;
         }
         let p = self.cards[cid].owner;
+        if self.cards[cid].buff
+            && !self.legends[p]
+            && DEFS[self.legend_id(p)].name == "Sett, The Boss"
+            && self.can_pay(
+                p,
+                Cost {
+                    rainbow: 1,
+                    ..Cost::FREE
+                },
+            )
+        {
+            return self.prompt(p, Decision::Sett(cid, batch), vec![SKIP, YES]);
+        }
+        self.finish_kill(cid, batch);
+    }
+    pub(super) fn finish_kill(&mut self, cid: usize, batch: Option<u32>) {
+        let p = self.cards[cid].owner;
         let mut angels = self.attachments(cid);
         angels.retain(|&g| self.name(g) == "Guardian Angel");
         match angels.as_slice() {
@@ -906,6 +923,17 @@ impl Game {
             for id in self.units(Some(p), Some(Field(field))) {
                 if self.name(id) == "Nasus, Ascended" && self.cards[id].empowered > 0 {
                     self.add_trigger("ascended", p, Some(id), Data::default());
+                }
+            }
+            if DEFS[self.legend_id(p)].name == "Sett, The Boss" {
+                self.add_trigger("boss", p, None, Data::default());
+            }
+            if self.field_name(field) == "Monastery of Hirana" {
+                self.add_trigger("monastery", p, None, Data::default());
+            }
+            for id in self.gear(Some(p), Some(Field(field))) {
+                if self.name(id) == "Pillaged Armory" {
+                    self.add_trigger("armory", p, Some(id), Data::default());
                 }
             }
             if self.legend_id(p) == DANCER {

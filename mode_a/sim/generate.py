@@ -39,6 +39,7 @@ competitive += ['Startipped Peak', "Evelynn, Agony's Embrace", 'Sabotage', 'Decr
 competitive += ['Alpha Strike']
 competitive += ['Long Sword', 'Rengar, Pridestalker', 'Thrill of the Hunt', 'Repulse', 'Irresistible Faefolk', 'Inferna', 'Nidalee, Cat Form', 'Grim Apothecary', 'Amateur Recital', 'Spinning Axe', 'Draven, Glorious Executioner', 'Cleave', 'Hard Bargain', 'Beast Below', "Kha'Zix, Mutating Horror", "Rek'Sai, Breacher", 'Jhin, Murderous Artist', 'Cloth Armor', "Sterak's Gage", 'Brutalizer', 'Counter Strike', 'Salvage', 'Maddened Marauder']
 competitive += ['Sandswept Tomb', 'Portable Portal', 'Jax, Grandmaster at Arms', 'Lucian, Merciless', 'Jax, Unmatched', 'Dragon Roost', 'Volibear, Relentless Storm', 'Gentle Gemdragon', 'Dragonsoul Sage', 'Elder Dragon', 'Volibear, Furious']
+competitive += ['Garbage Grabber', 'Seal of Insight', 'Lux, Crownguard', 'Zaun Punk', 'Trifarian Captain', 'Kennen, Keeper of Balance', 'Monastery of Hirana', 'Valley of Idols', 'Pillaged Armory', 'Sett, The Boss', 'Showstopper', 'Call to Glory', 'Mordekaiser, Dominating', 'Vi, Peacekeeper']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
