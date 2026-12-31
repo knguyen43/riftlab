@@ -961,6 +961,9 @@ impl Game {
             for id in self.units(Some(p), Some(Field(field))) {
                 match self.name(id) {
                     "Master Yi, Tempered" => self.add_trigger("hunt", p, Some(id), Data::default()),
+                    "Ornn, Blacksmith" if !conquer => {
+                        self.add_trigger("blacksmith", p, Some(id), Data::default())
+                    }
                     "K'Sante, Courageous" if !conquer => {
                         self.add_trigger("ksante", p, Some(id), Data::default())
                     }
@@ -1039,6 +1042,7 @@ impl Game {
                 "Sunken Temple" if units.iter().any(|&cid| self.might(cid) >= 5) => {
                     self.add_trigger("temple", p, None, Data::default());
                 }
+                "Veiled Temple" => self.add_trigger("veil", p, None, Data::default()),
                 "Ruined Monastery" => self.add_trigger("ruins", p, None, Data::default()),
                 "Treasure Hoard" => self.add_trigger("hoard", p, None, Data::default()),
                 "Zaun Warrens" => self.add_trigger("warrens", p, None, Data::default()),

@@ -321,7 +321,8 @@ impl Game {
                         }
                     }
                     "Hard Bargain" => self.cast_targets(item),
-                    "Pyke, Dockside Butcher"
+                    "Clockwork Keeper"
+                    | "Pyke, Dockside Butcher"
                     | "Danger Zone"
                     | "Akshan, Mischievous"
                     | "Rampage" => self.pay_card(item),

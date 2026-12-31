@@ -1,6 +1,6 @@
 # Cross-pool validation
 
-The current Rust build implements 304 of the 347 names in the 29 registrations. The [list audit](coverage.csv) still blocks 5 registrations. Complete inventories include #1 Kennen, #2 Sett, #5 Kennen, #6 Nasus, #7 Vex, #8 Fiora, #9 Irelia, #15 Draven, #17 Diana, #18 Riven, #24 Lillia, #29 Master Yi, Wuju Bladesman, #60 Kha'Zix, #65 Rengar, #69 Kai'Sa, #145 Evelynn, #194 Ezreal, #201 Lucian, #237 Viktor, #265 Pyke, #270 Volibear, #302 Jax, #338 Rumble, #358 Lux. A research loadout can use individual implemented cards and legends without implying that the registration is legal.
+The current Rust build implements 312 of the 347 names in the 29 registrations. The [list audit](coverage.csv) still blocks 4 registrations. Complete inventories include #1 Kennen, #2 Sett, #5 Kennen, #6 Nasus, #7 Vex, #8 Fiora, #9 Irelia, #15 Draven, #17 Diana, #18 Riven, #24 Lillia, #29 Master Yi, Wuju Bladesman, #30 Ornn, #60 Kha'Zix, #65 Rengar, #69 Kai'Sa, #145 Evelynn, #194 Ezreal, #201 Lucian, #237 Viktor, #265 Pyke, #270 Volibear, #302 Jax, #338 Rumble, #358 Lux. A research loadout can use individual implemented cards and legends without implying that the registration is legal.
 
 ## Latest interaction tests
 
@@ -35,7 +35,9 @@ The tests use the supplied gallery, [Riot core rules](https://cmsassets.rgpub.io
 
 * [Viktor tests](src/competitive/tests/gray.rs) cover the [Deathgrip replacement ruling](https://www.riftboundfaq.com/rulings/cards/mordekaiser-twice-slain) with Guardian Angel, [Shady Spectacles](https://www.riftboundfaq.com/rulings/cards/shady-spectacles) copying printed stats and Mech identity without buffs, and recruit exclusions. Multiple simultaneous copy layers and all copied token traits remain unverified.
 
-The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 576 ordered pairings with sideboard changes, 1,255,623 decisions and 116,040 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
+* [Ornn tests](src/competitive/tests/smith.rs) cover restricted gear power, Veiled Temple detachment, solo combat, trash retrieval, top-four choices and optional costs.
+
+The [extended sweep](tests/competitive.rs) completed 4,096 seeded games across 625 ordered pairings with sideboard changes, 1,228,957 decisions and 113,575 sampled worlds. These checks detect stalls, replay divergence and observation leaks in the sampled paths. They cannot measure strategic strength or certify tournament legality.
 
 ## Earlier cross-pool additions
 
@@ -65,7 +67,7 @@ Use [Riftbound FAQ](https://www.riftboundfaq.com/rulings/card-text-updates) firs
 | Core 356 and 812 | Accelerate precedes the Dragon discount floor. Legion uses another finalized card, distinct from a generated token. |
 | Core 420.4 and 478.4 | Completed plays trigger listeners. A defending Fiora loses Shield, Ganking and Deflect together when her enabling buff goes away. |
 
-The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It skips pairs where both IDs predate the competitive extension. Its 151,544 contexts yielded 107,880 offers and 1,146,822 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
+The [focused tests](src/competitive/tests/cross_pool.rs) assert changes in state. The [declaration matrix](src/competitive/tests.rs) uses synthetic board and chain contexts and branches through declaration choices in both seats. It passes priority and stops at the next open window. It skips pairs where both IDs predate the competitive extension. Its 159,340 contexts yielded 114,262 offers and 1,186,498 completed paths. A completed path checks execution, legal prompts and finite observations. It does not establish correct outcomes for every branch, reaction chain, ordering or combination of three or more cards.
 
 The research observation tail now encodes legend identities, additional card and ability IDs, Empower levels and private Predict ordering. Its normalization changed. Treat previous research observations as a different schema. No training run or checkpoint was migrated.
 

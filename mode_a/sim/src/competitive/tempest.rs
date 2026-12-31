@@ -182,6 +182,9 @@ impl Game {
         ) {
             return self.harbor_pick(item, a);
         }
+        if matches!(item.name, "engineer" | "veil" | "snax" | "veil_detach") {
+            return self.smith_pick(item, a);
+        }
         let pick = || Self::action_card(a, p);
         match item.name {
             "ruins" => {

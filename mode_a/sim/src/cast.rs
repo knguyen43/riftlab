@@ -324,7 +324,7 @@ impl Game {
         }
     }
     #[inline]
-    fn potential(&self, p: usize) -> Pool {
+    pub(crate) fn potential(&self, p: usize) -> Pool {
         let total = self.rune_potential(p);
         if self.extra.is_some() {
             self.with_supplies(p, total, 0)
@@ -481,6 +481,12 @@ impl Game {
         if item.name == "Dune Devourer" && item.data.optional == Some(true) {
             cost.energy = cost.energy.saturating_sub(2);
         }
+        if item.name == "Clockwork Keeper"
+            && item.data.optional == Some(true)
+            && self.prodigies(p) == 0
+        {
+            cost.calm += 1;
+        }
         if item.name == "Danger Zone" && item.data.optional == Some(true) {
             let k = self.prodigies(p);
             cost.energy += u8::from(k == 0 || (k == 1 && item.data.discount_power));
@@ -604,8 +610,16 @@ impl Game {
     }
     pub(super) fn can_pay_card(&self, item: &Item) -> bool {
         let p = item.controller;
-        self.spell_budget(p, self.potential(p), item.kind == "spell")
-            .covers(self.cost(item))
+        self.spell_budget(
+            p,
+            self.smith_budget(
+                p,
+                self.potential(p),
+                item.source.is_some_and(|id| self.defn(id).gear),
+            ),
+            item.kind == "spell",
+        )
+        .covers(self.cost(item))
     }
     pub(super) fn pay_card(&mut self, item: Item) {
         let p = item.controller;
@@ -628,7 +642,11 @@ impl Game {
             }
             self.pair_mut().lux[p] -= used;
         }
-        if item.kind == "spell" && self.kaisa_ready(p) {
+        if (item.kind == "spell" && self.kaisa_ready(p))
+            || (item.source.is_some_and(|id| self.defn(id).gear)
+                && !self.legends[p]
+                && DEFS[self.legend_id(p)].name == "Ornn, Fire Below the Mountain")
+        {
             let mut opts = vec![];
             for d in Domain::ALL {
                 let n = cost.power(d);
@@ -797,7 +815,7 @@ impl Game {
         if def.name == "Life from Stone" && !self.has_ready_unit(p) {
             return false;
         }
-        let mut total = self.spell_budget(p, total, def.spell);
+        let mut total = self.spell_budget(p, self.smith_budget(p, total, def.gear), def.spell);
         if def.name == "Call to Glory"
             && self
                 .units(Some(p), None)
@@ -1091,7 +1109,7 @@ impl Game {
                     && (def.name != "Shepherd's Heirloom" || self.xp[p] > 0)
                     && card.attached_to.is_none()
                     && ((def.name == "Blade of the Exile" && self.has_ready_unit(p))
-                        || covers(total, {
+                        || covers(self.smith_budget(p, total, true), {
                             let bill = base_cost(def, true, false, false, self.scores[1 - p]);
                             if EXT {
                                 self.cost_layers(cid, bill)
@@ -1134,6 +1152,7 @@ impl Game {
             {
                 actions.push(LEGEND_ACTION);
             }
+            self.snax_actions(p, &mut actions);
             self.harbor_actions(p, &mut actions);
             if !self.jax_menu(p).is_empty() {
                 actions.push(1940);
@@ -1218,6 +1237,10 @@ impl Game {
                 let mut item = self.item(name, p, None, "ability");
                 item.base_energy = if name == "flower" { 4 } else { 1 };
                 self.ask_payment(p, cost, Event::Finalize(item));
+            }
+            2030 => {
+                let item = self.item("snax", p, None, "ability");
+                self.smith_targets(item);
             }
             2028 | 2029 => {
                 let item = self.item(
@@ -1497,7 +1520,10 @@ impl Game {
                     raw.energy = raw.energy.saturating_sub(2);
                 }
                 for z in self.pair_locations(p, id) {
-                    if self.can_pay(p, self.pair_bill(p, id, raw, Some(z), false).0) {
+                    if self
+                        .smith_budget(p, self.potential(p), self.defn(id).gear)
+                        .covers(self.pair_bill(p, id, raw, Some(z), false).0)
+                    {
                         locations.push(LOCATION + z.index());
                     }
                 }
@@ -1529,7 +1555,15 @@ impl Game {
                 (CHAIN..CHAIN + count).collect(),
             );
         } else if item.targets.len() < target_count(item.name) {
-            let mut total = self.spell_budget(p, self.potential(p), item.kind == "spell");
+            let mut total = self.spell_budget(
+                p,
+                self.smith_budget(
+                    p,
+                    self.potential(p),
+                    item.source.is_some_and(|id| self.defn(id).gear),
+                ),
+                item.kind == "spell",
+            );
             let (bill, credit) = if item.name == "equip"
                 && self.name(item.source.unwrap()) == "Blade of the Exile"
                 && self.has_ready_unit(p)
@@ -1588,7 +1622,15 @@ impl Game {
                     let mut bare = item.clone();
                     bare.targets.clear();
                     let (base, credit) = self.quote(&bare);
-                    let mut pool = self.spell_budget(p, self.potential(p), item.kind == "spell");
+                    let mut pool = self.spell_budget(
+                        p,
+                        self.smith_budget(
+                            p,
+                            self.potential(p),
+                            item.source.is_some_and(|id| self.defn(id).gear),
+                        ),
+                        item.kind == "spell",
+                    );
                     pool.any_power = pool.any_power.saturating_add(credit);
                     let local =
                         units.candidates(item.name, &item.targets, pool, base) & units.heisho;
@@ -1725,7 +1767,7 @@ impl Game {
         }
         if matches!(
             item.name,
-            "Pyke, Dockside Butcher" | "Akshan, Mischievous" | "Rampage"
+            "Clockwork Keeper" | "Pyke, Dockside Butcher" | "Akshan, Mischievous" | "Rampage"
         ) && item.data.optional.is_none()
         {
             item.data.optional = Some(true);

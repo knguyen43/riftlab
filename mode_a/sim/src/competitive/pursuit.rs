@@ -22,6 +22,9 @@ impl Game {
                 }
                 if conquer {
                     match self.name(id) {
+                        "Ornn, Blacksmith" => {
+                            self.add_trigger("blacksmith", p, Some(id), Data::default())
+                        }
                         "K'Sante, Courageous" => {
                             self.add_trigger("ksante", p, Some(id), Data::default())
                         }

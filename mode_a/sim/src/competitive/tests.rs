@@ -12,6 +12,7 @@ mod mech;
 mod moon;
 mod pursuit;
 mod sands;
+mod smith;
 mod spells;
 mod storm;
 mod tempest;
@@ -300,6 +301,7 @@ fn declaration_matrix_in_both_seats() {
                             | "Ripper's Bay"
                             | "Trapping Grounds"
                             | "Threshold of the Gray"
+                            | "Veiled Temple"
                             | "Ruined Monastery"
                             | "Treasure Hoard"
                             | "Zaun Warrens"

@@ -54,6 +54,7 @@ impl Game {
         if id < 80 {
             return match self.name(id) {
                 "Dragonsoul Sage" => Some(Supply::Energy),
+                "Seal of Focus" => Some(Supply::Power(Domain::Calm)),
                 "Seal of Discord" => Some(Supply::Power(Domain::Chaos)),
                 "Seal of Insight" => Some(Supply::Power(Domain::Mind)),
                 _ => None,

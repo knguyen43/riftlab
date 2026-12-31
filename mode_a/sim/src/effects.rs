@@ -50,6 +50,7 @@ impl Game {
             "balance" | "dominating" | "punk" => self.light_targets(item),
             "armory" | "vi" => self.pair_trigger_targets(item),
             "grant_flow" | "tornado" => self.tempest_menu(item),
+            "veil" | "engineer" => self.smith_targets(item),
             "bomb" => self.harbor_targets(item),
             "jammer" => self.mech_menu(item),
             "demolish" => self.demolish_menu(item),
@@ -183,6 +184,11 @@ impl Game {
             }
         }
         let p = item.controller;
+        if item.name == "snax" {
+            let id = item.source.unwrap();
+            self.exhaust_card(id);
+            self.kill(id, None);
+        }
         if let Some(cid) = item.source.filter(|_| item.name == "equip") {
             item.data.incarnation = self.cards[cid].incarnation;
         }
@@ -595,6 +601,7 @@ impl Game {
                     }
                 }
             }
+            _ if self.smith_resolution(item, source, target) => (),
             _ if self.gray_resolution(item, source, target) => (),
             _ if self.harbor_resolution(item, source, target) => (),
             _ if self.mech_resolution(item, source, target) => (),

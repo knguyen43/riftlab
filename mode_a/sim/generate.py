@@ -48,6 +48,7 @@ competitive += ['Trapping Grounds', 'Pendulum Blade', 'Trinity Force', 'Skyfall 
 competitive += ['Blighted Battleaxe', 'Angle Shot', 'Danger Zone', 'Gem Jammer', 'Forecaster', 'Breakneck Mech', 'Rumble, Hotheaded', 'Patched Porobot']
 competitive += ['The List', 'Pyke, Bloodharbor Ripper', 'Lost to the Sands', 'Death from Below', 'Amateur Demolitionist', 'Pyke, Dockside Butcher']
 competitive += ['Threshold of the Gray', 'Shady Spectacles', 'Deathgrip', 'Viktor, Leader', 'Escaped Grayback', 'Chakram Dancer', 'Dune Devourer']
+competitive += ['Veiled Temple', 'Mask of Foresight', 'Poro Snax', 'Seal of Focus', 'Ornn, Fire Below the Mountain', 'Aspiring Engineer', 'Clockwork Keeper', 'Ornn, Blacksmith']
 prints = {c["id"]: c for c in gallery}
 with (HERE/"catalog.tsv").open(encoding="utf8") as src:
     codes = {r[0]:r[1].split(",")[0] for r in csv.reader(src,delimiter="\t")}
@@ -79,7 +80,7 @@ for card in cards:
     flags = dict(unit="Unit" in typ, gear="Gear" in typ, spell="Spell" in typ, equipment=card["equipment"],
                  action="[Action]" in text, reaction="[Reaction]" in text, hidden="[Hidden]" in text)
     # Timing symbols inside granted or activated abilities do not change card speed.
-    if card["name"] in {"Jax, Unmatched","Dragonsoul Sage","Seal of Discord","Seal of Insight","Lux, Crownguard","Zed, Without a Sound"}:
+    if card["name"] in {"Jax, Unmatched","Dragonsoul Sage","Seal of Focus","Seal of Discord","Seal of Insight","Lux, Crownguard","Zed, Without a Sound"}:
         flags.update(reaction=False,action=False)
     fields = [f'name:{json.dumps(card["name"])}', f'domain:{domain}']
     fields += [f"{k}:{card.get(k) or 0}" for k in ("energy","power","might")]

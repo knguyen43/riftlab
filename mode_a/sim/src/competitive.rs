@@ -166,6 +166,13 @@ const ABILITIES: &[&str] = &[
     "grayback",
     "chakram",
     "spectacles",
+    "blacksmith",
+    "mask",
+    "keeper",
+    "veil",
+    "veil_detach",
+    "snax",
+    "engineer",
     "void_win",
     "void_buff",
     "void_move",
@@ -728,6 +735,10 @@ impl Game {
             "Pyke, Dockside Butcher" if item.data.optional == Some(true) => "butcher",
             "Amateur Demolitionist" => "bomb_play",
             "Chakram Dancer" => "chakram",
+            "Ornn, Blacksmith" => "blacksmith",
+            "Aspiring Engineer" => "engineer",
+            "Poro Snax" => "keeper",
+            "Clockwork Keeper" if item.data.optional == Some(true) => "keeper",
             "Fizz, Trickster" => "fizz",
             "Soulgorger" => "soulgorger",
             "Ezreal, Prodigy" => "prodigy",
@@ -981,6 +992,7 @@ mod moon;
 mod pursuit;
 mod sands;
 mod shared;
+mod smith;
 mod storm;
 mod tempest;
 #[cfg(test)]

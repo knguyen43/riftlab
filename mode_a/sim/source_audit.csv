@@ -2,16 +2,13 @@ name,decklists,gallery_ids_found,gallery_ids_missing,has_text,has_effect_field,h
 Concert Poster,2,rad-116-167,,True,False,True,True
 Cull the Weak,2,ogn-209-298,,True,False,True,True
 Imperial Decree,2,ogn-221-298,,True,False,True,True
-Veiled Temple,2,sfd-221-221,,True,False,True,True
 Arise!,1,sfd-198-221,,True,False,True,True
 "Ashe, Focused",1,unl-169-219,,True,False,True,True
-Aspiring Engineer,1,sfd-061-221,,True,False,True,True
 "Azir, Emperor of the Sands",1,sfd-197-221 sfd-247-221,,True,False,True,True
 "Azir, Sovereign",1,sfd-177-221 sfd-177a-221,,True,False,True,True
 B.F. Sword,1,sfd-161-221,,True,False,True,True
 Blood Rush,1,sfd-003-221,,True,False,True,True
 Clocktower Guardian,1,rad-067-167,,True,False,True,True
-Clockwork Keeper,1,ogn-044-298,,True,False,True,True
 Doran's Shield,1,sfd-033-221,,True,True,True,True
 Encore,1,rad-152-167,,True,False,True,True
 Energy Conduit,1,ogn-098-298,,True,False,True,True
@@ -25,15 +22,10 @@ Hall of Legends,1,sfd-210-221,,True,False,True,True
 "LeBlanc, Deceiver",1,unl-199-219 unl-235-219 unl-235-star-219,,True,False,True,True
 "LeBlanc, Everywhere at Once",1,unl-090-219 unl-090a-219,,True,False,True,True
 Lingering Animus,1,rad-005-167,,True,False,True,True
-Mask of Foresight,1,ogn-060-298,,True,False,True,True
 Meticulous Restorationist,1,rad-120-167,,True,False,True,True
 Mirror Image,1,unl-200-219,,True,False,True,True
 Mischievous Marai,1,unl-003-219,,True,False,True,True
-"Ornn, Blacksmith",1,sfd-058-221 sfd-058a-221,,True,False,True,True
-"Ornn, Fire Below the Mountain",1,sfd-189-221 sfd-244-221,,True,False,True,True
-Poro Snax,1,sfd-046-221,,True,False,True,True
 "Rek'Sai, Void Burrower",1,sfd-187-221 sfd-243-221,,True,False,True,True
-Seal of Focus,1,ogn-081-298 sfd-226-221,,True,False,True,True
 Seal of Unity,1,ogn-245-298 sfd-238-221,,True,False,True,True
 "Seraphine, Not Alone",1,rad-138-167 rad-138a-167 rad-sp5-005,,True,False,True,True
 "Seraphine, Starry-Eyed Songstress",1,rad-151-167 rad-174-167,,True,False,True,True

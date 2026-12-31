@@ -12,6 +12,13 @@ impl Game {
     }
     pub(crate) fn combat_entry(&mut self, id: usize, _attack: bool) {
         let c = self.cards[id];
+        if self.units(Some(c.owner), Some(c.zone)).len() == 1 {
+            for g in self.gear(Some(c.owner), None) {
+                if self.name(g) == "Mask of Foresight" {
+                    self.add_trigger("mask", c.owner, Some(id), Data::default());
+                }
+            }
+        }
         if _attack {
             let name = match self.name(id) {
                 "Kennen, Keeper of Balance" => Some("balance"),
