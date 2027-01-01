@@ -533,20 +533,6 @@ impl Game {
                 c.rainbow += 1;
             }
         }
-        if (self.name(id) == "Drag Under" && self.cards[id].zone != Hand)
-            || (self.name(id) == "Hold 'Em" && s.circle[p].iter().any(|&x| x))
-        {
-            c.energy = c.energy.saturating_sub(2);
-        }
-        if self.name(id) == "Sky Splitter" {
-            let best = self
-                .units(Some(p), None)
-                .into_iter()
-                .map(|u| self.might(u))
-                .max()
-                .unwrap_or(0);
-            c.energy = c.energy.saturating_sub(best.clamp(0, 255) as u8);
-        }
         if self.name(id) == "Noxus Hopeful" && s.finalized[p] & !(1 << id) != 0 {
             c.energy = c.energy.saturating_sub(2);
         }
@@ -592,6 +578,22 @@ impl Game {
             {
                 c.energy = c.energy.saturating_sub(1);
             }
+        }
+        // CR 356.2-4 and Vex, Cheerless FAQ. Apply spell discounts
+        // after the combat surcharge and the Vex-specific minimum.
+        if (self.name(id) == "Drag Under" && self.cards[id].zone != Hand)
+            || (self.name(id) == "Hold 'Em" && s.circle[p].iter().any(|&x| x))
+        {
+            c.energy = c.energy.saturating_sub(2);
+        }
+        if self.name(id) == "Sky Splitter" {
+            let best = self
+                .units(Some(p), None)
+                .into_iter()
+                .map(|u| self.might(u))
+                .max()
+                .unwrap_or(0);
+            c.energy = c.energy.saturating_sub(best.clamp(0, 255) as u8);
         }
         c.energy = c.energy.saturating_sub(s.heron[p] * 2);
         // Waiving a restricted symbol first leaves the least restrictive bill.

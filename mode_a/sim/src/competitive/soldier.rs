@@ -23,6 +23,11 @@ impl Game {
             self.vex_unit_played(p, id, self.cards[id].incarnation);
         }
         if self.pair().is_some() {
+            // CR 350.2: played tokens count for unit/gear play at this
+            // battlefield (Hunters' Circle, Hold 'Em), not card history.
+            if let Field(f) = z {
+                self.pair_mut().circle[p][f] = true;
+            }
             let item = self.item(self.name(id), p, Some(id), "permanent");
             self.pair_enter(id, &item);
             self.shared_play(p, Some(id), false);

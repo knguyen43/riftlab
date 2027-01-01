@@ -1,5 +1,7 @@
 # Radiance simulator rules audit
 
+See the [executable rules matrix](RULES_MATRIX.md) for FAQ witnesses, mutation tests and per-deck results.
+
 Scope covers all 29 frozen registrations, 28 legends, and 347 distinct identities. This is an independent comparison to rules sources within the project, performed by the implementing assistant. It has no judge sign-off.
 
 ## Evidence and limits

@@ -1184,3 +1184,4 @@ fn cheerless_deflect_discount_affects_both_menu_and_payment() {
         assert_eq!(g.stack.last().unwrap().source, Some(spell));
     }
 }
+mod faq;

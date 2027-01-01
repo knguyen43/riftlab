@@ -1,0 +1,120 @@
+source	tests	scope
+https://www.riftboundfaq.com/rulings/cards/abandon#flow-destination	counter_rechecks_only_the_chosen_serial_and_flow_overrides_abandon	direct
+https://www.riftboundfaq.com/rulings/cards/abandoned-hall#countered-spell	hall_checks_friendly_presence_only_after_successful_resolution	direct
+https://www.riftboundfaq.com/rulings/cards/abandoned-hall#movement-eligibility	hall_checks_friendly_presence_only_after_successful_resolution	partial
+https://www.riftboundfaq.com/rulings/cards/abandoned-hall#replay	temporal_breach_creates_a_fresh_defender_and_hall_can_choose_it heron_returning_to_abandoned_hall_misses_first_play_but_is_a_legal_hall_target	partial
+https://www.riftboundfaq.com/rulings/cards/akshan-mischievous#aurora-timing		outside
+https://www.riftboundfaq.com/rulings/cards/akshan-mischievous#dual-akshan-control	akshan_latest_surviving_effect_wins_every_departure_order older_akshan_leaving_does_not_detach_the_newer_ones_equipment	direct
+https://www.riftboundfaq.com/rulings/cards/alpha-strike#targeting	alpha_locks_targets_before_might_change_and_only_rewards_actual_deaths alpha_rechecks_both_sides_before_splitting	partial
+https://www.riftboundfaq.com/rulings/cards/alpha-strike#split-distribution	alpha_locks_targets_before_might_change_and_only_rewards_actual_deaths alpha_and_rampage_damage_comes_from_the_units_even_at_void_gate	partial
+https://www.riftboundfaq.com/rulings/cards/alpha-strike#might-reduction	alpha_locks_targets_before_might_change_and_only_rewards_actual_deaths	partial
+https://www.riftboundfaq.com/rulings/cards/alpha-strike#illegal-friendly-target	alpha_rechecks_both_sides_before_splitting	direct
+https://www.riftboundfaq.com/rulings/cards/alpha-strike#illegal-enemy-target	alpha_rechecks_both_sides_before_splitting	direct
+https://www.riftboundfaq.com/rulings/cards/arcane-shift#replay-at-same-battlefield	arcane_shift_replays_last_unit_to_held_field_and_banishes_itself arcane_shift_finishes_and_cleans_up_damage_before_the_owner_selects_a_location	direct
+https://www.riftboundfaq.com/rulings/cards/astral-heron#trigger-timing	heron_discount_can_only_be_used_after_its_trigger_resolves heron_only_completed_first_play_counts_and_discount_survives_source_loss	partial
+https://www.riftboundfaq.com/rulings/cards/astral-heron#self-trigger	heron_checks_final_position_including_itself_and_resets_per_turn	direct
+https://www.riftboundfaq.com/rulings/cards/astral-heron#moved-during-resolution	heron_checks_final_position_including_itself_and_resets_per_turn	partial
+https://www.riftboundfaq.com/rulings/cards/astral-heron#removed-in-response	heron_only_completed_first_play_counts_and_discount_survives_source_loss	partial
+https://www.riftboundfaq.com/rulings/cards/astral-heron#discount-after-counter	counter_spends_heron_but_preserves_agony	direct
+https://www.riftboundfaq.com/rulings/cards/azir-sovereign#attack-trigger-without-azir	sovereign_requires_a_live_battlefield_at_resolution	partial
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#creation-movement	pit_preserves_play_location_cost_and_ready_status_but_opens_a_new_showdown	direct
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#hunters-circle-discount	pit_preserves_play_location_cost_and_ready_status_but_opens_a_new_showdown	direct
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#exile-ready-entry	pit_preserves_play_location_cost_and_ready_status_but_opens_a_new_showdown	direct
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#baron-pit-showdown	pit_preserves_play_location_cost_and_ready_status_but_opens_a_new_showdown	partial
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#baron-pit-victory	pit_is_required_for_conquest_at_seven_but_not_for_a_hold	direct
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#might-loss-survival	baron_lethal_snapshot_heals_survivors_before_next_cleanup	direct
+https://www.riftboundfaq.com/rulings/cards/baron-nashor#warden-play-lock		outside
+https://www.riftboundfaq.com/rulings/cards/bedeviling-stranger#battlefield-target	stranger_played_hidden_needs_a_local_enemy_even_when_the_other_field_has_one	partial
+https://www.riftboundfaq.com/rulings/cards/bedeviling-stranger#unit-count-timing	stranger_selects_both_targets_early_checks_count_late_and_rechecks_both_objects	direct
+https://www.riftboundfaq.com/rulings/cards/bedeviling-stranger#face-down-source-removal	hidden_stranger_loses_source_before_finalization_or_enemy_moves_before_resolution	direct
+https://www.riftboundfaq.com/rulings/cards/diana-lunari#trigger-resolution-order	diana_pays_at_finalization_before_attack_triggers_resolve	partial
+https://www.riftboundfaq.com/rulings/cards/diana-lunari#ability-finalization-cost	diana_pays_at_finalization_before_attack_triggers_resolve	direct
+https://www.riftboundfaq.com/rulings/cards/glorious-executioner#combat-cleanup-recall	surviving_defender_after_recall_gets_no_legend_or_cat_reward	partial
+https://www.riftboundfaq.com/rulings/cards/elder-dragon#combat-damage-assignment	elder_assigns_one_per_defender_even_through_tank	direct
+https://www.riftboundfaq.com/rulings/cards/elder-dragon#tank-assignment	elder_assigns_one_per_defender_even_through_tank	direct
+https://www.riftboundfaq.com/rulings/cards/elder-dragon#lethal-damage-timing	elder_uses_existing_marks_before_targets_and_guardian_recall_clears_them	partial
+https://www.riftboundfaq.com/rulings/cards/elder-dragon#zhonyas-target-timing		outside
+https://www.riftboundfaq.com/rulings/cards/elder-dragon#zero-target-finalization	elder_zero_targets_still_passes_priority	direct
+https://www.riftboundfaq.com/rulings/cards/elnuk-herd#self-target	hidden_herd_may_choose_self_or_local_friend_and_recycles herd_can_choose_itself_and_only_hidden_plays_recycle	direct
+https://www.riftboundfaq.com/rulings/cards/agonys-embrace#countered-card	counter_spends_heron_but_preserves_agony	direct
+https://www.riftboundfaq.com/rulings/cards/agonys-embrace#draw-discard-priority	evelynn_first_hidden_play_only_and_offturn_loot	direct
+https://www.riftboundfaq.com/rulings/cards/ezreal-prodigy#optional-additional-costs	prodigy_discard_draw_discounts_repeat_only	partial
+https://www.riftboundfaq.com/rulings/cards/flash#target-in-base	flash_prescribed_destination_accepts_mixed_locations_in_either_order	partial
+https://www.riftboundfaq.com/rulings/cards/get-excited#discard-timing	excited_discards_at_resolution_even_when_target_leaves_and_uses_only_energy	direct
+https://www.riftboundfaq.com/rulings/cards/get-excited#illegal-target	excited_discards_at_resolution_even_when_target_leaves_and_uses_only_energy	direct
+https://www.riftboundfaq.com/rulings/cards/gust#source-removal	gust_does_not_cancel_crabs_play_trigger	direct
+https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world#deflect-costs	heisho_waives_remote_deflect_in_either_order_and_only_for_a_local_choice later_heisho_choice_can_waive_falling_star_remote_tax_in_either_order	direct
+https://www.riftboundfaq.com/rulings/cards/heisho-shell-of-the-world#battlefield-targeting	moonfall_chooses_heisho_itself_for_remote_deflect	partial
+https://www.riftboundfaq.com/rulings/cards/hidden-blade#draw-if-not-killed	hidden_blade_uses_the_kill_result_not_a_token_storage_zone	direct
+https://www.riftboundfaq.com/rulings/cards/hidden-blade#draw-if-illegal	hidden_resolution_rechecks_location_and_object_not_movement_history	partial
+https://www.riftboundfaq.com/rulings/cards/irelia-fervent#targeting-before-counter	friendly_targets_trigger_legend_once_even_if_spell_is_countered	direct
+https://www.riftboundfaq.com/rulings/cards/irelia-fervent#blade-dancer	legend_reference_does_not_choose_again_and_only_actual_ready_triggers_fervent	direct
+https://www.riftboundfaq.com/rulings/cards/irelia-fervent#awaken-phase-readying	fervent_awaken_changes_state_only_once	direct
+https://www.riftboundfaq.com/rulings/cards/irelia-fervent#repeat-targeting-twice	fervent_repeat_counts_both_choices	direct
+https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk#combat-attacker	faefolk_controller_is_attacker_after_pulling_an_enemy	direct
+https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk#playing-vs-moving	faefolk_direct_field_play_is_not_movement	direct
+https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk#removed-in-response	faefolk_remembers_its_move_but_blitzcrank_needs_a_live_here	direct
+https://www.riftboundfaq.com/rulings/cards/karthus-eternal#simultaneous-deathknell	simultaneous_karthus_and_sentry_create_separate_non_targeted_triggers karthus_batch_is_independent_of_order_but_separate_kills_are_ordered	direct
+https://www.riftboundfaq.com/rulings/cards/karthus-eternal#countering-dual-deathknells	simultaneous_karthus_and_sentry_create_separate_non_targeted_triggers	partial
+https://www.riftboundfaq.com/rulings/cards/kennen-storm-of-shuriken#flow-timing	kennen_granted_flow_preserves_spell_timing	direct
+https://www.riftboundfaq.com/rulings/cards/kennen-storm-of-shuriken#minefield-flow	minefield_refills_and_reburns_without_restoring_kennens_target	direct
+https://www.riftboundfaq.com/rulings/cards/khazix-mutating-horror#unit-play-in-response	ambush_is_local_and_isolation_is_checked_just_once	direct
+https://www.riftboundfaq.com/rulings/cards/khazix-mutating-horror#trigger-per-combat	first_designation_checks_isolation_even_if_false_and_distinguishes_roles	partial
+https://www.riftboundfaq.com/rulings/cards/deceiver#copy-target-sequence	deceiver_target_loss_before_and_after_finalization	direct
+https://www.riftboundfaq.com/rulings/cards/life-from-stone#cost-targeting-triggers	life_from_stone_payment_is_not_a_choice_trigger	direct
+https://www.riftboundfaq.com/rulings/cards/lilting-lullaby#own-counter	defying_own_spell_in_response_to_lullaby_prevents_the_lock	direct
+https://www.riftboundfaq.com/rulings/cards/lux-crownguard#hard-bargain-payment	lux_energy_cannot_pay_hard_bargain_on_resolution	direct
+https://www.riftboundfaq.com/rulings/cards/meticulous-restorationist#ruination-self-trigger	ruination_finds_restorationist_in_trash_after_killing_it	direct
+https://www.riftboundfaq.com/rulings/cards/meticulous-restorationist#raucous-anthem-effects	anthem_resolves_before_play_listeners_and_cannot_buff_later_arrivals ruination_finds_restorationist_in_trash_after_killing_it	partial
+https://www.riftboundfaq.com/rulings/cards/mordekaiser-dominating#discard-timing	dominating_discards_before_response_and_survives_source_removal	direct
+https://www.riftboundfaq.com/rulings/cards/mordekaiser-dominating#empty-hand	harrowing_mordekaiser_cannot_discard_the_finished_spell_or_kill_a_new_object	partial
+https://www.riftboundfaq.com/rulings/cards/mordekaiser-dominating#source-removal	dominating_discards_before_response_and_survives_source_removal	direct
+https://www.riftboundfaq.com/rulings/cards/fire-below-the-mountain#equip-cost	ornn_can_fund_equip_and_cannot_reuse_the_power_after_a_counter	direct
+https://www.riftboundfaq.com/rulings/cards/relentless-pursuit#pendulum-blade-trigger	pursuit_attaches_after_move_and_grants_return	partial
+https://www.riftboundfaq.com/rulings/cards/pridestalker#optional-trigger	mandatory_pride_can_decline_only_after_choosing_deflect	partial
+https://www.riftboundfaq.com/rulings/cards/rift-herald#deathknell-choice	herald_private_hand_can_decline_or_play_to_base	partial
+https://www.riftboundfaq.com/rulings/cards/rift-herald#battlefield-location	herald_can_redirect_a_dragon_even_to_a_held_roost_but_only_for_the_extra_cost herald_plays_ambush_in_base_with_or_without_battlefield_presence	partial
+https://www.riftboundfaq.com/rulings/cards/ruined-monastery#empty-hand-channel	ruined_monastery_empty_hand_is_not_a_cost	direct
+https://www.riftboundfaq.com/rulings/cards/sacrifice#countered-additional-cost	sacrifice_kill_is_paid_even_if_countered_and_deathknell_stacks_first	direct
+https://www.riftboundfaq.com/rulings/cards/sacrifice#replaced-additional-cost		outside
+https://www.riftboundfaq.com/rulings/cards/sacrifice#cost-reaction-window	sacrifice_kill_is_paid_even_if_countered_and_deathknell_stacks_first	direct
+https://www.riftboundfaq.com/rulings/cards/sacrifice#deathknell-before-spell	sacrifice_kill_is_paid_even_if_countered_and_deathknell_stacks_first sacrifice_resolving_draws_two_and_channels_exhausted	direct
+https://www.riftboundfaq.com/rulings/cards/seraphic-wyvern#channel-phase	wyvern_channel_phase_preserves_ready_runes_and_tracks_known_bottom	direct
+https://www.riftboundfaq.com/rulings/cards/seraphic-wyvern#relentless-storm	wyvern_returned_in_response_to_storm_changes_both_channels	direct
+https://www.riftboundfaq.com/rulings/cards/seraphic-wyvern#mobilize-draw	mobilize_checks_the_original_channel_in_all_six_domains	partial
+https://www.riftboundfaq.com/rulings/cards/seraphic-wyvern#catalyst-of-aeons-draw		outside
+https://www.riftboundfaq.com/rulings/cards/seraphine-not-alone#might-loss-survival	song_exhaustion_and_combat_snapshot	partial
+https://www.riftboundfaq.com/rulings/cards/shady-spectacles#copying-temporary	spectacles_copy_intrinsic_temporary_but_not_granted_temporary	direct
+https://www.riftboundfaq.com/rulings/cards/smite#death-replacement-effects	smite_replacement_order_belongs_to_target_owner declining_sett_cannot_cancel_smite guardian_death_counts_for_animus_but_smite_banish_does_not	partial
+https://www.riftboundfaq.com/rulings/cards/star-crossed#source-removal	star_crossed_removing_furious_during_the_chain_cancels_the_local_damage	partial
+https://www.riftboundfaq.com/rulings/cards/star-crossed#illegal-target	independently_recheck_protection_and_target_slots	partial
+https://www.riftboundfaq.com/rulings/cards/sunken-temple#mighty-from-assault	temple_counts_assault_during_conquest	direct
+https://www.riftboundfaq.com/rulings/cards/switcheroo#might-swap	signed_swap_and_disappearing_modifier	direct
+https://www.riftboundfaq.com/rulings/cards/switcheroo#existing-modifiers	signed_swap_and_disappearing_modifier	partial
+https://www.riftboundfaq.com/rulings/cards/switcheroo#later-modifier-changes	signed_swap_and_disappearing_modifier	partial
+https://www.riftboundfaq.com/rulings/cards/switcheroo#negative-might	signed_swap_and_disappearing_modifier	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#hidden-targeting-restriction	breach_preserves_location_resets_empower_and_respects_rockfall	partial
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#replayed-unit-state	breach_preserves_location_resets_empower_and_respects_rockfall hidden_resolution_rechecks_location_and_object_not_movement_history	partial
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#attached-equipment	temporal_breach_creates_a_fresh_defender_and_hall_can_choose_it	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#replayed-combat-triggers	temporal_breach_creates_a_fresh_defender_and_hall_can_choose_it	partial
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#token-unit	breach_banishes_token_without_replaying_it	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#optional-additional-costs	breach_replay_off_turn_allows_acceleration_never_hiding	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#dragon-roost-location	breach_charges_roost_only_when_redirecting	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#mandatory-additional-cost		outside
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#hide-instead-of-play	breach_replay_off_turn_allows_acceleration_never_hiding	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#score-on-opponents-turn	breach_replay_off_turn_allows_acceleration_never_hiding	direct
+https://www.riftboundfaq.com/rulings/cards/temporal-breach#prevented-replay	breach_preserves_location_resets_empower_and_respects_rockfall	partial
+https://www.riftboundfaq.com/rulings/cards/the-empyrean#draw-condition	empyrean_requires_show_off_even_zero_and_custom_order_precedes_draw	partial
+https://www.riftboundfaq.com/rulings/cards/thrill-of-the-hunt#score-on-opponents-turn	thrill_replayed_during_the_opponents_chain_does_not_reconquer rengar_must_choose_and_thrill_does_not_conquer_twice	direct
+https://www.riftboundfaq.com/rulings/cards/vex-apathetic#stun-targeting	permanents_enter_immediately_and_only_played_units_trigger_field_vex	partial
+https://www.riftboundfaq.com/rulings/cards/vex-apathetic#unit-type-change		outside
+https://www.riftboundfaq.com/rulings/cards/vex-apathetic#move-responsibility	actor_specific_prohibition_and_movement_gear vex_and_hidden_tideturner_resolve_in_reverse_turn_order	partial
+https://www.riftboundfaq.com/rulings/cards/vex-apathetic#tideturner-trigger-order	vex_and_hidden_tideturner_resolve_in_reverse_turn_order	direct
+https://www.riftboundfaq.com/rulings/cards/vex-cheerless#hidden-cost-increase	cheerless_hidden_spell_ignores_printed_cost_not_enemy_increase tomb_discounts_the_combat_surcharge_on_hidden_switcheroo	partial
+https://www.riftboundfaq.com/rulings/cards/vex-cheerless#deflect-cost-reduction	cheerless_deflect_discount_affects_both_menu_and_payment bellows_costs_account_for_repeat_vex_and_singing_in_that_order vex_prices_sky_splitter_and_hold_em_before_their_reductions	partial
+CR 113-117,488.5-7	registered_setup_is_blind_until_both_fields_are_committed	partial
+CR 350.2,185	played_tokens_trigger_type_listeners_without_card_history played_tokens_count_for_hold_em_and_hunters_circle	partial
+CR 718.5.c-g	akshan_moves_an_equipped_porobot_as_one_permanent	partial
+CR 359.3.e.2-4,811.1.d	hidden_resolution_rechecks_location_and_object_not_movement_history	partial
+CR 420.4.a.1	counter_spends_heron_but_preserves_agony hall_checks_friendly_presence_only_after_successful_resolution	partial
+CR 805.2	breach_replay_off_turn_allows_acceleration_never_hiding accelerate_charges_fury_and_energy_only_on_acceptance	partial

@@ -2,7 +2,7 @@ name,kind,ranks,cached_faq,cached_errata,named_test_files
 Abandon,spell,1 5 9 15 17,https://www.riftboundfaq.com/rulings/cards/abandon,,src/cast.rs src/competitive/tests/counter_qa.rs src/effects.rs
 Abandoned Hall,battlefield,9 24,https://www.riftboundfaq.com/rulings/cards/abandoned-hall,,src/competitive/tests/counter_qa.rs src/competitive/tests/designation.rs src/competitive/tests/mirror.rs src/competitive/tests/movement.rs src/effects.rs
 Adaptatron,unit,9,,,src/board.rs src/cast.rs src/effects.rs
-Against the Odds,spell,3 15 338,,,src/cast.rs src/competitive/tests.rs
+Against the Odds,spell,3 15 338,,,src/cast.rs src/competitive/tests/faq.rs src/competitive/tests.rs
 "Akshan, Mischievous",unit,8,https://www.riftboundfaq.com/rulings/cards/akshan-mischievous,,src/competitive/tests/duel.rs src/competitive/tests/gear_qa.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs
 Alpha Strike,spell,29,https://www.riftboundfaq.com/rulings/cards/alpha-strike,,src/cast.rs src/competitive/tests/collisions.rs src/competitive/tests/damage_qa.rs src/competitive/tests/hunt.rs
 Amateur Demolitionist,unit,265,,,src/competitive/tests/death_qa.rs src/competitive/tests/harbor.rs
@@ -32,7 +32,7 @@ Blade of the Exile,gear,18,,,src/competitive/tests/exile.rs src/competitive/test
 Blazing Scorcher,unit,270,,,src/competitive/tests/collisions.rs src/competitive/tests/cross_pool.rs
 Blighted Battleaxe,gear,265 338,,,src/competitive/tests/gear_qa.rs src/competitive/tests/mech.rs src/competitive/tests/storm.rs src/competitive/tests/turn_qa.rs
 "Blitzcrank, Impassive",unit,18,,,src/competitive/tests/exile.rs src/competitive/tests/locality.rs
-Blood Rush,spell,3,,https://www.riftboundfaq.com/rulings/card-text-updates,src/cast.rs src/competitive/tests/burrow.rs src/competitive/tests/roost.rs src/competitive/tests.rs
+Blood Rush,spell,3,,https://www.riftboundfaq.com/rulings/card-text-updates,src/cast.rs src/competitive/tests/burrow.rs src/competitive/tests/faq.rs src/competitive/tests/roost.rs src/competitive/tests.rs
 Body Rune,rune,2 8 29 60 65 145 201 270 302,,,src/competitive/tests/audit.rs
 Boots of Swiftness,gear,5 7 9 145,,,src/board.rs src/cast.rs src/competitive/tests/gear_qa.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests.rs src/effect_bridge.rs src/effects.rs src/expansion.rs
 Breakneck Mech,unit,338,,,src/competitive/tests/mech.rs
@@ -67,7 +67,7 @@ Demacian Diplomat,unit,60,,,src/competitive/tests/cross_pool.rs
 "Diana, Lunari",unit,17,https://www.riftboundfaq.com/rulings/cards/diana-lunari,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/moon.rs
 "Diana, Scorn of the Moon",legend,17,,,src/competitive/tests/moon.rs
 Disarming Rake,unit,30,,,src/competitive/tests/spells.rs
-Discipline,spell,4 6 9 18 24 29,,,src/cast.rs src/competitive/tests/chain_fuzz.rs src/competitive/tests/chains.rs src/competitive/tests/counter_qa.rs src/competitive/tests/cross_pool.rs src/competitive/tests/death_qa.rs src/competitive/tests/movement.rs src/competitive/tests/soldier.rs src/competitive/tests/turn_qa.rs src/competitive/tests.rs src/effects.rs src/primitives/interactions.rs
+Discipline,spell,4 6 9 18 24 29,,,src/cast.rs src/competitive/tests/chain_fuzz.rs src/competitive/tests/chains.rs src/competitive/tests/counter_qa.rs src/competitive/tests/cross_pool.rs src/competitive/tests/death_qa.rs src/competitive/tests/faq.rs src/competitive/tests/movement.rs src/competitive/tests/soldier.rs src/competitive/tests/turn_qa.rs src/competitive/tests.rs src/effects.rs src/primitives/interactions.rs
 Doran's Blade,gear,8 302,,,src/competitive/tests/cross_pool.rs src/competitive/tests/exile.rs
 Doran's Shield,gear,4,,,src/competitive/tests/collisions.rs src/competitive/tests/soldier.rs
 "Dr. Mundo, Expert",unit,24,,,src/competitive/tests/bloom.rs
@@ -77,19 +77,19 @@ Dragonsoul Sage,unit,270,,,src/competitive/tests/pay_fuzz.rs src/competitive/tes
 "Draven, Glorious Executioner",legend,15,https://www.riftboundfaq.com/rulings/cards/glorious-executioner,,src/competitive/tests/audit.rs src/competitive/tests/legends_qa.rs
 "Draven, Showboat",unit,15,,,src/competitive/tests/cross_pool.rs
 Dune Devourer,unit,237,,,src/competitive/tests/gray.rs
-Dune Drake,unit,270,,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/chain_fuzz.rs src/competitive/tests/chains.rs src/competitive/tests/collisions.rs src/competitive/tests/counter_qa.rs src/competitive/tests/cross_pool.rs src/competitive/tests/damage_qa.rs src/competitive/tests/deck_qa.rs src/competitive/tests/designation.rs src/competitive/tests/exile.rs src/competitive/tests/gray.rs src/competitive/tests/hunt.rs src/competitive/tests/kaisa.rs src/competitive/tests/legends_qa.rs src/competitive/tests/light.rs src/competitive/tests/locality.rs src/competitive/tests/mech.rs src/competitive/tests/mirror.rs src/competitive/tests/moon.rs src/competitive/tests/movement.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/pursuit.rs src/competitive/tests/response.rs src/competitive/tests/sands.rs src/competitive/tests/soldier.rs src/competitive/tests/spells.rs src/competitive/tests/split_targets.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs src/competitive/tests/targeting_fees.rs src/competitive/tests/tempest.rs src/competitive/tests/turn_qa.rs src/competitive/tests/void.rs src/competitive/tests/wild.rs
+Dune Drake,unit,270,,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/chain_fuzz.rs src/competitive/tests/chains.rs src/competitive/tests/collisions.rs src/competitive/tests/counter_qa.rs src/competitive/tests/cross_pool.rs src/competitive/tests/damage_qa.rs src/competitive/tests/deck_qa.rs src/competitive/tests/designation.rs src/competitive/tests/exile.rs src/competitive/tests/faq.rs src/competitive/tests/gray.rs src/competitive/tests/hunt.rs src/competitive/tests/kaisa.rs src/competitive/tests/legends_qa.rs src/competitive/tests/light.rs src/competitive/tests/locality.rs src/competitive/tests/mech.rs src/competitive/tests/mirror.rs src/competitive/tests/moon.rs src/competitive/tests/movement.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/pursuit.rs src/competitive/tests/response.rs src/competitive/tests/sands.rs src/competitive/tests/soldier.rs src/competitive/tests/spells.rs src/competitive/tests/split_targets.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs src/competitive/tests/targeting_fees.rs src/competitive/tests/tempest.rs src/competitive/tests/turn_qa.rs src/competitive/tests/void.rs src/competitive/tests/wild.rs
 Dunebreaker,unit,65,,,src/competitive/tests/cross_pool.rs
 Dusk Rose Lab,battlefield,24 135,,,src/competitive/tests/bloom.rs
-Eclipse,spell,194,,,src/cast.rs
+Eclipse,spell,194,,,src/cast.rs src/competitive/tests/faq.rs
 Edge of Night,gear,1 5 7 9 15 18 60 145,,https://www.riftboundfaq.com/rulings/card-text-updates,src/board.rs src/cast.rs src/effect_bridge.rs src/effects.rs
-Elder Dragon,unit,8 270,https://www.riftboundfaq.com/rulings/cards/elder-dragon,,src/competitive/tests/chains.rs src/competitive/tests/collisions.rs src/competitive/tests/damage_qa.rs src/competitive/tests/light.rs src/competitive/tests/roost.rs src/competitive/tests/storm.rs
+Elder Dragon,unit,8 270,https://www.riftboundfaq.com/rulings/cards/elder-dragon,,src/competitive/tests/chains.rs src/competitive/tests/collisions.rs src/competitive/tests/damage_qa.rs src/competitive/tests/faq.rs src/competitive/tests/light.rs src/competitive/tests/roost.rs src/competitive/tests/storm.rs
 Elnuk Herd,unit,29 65,https://www.riftboundfaq.com/rulings/cards/elnuk-herd,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/hunt.rs src/competitive/tests/response.rs
 Ember Monk,unit,145,,,src/competitive/tests/cross_pool.rs
 En Garde,spell,7 9 29,,,src/cast.rs src/expansion.rs
 Encore,spell,261,,,src/competitive/tests/song.rs
 Energy Conduit,gear,135,,,src/competitive/tests/mirror.rs src/competitive/tests/pay_fuzz.rs
 Escaped Grayback,unit,237,,,src/competitive/tests/gray.rs
-"Evelynn, Agony's Embrace",legend,145,https://www.riftboundfaq.com/rulings/cards/agonys-embrace,,src/competitive/tests/hunt.rs
+"Evelynn, Agony's Embrace",legend,145,https://www.riftboundfaq.com/rulings/cards/agonys-embrace,,src/competitive/tests/faq.rs src/competitive/tests/hunt.rs
 "Evelynn, Entrancing",unit,7 15 60 145,,,src/board.rs src/cast.rs src/competitive/tests/collisions.rs src/competitive/tests/exile.rs src/effect_bridge.rs src/effects.rs
 Eye of the Herald,gear,4,,,src/competitive/tests/movement.rs src/competitive/tests/soldier.rs
 "Ezreal, Prodigal Explorer",legend,194,,,src/competitive/tests/legends_qa.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/void.rs
@@ -130,10 +130,10 @@ Hard Bargain,spell,15 60 194 265,,,src/cast.rs src/competitive/tests/legends_qa.
 Herald of Scales,unit,270,,,src/competitive/tests/cross_pool.rs
 Hextech Ray,spell,69,,,src/cast.rs src/competitive/tests/chain_fuzz.rs src/competitive/tests/cross_pool.rs src/competitive/tests.rs
 Hidden Blade,spell,3 4 237 261 358,https://www.riftboundfaq.com/rulings/cards/hidden-blade,,src/cast.rs src/competitive/tests/response.rs src/competitive/tests/spells.rs src/competitive/tests/succession.rs
-Hold 'Em,spell,145,,,src/cast.rs
+Hold 'Em,spell,145,,,src/cast.rs src/competitive/tests/faq.rs
 Honest Broker,unit,135 237 358,,,src/competitive/tests/cross_pool.rs src/competitive/tests/mirror.rs
 Hunker Down,spell,9 24,,,src/cast.rs src/effects.rs
-Hunters' Circle,battlefield,3 7 18 65,,,src/competitive/tests/exile.rs src/competitive/tests.rs
+Hunters' Circle,battlefield,3 7 18 65,,,src/competitive/tests/exile.rs src/competitive/tests/faq.rs src/competitive/tests.rs
 Hunting Blind,gear,7,,,src/competitive/tests/death_qa.rs src/competitive/tests.rs
 Hunting Dog,unit,1 3,,,src/competitive/tests/death_qa.rs src/competitive/tests/void.rs
 Hush,spell,4 6 7 18 29 302,,,src/cast.rs src/competitive/tests.rs
@@ -144,8 +144,8 @@ Imperial Decree,spell,3 261,,,src/cast.rs src/competitive/tests/burrow.rs
 Incorrigible Construct,unit,338,,,src/competitive/tests/spells.rs
 Inferna,unit,3 65,,,src/cast.rs src/competitive/tests/wild.rs
 "Irelia, Blade Dancer",legend,9,,,src/competitive/tests/audit.rs
-"Irelia, Fervent",unit,9 24,https://www.riftboundfaq.com/rulings/cards/irelia-fervent,,src/board.rs src/cast.rs src/competitive/tests/death_qa.rs src/competitive/tests/tempest.rs src/effect_bridge.rs src/effects.rs src/expansion.rs src/native_effect.rs src/pool.rs src/primitives/interactions/contracts.rs
-Irresistible Faefolk,unit,2 60 65 201,https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk,,src/competitive/tests/collisions.rs src/competitive/tests/locality.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/wild.rs
+"Irelia, Fervent",unit,9 24,https://www.riftboundfaq.com/rulings/cards/irelia-fervent,,src/board.rs src/cast.rs src/competitive/tests/death_qa.rs src/competitive/tests/faq.rs src/competitive/tests/tempest.rs src/effect_bridge.rs src/effects.rs src/expansion.rs src/native_effect.rs src/pool.rs src/primitives/interactions/contracts.rs
+Irresistible Faefolk,unit,2 60 65 201,https://www.riftboundfaq.com/rulings/cards/irresistible-faefolk,,src/competitive/tests/collisions.rs src/competitive/tests/faq.rs src/competitive/tests/locality.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/wild.rs
 "Janna, Savior",unit,7 24,,https://www.riftboundfaq.com/rulings/card-text-updates,src/cast.rs src/competitive/tests/locality.rs src/competitive/tests.rs
 "Jax, Grandmaster at Arms",legend,302,,,src/competitive/tests/storm.rs
 "Jax, Unmatched",unit,302,,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/storm.rs
@@ -167,15 +167,15 @@ Kinkou Initiate,unit,2 65,,,src/competitive/tests/cross_pool.rs
 "LeBlanc, Deceiver",legend,135,https://www.riftboundfaq.com/rulings/cards/deceiver,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/mirror.rs
 "LeBlanc, Everywhere at Once",unit,135,,,src/competitive/tests/mirror.rs
 Lecturing Yordle,unit,69,,,src/competitive/tests/cross_pool.rs
-Legion Rearguard,unit,201,,,src/competitive/tests/cross_pool.rs
-Life from Stone,spell,6 18 24,https://www.riftboundfaq.com/rulings/cards/life-from-stone,,src/cast.rs src/competitive/tests/exile.rs
+Legion Rearguard,unit,201,,,src/competitive/tests/cross_pool.rs src/competitive/tests/faq.rs
+Life from Stone,spell,6 18 24,https://www.riftboundfaq.com/rulings/cards/life-from-stone,,src/cast.rs src/competitive/tests/exile.rs src/competitive/tests/faq.rs
 Lightning Rush,spell,1 5,,,src/competitive/tests/tempest.rs
 "Lillia, Bashful Bloom",legend,24,,,src/competitive/tests/bloom.rs
 "Lillia, Fae Fawn",unit,24,,,src/competitive/tests/bloom.rs
 Lilting Lullaby,spell,24,https://www.riftboundfaq.com/rulings/cards/lilting-lullaby,,src/cast.rs src/competitive/tests/counter_qa.rs src/competitive/tests/spells.rs
 Lingering Animus,unit,3,,,src/competitive/tests/burrow.rs src/competitive/tests/chains.rs
 Lonely Poro,unit,6 29,,,src/competitive/tests/chains.rs src/competitive/tests/collisions.rs src/competitive/tests/hunt.rs src/competitive/tests/sands.rs src/competitive/tests/storm.rs
-Long Sword,gear,3 65 201 338,,,src/cast.rs src/competitive/tests/designation.rs src/competitive/tests/duel.rs src/competitive/tests/light.rs src/competitive/tests/mech.rs src/competitive/tests/moon.rs src/competitive/tests/smith.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs src/competitive/tests/wild.rs
+Long Sword,gear,3 65 201 338,,,src/cast.rs src/competitive/tests/designation.rs src/competitive/tests/duel.rs src/competitive/tests/faq.rs src/competitive/tests/light.rs src/competitive/tests/mech.rs src/competitive/tests/moon.rs src/competitive/tests/smith.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs src/competitive/tests/wild.rs
 Lost to the Sands,spell,265,,,src/cast.rs src/competitive/tests/harbor.rs src/competitive/tests.rs
 "Lucian, Merciless",unit,201 302,,,src/competitive/tests/storm.rs
 "Lucian, Purifier",legend,201,,,src/competitive/tests/locality.rs src/competitive/tests/movement.rs src/competitive/tests/pursuit.rs src/competitive/tests/scoring.rs
@@ -185,7 +185,7 @@ Maddened Marauder,unit,17,,,src/competitive/tests/audit.rs src/competitive/tests
 Mask of Foresight,gear,30,,,src/competitive/tests/smith.rs
 "Master Yi, Tempered",unit,29,,,src/competitive/tests/hunt.rs
 "Master Yi, Wuju Bladesman",legend,29,,,src/competitive/tests/cross_pool.rs
-Meditation,spell,9 18,,,src/cast.rs src/competitive/tests/deck_qa.rs src/competitive/tests/tempest.rs src/competitive/tests.rs
+Meditation,spell,9 18,,,src/cast.rs src/competitive/tests/deck_qa.rs src/competitive/tests/faq.rs src/competitive/tests/tempest.rs src/competitive/tests.rs
 Mega-Mech,unit,17,,,src/competitive/tests/burrow.rs src/competitive/tests/chain_fuzz.rs src/competitive/tests/death_qa.rs src/competitive/tests/gear_qa.rs src/competitive/tests/gray.rs src/competitive/tests/harbor.rs src/competitive/tests/locality.rs src/competitive/tests/mech.rs src/competitive/tests/mirror.rs src/competitive/tests/moon.rs src/competitive/tests/pursuit.rs src/competitive/tests/smith.rs src/competitive/tests/succession.rs src/competitive/tests/targeting_fees.rs src/competitive/tests/turn_qa.rs
 Meticulous Restorationist,unit,135,https://www.riftboundfaq.com/rulings/cards/meticulous-restorationist,,src/competitive/tests/death_qa.rs src/competitive/tests/mirror.rs
 Mind Rune,rune,6 17 24 30 69 135 194 237 261 338 358,,,src/competitive/tests/audit.rs
@@ -253,8 +253,8 @@ Ruined Monastery,battlefield,1 17,https://www.riftboundfaq.com/rulings/cards/rui
 "Rumble, Hotheaded",unit,338,,,src/competitive/tests/mech.rs
 "Rumble, Mechanized Menace",legend,338,,,src/competitive/tests/cross_pool.rs
 Sabotage,spell,8 29 60 65 145 201 270 302,,,src/competitive/tests/hunt.rs
-Sacrifice,spell,8 135 237,https://www.riftboundfaq.com/rulings/cards/sacrifice,,src/cast.rs src/competitive/tests/duel.rs
-Salvage,spell,3 4 8 135 237 261 358,,https://www.riftboundfaq.com/rulings/card-text-updates,src/cast.rs
+Sacrifice,spell,8 135 237,https://www.riftboundfaq.com/rulings/cards/sacrifice,,src/cast.rs src/competitive/tests/duel.rs src/competitive/tests/faq.rs
+Salvage,spell,3 4 8 135 237 261 358,,https://www.riftboundfaq.com/rulings/card-text-updates,src/cast.rs src/competitive/tests/faq.rs
 Sandswept Tomb,battlefield,60 302,,,src/competitive/tests/pay_fuzz.rs src/competitive/tests/storm.rs src/competitive/tests/targeting_fees.rs
 Scuttle Crab,unit,9 18 24 29 30 302,,,src/board.rs src/cast.rs src/competitive/tests/chain_fuzz.rs src/competitive/tests/deck_qa.rs src/competitive/tests/legends_qa.rs src/competitive/tests/wild.rs src/effect_bridge.rs src/effects.rs src/expansion.rs src/fuzz_checks.rs src/primitives/interactions.rs
 Seal of Discord,gear,5,,,src/competitive/tests/tempest.rs
@@ -270,11 +270,11 @@ Seraphic Wyvern,unit,270,https://www.riftboundfaq.com/rulings/cards/seraphic-wyv
 Shadows of the Past,spell,5,,,src/competitive/tests/tempest.rs
 Shady Spectacles,gear,135 237,https://www.riftboundfaq.com/rulings/cards/shady-spectacles,,src/competitive/tests/gray.rs src/competitive/tests/mirror.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/succession.rs
 Shepherd's Heirloom,gear,8,,,src/competitive/tests/duel.rs src/competitive/tests/locality.rs src/competitive/tests/storm.rs
-Show of Strength,spell,270,,,src/cast.rs
-Showstopper,spell,2,,,src/competitive/tests/audit.rs src/competitive/tests/response.rs
+Show of Strength,spell,270,,,src/cast.rs src/competitive/tests/faq.rs
+Showstopper,spell,2,,,src/competitive/tests/audit.rs src/competitive/tests/faq.rs src/competitive/tests/response.rs
 Sigil of the Storm,battlefield,6 270 358,,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/channel_qa.rs src/competitive/tests/sands.rs
 Singularity,spell,69 194 261 358,,,src/competitive/tests/hunt.rs src/competitive/tests/locality.rs src/competitive/tests/sands.rs
-Sky Splitter,spell,69 270 338,,,src/cast.rs src/competitive/tests/exile.rs src/competitive/tests.rs
+Sky Splitter,spell,69 270 338,,,src/cast.rs src/competitive/tests/exile.rs src/competitive/tests/faq.rs src/competitive/tests.rs
 Skyfall of Areion,gear,201,,,src/competitive/tests/pursuit.rs src/competitive/tests/scoring.rs src/competitive/tests/storm.rs
 Smite,spell,3,https://www.riftboundfaq.com/rulings/cards/smite,,src/cast.rs src/competitive/tests/burrow.rs src/competitive/tests/chain_fuzz.rs src/competitive/tests.rs
 Smoke Screen,spell,69,,,src/cast.rs src/competitive/tests/exile.rs
@@ -290,7 +290,7 @@ Sprite Queen,unit,135,,,src/competitive/tests/mirror.rs
 Stalwart Goatherd,unit,2 8 29 60 65 145 201 302,,,src/competitive/tests/spells.rs
 Star-Crossed,spell,5 7 9 15 17 18 60 194 265,https://www.riftboundfaq.com/rulings/cards/star-crossed,,src/cast.rs src/competitive/tests/cross_pool.rs src/competitive/tests/locality.rs src/competitive/tests/targeting_fees.rs src/effects.rs src/primitives/interactions.rs
 Startipped Peak,battlefield,145,,,src/competitive/tests/hunt.rs
-Steel Paws,unit,6,,,src/competitive/tests/audit.rs src/competitive/tests/collisions.rs src/competitive/tests/death_qa.rs src/competitive/tests/hunt.rs src/competitive/tests/kaisa.rs src/competitive/tests/light.rs src/competitive/tests/locality.rs src/competitive/tests/movement.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/sands.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs src/competitive/tests/tempest.rs src/competitive/tests/turn_qa.rs src/competitive/tests/wild.rs
+Steel Paws,unit,6,,,src/competitive/tests/audit.rs src/competitive/tests/collisions.rs src/competitive/tests/death_qa.rs src/competitive/tests/faq.rs src/competitive/tests/hunt.rs src/competitive/tests/kaisa.rs src/competitive/tests/light.rs src/competitive/tests/locality.rs src/competitive/tests/movement.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/sands.rs src/competitive/tests/storm.rs src/competitive/tests/succession.rs src/competitive/tests/tempest.rs src/competitive/tests/turn_qa.rs src/competitive/tests/wild.rs
 Sterak's Gage,gear,30 302,,,src/cast.rs src/competitive/tests/gear_qa.rs src/competitive/tests/wild.rs
 Stupefy,spell,6 17 24 69 194 237 261 338 358,,,src/cast.rs src/competitive/tests/exile.rs src/competitive/tests/locality.rs
 Sunken Temple,battlefield,8 9 65 201 302,https://www.riftboundfaq.com/rulings/cards/sunken-temple,,src/competitive/tests.rs
@@ -299,7 +299,7 @@ Switcheroo,spell,1 5 7 9 15 18 60 145 194 265,https://www.riftboundfaq.com/rulin
 Tail-Cloaked Matriarch,unit,5 60,,,src/competitive/tests/roost.rs src/competitive/tests/void.rs
 Targon's Peak,battlefield,9 302,,https://www.riftboundfaq.com/rulings/card-text-updates,src/competitive/tests/audit.rs src/competitive/tests/turn_qa.rs
 "Teemo, Scout",unit,15,,,src/competitive/tests/spells.rs
-Temporal Breach,spell,6 17 69 237 338 358,https://www.riftboundfaq.com/rulings/cards/temporal-breach,,src/competitive/tests/collisions.rs src/competitive/tests/designation.rs src/competitive/tests/movement.rs src/competitive/tests/response.rs src/competitive/tests/sands.rs
+Temporal Breach,spell,6 17 69 237 338 358,https://www.riftboundfaq.com/rulings/cards/temporal-breach,,src/competitive/tests/collisions.rs src/competitive/tests/designation.rs src/competitive/tests/faq.rs src/competitive/tests/movement.rs src/competitive/tests/response.rs src/competitive/tests/sands.rs
 The Candlelit Sanctum,battlefield,3,,,src/competitive/tests/audit.rs
 The Empyrean,unit,6 17 69 135 237 358,https://www.riftboundfaq.com/rulings/cards/the-empyrean,,src/competitive/tests/death_qa.rs src/competitive/tests/deck_qa.rs src/competitive/tests/sands.rs
 The Good Stuff,gear,7 9 60 145 265,,,src/board.rs src/cast.rs src/effect_bridge.rs src/effects.rs src/pool.rs
@@ -310,7 +310,7 @@ Thermo Beam,spell,15 69 270 338,,,src/cast.rs src/competitive/tests/cross_pool.r
 Thousand-Tailed Watcher,unit,6 69 135 194 237 261 338 358,,,src/competitive/tests/exile.rs
 Threshold of the Gray,battlefield,237,,,src/competitive/tests/gray.rs
 Thrill of the Hunt,spell,65,https://www.riftboundfaq.com/rulings/cards/thrill-of-the-hunt,,src/cast.rs src/competitive/tests/movement.rs src/competitive/tests/response.rs src/competitive/tests/wild.rs src/competitive/tests.rs
-Tideturner,unit,1 7 9 15 17 18 265,,https://www.riftboundfaq.com/rulings/card-text-updates,src/board.rs src/cast.rs src/effect_bridge.rs src/effects.rs src/expansion.rs
+Tideturner,unit,1 7 9 15 17 18 265,,https://www.riftboundfaq.com/rulings/card-text-updates,src/board.rs src/cast.rs src/competitive/tests/faq.rs src/effect_bridge.rs src/effects.rs src/expansion.rs
 Time Warp,spell,6 69 261 358,,,src/competitive/tests/pay_fuzz.rs src/competitive/tests/spells.rs src/competitive/tests/turn_qa.rs
 Tomb-Raider Barbara,unit,6 24 29,,,src/competitive/tests/bloom.rs
 Tornado Warrior,unit,5,,,src/competitive/tests/locality.rs src/competitive/tests/tempest.rs src/competitive/tests/turn_qa.rs
@@ -329,8 +329,8 @@ Up from the Deep,spell,1 60,,,src/competitive/tests/spells.rs
 Valley of Idols,battlefield,2,,,src/competitive/tests/audit.rs
 Vanguard Armory,gear,261,,,src/competitive/tests/song.rs
 Veiled Temple,battlefield,30 261,,,src/competitive/tests/pay_fuzz.rs src/competitive/tests/smith.rs
-"Vex, Apathetic",unit,1 5 7 9 15 17 18 60 145 194 265,https://www.riftboundfaq.com/rulings/cards/vex-apathetic,,src/board.rs src/cast.rs src/competitive/tests/audit.rs src/competitive/tests/cross_pool.rs src/competitive/tests/mirror.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/void.rs src/competitive/tests.rs src/effects.rs src/primitives/interactions.rs
-"Vex, Cheerless",unit,9 194,https://www.riftboundfaq.com/rulings/cards/vex-cheerless,,src/competitive/tests/pay_fuzz.rs src/competitive/tests.rs
+"Vex, Apathetic",unit,1 5 7 9 15 17 18 60 145 194 265,https://www.riftboundfaq.com/rulings/cards/vex-apathetic,,src/board.rs src/cast.rs src/competitive/tests/audit.rs src/competitive/tests/cross_pool.rs src/competitive/tests/faq.rs src/competitive/tests/mirror.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests/void.rs src/competitive/tests.rs src/effects.rs src/primitives/interactions.rs
+"Vex, Cheerless",unit,9 194,https://www.riftboundfaq.com/rulings/cards/vex-cheerless,,src/competitive/tests/faq.rs src/competitive/tests/pay_fuzz.rs src/competitive/tests.rs
 "Vex, Gloomist",legend,7,,,src/competitive/tests/audit.rs src/competitive/tests/pay_fuzz.rs
 "Vi, Peacekeeper",unit,2 4,,,src/cast.rs src/competitive/tests/locality.rs src/competitive/tests/response.rs
 "Viktor, Herald of the Arcane",legend,237,,,src/competitive/tests/bloom.rs
