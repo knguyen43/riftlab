@@ -2,7 +2,27 @@
 
 The pilot trains one shared actor and value network from scratch on the 29 frozen game-one lists. The schedule shuffles all 841 ordered matchups with each starting seat, including mirrors, before repeating. It uses fresh game seeds for each block. It does not optimize lists or sideboarding. Field weights are reserved for later deck comparisons.
 
-## Check the live run
+The default architecture remains V1. The [V2 study](V2.md) covers compact observations, shared card features and legend adapters, including how to migrate a copy of a V1 checkpoint into a separate run.
+
+## Continuous training
+
+Use `--continuous` instead of `--games` to keep training until a STOP request. The local continuation `radiance-ppo-002` started from a copy of the completed pilot's `latest.pt` at 100,000 games, using the original simulator binary. It retains the optimizer, random generators, evaluation opponent and shuffled schedule position. The original pilot directory remains separate. Only the game limit may change when switching a checkpoint to continuous mode. The progress target is null.
+
+To check or pause the continuation in PowerShell, set the run directory and inspect the latest status.
+
+```powershell
+$run = 'D:\RiftLab\runs\radiance-ppo-002'
+Get-Content "$run\progress.json","$run\fuzz.json"
+```
+
+To pause, run `New-Item -ItemType File -Path "$run\STOP"` and wait for the paused phase. After the trainer exits, resume from the repository root with the same simulator build.
+
+```powershell
+if (Test-Path "$run\STOP") { Remove-Item -LiteralPath "$run\STOP" }
+python -B -u -m mode_a.ppo --run $run --continuous --interval 10000 --batch 48 --threads 4 --fuzz
+```
+
+## Check the original pilot
 
 In PowerShell on the training PC, use the following commands. The background processes continue while the PC stays awake and the external drive is connected. No chat session is needed.
 

@@ -1,14 +1,27 @@
 """Run explicitly after building the release DLL, with PyTorch installed."""
 import unittest
 import itertools
+import random
 
 import numpy as np
 import torch
 
-from mode_a.ppo import RANKS, Table, Generalist, advantages, n, pack, play, schedule, update
+from mode_a.ppo import RANKS, Table, Generalist, advantages, game_stream, n, pack, play, schedule, update
 
 
 class Pilot(unittest.TestCase):
+    def test_continuation_matches_pilot_schedule(self):
+        seed = 29103927
+        rng = random.Random(seed)
+        block = list(itertools.product(range(2), RANKS, RANKS))
+        expected = []
+        while len(expected) < 102000:
+            rng.shuffle(block)
+            expected.extend((seed+i, *s) for i, s in enumerate(block, len(expected)))
+        for start in (0, 1682, 100000):
+            resumed = list(itertools.islice(game_stream(seed, start), 2000))
+            self.assertEqual(resumed, expected[start:start+2000])
+
     @classmethod
     def setUpClass(cls):
         torch.set_num_threads(1)

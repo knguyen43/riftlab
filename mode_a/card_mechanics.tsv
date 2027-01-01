@@ -1,0 +1,347 @@
+"Calm Rune"	"OGN-042/298"	""
+Charm	OGN-043/298	move enemy
+Defy	OGN-045/298	counter
+Find Your Center	OGN-047/298	draw channel discount enemy
+Adaptatron	OGN-056/298	kill conquer optional
+Discipline	OGN-058/298	draw bonus
+"Chaos Rune"	"OGN-166/298"	""
+Ride the Wind	OGN-173/298	move ready friendly
+Tideturner	OGN-199/298	move trigger_play choice optional
+Targon's Peak	OGN-289/298	ready conquer
+Flash	OGS-011/024	move friendly
+Battle Preparations	RAD-032/167	kw_show_off ready bonus
+Hunker Down	RAD-034/167	draw move ready friendly
+Orianna, Exquisite	RAD-042/167	kw_shield damage friendly
+The Good Stuff	RAD-106/167	kw_deploy draw discard return_hand trigger_play hold
+Not So Fast	SFD-045/221	counter friendly enemy
+Guardian Angel	SFD-051/221	kw_equip recall exhaust kill replacement
+Irelia, Fervent	SFD-057/221	kw_deflect ready bonus choice
+Boots of Swiftness	SFD-133/221	kw_equip kw_ganking
+Edge of Night	SFD-139/221	kw_equip trigger_play attachment
+Irelia, Blade Dancer	SFD-195/221	ready exhaust conquer friendly choice optional
+Defiant Dance	SFD-196/221	bonus penalty
+Sunken Temple	SFD-218/221	kw_mighty draw conquer optional
+Scuttle Crab	UNL-053/219	kw_deathknell draw reveal xp trigger_play enemy choice
+Star-Crossed	UNL-128/219	friendly enemy
+Abandon	UNL-131/219	kw_predict return_hand counter replacement trash
+Evelynn, Entrancing	UNL-141/219	kw_backline move trigger_play enemy optional
+Vex, Apathetic	UNL-150/219	kw_deflect kw_stun move trigger_play enemy
+Abandoned Hall	UNL-205/219	bonus trigger_play optional
+Twilight Shroud	VEN-031/166	kw_flow bonus friendly enemy
+En Garde	OGN-046/298	bonus friendly
+Gust	OGN-169/298	return_hand
+Rebuke	OGN-172/298	return_hand
+Switcheroo	SFD-145/221	swap
+An Offer You Can't Refuse	RAD-101/167	kill token gold
+Astral Heron	VEN-044/166	discount trigger_play
+Bandle Scouts' Academy	RAD-157/167	token gold
+Bedeviling Stranger	RAD-107/167	return_hand trigger_play enemy choice optional
+Crumbling Sands	VEN-039/166	counter enemy
+Decree of Focus	VEN-040/166	bonus friendly enemy choice
+Fortified Position	OGN-279/298	kw_shield defend choice
+Gutter Guardian	RAD-103/167	kw_show_off trigger_play
+Hunters' Circle	RAD-163/167	discount
+Hunting Blind	RAD-044/167	kw_deploy kw_shield move trigger_play friendly enemy optional
+Hush	RAD-041/167	counter
+Janna, Savior	SFD-053/221	move trigger_play enemy
+Meditation	OGN-048/298	draw exhaust extra_cost friendly optional
+Mutated Mouser	UNL-036/219	kw_shield kw_tank
+Pyke, Returned	UNL-145/219	kw_backline token gold enemy
+Reckless Innovator	RAD-105/167	kw_accelerate draw token gold choice
+Sneaky Deckhand	OGN-176/298	optional
+Vex, Cheerless	SFD-146/221	discount surcharge friendly enemy
+Vex, Gloomist	UNL-193/219	draw exhaust hold optional
+Grove of the God-Willow	OGN-280/298	draw hold
+"Rockfall Path"	"SFD-216/221"	""
+Vilemaw's Lair	OGN-295/298	move
+Packed Amphitheater	RAD-164/167	bonus
+Trifarian War Camp	OGN-294/298	bonus
+Windswept Hillock	OGN-297/298	kw_ganking
+Doran's Blade	SFD-095/221	kw_equip
+Hand Hammer	VEN-027/166	kw_equip bonus
+Soul Sword	UNL-039/219	kw_equip kw_level bonus
+"Body Rune"	"OGN-126/298"	""
+"Fury Rune"	"OGN-007/298"	""
+"Mind Rune"	"OGN-089/298"	""
+"Order Rune"	"OGN-214/298"	""
+The Ruination	UNL-180/219	kill
+Supernova	RAD-059/167	draw damage
+Avalanche	RAD-079/167	damage
+Mobilize	OGN-134/298	draw channel
+Raucous Anthem	RAD-134/167	ready bonus
+Thermo Beam	OGN-022/298	kill
+Unchecked Power	OGN-123/298	exhaust damage friendly
+Demacian Diplomat	UNL-092/219	xp trigger_play
+Pit Crew	OGN-091/298	ready trigger_play
+"Draven, Showboat"	"OGN-028/298"	""
+Treasure Hunter	SFD-130/221	move token gold
+Ruin Runner	SFD-105/221	enemy
+Plundering Poro	SFD-069/221	token gold conquer
+Watchful Sentry	OGN-096/298	kw_deathknell draw
+Ravenbloom Student	OGN-103/298	bonus trigger_play
+Ember Monk	OGN-167/298	bonus trigger_play
+Soaring Scout	OGN-216/298	kw_deathknell channel
+Kinkou Initiate	UNL-097/219	draw trigger_play
+Lecturing Yordle	OGN-087/298	kw_tank draw trigger_play
+Minefield	SFD-212/221	conquer trash
+Seat of Power	SFD-217/221	draw conquer
+Heisho, Shell of the World	VEN-158/166	kw_deflect
+Frozen Fortress	UNL-212/219	damage
+Ornn's Forge	SFD-213/221	token discount friendly
+Forbidding Waste	UNL-210/219	penalty defend
+Void Gate	OGN-296/298	damage
+Falling Comet	OGN-085/298	damage
+Hextech Ray	OGN-009/298	damage
+Punch First	SFD-097/221	bonus
+Flurry of Blades	OGN-133/298	damage
+Unyielding Spirit	OGN-145/298	damage
+Honest Broker	SFD-155/221	kw_deathknell token gold
+Dunebreaker	SFD-027/221	draw ready hold
+Seraphic Wyvern	RAD-092/167	channel replacement
+Dune Drake	OGN-131/298	ready bonus attack enemy
+Pouty Poro	OGN-013/298	kw_deflect
+Herald of Scales	OGN-140/298	discount
+Noxus Hopeful	OGN-012/298	kw_legion discount
+Ferrous Forerunner	SFD-021/221	kw_deathknell token
+Riven, The Exile	RAD-149/167	ready
+Master Yi, Wuju Bladesman	OGS-019/024	bonus defend friendly
+Lux, Lady of Luminosity	OGS-021/024	draw trigger_play
+Rumble, Mechanized Menace	SFD-181/221	kw_shield
+Blazing Scorcher	OGN-001/298	kw_accelerate
+Legion Rearguard	OGN-010/298	kw_accelerate
+Fiora, Victorious	OGN-232/298	kw_deflect kw_ganking kw_mighty kw_shield
+Kadregrin the Infernal	OGN-038/298	kw_mighty draw trigger_play
+Zaun Warrens	OGN-298/298	draw discard conquer
+Forge of the Fluft	SFD-208/221	exhaust friendly attachment
+Blade of the Exile	RAD-150/167	kw_equip kw_ganking exhaust friendly
+Life from Stone	RAD-029/167	draw channel exhaust extra_cost friendly
+Traveling Merchant	OGN-185/298	draw discard move
+Riven, Deserter	RAD-114/167	ready exhaust bonus friendly
+Blitzcrank, Impassive	OGN-067/298	kw_tank return_hand move trigger_play hold enemy optional
+First Mate	OGN-132/298	ready trigger_play
+Bubble Bot	SFD-062/221	ready trigger_play friendly
+Pit Rookie	OGN-136/298	trigger_play friendly
+Smoke Screen	OGN-093/298	penalty
+Stupefy	OGN-095/298	draw penalty
+Sky Splitter	OGN-014/298	damage discount
+Thousand-Tailed Watcher	OGN-116/298	kw_accelerate penalty trigger_play enemy
+Onslaught	VEN-081/166	kw_flow bonus
+Brittle Steel	VEN-003/166	kw_flow kill
+Baron Nashor	UNL-147/219	bonus token friendly enemy
+Time Warp	OGN-122/298	banish
+Decree of Unity	VEN-131/166	kill enemy
+Lilting Lullaby	UNL-190/219	counter
+Drag Under	SFD-164/221	kill discount
+Retreat	OGN-104/298	return_hand friendly
+Up from the Deep	VEN-100/166	kw_flow token
+Show of Strength	SFD-106/221	kw_mighty draw
+Consult the Past	OGN-083/298	draw
+Against the Odds	SFD-001/221	bonus friendly enemy
+Hold 'Em	RAD-070/167	bonus discount
+Eclipse	UNL-063/219	kw_predict penalty
+Hidden Blade	OGN-213/298	kill
+Decree of Insight	VEN-061/166	kw_deflect penalty enemy
+Wages of Pain	SFD-070/221	damage token gold
+Back Off	UNL-042/219	kw_stun draw
+Disarming Rake	SFD-032/221	kill trigger_play optional
+Sett, Kingpin	OGN-240/298	kw_tank bonus friendly
+Black Rose Dignitary	UNL-152/219	kw_assault kw_deathknell channel
+Kai'Sa, Survivor	OGN-039/298	kw_accelerate draw conquer
+Stalwart Goatherd	RAD-083/167	kw_shield kill discount trigger_play optional
+Pickpocket	SFD-074/221	kill token gold trigger_play optional
+Teemo, Scout	OGN-197/298	bonus trigger_play
+Incorrigible Construct	RAD-011/167	kw_show_off ready
+Dusk Rose Lab	UNL-209/219	draw kill optional
+Frigid Jewel	UNL-074/219	draw bonus friendly
+Sprite Fountain	UNL-078/219	kw_deathknell kw_temporary ready token trigger_play
+Lillia, Bashful Bloom	UNL-189/219	kw_temporary ready exhaust token discount friendly
+Sprite Burst	UNL-069/219	kw_temporary ready token
+Smoke and Mirrors	UNL-083/219	kw_temporary draw move choice
+Dr. Mundo, Expert	OGN-109/298	recycle trash
+Tomb-Raider Barbara	VEN-037/166	kw_empowered kill trigger_play enemy choice
+Lillia, Fae Fawn	UNL-082/219	kw_accelerate kw_temporary move token
+Viktor, Herald of the Arcane	OGN-265/298	exhaust token
+Sigil of the Storm	OGN-287/298	recycle conquer
+Risen Altar	VEN-163/166	kw_empower discount
+Nasus, Curator of the Sands	VEN-145/166	ready exhaust trigger_play optional
+Temporal Breach	VEN-066/166	banish discount
+Bellows Breath	SFD-080/221	kw_repeat damage
+Lonely Poro	SFD-036/221	kw_deathknell draw
+Steel Paws	VEN-043/166	kw_deflect kw_empower kw_empowered bonus
+Kayle, Justified	VEN-134/166	kw_deflect kw_empower kw_empowered kw_ganking bonus
+Nasus, Ascended	VEN-046/166	kw_deflect kw_empower kw_empowered conquer
+The Empyrean	RAD-060/167	kw_predict kw_show_off draw trigger_play
+Falling Star	OGN-029/298	damage
+Singularity	OGN-105/298	damage
+Icathian Rain	OGN-248/298	damage
+Bilgewater Tracker	RAD-003/167	damage trigger_play
+Kai'Sa, Daughter of the Void	OGN-247/298	exhaust
+Get Excited!	OGN-008/298	discard damage
+Perfect Execution	VEN-012/166	kw_assault kw_flow ready
+Startipped Peak	OGN-288/298	channel hold optional
+Evelynn, Agony's Embrace	RAD-153/167	draw discard trigger_play
+Sabotage	OGN-156/298	recycle reveal enemy choice
+Decree of Strength	VEN-085/166	recycle reveal enemy choice
+Rampage	VEN-083/166	damage bonus extra_cost friendly enemy choice optional
+Mindsplitter	OGN-192/298	discard reveal trigger_play enemy choice
+K'Sante, Courageous	RAD-086/167	kw_accelerate kw_shield channel hold
+Rengar, Trophy Hunter	UNL-120/219	kw_ambush enemy
+Elnuk Herd	RAD-081/167	recycle bonus trigger_play friendly
+Master Yi, Tempered	UNL-113/219	kw_deflect kw_ganking kw_hunt kw_level
+Alpha Strike	UNL-192/219	damage xp friendly enemy choice
+Long Sword	SFD-022/221	kw_equip kw_quick-draw draw
+Rengar, Pridestalker	UNL-183/219	bonus trigger_play
+Thrill of the Hunt	UNL-184/219	banish discount friendly
+Repulse	UNL-106/219	counter friendly enemy choice
+Irresistible Faefolk	UNL-112/219	move enemy optional
+Inferna	UNL-002/219	kw_ambush kw_assault
+Nidalee, Cat Form	UNL-114/219	kw_ambush draw
+Grim Apothecary	UNL-021/219	kw_ambush return_hand trigger_play friendly optional
+Amateur Recital	UNL-207/219	move hold optional
+Spinning Axe	SFD-186/221	kw_equip kw_quick-draw kw_temporary draw
+Draven, Glorious Executioner	SFD-185/221	draw
+Cleave	OGN-004/298	kw_assault
+Hard Bargain	SFD-136/221	kw_repeat counter
+Beast Below	SFD-132/221	trigger_play friendly enemy
+Kha'Zix, Mutating Horror	UNL-143/219	kw_ambush bonus xp attack defend enemy
+Rek'Sai, Breacher	SFD-029/221	kw_accelerate kw_assault friendly
+Jhin, Murderous Artist	UNL-022/219	kw_deflect kw_ganking move
+Cloth Armor	SFD-064/221	kw_equip kw_quick-draw kw_shield draw
+Sterak's Gage	SFD-056/221	kw_equip kw_quick-draw draw
+Brutalizer	SFD-042/221	kw_equip bonus attachment
+Counter Strike	SFD-194/221	draw damage choice
+Salvage	OGN-224/298	draw kill optional
+Maddened Marauder	OGN-191/298	kw_tank move trigger_play
+Sandswept Tomb	VEN-164/166	discount friendly
+Portable Portal	RAD-087/167	kw_deploy kw_ganking ready trigger_play friendly optional
+Jax, Grandmaster at Arms	SFD-193/221	exhaust attachment
+Lucian, Merciless	SFD-113/221	kw_weaponmaster ready conquer
+Jax, Unmatched	SFD-054/221	kw_deflect kw_quick-draw draw
+Dragon Roost	VEN-157/166	extra_cost optional
+Volibear, Relentless Storm	OGN-249/298	kw_mighty channel exhaust trigger_play optional
+Gentle Gemdragon	UNL-104/219	ready trigger_play
+Dragonsoul Sage	UNL-093/219	exhaust
+Elder Dragon	UNL-118/219	damage kill trigger_play enemy choice
+Volibear, Furious	OGN-041/298	kw_deflect damage attack enemy
+Garbage Grabber	OGN-099/298	draw recycle exhaust trash
+Seal of Insight	OGN-120/298	exhaust
+Lux, Crownguard	OGS-014/024	exhaust
+Zaun Punk	SFD-160/221	kill extra_cost trigger_play friendly optional
+Trifarian Captain	RAD-129/167	draw recycle reveal trigger_play optional
+Kennen, Keeper of Balance	VEN-135/166	kw_stun bonus trigger_play attack enemy optional
+Monastery of Hirana	OGN-282/298	draw conquer optional
+Valley of Idols	UNL-218/219	kw_buff trigger_play optional
+Pillaged Armory	RAD-073/167	kw_buff kw_deploy trigger_play conquer friendly
+Sett, The Boss	OGN-269/298	recall ready exhaust replacement conquer optional
+Showstopper	OGN-270/298	move friendly
+Call to Glory	OGN-207/298	bonus extra_cost optional
+Mordekaiser, Dominating	RAD-137/167	discard kill trigger_play attack optional
+Vi, Peacekeeper	UNL-176/219	kw_ambush kw_stun attack enemy
+Kha'Zix, Voidreaver	UNL-201/219	kw_buff move exhaust xp friendly
+Void Assault	UNL-202/219	move friendly enemy
+Fizz, Trickster	SFD-140/221	recycle discount trigger_play trash optional
+Zed, Without a Sound	VEN-112/166	move token conquer
+Tail-Cloaked Matriarch	VEN-104/166	kw_empower kw_empowered discount trash choice optional
+Treasure Hoard	SFD-220/221	token gold conquer optional
+Pack of Wonders	OGN-181/298	return_hand exhaust friendly
+Ezreal, Prodigal Explorer	SFD-199/221	draw exhaust enemy
+Arcane Shift	SFD-200/221	damage banish discount friendly enemy
+Bewitching Spirit	UNL-121/219	discard trigger_play choice
+Ezreal, Prodigy	SFD-149/221	draw discard discount extra_cost trigger_play
+Soulgorger	OGN-196/298	discount trigger_play trash optional
+Rift Herald	UNL-179/219	kw_deathknell draw recycle reveal move discount optional
+Carrion Dredger	UNL-153/219	kw_deathknell kw_deflect token
+Hunting Dog	RAD-119/167	kw_deathknell kw_deflect token
+Ruined Monastery	RAD-166/167	discard channel conquer optional
+Kennen, Heart of the Tempest	VEN-155/166	kw_assault exhaust trigger_play
+The Harrowing	OGN-198/298	discount trash
+Lightning Rush	VEN-156/166	kw_flow draw reveal trash choice optional
+Illaoi, Prophet of the Great Kraken	VEN-109/166	bonus token trigger_play
+Seal of Discord	OGN-204/298	exhaust
+"Shadows of the Past"	"VEN-103/166"	""
+Tornado Warrior	VEN-099/166	trigger_play optional
+Kennen, Storm of Shuriken	VEN-113/166	kw_burn kw_flow trigger_play conquer trash
+Kharox	VEN-114/166	kw_burn kw_empower kw_empowered discount enemy trash choice optional
+Shepherd's Heirloom	UNL-158/219	kw_equip xp trigger_play
+Fiora, Grand Duelist	SFD-205/221	kw_mighty channel exhaust optional
+Riposte	SFD-206/221	counter bonus friendly choice
+Sacrifice	UNL-173/219	kw_mighty draw channel kill extra_cost friendly
+Poppy, Paragon	UNL-116/219	kw_deflect ready xp trigger_play enemy
+Akshan, Mischievous	SFD-109/221	kw_weaponmaster move extra_cost trigger_play enemy attachment optional
+Ripper's Bay	UNL-214/219	channel optional
+Diana, Scorn of the Moon	UNL-197/219	exhaust
+Moonfall	UNL-198/219	move penalty enemy choice optional
+"Mega-Mech"	"OGN-088/298"	""
+Hwei, Brooding Painter	UNL-080/219	draw discard move ready bonus
+Diana, Lunari	UNL-079/219	kw_predict draw reveal optional
+Trapping Grounds	UNL-217/219	kw_deflect damage token conquer
+Pendulum Blade	VEN-011/166	kw_equip move bonus
+Trinity Force	SFD-115/221	kw_equip hold
+Skyfall of Areion	SFD-030/221	kw_equip hold conquer
+Lucian, Purifier	SFD-183/221	kw_assault
+Relentless Pursuit	SFD-184/221	move conquer friendly attachment optional
+Noxian Demolitionist	VEN-080/166	kill conquer optional
+Blighted Battleaxe	UNL-019/219	kw_equip damage conquer
+Angle Shot	SFD-011/221	draw attachment choice
+Danger Zone	SFD-182/221	kw_repeat bonus
+Gem Jammer	SFD-007/221	kw_ganking trigger_play
+Forecaster	SFD-065/221	kw_vision
+Breakneck Mech	SFD-071/221	kw_deflect kw_ganking ready
+Rumble, Hotheaded	SFD-026/221	kw_assault recycle conquer friendly trash optional
+Patched Porobot	VEN-058/166	draw trigger_play
+The List	UNL-138/219	exhaust penalty
+Pyke, Bloodharbor Ripper	UNL-185/219	return_hand exhaust token gold friendly
+Lost to the Sands	RAD-013/167	damage kill choice
+Death from Below	UNL-186/219	kill trash optional
+Amateur Demolitionist	RAD-001/167	token trigger_play
+Pyke, Dockside Butcher	UNL-028/219	kw_ganking ready bonus extra_cost trigger_play optional
+Threshold of the Gray	VEN-166/166	attack defend
+Shady Spectacles	VEN-137/166	kw_equip copy friendly attachment choice
+Deathgrip	SFD-163/221	draw kill bonus friendly
+Viktor, Leader	OGN-246/298	token
+Escaped Grayback	VEN-124/166	kw_empower kw_empowered kill bonus friendly
+Chakram Dancer	UNL-071/219	kw_ambush kw_shield trigger_play
+Dune Devourer	RAD-125/167	kw_deflect kill discount extra_cost friendly optional
+Veiled Temple	SFD-221/221	ready conquer friendly attachment optional
+Mask of Foresight	OGN-060/298	bonus attack defend friendly
+Poro Snax	SFD-046/221	draw exhaust kill trigger_play
+Seal of Focus	OGN-081/298	exhaust
+Ornn, Fire Below the Mountain	SFD-189/221	exhaust
+Aspiring Engineer	SFD-061/221	return_hand trigger_play trash
+Clockwork Keeper	OGN-044/298	draw extra_cost optional
+Ornn, Blacksmith	SFD-058/221	draw recycle reveal trigger_play hold optional
+Hall of Legends	SFD-210/221	ready conquer optional
+Doran's Shield	SFD-033/221	kw_equip kw_tank
+Eye of the Herald	SFD-153/221	kw_equip move token
+B.F. Sword	SFD-161/221	kw_equip
+Azir, Emperor of the Sands	SFD-197/221	kw_weaponmaster exhaust token
+Arise!	SFD-198/221	ready token
+Guards!	SFD-154/221	ready token optional
+Azir, Sovereign	SFD-177/221	kw_accelerate move token attack optional
+Ashe, Focused	UNL-169/219	reveal return_hand banish trigger_play hold enemy choice
+The Candlelit Sanctum	OGN-291/298	recycle reveal conquer optional
+Concert Poster	RAD-116/167	kw_deploy token trigger_play conquer optional
+Rek'Sai, Void Burrower	SFD-187/221	recycle reveal exhaust conquer optional
+"Cull the Weak"	"OGN-209/298"	""
+Imperial Decree	OGN-221/298	damage kill
+Smite	UNL-007/219	damage banish replacement
+Blood Rush	SFD-003/221	kw_assault kw_repeat
+Lingering Animus	RAD-005/167	ready friendly
+Faithful Manufactor	OGN-211/298	token trigger_play
+Undertitan	SFD-175/221	bonus trigger_play
+Mischievous Marai	UNL-003/219	damage trigger_play enemy
+Seal of Unity	OGN-245/298	exhaust
+Vanguard Armory	SFD-168/221	exhaust token
+Seraphine, Starry-Eyed Songstress	RAD-151/167	exhaust extra_cost friendly optional
+Encore	RAD-152/167	draw recycle reveal damage bonus token choice
+Seraphine, Not Alone	RAD-138/167	bonus token trigger_play
+Jayce, Man of Progress	SFD-084/221	kill discount trigger_play friendly optional
+"Forgotten Monument"	"SFD-209/221"	""
+Energy Conduit	OGN-098/298	exhaust
+LeBlanc, Deceiver	UNL-199/219	kw_temporary discard ready exhaust copy token hold conquer optional
+Mirror Image	UNL-200/219	kw_temporary ready copy token choice
+Karthus, Eternal	OGN-236/298	kw_deathknell
+LeBlanc, Everywhere at Once	UNL-090/219	kw_backline kw_temporary
+Meticulous Restorationist	RAD-120/167	trigger_play trash optional
+Clocktower Guardian	RAD-067/167	kw_deathknell kw_predict banish discount trigger_play hold optional
+Sprite Queen	UNL-084/219	kw_temporary ready token trigger_play

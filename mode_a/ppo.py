@@ -1,5 +1,6 @@
 """Local CPU PPO. Complete independent games, a frozen policy per rollout."""
 import argparse
+import itertools
 import json
 import os
 import random
@@ -14,15 +15,21 @@ import torch
 from .generalist import Generalist, RANKS, Table, WIDTH, n
 
 
-def schedule(seed, count):
+def game_stream(seed, start=0):
+    """Preserve the original shuffled blocks, including mid-block resumes."""
     # Balanced randomized blocks of all ordered pairs and starters.
     rng = random.Random(seed)
     block = [(first, a, b) for first in range(2) for a in RANKS for b in RANKS]
-    games = []
-    while len(games) < count:
+    offset = 0
+    while True:
         rng.shuffle(block)
-        games.extend((seed+i, *spec) for i, spec in enumerate(block, len(games)))
-    return games[:count]
+        for i in range(max(0, start-offset), len(block)):
+            yield (seed+offset+i, *block[i])
+        offset += len(block)
+
+
+def schedule(seed, count):
+    return list(itertools.islice(game_stream(seed), count))
 
 
 def pack(menus):
@@ -70,7 +77,13 @@ def play(specs, model, rng, opponent=None, candidate=None, directory=None):
                     continue
                 rows = [tables[i].observe() for i, _ in group]
                 menus = pack([m for _, m in group])
-                logits, values = policy(torch.from_numpy(np.stack(rows)), menus)
+                inputs = np.stack(rows)
+                if getattr(policy, "compact", False):
+                    # Keep only packed rows in the trajectory. Each player can
+                    # use a different layout during evaluation.
+                    inputs = policy.pack_rows(inputs)
+                    rows = inputs
+                logits, values = policy(torch.from_numpy(inputs), menus)
                 logp = logits.log_softmax(1)
                 probs = logp.exp().numpy()
                 if not np.isfinite(probs).all():
@@ -202,29 +215,49 @@ def train(args):
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    model, previous = Generalist(), Generalist()
-    previous.load_state_dict(model.state_dict())
-    optimizer = torch.optim.Adam(model.parameters(), lr=.00025)
     config = dict(seed=args.seed, games=args.games, interval=args.interval,
                   batch=args.batch, ranks=RANKS, features=WIDTH, abi=n.TRAINING_PROVENANCE["binary_sha256"])
     latest = root/"latest.pt"
+    if args.architecture == "v1":
+        model, previous = Generalist(), Generalist()
+    else:
+        from .v2 import V2, signature, warm_start
+        model, previous = V2(args.architecture), V2(args.architecture)
+        config.update(architecture=args.architecture, policy_width=model.width, layout=signature(model))
+    previous.load_state_dict(model.state_dict())
+    optimizer = torch.optim.Adam(model.parameters(), lr=.00025)
     count = last_eval = 0
-    if latest.exists():
-        state = torch.load(latest, map_location="cpu", weights_only=True)
-        if state["config"] != config:
-            raise RuntimeError("incompatible resume configuration")
-        model.load_state_dict(state["model"])
-        optimizer.load_state_dict(state["optim"])
+    if args.from_v1 and (args.architecture == "v1" or latest.exists() or (root/"config.json").exists()):
+        raise ValueError("--from-v1 requires a new run and a V2 architecture")
+    if latest.exists() or args.from_v1:
+        state = torch.load(args.from_v1 or latest, map_location="cpu", weights_only=True)
+        saved_config = state["config"].copy()
+        if args.games is None or args.from_v1:
+            saved_config["games"] = args.games
+        expected = config.copy()
+        if args.from_v1:
+            for key in ("architecture", "policy_width", "layout"):
+                del expected[key]
+        if saved_config != expected:
+            raise RuntimeError("incompatible checkpoint configuration")
+        count, last_eval = state["count"], state["evaluated"]
+        if args.from_v1:
+            if args.games is not None and args.games <= count:
+                raise ValueError("Specify a game target beyond the source checkpoint")
+            model, optimizer = warm_start(state, args.architecture)
+            previous, _ = warm_start(dict(state, model=state["previous"]), args.architecture)
+        else:
+            model.load_state_dict(state["model"])
+            optimizer.load_state_dict(state["optim"])
+            previous.load_state_dict(state["previous"])
         torch.set_rng_state(state["torch"])
         rng.bit_generator.state = state["rng"]
-        count, last_eval = state["count"], state["evaluated"]
-        previous.load_state_dict(state["previous"])
         del state
     if count == args.games and count == last_eval:
         return
     if (root/"STOP").exists():
         raise RuntimeError("clear STOP before resuming")
-    games = schedule(args.seed, args.games)
+    games = game_stream(args.seed, count)
     report(root/"config.json", **config)
     def save():
         state = dict(config=config, count=count, evaluated=last_eval, model=model.state_dict(),
@@ -238,6 +271,9 @@ def train(args):
         report(root/"progress.json", **data)
         print(json.dumps(data), flush=True)
 
+    if args.from_v1:
+        save()
+        report(root/"origin.json", games=count, architecture="v1", source=args.from_v1.name)
     status("starting")
     if args.fuzz:
         worker = subprocess.Popen([sys.executable, "-B", "-m", "mode_a.ppo",
@@ -261,8 +297,10 @@ def train(args):
                 status("paused")
                 return
             start = time.perf_counter()
-            size = min(args.batch, args.games-count, args.interval-count%args.interval)
-            winners, rows, steps = play(games[count:count+size], model, rng, directory=root)
+            size = min(args.batch, args.interval-count%args.interval)
+            if args.games is not None:
+                size = min(size, args.games-count)
+            winners, rows, steps = play(itertools.islice(games, size), model, rng, directory=root)
             middle = time.perf_counter()
             metrics = update(model, optimizer, rows)
             decisions = len(rows)
@@ -279,9 +317,14 @@ def train(args):
 
 
 def main():
+    from .v2 import ARMS
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True, type=Path)
-    parser.add_argument("--games", type=int, default=100000)
+    parser.add_argument("--architecture", choices=ARMS, default="v1")
+    parser.add_argument("--from-v1", type=Path, help="Warm-start a new variant from a V1 latest.pt")
+    duration = parser.add_mutually_exclusive_group()
+    duration.add_argument("--games", type=int, default=100000)
+    duration.add_argument("--continuous", action="store_true", help="Train until STOP is requested")
     parser.add_argument("--batch", type=int, default=48)
     parser.add_argument("--interval", type=int, default=10000)
     parser.add_argument("--threads", type=int, default=4)
@@ -291,6 +334,8 @@ def main():
     args = parser.parse_args()
     if min(args.games,args.batch,args.interval,args.threads) < 1 or args.seed < 0:
         parser.error("invalid run settings")
+    if args.continuous:
+        args.games = None
     if args.fuzz_worker:
         fuzz_loop(args.run)
         return

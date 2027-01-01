@@ -82,15 +82,25 @@ class Generalist(nn.Module):
 
     def forward(self, x, menu):
         # -1 pads the variable-length menu. Illegal moves never enter the softmax.
-        b = len(x)
         ids = x[:, 16384:].long()
-        emb = self.card(ids)
-        status = x[:, :5120].reshape(b, 80, 64)[:, :, 30:]
+        status = x[:, :5120].reshape(len(x), 80, 64)[:, :, 30:]
+        return self.score(ids, status, x[:, 5120:16384], menu)
+
+    def embed_cards(self, ids):
+        return self.card(ids)
+
+    def specialize(self, state, legends):
+        return state
+
+    def score(self, ids, status, globals_, menu):
+        b = len(ids)
+        emb = self.embed_cards(ids)
         cards = self.local(torch.cat([emb[:, :80], status], -1))
         cards = cards * (ids[:, :80] != 0).unsqueeze(-1)
         pools = cards.reshape(b, 2, 40, 32).sum(2).flatten(1) / 4
-        ctx = self.global_state(x[:, 5120:16384])
+        ctx = self.global_state(globals_)
         state = self.body(torch.cat([ctx, pools, emb[:, 80:].flatten(1)], -1))
+        state = self.specialize(state, ids[:, 80])
         table = torch.cat([cards, cards.new_zeros(b, 1, 32)], 1)
         local = table[torch.arange(b)[:, None], self.slot[menu]]
         # Mulligan bits index the four cards sorted by physical hand slot.

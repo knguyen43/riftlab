@@ -10,6 +10,7 @@ The current experiment covers **29 Radiance tournament lists, 28 legends and 347
 | Run a game or inspect the rules | [Rust simulator](mode_a/sim/README.md) · [Effect engine](mode_a/sim/EFFECTS.md) · [Deck coverage](mode_a/sim/CROSS_POOL.md) |
 | Check a ruling or reproduce a failure | [Rules matrix](mode_a/sim/RULES_MATRIX.md) · [Fuzzing and replay](mode_a/sim/FUZZING.md) |
 | Train the 29-deck generalist | [PPO guide](mode_a/PPO.md) · [Network](mode_a/generalist.py) · [Trainer](mode_a/ppo.py) |
+| Compare V1 and V2 | [Results and method](mode_a/V2.md) · [Six variants](mode_a/v2.py) · [Benchmark](mode_a/bench_v2.py) |
 | Practice the Irelia mirror | [Browser setup](#irelia-mirror-and-browser-tools) · [Irelia rules audit](docs/rules-audit.md) |
 
 ## Radiance research

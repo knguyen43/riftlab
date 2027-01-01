@@ -1,0 +1,4 @@
+base,arm,source_delta_pp,source_delta_pp_lo,source_delta_pp_hi,rate_delta_pp_h,rate_delta_pp_h_lo,rate_delta_pp_h_hi,direct_pct,direct_pct_lo,direct_pct_hi,wins_61497713,wins_84623447
+v1,compact,3.233,1.355,5.146,63.771,26.879,101.418,53.479,52.278,54.717,838,899
+compact,compact_cards,0.185,-1.773,2.167,3.493,-34.983,42.342,49.723,48.179,51.265,842,773
+compact_cards,v2,0.862,-1.028,2.737,17.267,-20.08,54.252,48.83,47.475,50.18,795,791
