@@ -8,6 +8,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from faq_probes import verify
 from mutations import FAULTS, ROOT
 from rules_index import FAQ, build
 
@@ -138,6 +139,11 @@ def main():
                                        "--release", "--target-dir", "target/qa-validation",
                                        "--", "--include-ignored"], cwd=ROOT, encoding="utf8")
     matrix, decks = coverage(log.replace("\r\n", "\n"), options.check_sources)
+    counts = Counter(row[4] for row in matrix if row[0] == "faq")
+    if options.strict:
+        if counts["gap"] or counts["partial"]:
+            raise SystemExit("Incomplete direct FAQ coverage")
+        verify()
     for filename, rows in [("rules_matrix.csv", matrix), ("deck_matrix.csv", decks)]:
         buf = io.StringIO()
         csv.writer(buf, lineterminator="\n").writerows(rows)
@@ -147,10 +153,7 @@ def main():
                 raise SystemExit("Stale " + filename)
         else:
             path.write_text(buf.getvalue(), encoding="utf8", newline="")
-    counts = Counter(row[4] for row in matrix if row[0] == "faq")
     print(len(decks)-1, "decks. FAQ", dict(counts))
-    if options.strict and (counts["gap"] or counts["partial"]):
-        raise SystemExit("Incomplete direct FAQ coverage")
 
 
 if __name__ == "__main__":

@@ -9,8 +9,9 @@ fn diana_pays_at_finalization_before_attack_triggers_resolve() {
         g.pair_mut().legend[p] = def("Diana, Scorn of the Moon");
         g.pools[p] = Pool::default();
         place(&mut g, p, "Diana, Lunari", Field(0));
-        place(&mut g, p, "Dune Drake", Field(0));
-        place(&mut g, 1 - p, UNIT, Field(0));
+        let drake = place(&mut g, p, "Dune Drake", Field(0));
+        let other = place(&mut g, 1 - p, UNIT, Field(0));
+        g.cards[other].exhausted = false;
         g.staged[0] = Some(p);
         g.open_showdown(0);
         settle(&mut g);
@@ -19,6 +20,10 @@ fn diana_pays_at_finalization_before_attack_triggers_resolve() {
         assert!(g.legends[p]);
         assert_eq!(g.stack[0].name, "lunari");
         assert_eq!(g.stack.last().unwrap().name, "drake");
+        pass(&mut g);
+        assert_eq!(g.cards[drake].temp, 2);
+        assert_eq!(g.stack.len(), 1);
+        assert_eq!(g.stack[0].name, "lunari");
     }
 }
 #[test]

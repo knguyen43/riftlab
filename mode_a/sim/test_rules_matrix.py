@@ -1,5 +1,9 @@
 """Guard against false green reports. Run from mode_a/sim."""
+import tempfile
 import unittest
+from pathlib import Path
+
+import faq_probes
 from unittest.mock import patch
 
 import rules_matrix as matrix
@@ -24,6 +28,28 @@ class MatrixTests(unittest.TestCase):
                      log().replace("0 ignored", "1 ignored")):
             with self.assertRaises(ValueError):
                 matrix.witnesses(text)
+
+    def test_unvisited_assertion_is_not_evidence(self):
+        rows = [{"test": "test_a", "assertion": "assert!(ready);"}]
+        with self.assertRaisesRegex(ValueError, "Unreached"):
+            faq_probes.check_hits(rows, "test test_a ... ok")
+        faq_probes.check_hits(rows, "FAQ_HIT_0\n")
+
+    def test_probe_matches_exact_assertion_and_occurrence(self):
+        cases = [{"source": "/cards/"+str(i), "scope": "direct", "tests": "two"}
+                 for i in range(42)]
+        probes = [{"question": str(i), "test": "two", "assertion": "assert!(a);",
+                   "occurrence": "2"} for i in range(42)]
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td)
+            rust = src/"example.rs"
+            rust.write_text("fn two() {\nassert!(a);\nassert!(a);\n}", encoding="utf8")
+            faq_probes.instrument(src, cases, probes)
+            text = rust.read_text(encoding="utf8")
+            self.assertGreater(text.index("FAQ_HIT_0"), text.rindex("assert!(a);"))
+            probes[0]["assertion"] = "assert!(b);"
+            with self.assertRaisesRegex(ValueError, "Missing assertion"):
+                faq_probes.instrument(src, cases, probes)
 
     def test_no_missing_or_surviving_mutants(self):
         read = matrix.read
