@@ -1,88 +1,113 @@
-# Rift Lab
+# RiftLab
 
-A local Riftbound Irelia mirror workbench with an experimental rules engine, real self-play training, and a browser opponent using Gregg's [zero-core](https://github.com/greggg230/zero-core) MCTS and policy/value network. Inspired by [Delver Lab](https://delverlab.greggg230.com/) and [Stew](https://stew.greggg230.com/).
+RiftLab is a local research project for **Riftbound deck selection and self-play**. The goal is to find which decks and card choices hold up against a projected tournament field as the AI gets better at piloting them.
 
-## Mode A research
+The current experiment covers **29 Radiance tournament lists, 28 legends and 347 distinct card identities**. A shared policy has completed 100,000 games of self-play. Deck optimization, learned sideboarding and a validated tournament ranking are still open research questions.
 
-Start with the [paper field study](mode_a/README.md), the [native simulator](mode_a/sim/README.md), and [effect tests and limitations](mode_a/sim/PRIMITIVES.md). The [coverage plan](mode_a/sim/POOL.md) ranks development priorities. The Rust simulator supports [Irelia and Vex](mode_a/sim/IRELIA_VEX.md) from the saved tournament lists. Production run directories and model weights stay local.
+| I want to… | Start here |
+|---|---|
+| Explore the North American paper metagame | [Field study](mode_a/README.md) · [Tournament lists](mode_a/starting_lists.json) · [Matchup data](mode_a/matchups.csv) |
+| Run a game or inspect the rules | [Rust simulator](mode_a/sim/README.md) · [Effect engine](mode_a/sim/EFFECTS.md) · [Deck coverage](mode_a/sim/CROSS_POOL.md) |
+| Check a ruling or reproduce a failure | [Rules matrix](mode_a/sim/RULES_MATRIX.md) · [Fuzzing and replay](mode_a/sim/FUZZING.md) |
+| Train the 29-deck generalist | [PPO guide](mode_a/PPO.md) · [Network](mode_a/generalist.py) · [Trainer](mode_a/ppo.py) |
+| Practice the Irelia mirror | [Browser setup](#irelia-mirror-and-browser-tools) · [Irelia rules audit](docs/rules-audit.md) |
 
-## Run
+## Radiance research
 
-Current GPU run: [self-play with10% root noise](docs/noise-training.md). `.\train-gpu.cmd` resumes `irelia-noise-016` continuously; `.\track-gpu-elo.cmd` runs its rater. It continues run015's learner751 with weights, optimizer/RNG state, training history and Elo evidence preserved. Only exploratory root noise changes from25% to10%; hard-outcome value training/selection, move temperature, search budgets and evaluation behavior remain unchanged. Each iteration evaluates2 random games and8 against the previous network; Elo favors prior checkpoints with16 random games and160 per network opponent. Forced-action and rune-copy optimizations remain active. The [current dashboard](http://127.0.0.1:5175/#training) distinguishes the learner from the retained playing champion.
+The [field study](mode_a/README.md) uses tournament results to estimate what players might face. Its matchup records describe human results by legend. The simulator lets us test specific lists under controlled conditions.
 
-Checkpoint ratings: [Elo tracking guide](docs/elo.md). Run `.\track-elo.cmd` alongside training to maintain the local ladder and `models/best.pt`.
+The [Rust engine](mode_a/sim/src) handles card effects, targeting, costs, priority, combat, replacement effects and ordered triggers. Its Python adapter exposes the acting player's observations and legal actions to a shared PyTorch policy and value network. Training uses proximal policy optimization (PPO) on complete games. Forced moves advance without a policy decision.
 
-Optional AMD/NVIDIA acceleration: [GPU training guide](docs/gpu-training.md), with shared batched inference, state-preserving continuation and measured CPU/GPU benchmarks.
+A training block covers all 841 ordered deck pairings, including mirrors, with each player starting once. This gives 1,682 games per block. Every list receives equal exposure during training. The projected field weights are reserved for later deck comparisons.
 
-The AI workspace requires Python 3.10+ with NumPy and CPU PyTorch. These are installed on the current machine. The audited zero-core checkout is already present. On a fresh checkout:
+### Completed pilot
 
-```sh
+The local run `radiance-ppo-001` completed **100,000 games of self-play** using the registered starting lists without sideboarding. It recorded 23,459,442 policy decisions and 6,013,555 forced moves. The trainer evaluated every 10,000 games. The table shows the final checkpoint's results.
+
+| Opponent | Wins | Losses | Win rate |
+|---|---:|---:|---:|
+| Uniform random legal actions | 229 | 3 | 98.7% |
+| 90,000-game checkpoint | 131 | 101 | 56.5% |
+
+Each comparison used 116 paired deals. The agents swapped seats while the lists and starting player stayed fixed. Evaluation games were excluded from training. The fixed panel samples four opponent offsets per registration, so these results measure progress on a limited panel. They do not establish the strongest deck or performance against human players.
+
+The pilot used a fixed simulator build. Later rules fixes, including battlefield token history and Vex cost ordering, are in the repository. A fresh run on the current code uses those fixes. Model weights, checkpoints and raw run logs stay local.
+
+### Run locally
+
+The following commands use Windows PowerShell from the repository root. Install a current stable Rust toolchain with Cargo and Python 3.11 or 3.12. The native tests only need Rust. The PPO pilot runs on CPU and uses NumPy and PyTorch.
+
+```powershell
+cargo test --release --locked --manifest-path mode_a/sim/Cargo.toml
+cargo build --release --locked --manifest-path mode_a/sim/Cargo.toml --lib --bin rules-fuzz
 python -m pip install -r requirements-training.txt
-python scripts/bootstrap_zero.py
+python -B -m unittest mode_a.sim.test_ppo
 ```
 
-Start the complete workspace:
+To start a new pilot with parallel rules fuzzing, choose a fresh run directory and keep the terminal open.
 
-```sh
+```powershell
+$run = 'runs/radiance-ppo-local'
+python -B -u -m mode_a.ppo --run $run --games 100000 --interval 10000 --batch 48 --threads 4 --fuzz
+```
+
+From a second terminal in the repository root, check training and fuzzing independently.
+
+```powershell
+Get-Content runs/radiance-ppo-local/progress.json -Raw
+Get-Content runs/radiance-ppo-local/fuzz.json -Raw
+```
+
+See the [PPO guide](mode_a/PPO.md) for pause, resume and checkpoint details. The trainer checks the simulator binary on resume. Windows locks the loaded library, so use a separate build directory for QA during training.
+
+## Rules verification
+
+For card interactions, the project prioritizes applicable [Riftbound FAQ](https://www.riftboundfaq.com/) rulings, then [Riot's rules and errata](https://playriftbound.com/en-us/rules-hub/) and the pinned card records. The [rules audit](mode_a/sim/RULES_AUDIT.md) documents the snapshot, registration corrections and limitations.
+
+| Check | Recorded result |
+|---|---|
+| [Registration inventory](mode_a/sim/coverage.csv) | 347 identities across 29 lists, including runes and sideboards |
+| [FAQ coverage](mode_a/sim/rules_matrix.csv) | 106 directly tested questions and 7 outside the pool across 49 matched pages |
+| [Assertion execution](mode_a/sim/faq_assertions.tsv) | 118 assertion mappings verified across 42 reviewed questions |
+| [Mutation testing](mode_a/sim/mutations.csv) | All 147 injected faults detected, including 98 spell-resolution omissions |
+| [Rust test suite](mode_a/sim/tests) | 586 tests passed with ignored tests enabled |
+| [Seeded fuzzing](mode_a/sim/FUZZING.md) | One sweep completed 1,682 games and 20,184 branches without a detected failure |
+
+Direct coverage means a test checks the ruling's central outcome for the registered cards. Six selected core-rule rows remain partial, and 29 card-text updates are flagged for review. These checks do not certify tournament legality or every possible interaction.
+
+Run the full suite and check the saved reports in isolated build directories.
+
+```powershell
+Push-Location mode_a/sim
+cargo test --release --locked --target-dir target/qa-validation -- --include-ignored
+python -B -m unittest test_rules_matrix
+python -B rules_matrix.py --check --strict
+Pop-Location
+```
+
+The matrix check reads the saved mutation results. To rerun all injected faults and regenerate the reports, follow the [mutation testing guide](mode_a/sim/RULES_MATRIX.md). The [simulator benchmarks](mode_a/sim/selfplay_bench.csv) measure native play and branching separately from neural network training.
+
+## Irelia mirror and browser tools
+
+The original Irelia workbench uses a separate Python rules engine and Gregg Keithley's [zero-core](https://github.com/greggg230/zero-core) search and policy/value network. The browser opponent uses Irelia checkpoints. The Radiance PPO model has no browser interface here.
+
+With Python, Git and Node.js 20+ installed, run these commands from the repository root.
+
+```powershell
+python -m pip install -r requirements-training.txt
+python scripts/bootstrap_zero.py
 npm start
 ```
 
-Open http://127.0.0.1:5174/#ai to play or http://127.0.0.1:5174/#training to inspect saved runs. No API key, cloud account, GPU or Rust compiler is required for this reference backend.
+Open [Play the AI](http://127.0.0.1:5174/#ai) or the [training dashboard](http://127.0.0.1:5174/#training). Saved models and run history depend on local artifacts. Restarting the server clears in-memory games.
 
-`npm run test:engine` runs the Python rules, privacy, search, checkpoint and API checks. `npm test` runs the original JavaScript study-tool checks. `npm run build` produces the static study UI in `dist/`; AI and run-artifact routes require the Python server.
+For opening hands, mulligans, draw odds, sideboard planning and the manual tabletop, use Node.js 20+ and run `npm run study`. Open [the study workspace](http://127.0.0.1:5173/). The manual tabletop leaves rules decisions to the players. Browser sessions are stored locally, and exported sessions can reveal both hands and deck order.
 
-The study tools alone still work with Node.js 20+ and no package install: `npm run study` serves them on port 5173. To serve the static build in PowerShell:
+- **Training** · [Architecture](docs/solver-architecture.md) · [Reproduction](docs/training.md) · [Local and remote workers](docs/local-farm.md) · [GPU setup](docs/gpu-training.md) · [Elo tracking](docs/elo.md)
+- **Checks** · `npm test` runs the JavaScript tests. `npm run test:engine` runs the Python engine tests. `npm run build` builds the static study UI.
 
-```powershell
-$env:SERVE_DIST = '1'
-npm run study
-```
+## Sources and credits
 
-## Included
+Card data comes from [Riot's card gallery](https://playriftbound.com/en-us/card-gallery/) and errata. The original Irelia study includes [verified effects](research/verified-card-effects.json) and a [FAQ source index](research/audit/faq-source-index.json). [Delver Lab](https://delverlab.greggg230.com/) and [Stew](https://stew.greggg230.com/) inspired the workbench. See [third-party notices](third-party-notices.md).
 
-- Deterministic game state, explicit legal decisions, costs, resource pools, response chains, combat, scoring, listed card effects and seat-safe hidden-information sampling.
-- Real zero-core Python reference PUCT search and its residual policy/value network; completed-game policy/value training targets, guarded atomic checkpoints, resume and paired-seat evaluation.
-- Browser play against the saved checkpoint, position analysis and an artifact-backed training dashboard.
-- The exact supplied list: 39 shuffled cards plus Irelia, Fervent; Blade Dancer legend; three battlefield choices; six Calm and six Chaos runes; ten-card sideboard.
-- Thirty card identities with text, images and provenance from the official Riot gallery.
-- Reproducible opening hands and the official up-to-two-card set-aside/redraw/bottom-deck mulligan.
-- Balanced sideboard swaps, filtering, plan persistence and deck-list export.
-- Exact hypergeometric draw odds and hit distributions for individual cards or a selected pool.
-- A manual two-seat tabletop with two active battlefields, hidden opposing hand, card zones, exhaustion, Might adjustments, legend exhaustion, rune and point counters, undo, notes and manual results.
-- Browser-local sessions, action replay, and versioned JSON import/export. Exports include both hidden hands and deck order for study, so share after a game.
-
-## Training and scope
-
-The December 5 re-audit produced engine `irelia-reference-0.5`. It corrects skipped permanent/Equip payments and consecutive-pass handling after immediately resolving Hidden units. See the [source-linked rules audit](docs/rules-audit.md) for measured conformance, independent payment receipts, fresh main-deck and sideboard stress games, all 30 card identities, and remaining gaps. Finite tests do not prove every possible interaction.
-
-This is **an experimental self-play backend**, with no solved-mirror or tournament-certification claim. The bot uses the original main deck in a single game. It does not learn sideboarding, play best-of-three, or eliminate previously used battlefields. The original manual tabletop remains a separate tool and does not adjudicate card rules. Its sideboard plans do not modify the trained matchup.
-
-Runs `irelia-cpu-001` through `003`, `irelia-faq-004` and `irelia-farm-005` are superseded. Farm 005 stopped at checkpoint 418. Their weights and data remain preserved, and the corrected engine rejects them. Run 006 starts with random weights, a fresh optimizer and empty replay. Historical strength measurements do not establish strength under the corrected rules.
-
-Start fresh self-play, then automatically continue it without a time cutoff or ChatGPT monitoring:
-
-```sh
-python scripts/train_farm.py --workers 4
-```
-
-The default farm run is `runs/irelia-farm-006`. Ctrl+C stops it; the same command resumes compatible saved checkpoints. Add `--iterations 20` for a finite total. No capped or failed episode is relabeled as a draw or given a terminal training target. See [training and reproduction](docs/training.md) and [architecture](docs/solver-architecture.md).
-
-For the serial reference runner:
-
-```powershell
-python scripts/train_headless.py
-```
-
-The serial runner defaults to its separate `runs/irelia-cpu-006` directory. The [farm runner](docs/local-farm.md) replays every returned game, preserves seed ordering, and keeps optimization/checkpointing central. Do not initialize either corrected run from the old checkpoints.
-
-The same runner can accept trusted remote PCs with `--remote-host 0.0.0.0 --remote-port 5176`. Build their source ZIP with `python scripts/package_farm_worker.py`; the [farm guide](docs/local-farm.md#add-remote-pcs) covers setup, the private token file and matching dependencies. Remote mode is optional and disabled by default.
-
-## Data and storage
-
-Card text and images come from [Riot's card gallery](https://playriftbound.com/en-us/card-gallery/) (retrieved November 29, 2026), inspected printed images, and official errata. The Good Stuff uses its printed **Chaos** identity; the gallery's erroneous Body metadata was corrected. Equipment granted effects are included. Per the requested audit policy, [Riftbound FAQ](https://www.riftboundfaq.com/) reviewed rulings take priority, with [Riot's Rules Hub](https://playriftbound.com/en-us/rules-hub/), current text and errata supplying remaining rules. Sources were reviewed December 4, 2026. Exact inputs and sources are frozen in [verified-card-effects.json](research/verified-card-effects.json) and the [FAQ source index](research/audit/faq-source-index.json). Card images and Google fonts need a network connection; game/search/training computation is local.
-
-Sessions and plans live in localStorage on the browser and origin in use. Up to 40 sessions are retained; export older sessions to keep them. Switching browser or hostname does not transfer this storage. There is no multiplayer service, user account or cloud sync.
-
-The Python engine server binds only to `127.0.0.1`. AI games are in server memory; restarting it clears those games. Engine replay exports are available after a game ends. Training artifacts live under `runs/`, separate from browser-local manual sessions. The static build does not include model files or expose a remote training service. No hosted deployment was created because Sites is unavailable in this workspace.
-
-Unofficial fan project. Riftbound card names, images and text are owned by Riot Games. This project is not endorsed by Riot Games.
+RiftLab is an unofficial fan research project. Riot Games owns the Riftbound card names, images and text and does not endorse this project.
