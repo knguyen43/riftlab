@@ -91,3 +91,56 @@ unsafe extern "C" fn rl_transition(g: &mut Game, action: usize, seed: u64, sampl
         }
     }
 }
+
+// Distinct from the mirror ABI. Physical slots are randomized by Game::deal.
+#[no_mangle]
+extern "C" fn rl_pair(seed: u64, first: usize, a: usize, b: usize) -> *mut Game {
+    catch_unwind(|| {
+        static LISTS: std::sync::OnceLock<std::collections::BTreeMap<usize, Loadout>> =
+            std::sync::OnceLock::new();
+        let lists = LISTS.get_or_init(|| {
+            pool::registrations()
+                .into_iter()
+                .map(|(r, t)| (r, pool::loadout(&t).expect("registration")))
+                .collect()
+        });
+        let g = Game::deal(
+            seed,
+            first,
+            &[lists.get(&a)?.clone(), lists.get(&b)?.clone()],
+        )
+        .ok()?;
+        Some(Box::into_raw(Box::new(g)))
+    })
+    .ok()
+    .flatten()
+    .unwrap_or(ptr::null_mut())
+}
+
+// Actor only. First EFFECT_FEATURES floats use the existing encoder.
+// Append categorical IDs for visible physical slots and both public legends.
+#[no_mangle]
+unsafe extern "C" fn rl_actor(g: &Game, out: *mut f32, cap: usize) -> bool {
+    if out.is_null() || cap != EFFECT_FEATURES + 82 || g.over() {
+        return false;
+    }
+    catch_unwind(|| {
+        let p = g.to_move();
+        let row = unsafe { std::slice::from_raw_parts_mut(out, cap) };
+        if g.encode(p, &mut row[..EFFECT_FEATURES]).is_err() {
+            return false;
+        }
+        for i in 0..80 {
+            row[EFFECT_FEATURES + g.rel(i, p)] = if g.visible(i, p) {
+                (g.cards[i].id + 1) as f32
+            } else {
+                0.
+            };
+        }
+        for j in 0..2 {
+            row[EFFECT_FEATURES + 80 + j] = (g.legend_id(j ^ p) + 1) as f32;
+        }
+        true
+    })
+    .unwrap_or(false)
+}

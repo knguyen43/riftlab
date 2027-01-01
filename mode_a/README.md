@@ -6,7 +6,7 @@
 
 Start by testing **Rek'Sai and Fiora**. Use **Sett and Irelia** as comparators. Include **Kai'Sa and Lillia** as specific checks on Rek'Sai. The evidence below concerns human results at the legend level. A win attributed to a legend cannot be attributed to its highest-placing 40 cards.
 
-This directory is independent of the Irelia trainer. It contains reproducible field forecasts, Swiss matchup counts, competitive starting lists and a compute estimator. No universal gameplay agent has been trained. [Experiment design and rental plan](PLAN.md) covers the next phase.
+This directory is independent of the Irelia trainer. It contains reproducible field forecasts, Swiss matchup counts, competitive starting lists and a compute estimator. The [generalist PPO pilot](PPO.md) trains on all 29 registrations. Its evaluation panel measures learning progress and does not establish deck rankings. [Experiment design and rental plan](PLAN.md) covers the next phase.
 
 ## What the paper results suggest
 
