@@ -22,6 +22,8 @@ A training block covers all 841 ordered deck pairings, including mirrors, with e
 
 ### Completed pilot
 
+The [multi-checkpoint deck evaluation](mode_a/results/pilot-001/README.md) compares all 29 lists at ten stages of training. It includes a sortable heatmap, North American and equal-opponent rankings, and a separate 10k versus 100k pilot comparison.
+
 The local run `radiance-ppo-001` completed **100,000 games of self-play** using the registered starting lists without sideboarding. It recorded 23,459,442 policy decisions and 6,013,555 forced moves. The trainer evaluated every 10,000 games. The table shows the final checkpoint's results.
 
 | Opponent | Wins | Losses | Win rate |
