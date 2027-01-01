@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from mode_a import ppo, compact
+from mode_a import ppo, compact, bench_v2
 from mode_a.bench_v2 import panel, parity
 from mode_a.card_knowledge import CARD_NAMES
 from mode_a.generalist import Generalist, RANKS, Table, _actor, n
@@ -147,6 +147,26 @@ class V2Tests(unittest.TestCase):
         self.assertEqual(len(set(k[0] for k in p)), 812)
         self.assertEqual({k[1:] for k in p}, {(f, a, b) for f in (0, 1)
                           for a, b in itertools.combinations(RANKS, 2)})
+
+    def test_confirmation_plan_runs_only_paired_models(self):
+        seeds = [15371, 461782, 1057864]
+        with (tempfile.TemporaryDirectory() as root,
+              patch.object(bench_v2, "ProcessPoolExecutor") as pool,
+              patch.object(bench_v2, "as_completed", return_value=[]),
+              patch("sys.argv", ["bench", root, "--paired-seeds", *map(str, seeds),
+                                 "--seconds", "3600"])):
+            (Path(root)/"source.pt").write_bytes(b"trial")
+            bench_v2.main()
+            jobs = pool.return_value.__enter__.return_value.submit.call_args_list
+            observed = [(call.args[0], *call.args[1][1:]) for call in jobs]
+            expected = []
+            for seed in seeds:
+                for arm in ("v1", "compact_cards"):
+                    self.assertFalse(ARMS[arm][2])
+                    expected += [(bench_v2.train, arm, seed, 3600, 1),
+                                 (bench_v2.evaluate, arm, seed, "start", 1)]
+                expected.append((bench_v2.evaluate, "compact_cards", seed, "v1", 1))
+            self.assertCountEqual(observed, expected)
 
     def test_separate_conversion_and_resume(self):
         with tempfile.TemporaryDirectory() as d, patch.object(ppo, "evaluate") as ev:

@@ -8,6 +8,8 @@ import numpy as np
 
 DEALS = 812
 BLOCK = 32
+EXPLORATORY = ("v1", "compact", "cards", "adapters", "compact_cards", "v2")
+PAIRED = ("v1", "compact_cards")
 
 
 def load(path):
@@ -15,10 +17,9 @@ def load(path):
 
 
 def compare(root, seeds, out):
-    if len(set(seeds)) != len(seeds):
-        raise ValueError("Do not count the same trial twice")
+    if not seeds or len(set(seeds)) != len(seeds):
+        raise ValueError("Provide distinct trial seeds")
     rng = np.random.default_rng(250710)
-    arms = ("v1", "compact", "cards", "adapters", "compact_cards", "v2")
     timings, panels, groups = [], [], []
     configs = []
     draws = 10000
@@ -28,6 +29,10 @@ def compare(root, seeds, out):
         if config.pop("seed") != seed or (configs and config != configs[0]):
             raise ValueError("Incompatible trials")
         configs.append(config)
+        arms = tuple(config.get("arms", EXPLORATORY))
+        if arms not in (EXPLORATORY, PAIRED):
+            raise ValueError("Unknown trial design")
+        ladder = PAIRED if arms == PAIRED else ("v1", "compact", "compact_cards", "v2")
         for arm in arms:
             trained = load(directory/arm/"train.json")
             if ((trained["seed"], trained["arm"]) != (seed, arm)
@@ -36,8 +41,9 @@ def compare(root, seeds, out):
                     or (timings and trained["source"] != timings[0]["source"])):
                 raise ValueError("Wrong model metadata")
             timings.append(trained)
-        for opponent, names in (("start", arms), ("v1", arms[1:]),
-                                ("compact", ("compact_cards",)), ("compact_cards", ("v2",))):
+        opponents = [("start", arms), ("v1", arms[1:])]
+        opponents.extend((a, (b,)) for a, b in zip(ladder[1:], ladder[2:]))
+        for opponent, names in opponents:
             # Both assignments on a deal stay together. Each batch draws
             # from one RNG, so resample whole batches, preserving paired
             # columns between arms. Last batch can have fewer than 32 deals.
@@ -99,7 +105,7 @@ def compare(root, seeds, out):
             trial["vs_source_wins"] = round(anchor[j, 0, i]*(2*DEALS)/100)
             trial["vs_trained_v1_wins"] = round(duel[j, 0, i-1]*(2*DEALS)/100) if i else ""
     increments = []
-    for base, arm in zip(("v1", "compact", "compact_cards"), ("compact", "compact_cards", "v2")):
+    for base, arm in zip(ladder, ladder[1:]):
         a, b = arms.index(arm), arms.index(base)
         row = dict(base=base, arm=arm)
         row.update(interval("source_delta_pp", anchor[:, :, a] - anchor[:, :, b]))
@@ -109,8 +115,20 @@ def compare(root, seeds, out):
         for j, seed in enumerate(seeds):
             row[f"wins_{seed}"] = round(direct[j, 0]*(2*DEALS)/100)
         increments.append(row)
-    for name, rows in (("metrics", summary), ("trials", timings), ("increments", increments),
-                       ("blocks", groups)):
+    outputs = [("metrics", summary), ("trials", timings), ("increments", increments),
+               ("blocks", groups)]
+    if arms == PAIRED:
+        by_seed = []
+        for j, seed in enumerate(seeds):
+            row = {"seed": seed}
+            for arm in arms:
+                row[arm+"_pp_h"] = round(rates[arm][j, 0], 3)
+            delta = rates["compact_cards"] - v1_rate
+            row.update(interval("net_vs_v1_pp_h", delta[j:j+1]))
+            row.update(interval("direct_pct", duel[j:j+1, :, 0]))
+            by_seed.append(row)
+        outputs.append(("paired", by_seed))
+    for name, rows in outputs:
         with (out/f"{name}.csv").open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=list(rows[-1]), lineterminator="\n")
             writer.writeheader()

@@ -17,6 +17,7 @@ from .ppo import game_stream, pack, play, replace, update
 from .v2 import ARMS, V2, signature, warm_start
 
 INCREMENTS = {"compact_cards": "compact", "v2": "compact_cards"}
+CONFIRMATION = ("v1", "compact_cards")
 
 
 def digest(path):
@@ -168,34 +169,55 @@ def evaluate(job):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("root", type=Path, help="isolated directory containing a copy of latest.pt named source.pt")
-    ap.add_argument("--seed", type=int, required=True)
+    design = ap.add_mutually_exclusive_group(required=True)
+    design.add_argument("--seed", type=int, help="One six-architecture exploratory trial")
+    design.add_argument("--paired-seeds", type=int, nargs="+",
+                        help="Compare V1 with compact + cards only for each supplied seed")
     ap.add_argument("--seconds", type=int, default=180)
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--workers", type=int, default=6)
     phases = ("train", "start", "v1", "increments")
     ap.add_argument("--phase", choices=(*phases, "all"), default="all")
     args = ap.parse_args()
-    if min(args.workers, args.threads, args.seconds, args.seed) < 1:
+    seeds = args.paired_seeds or [args.seed]
+    if min(args.workers, args.threads, args.seconds, *seeds) < 1:
         ap.error("Arguments must be positive")
+    if len(set(seeds)) != len(seeds):
+        ap.error("Repeated trial seed")
+    arms = tuple(ARMS)
+    if args.paired_seeds:
+        if args.phase == "increments":
+            ap.error("Paired trials compare only V1 and compact + cards")
+        arms = CONFIRMATION
+        phases = ("train", "start", "v1")
+        if any(ARMS[arm][2] for arm in arms):
+            raise ValueError("Adapters must stay disabled in a paired trial")
     root = args.root
-    trial = root/str(args.seed)
     base = Path(__file__).parent
-    meta = dict(seed=args.seed, budget=args.seconds, threads=args.threads, workers=args.workers,
+    meta = dict(budget=args.seconds, threads=args.threads, workers=args.workers,
                 source_sha=digest(root/"source.pt"), abi=n.TRAINING_PROVENANCE["binary_sha256"],
                 cards=digest(base/"card_mechanics.tsv"), torch=str(torch.__version__))
-    if args.phase in ("train", "all"):
-        trial.mkdir(exist_ok=False)
-        (trial/"config.json").write_text(json.dumps(meta, indent=2))
-    elif json.loads((trial/"config.json").read_text()) != meta:
-        raise ValueError("Training configuration mismatch")
+    if args.paired_seeds:
+        meta["arms"] = list(arms)
+    training = args.phase in ("train", "all")
+    if training and any((root/str(s)).exists() for s in seeds):
+        ap.error("Use fresh trial seeds to avoid overwriting a previous run")
+    for seed in seeds:
+        trial = root/str(seed)
+        config = dict(meta, seed=seed)
+        if training:
+            trial.mkdir(exist_ok=False)
+            (trial/"config.json").write_text(json.dumps(config, indent=2))
+        elif json.loads((trial/"config.json").read_text()) != config:
+            raise ValueError("Training configuration mismatch")
     for phase in (phases if args.phase == "all" else [args.phase]):
         fn = train if phase == "train" else evaluate
         arg = args.seconds if phase == "train" else phase
-        jobs = [(root, arm, args.seed, arg, args.threads) for arm in ARMS
+        jobs = [(root, arm, seed, arg, args.threads) for seed in seeds for arm in arms
                 if not (phase == "v1" and arm == "v1")]
         if phase == "increments":
             jobs = [(root, arm, args.seed, rival, args.threads) for arm, rival in INCREMENTS.items()]
-        random.Random(args.seed).shuffle(jobs)
+        random.Random(seeds[0]).shuffle(jobs)
         with ProcessPoolExecutor(args.workers) as executor:
             for future in as_completed([executor.submit(fn, j) for j in jobs]):
                 print(phase, future.result(), flush=True)

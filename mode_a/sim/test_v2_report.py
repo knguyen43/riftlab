@@ -5,10 +5,46 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mode_a.report_v2 import DEALS, compare
+from mode_a.report_v2 import DEALS, PAIRED, compare
 
 
 class V2Report(unittest.TestCase):
+    def test_three_independent_v1_comparisons(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            seeds = [21, 42, 63]
+            for outcome, seed in enumerate(seeds):
+                trial = root/str(seed)
+                trial.mkdir()
+                config = dict(seed=seed, budget=3600, arms=PAIRED)
+                (trial/"config.json").write_text(json.dumps(config))
+                for arm in PAIRED:
+                    path = trial/arm
+                    path.mkdir()
+                    row = dict(arm=arm, seed=seed, params=12, width=5, seconds=3600,
+                               source=102736, decisions=1000, games=10)
+                    (path/"train.json").write_text(json.dumps(row))
+                    for rival in (["start"] if arm == "v1" else ["start", "v1"]):
+                        pairs = ([outcome] if rival == "v1" else [1]) * DEALS
+                        doc = dict(seed=seed, arm=arm, rival=rival, wins=sum(pairs),
+                                   games=2*DEALS, pairs=pairs)
+                        (path/f"vs-{rival}.json").write_text(json.dumps(doc))
+            report = compare(root, seeds, root/"out")
+            self.assertEqual(tuple(r["arm"] for r in report), PAIRED)
+            self.assertEqual(report[-1]["games"], 30)
+            self.assertEqual(report[-1]["vs_trained_v1_pct"], 50)
+            with (root/"out/increments.csv").open() as f:
+                row, = csv.DictReader(f)
+                self.assertEqual([int(row[f"wins_{s}"]) for s in seeds], [0, DEALS, 2*DEALS])
+            with (root/"out/paired.csv").open() as f:
+                rows = list(csv.DictReader(f))
+                self.assertEqual([float(r["direct_pct"]) for r in rows], [0, 50, 100])
+                self.assertEqual([float(r["net_vs_v1_pp_h"]) for r in rows], [0, 0, 0])
+            config["budget"] = 180
+            (trial/"config.json").write_text(json.dumps(config))
+            with self.assertRaisesRegex(ValueError, "Incompatible trials"):
+                compare(root, seeds, root/"out")
+
     def test_paired_design_and_duration(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
