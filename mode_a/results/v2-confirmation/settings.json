@@ -1,0 +1,18 @@
+{
+  "budget": 3600,
+  "threads": 1,
+  "workers": 6,
+  "source_sha": "f56c761e40863026f11d11e80a06aede95d417417dfcc38a5fdcc06179235539",
+  "abi": "32de55dc30af1509a489a9b195d6d69c8b8fd5f0c3a922b84cbf8fcad5c15a04",
+  "cards": "4c5d5ef7d935010aa18f65fdb40241817e5c6164e120334aae0024e5789b998b",
+  "torch": "2.9.0+cpu",
+  "arms": [
+    "v1",
+    "compact_cards"
+  ],
+  "seeds": [
+    128487317,
+    175348909,
+    231671043
+  ]
+}

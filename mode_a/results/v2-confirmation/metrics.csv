@@ -1,0 +1,3 @@
+arm,params,inputs,games,decisions,train_s,games_h,decisions_s,vs_source_pct,vs_source_pct_lo,vs_source_pct_hi,gain_pp_h,gain_pp_h_lo,gain_pp_h_hi,net_vs_v1_pp_h,net_vs_v1_pp_h_lo,net_vs_v1_pp_h_hi,vs_trained_v1_pct,vs_trained_v1_pct_lo,vs_trained_v1_pct_hi
+v1,838465,16466,39504,10979507,10812.83,13152,1015.4,49.815,48.678,50.985,-0.185,-1.321,0.983,0.0,0.0,0.0,,,
+compact_cards,447737,7926,48144,13471097,10805.98,16039,1246.6,51.765,50.59,52.98,1.764,0.59,2.978,1.949,0.351,3.514,52.73,51.583,53.898
